@@ -107,18 +107,12 @@ class MeetingSeriesController extends Controller {
 	 */
 	private function applyUpdate(string $id): JSONResponse {
 		$pattern = $this->request->getParam('pattern', null);
-		$standing = trim((string)$this->request->getParam('standingAgenda', ''));
-		if ($standing === '' && $this->request->getParam('clearStandingAgenda', false) === true) {
-			return $this->clearStandingAgendaThen(id: $id, pattern: $pattern);
-		}
-
-		if ($standing === '') {
+		// The standing agenda is saved first, so a pattern change that follows regenerates with it.
+		$saved = $this->standingAgendaChange(id: $id);
+		if ($saved === null) {
 			return $this->changePatternOf(id: $id, pattern: $pattern);
 		}
 
-		// The standing agenda is saved first, so a pattern change that follows regenerates with it.
-		$change = new MeetingSeriesChange(meetingId: $id, pattern: [], actor: $this->uid(), standingAgenda: $standing);
-		$saved = $this->maintenance->changeStandingAgenda(change: $change);
 		if ($this->hasPattern(pattern: $pattern) === false || $saved['success'] === false) {
 			return $this->answer(result: $saved);
 		}
@@ -128,25 +122,28 @@ class MeetingSeriesController extends Controller {
 	}//end applyUpdate()
 
 	/**
-	 * Take the standing agenda off the series, then change the pattern when one comes with it.
+	 * Save or clear the standing agenda the request names.
 	 *
-	 * @param string $id      UUID of the template meeting
-	 * @param mixed  $pattern The `pattern` parameter
+	 * @param string $id UUID of the template meeting
 	 *
-	 * @return JSONResponse The answer of the last change made
+	 * @return array{success: bool, series: string|null, updated: int, added: int, message: string}|null The result, or null when the request names no standing agenda change
 	 *
 	 * @spec openspec/specs/meeting-series/spec.md
 	 */
-	private function clearStandingAgendaThen(string $id, mixed $pattern): JSONResponse {
-		$change = new MeetingSeriesChange(meetingId: $id, pattern: [], actor: $this->uid());
-		$cleared = $this->maintenance->clearStandingAgenda(change: $change);
-		if ($this->hasPattern(pattern: $pattern) === false || $cleared['success'] === false) {
-			return $this->answer(result: $cleared);
+	private function standingAgendaChange(string $id): ?array {
+		$standing = trim((string)$this->request->getParam('standingAgenda', ''));
+		if ($standing !== '') {
+			$change = new MeetingSeriesChange(meetingId: $id, pattern: [], actor: $this->uid(), standingAgenda: $standing);
+			return $this->maintenance->changeStandingAgenda(change: $change);
 		}
 
-		return $this->changePatternOf(id: $id, pattern: $pattern);
+		if ($this->request->getParam('clearStandingAgenda', false) !== true) {
+			return null;
+		}
 
-	}//end clearStandingAgendaThen()
+		return $this->maintenance->clearStandingAgenda(change: new MeetingSeriesChange(meetingId: $id, pattern: [], actor: $this->uid()));
+
+	}//end standingAgendaChange()
 
 	/**
 	 * Whether a request carries a pattern.

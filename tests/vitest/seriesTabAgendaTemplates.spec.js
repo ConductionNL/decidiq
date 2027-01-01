@@ -70,7 +70,7 @@ describe('the new meeting dialog after a failed series request', () => {
 
 	it('forgets the saved meeting when the meeting form changes, and only then', () => {
 		expect(dialog).toMatch(
-			/watch: \{[\s\S]*?form: \{\s+deep: true,\s+handler\(\) \{\s+this\.savedId = null\s+\},\s+\},\s+\},/,
+			/watch: \{[\s\S]*?form: \{\s+deep: true,\s+\/\*\*[^*]*\*\/\s+handler\(\) \{\s+this\.savedId = null\s+\},\s+\},\s+\},/,
 		)
 		expect(dialog).not.toMatch(/recurrence: \{\s+deep: true/)
 	})

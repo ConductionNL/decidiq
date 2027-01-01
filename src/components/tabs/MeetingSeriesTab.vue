@@ -314,17 +314,16 @@ export default {
 
 		/** @spec openspec/specs/meeting-series/spec.md */
 		async saveStandingAgenda() {
-			const failure = this.t('decidiq', 'The standing agenda was not saved.')
 			this.savingStandingAgenda = true
 			this.error = ''
 			this.successMessage = ''
 			try {
-				const body = this.standingAgenda ? { standingAgenda: this.standingAgenda.id } : { clearStandingAgenda: true }
-				const payload = await this.sendSeries('PUT', body)
-				this.meeting = { ...this.meeting, standingAgenda: this.standingAgenda ? this.standingAgenda.id : '' }
+				const id = this.standingAgenda?.id || ''
+				const payload = await this.sendSeries('PUT', id ? { standingAgenda: id } : { clearStandingAgenda: true })
+				this.meeting = { ...this.meeting, standingAgenda: id }
 				this.successMessage = payload.message
 			} catch (e) {
-				this.error = e?.message || failure
+				this.error = e?.message || this.t('decidiq', 'The standing agenda was not saved.')
 			} finally {
 				this.savingStandingAgenda = false
 			}
