@@ -85,7 +85,7 @@ class WrittenRoundOwnAnswerTest extends TestCase {
 	 */
 	public function testAMemberWhoAnsweredReadsTheirLatestAnswer(): void {
 		$this->assertSame(
-			['open' => true, 'inElectorate' => true, 'answered' => true, 'answer' => 'for', 'deadline' => '2026-03-13T16:00:00+00:00'],
+			['open' => true, 'inElectorate' => true, 'answered' => true, 'answer' => 'for', 'answerLabel' => 'For', 'deadline' => '2026-03-13T16:00:00+00:00'],
 			$this->service()->of(decisionId: 'd-1', userId: 'a')
 		);
 	}//end testAMemberWhoAnsweredReadsTheirLatestAnswer()
@@ -97,7 +97,7 @@ class WrittenRoundOwnAnswerTest extends TestCase {
 	 */
 	public function testAMemberWhoHasNotAnsweredReadsThat(): void {
 		$this->assertSame(
-			['open' => true, 'inElectorate' => true, 'answered' => false, 'answer' => null, 'deadline' => '2026-03-13T16:00:00+00:00'],
+			['open' => true, 'inElectorate' => true, 'answered' => false, 'answer' => null, 'answerLabel' => null, 'deadline' => '2026-03-13T16:00:00+00:00'],
 			$this->service()->of(decisionId: 'd-1', userId: 'b')
 		);
 	}//end testAMemberWhoHasNotAnsweredReadsThat()
@@ -122,7 +122,7 @@ class WrittenRoundOwnAnswerTest extends TestCase {
 	 */
 	public function testNoOpenRoundReportsNothing(): void {
 		$this->assertSame(
-			['open' => false, 'inElectorate' => false, 'answered' => false, 'answer' => null, 'deadline' => null],
+			['open' => false, 'inElectorate' => false, 'answered' => false, 'answer' => null, 'answerLabel' => null, 'deadline' => null],
 			$this->service()->of(decisionId: 'd-2', userId: 'a')
 		);
 	}//end testNoOpenRoundReportsNothing()

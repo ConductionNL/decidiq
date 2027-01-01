@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Support\TranslatesText;
+use OCP\IL10N;
+
 /**
  * Reads, for one user, whether a decision has an open written round, whether
  * they are in its electorate, what they answered and when the round closes,
@@ -30,14 +33,17 @@ namespace OCA\Decidiq\Service;
  * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#scenario-req-wrs-007-s5-the-page-tells-the-member-what-to-do-during-a-round
  */
 class WrittenRoundOwnAnswer {
+	use TranslatesText;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param WrittenRoundStore $store Reads rounds and answers.
+	 * @param IL10N|null        $l10n  Translates the answer label.
 	 */
 	public function __construct(
 		private readonly WrittenRoundStore $store,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
 
@@ -47,12 +53,12 @@ class WrittenRoundOwnAnswer {
 	 * @param string $decisionId The decision.
 	 * @param string $userId     The Nextcloud user.
 	 *
-	 * @return array{open: bool, inElectorate: bool, answered: bool, answer: string|null, deadline: string|null}
+	 * @return array{open: bool, inElectorate: bool, answered: bool, answer: string|null, answerLabel: string|null, deadline: string|null}
 	 *
 	 * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#scenario-req-wrs-007-s5-the-page-tells-the-member-what-to-do-during-a-round
 	 */
 	public function of(string $decisionId, string $userId): array {
-		$state = ['open' => false, 'inElectorate' => false, 'answered' => false, 'answer' => null, 'deadline' => null];
+		$state = ['open' => false, 'inElectorate' => false, 'answered' => false, 'answer' => null, 'answerLabel' => null, 'deadline' => null];
 		$round = $this->openRound(decisionId: $decisionId);
 		if ($round === null) {
 			return $state;
@@ -68,9 +74,27 @@ class WrittenRoundOwnAnswer {
 		$state['inElectorate'] = true;
 		$state['answer']       = $this->answerOf(roundId: (string)$this->store->idOf(value: $round['id'] ?? null), membership: $membership);
 		$state['answered']     = ($state['answer'] !== null);
+		$state['answerLabel']  = $this->labelOf(answer: $state['answer']);
 
 		return $state;
 	}//end of()
+
+	/**
+	 * The answer as the member reads it: For, Against or Abstain, translated.
+	 *
+	 * @param string|null $answer The stored answer value.
+	 *
+	 * @return string|null
+	 */
+	private function labelOf(?string $answer): ?string {
+		return match ($answer) {
+			null => null,
+			'for' => $this->translate(text: 'For'),
+			'against' => $this->translate(text: 'Against'),
+			'abstain' => $this->translate(text: 'Abstain'),
+			default => $answer,
+		};
+	}//end labelOf()
 
 	/**
 	 * The written round on the decision that has not closed, or null.

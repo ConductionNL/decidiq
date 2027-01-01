@@ -787,7 +787,7 @@
 										{
 											"label": "Answer the written round",
 											"hint": [
-												"You answered: {@source.answer}",
+												"You answered: {@source.answerLabel}",
 												"Every member answers for, against or abstain"
 											],
 											"doneField": "@source.answered"
