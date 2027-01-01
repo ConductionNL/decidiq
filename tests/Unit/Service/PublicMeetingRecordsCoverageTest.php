@@ -100,4 +100,36 @@ class PublicMeetingRecordsCoverageTest extends TestCase {
 
 		self::assertSame([['id' => 'ok-1', 'title' => 'Live', 'subtitle' => '']], $records->meetings());
 	}//end testPayloadsOutsideTheirPublicationWindowAreSkipped()
+
+	/**
+	 * The portal record of a meeting lists each item by order and title only, so an item's links never reach a visitor.
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 *
+	 * @return void
+	 */
+	public function testThePortalRecordOfAMeetingLeavesTheLinksOfItsItemsOut(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willReturn([
+			$this->payload([
+				'id'              => 'v-1',
+				'oriType'         => 'Vergadering',
+				'title'           => 'Raad',
+				'publicationDate' => '2020-01-01T10:00:00+00:00',
+				'agendaItems'     => [
+					['order' => 1, 'title' => 'Budget follow-up', 'links' => [['label' => 'Finance dashboard', 'path' => '/apps/dashboard/']]],
+				],
+			]),
+		]);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$factory = $this->createMock(IFactory::class);
+		$factory->method('get')->willReturn($l10n);
+
+		$record = (new PublicMeetingRecords(objectService: $objects, l10nFactory: $factory))->meeting(id: 'v-1');
+
+		self::assertSame(expected: [['order' => '1', 'item' => 'Budget follow-up']], actual: $record['rows']);
+		self::assertStringNotContainsString(needle: 'Finance dashboard', haystack: (string)json_encode($record));
+		self::assertStringNotContainsString(needle: '/apps/dashboard/', haystack: (string)json_encode($record));
+	}//end testThePortalRecordOfAMeetingLeavesTheLinksOfItsItemsOut()
 }//end class
