@@ -223,7 +223,7 @@ class AgendaItemSubmissions {
 			$bodyId = $this->participantResolver->resolveGovernanceBodyId(meetingId: $meetingId);
 		}
 
-		return (string)($bodyId ?? '');
+		return ($bodyId ?? '');
 	}//end bodyOf()
 
 	/**
@@ -241,7 +241,7 @@ class AgendaItemSubmissions {
 				continue;
 			}
 
-			$person = $this->find(id: (string)(self::idOf(value: ($membership['person'] ?? null)) ?? ''), schema: 'person');
+			$person = $this->find(id: (self::idOf(value: ($membership['person'] ?? null)) ?? ''), schema: 'person');
 			if ($person !== null && trim((string)($person['nextcloudUserId'] ?? '')) === $userId) {
 				return true;
 			}
