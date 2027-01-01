@@ -1334,7 +1334,8 @@
 					{ "id": "12", "widgetId": "agenda-themes", "gridX": 0, "gridY": 46, "gridWidth": 12, "gridHeight": 3 },
 					{ "id": "13", "widgetId": "agenda-annotations", "gridX": 0, "gridY": 49, "gridWidth": 12, "gridHeight": 3 },
 					{ "id": "14", "widgetId": "agenda-readers", "gridX": 0, "gridY": 52, "gridWidth": 12, "gridHeight": 5 },
-					{ "id": "15", "widgetId": "agenda-document-accessibility", "gridX": 0, "gridY": 57, "gridWidth": 12, "gridHeight": 5 }
+					{ "id": "15", "widgetId": "agenda-document-accessibility", "gridX": 0, "gridY": 57, "gridWidth": 12, "gridHeight": 5 },
+					{ "id": "16", "widgetId": "agenda-links", "gridX": 0, "gridY": 62, "gridWidth": 12, "gridHeight": 3 }
 				],
 				"sidebar": {
 					"enabled": true,
