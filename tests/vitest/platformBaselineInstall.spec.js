@@ -16,12 +16,17 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const info = fs.readFileSync(path.join(ROOT, 'appinfo', 'info.xml'), 'utf8')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 
 /** @param {string} tag The element name. @return {string[]} The min-version and max-version of its first element. */
 function versions(tag) {
 	const element = info.match(new RegExp(`<${tag}\\s[^>]*>`))[0]
-	return [element.match(/min-version="([^"]+)"/)?.[1], element.match(/max-version="([^"]+)"/)?.[1]]
+	return [
+		element.match(/min-version="([^"]+)"/)?.[1],
+		element.match(/max-version="([^"]+)"/)?.[1],
+	]
 }
 
 describe('REQ-PLB-004: decidiq runs on any self-hosted Nextcloud with OpenRegister', () => {

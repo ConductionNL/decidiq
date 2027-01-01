@@ -35,6 +35,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -104,6 +105,73 @@ class MeetingSeriesMaintenance {
 
 		return $counts + ['success' => true, 'series' => $series['name'], 'message' => $this->changedMessage(counts: $counts)];
 	}//end changePattern()
+
+	/**
+	 * Name the series' standing agenda: it is saved on the template, and every
+	 * meeting that has not started gets the items it lacks, once.
+	 *
+	 * @param MeetingSeriesChange $change The template meeting, the agenda template to use (`standingAgenda`) and the actor.
+	 *
+	 * @return array{success: bool, series: string|null, updated: int, added: int, message: string}
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function changeStandingAgenda(MeetingSeriesChange $change): array {
+		$series = $this->templateSeriesOf(meetingId: $change->meetingId);
+		if ($series['failure'] !== null) {
+			return ['success' => false, 'series' => null, 'updated' => 0, 'added' => 0, 'message' => $series['failure']];
+		}
+
+		if ($this->agendaTemplateExists(uuid: $change->standingAgenda) === false) {
+			return ['success' => false, 'series' => null, 'updated' => 0, 'added' => 0, 'message' => 'No agenda template has that id.'];
+		}
+
+		$counts = $this->saveStandingAgenda(series: $series, change: $change);
+
+		return $counts + [
+			'success' => true,
+			'series' => $series['name'],
+			'message' => sprintf('Added %d item(s) to %d meeting(s) that had not started.', $counts['added'], $counts['updated']),
+		];
+	}//end changeStandingAgenda()
+
+	/**
+	 * Whether an agenda template with this id exists, so a mistyped id is refused instead of saved.
+	 *
+	 * @param string $uuid The agenda template's id
+	 *
+	 * @return bool True when the template is found
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function agendaTemplateExists(string $uuid): bool {
+		return is_object($this->objectService->find(id: $uuid, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-template')));
+
+	}//end agendaTemplateExists()
+
+	/**
+	 * Save the standing agenda on the template and complete the meetings that have not started.
+	 *
+	 * @param array<string, mixed> $series The template series (template, name)
+	 * @param MeetingSeriesChange  $change The change naming the standing agenda
+	 *
+	 * @return array{updated: int, added: int}
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function saveStandingAgenda(array $series, MeetingSeriesChange $change): array {
+		$template = array_merge($series['template'], ['standingAgenda' => $change->standingAgenda]);
+		$target = new ObjectFindTarget(register: 'decidiq', schema: 'meeting');
+		$this->objectService->saveObject(object: $template, options: new ObjectSaveOptions(target: $target, uuid: $change->meetingId));
+		$open = $this->split(instances: $this->instancesOf(series: $series['name']), templateId: '')['open'];
+		$run = ['meetingId' => $change->meetingId, 'objectService' => $this->objectService, 'template' => $template, 'series' => $series['name']];
+
+		$counts = ['updated' => count($open), 'added' => (new MeetingSeriesWriter())->completeStandingAgenda(run: $run, instances: $open)];
+		$this->audit(what: ['series-standing-agenda-changed', $change->actor, $change->meetingId, $series['name']], counts: $counts);
+
+		return $counts;
+
+	}//end saveStandingAgenda()
 
 	/**
 	 * Cancel a whole series: every instance that has not started, the template

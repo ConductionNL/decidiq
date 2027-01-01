@@ -114,7 +114,11 @@ describe('resolveOrCreatePerson with a Nextcloud account', () => {
 	})
 
 	it('still reuses a person found by email with an account when none was picked', async () => {
-		const anna = { id: 'p10', email: 'anna@example.org', nextcloudUserId: 'anna.old' }
+		const anna = {
+			id: 'p10',
+			email: 'anna@example.org',
+			nextcloudUserId: 'anna.old',
+		}
 		const fetchCollection = vi.fn().mockResolvedValue([anna])
 
 		const person = await resolveOrCreatePerson(
@@ -147,9 +151,15 @@ describe('linkAccount', () => {
 		const saveObject = vi.fn()
 		const person = { id: 'p4', nextcloudUserId: 'old' }
 
-		expect(await linkAccount({ saveObject }, { person, account: 'new' })).toBe(person)
-		expect(await linkAccount({ saveObject }, { person: null, account: 'new' })).toBeNull()
-		expect(await linkAccount({ saveObject }, { person: { id: 'p5' }, account: '' })).toEqual({
+		expect(await linkAccount({ saveObject }, { person, account: 'new' })).toBe(
+			person,
+		)
+		expect(
+			await linkAccount({ saveObject }, { person: null, account: 'new' }),
+		).toBeNull()
+		expect(
+			await linkAccount({ saveObject }, { person: { id: 'p5' }, account: '' }),
+		).toEqual({
 			id: 'p5',
 		})
 		expect(saveObject).not.toHaveBeenCalled()

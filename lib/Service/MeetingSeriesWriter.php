@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
@@ -168,21 +169,214 @@ final class MeetingSeriesWriter {
 	 * @spec openspec/specs/agenda-builder/spec.md#requirement-req-atc-002-copy-items-or-a-whole-agenda-from-an-earlier-meeting
 	 */
 	public function copyAgenda(array $run, array $instances): void {
+		$standing = $this->standingEntries(run: $run);
+		if ($standing !== null) {
+			$this->copyStandingAgenda(standing: ['run' => $run, 'entries' => $standing], instances: $instances);
+			return;
+		}
+
+		$this->copyFirstMeetingAgenda(run: $run, instances: $instances);
+
+	}//end copyAgenda()
+
+	/**
+	 * Give every generated meeting a copy of the template meeting's items.
+	 *
+	 * @param array<string, mixed>             $run       The planned run (objectService, meetingId)
+	 * @param array<int, array<string, mixed>> $instances The generated meetings
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agenda-builder/spec.md#requirement-req-atc-002-copy-items-or-a-whole-agenda-from-an-earlier-meeting
+	 */
+	private function copyFirstMeetingAgenda(array $run, array $instances): void {
 		$filters = ['register' => 'decidiq', 'schema' => 'agenda-item', 'meeting' => $run['meetingId']];
 		$items = $run['objectService']->findAll(['filters' => $filters, 'limit' => 500]);
+		$copy = ['items' => $items, 'copier' => new AgendaItemCopier()];
 		if ($items === []) {
 			return;
 		}
 
-		$copy = ['items' => $items, 'copier' => new AgendaItemCopier()];
 		foreach ($instances as $instance) {
-			$toMeetingId = (string)($instance['id'] ?? $instance['@self']['id'] ?? '');
+			$toMeetingId = $this->instanceId(instance: $instance);
 			if ($toMeetingId !== '') {
 				$this->copyAgendaTo(run: $run, copy: $copy + ['to' => $toMeetingId]);
 			}
 		}
 
-	}//end copyAgenda()
+	}//end copyFirstMeetingAgenda()
+
+	/**
+	 * The entries of the standing agenda the series names, or null when it
+	 * names none or the template cannot be read.
+	 *
+	 * @param array<string, mixed> $run The planned run (objectService, template)
+	 *
+	 * @return array<int, mixed>|null
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function standingEntries(array $run): ?array {
+		$uuid = trim((string)($run['template']['standingAgenda'] ?? ''));
+		if ($uuid === '') {
+			return null;
+		}
+
+		$entity = $run['objectService']->find(id: $uuid, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-template'));
+		if (is_object($entity) === false) {
+			return null;
+		}
+
+		$data = (array)$entity->jsonSerialize();
+		if (isset($data['items']) === false || is_array($data['items']) === false) {
+			return [];
+		}
+
+		return array_values($data['items']);
+
+	}//end standingEntries()
+
+	/**
+	 * Give every generated meeting the standing agenda's items, flagged recurring.
+	 *
+	 * @param array<string, mixed>             $standing  The planned run (`run`) and the standing agenda's items (`entries`)
+	 * @param array<int, array<string, mixed>> $instances The generated meetings
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function copyStandingAgenda(array $standing, array $instances): void {
+		$run = $standing['run'];
+		$entries = $standing['entries'];
+		$copier = new AgendaItemCopier();
+		foreach ($instances as $instance) {
+			$toMeetingId = $this->instanceId(instance: $instance);
+			if ($toMeetingId === '') {
+				continue;
+			}
+
+			foreach ($copier->standingPayloads(entries: $entries, toMeetingId: $toMeetingId) as $payload) {
+				$this->saveItem(run: $run, payload: $payload);
+			}
+		}
+
+	}//end copyStandingAgenda()
+
+	/**
+	 * Add the standing agenda's items that a meeting does not have yet, after
+	 * its last item. An item already there (same title) is not added twice.
+	 *
+	 * @param array<string, mixed>             $run       The planned run (objectService, template)
+	 * @param array<int, array<string, mixed>> $instances The meetings that get the missing items
+	 *
+	 * @return integer The number of items added
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function completeStandingAgenda(array $run, array $instances): int {
+		$entries = $this->standingEntries(run: $run);
+		if ($entries === null) {
+			return 0;
+		}
+
+		$added = 0;
+		foreach ($instances as $instance) {
+			$id = $this->instanceId(instance: $instance);
+			if ($id !== '') {
+				$added += $this->addMissing(standing: ['run' => $run, 'entries' => $entries], meetingId: $id);
+			}
+		}
+
+		return $added;
+
+	}//end completeStandingAgenda()
+
+	/**
+	 * Save the entries a meeting lacks, numbered after its last item.
+	 *
+	 * @param array<string, mixed> $standing  The planned run (`run`) and the standing agenda's items (`entries`)
+	 * @param string               $meetingId The meeting
+	 *
+	 * @return integer The number of items saved
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function addMissing(array $standing, string $meetingId): int {
+		$run = $standing['run'];
+		['titles' => $titles, 'last' => $last] = $this->itemsOf(run: $run, meetingId: $meetingId);
+		$added = 0;
+		foreach ((new AgendaItemCopier())->standingPayloads(entries: $standing['entries'], toMeetingId: $meetingId) as $payload) {
+			if (in_array(trim((string)$payload['title']), $titles, true) === true) {
+				continue;
+			}
+
+			$last++;
+			$this->saveItem(run: $run, payload: array_merge($payload, ['orderNumber' => $last]));
+			$added++;
+		}
+
+		return $added;
+
+	}//end addMissing()
+
+	/**
+	 * Save one agenda item.
+	 *
+	 * @param array<string, mixed> $run     The planned run (objectService)
+	 * @param array<string, mixed> $payload The agenda item
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function saveItem(array $run, array $payload): void {
+		$target = new ObjectFindTarget(register: 'decidiq', schema: 'agenda-item');
+		$run['objectService']->saveObject(object: $payload, options: new ObjectSaveOptions(target: $target));
+
+	}//end saveItem()
+
+	/**
+	 * The titles a meeting's agenda already has and the number of its last item.
+	 *
+	 * @param array<string, mixed> $run       The planned run (objectService)
+	 * @param string               $meetingId The meeting
+	 *
+	 * @return array{titles: array<int, string>, last: int}
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function itemsOf(array $run, string $meetingId): array {
+		$filters = ['register' => 'decidiq', 'schema' => 'agenda-item', 'meeting' => $meetingId];
+		$titles = [];
+		$last = 0;
+		foreach ($run['objectService']->findAll(['filters' => $filters, 'limit' => 500]) as $row) {
+			$data = (array)$row;
+			if (is_object($row) === true) {
+				$data = (array)$row->jsonSerialize();
+			}
+
+			$titles[] = trim((string)($data['title'] ?? ''));
+			$last = max($last, (int)($data['orderNumber'] ?? 0));
+		}
+
+		return ['titles' => $titles, 'last' => $last];
+
+	}//end itemsOf()
+
+	/**
+	 * The id of a generated meeting.
+	 *
+	 * @param array<string, mixed> $instance The stored instance
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function instanceId(array $instance): string {
+		return (string)($instance['id'] ?? $instance['@self']['id'] ?? '');
+
+	}//end instanceId()
 
 	/**
 	 * Save a copy of the template's agenda items on one generated meeting.

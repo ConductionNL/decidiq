@@ -184,6 +184,40 @@ class OpenCatalogiPublisherTest extends TestCase {
 	}//end testAPublicationIsSavedAndItsUuidReturned()
 
 	/**
+	 * The catalogue publication of an agenda carries no agenda item, so no link label or address reaches it.
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 *
+	 * @return void
+	 */
+	public function testTheCatalogueEntryOfAnAgendaLeavesTheLinksOfItsItemsOut(): void {
+		$store = $this->store(new class {
+			/**
+			 * The uuid.
+			 *
+			 * @return string The uuid.
+			 */
+			public function getUuid(): string {
+				return 'pub-1';
+			}//end getUuid()
+		});
+
+		$this->publisher(true, $store)->publish(
+			'cat-1',
+			'payload-1',
+			[
+				'title' => 'Council 1 Sept',
+				'agendaItems' => [['title' => 'Budget follow-up', 'links' => [['label' => 'Finance dashboard', 'path' => '/apps/dashboard/']]]],
+			]
+		);
+
+		$encoded = (string)json_encode($store->saved[0]['object']);
+		self::assertStringNotContainsString('Finance dashboard', $encoded);
+		self::assertStringNotContainsString('/apps/dashboard/', $encoded);
+		self::assertArrayNotHasKey('agendaItems', $store->saved[0]['object']);
+	}//end testTheCatalogueEntryOfAnAgendaLeavesTheLinksOfItsItemsOut()
+
+	/**
 	 * Without a uuid getter the id comes from the serialised publication, in order of preference.
 	 *
 	 * @return void

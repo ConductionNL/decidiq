@@ -47,7 +47,13 @@ describe('mode-aware label resolution', () => {
 	})
 
 	it('declares the five organisation modes and nothing else', () => {
-		expect(Object.keys(MODE_LABELS).sort()).toEqual(['assoc', 'citizen', 'corp', 'gov', 'ops'])
+		expect(Object.keys(MODE_LABELS).sort()).toEqual([
+			'assoc',
+			'citizen',
+			'corp',
+			'gov',
+			'ops',
+		])
 	})
 
 	it('words Decisions as Resolutions for a company only', () => {

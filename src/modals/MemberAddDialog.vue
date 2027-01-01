@@ -440,6 +440,20 @@ export default {
 		},
 
 		/**
+		 * The identity entered in the dialog: name, email and the chosen account.
+		 *
+		 * @return {object} The identity to match or create a Person from
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		enteredIdentity() {
+			return {
+				name: this.name.trim(),
+				email: this.email.trim(),
+				nextcloudUserId: this.selectedAccount?.id || '',
+			}
+		},
+
+		/**
 		 * The id of the Person matched or created for the entered identity.
 		 *
 		 * @return {Promise<string>} The Person id
@@ -447,11 +461,10 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		async resolvePersonId() {
-			const person = await resolveOrCreatePerson(ensureRelationType('person'), {
-				name: this.name.trim(),
-				email: this.email.trim(),
-				nextcloudUserId: this.selectedAccount?.id || '',
-			})
+			const person = await resolveOrCreatePerson(
+				ensureRelationType('person'),
+				this.enteredIdentity(),
+			)
 			if (!person?.id) {
 				throw new Error(
 					this.t('decidiq', 'Could not create or match a person.'),

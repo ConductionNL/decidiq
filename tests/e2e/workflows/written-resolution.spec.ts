@@ -280,7 +280,7 @@ test('every entitled member is notified with a link to the decision', async ({
 	}
 })
 
-test('the secretary sees every member\'s Nextcloud and portal link with a copy button', async ({
+test("the secretary sees every member's Nextcloud and portal link with a copy button", async ({
 	browser,
 }) => {
 	const page = await decisionPageAs(browser, accounts[0])
@@ -288,14 +288,22 @@ test('the secretary sees every member\'s Nextcloud and portal link with a copy b
 	await expect(block).toBeVisible({ timeout: 20_000 })
 	const portal = new Set<string>()
 	for (const account of accounts) {
-		await expect(block.getByTestId(`written-link-copy-inapp-${account.uid}`)).toBeVisible()
-		await expect(block.getByTestId(`written-link-copy-portal-${account.uid}`)).toBeVisible()
+		await expect(
+			block.getByTestId(`written-link-copy-inapp-${account.uid}`),
+		).toBeVisible()
+		await expect(
+			block.getByTestId(`written-link-copy-portal-${account.uid}`),
+		).toBeVisible()
 	}
-	for (const href of await block.locator('a').evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''))) {
+	for (const href of await block
+		.locator('a')
+		.evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''))) {
 		if (href.includes('/apps/portaliq/written-answer/')) {
 			portal.add(href)
 		} else {
-			expect(href).toContain(`/apps/decidiq/decisions/${ids.decision}?answer=1`)
+			expect(href).toContain(
+				`/apps/decidiq/decisions/${ids.decision}?answer=1`,
+			)
 		}
 	}
 	expect(portal.size, 'one distinct portal link per member').toBe(accounts.length)
@@ -309,7 +317,7 @@ test('a member who is not in the presiding roles does not see the links of the o
 	await expect(page.getByTestId('written-round-links')).toHaveCount(0)
 })
 
-test('each member\'s notification carries their own portal link and no one else\'s', async ({
+test("each member's notification carries their own portal link and no one else's", async ({
 	playwright,
 }) => {
 	const seen: string[] = []
@@ -320,15 +328,21 @@ test('each member\'s notification carries their own portal link and no one else\
 		)
 		expect(resp.ok(), await describe(resp)).toBe(true)
 		const notice = ((await resp.json()).ocs?.data ?? []).find(
-			(n: any) => n.app === 'decidiq' && String(n.link ?? '').includes(ids.decision),
+			(n: any) =>
+				n.app === 'decidiq' && String(n.link ?? '').includes(ids.decision),
 		)
-		const links = String(notice?.message ?? '').match(/\/apps\/portaliq\/written-answer\/[^/\s]+\/[0-9a-f]{64}/g) ?? []
+		const links =
+			String(notice?.message ?? '').match(
+				/\/apps\/portaliq\/written-answer\/[^/\s]+\/[0-9a-f]{64}/g,
+			) ?? []
 		expect(links, `${account.uid} has exactly one portal link`).toHaveLength(1)
 		expect(String(notice?.link ?? '')).toContain('answer=1')
 		seen.push(links[0])
 		await disposeActors(member)
 	}
-	expect(new Set(seen).size, 'no two members share a portal link').toBe(accounts.length)
+	expect(new Set(seen).size, 'no two members share a portal link').toBe(
+		accounts.length,
+	)
 })
 
 test('the in-app link opens the decision with the answer buttons in focus', async ({
@@ -360,9 +374,9 @@ test('the tally is right on the first load after one member answered', async ({
 	await expect(second.getByTestId('written-resolution-progress')).toContainText(
 		'1 of 3',
 	)
-	await expect(second.getByTestId('written-resolution-progress')).not.toContainText(
-		'0 of 3',
-	)
+	await expect(
+		second.getByTestId('written-resolution-progress'),
+	).not.toContainText('0 of 3')
 })
 
 test('the three members answer for and the round is adopted at once', async ({

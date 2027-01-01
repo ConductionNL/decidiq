@@ -18,7 +18,9 @@ const read = (path) => readFileSync(resolve(root, path), 'utf8')
 describe('the open action items tile', () => {
 	it('reads the action-item collection and nothing else', () => {
 		const register = JSON.parse(read('lib/Settings/decidesk_register.json'))
-		const template = JSON.stringify(register).match(/"key":"overdue-actions"[^}]*\}[^}]*\}[^}]*\}/)
+		const template = JSON.stringify(register).match(
+			/"key":"overdue-actions"[^}]*\}[^}]*\}[^}]*\}/,
+		)
 		expect(template).not.toBeNull()
 		expect(template[0]).toContain('"schema":"action-item"')
 		expect(template[0]).not.toMatch(/governance-commitment|commitment/i)

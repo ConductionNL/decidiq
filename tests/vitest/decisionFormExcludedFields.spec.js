@@ -19,7 +19,9 @@ import {
 } from '../../src/dialogs/decisionFormFields.js'
 
 const dialogSource = readFileSync(
-	fileURLToPath(new URL('../../src/dialogs/DecisionFormDialog.vue', import.meta.url)),
+	fileURLToPath(
+		new URL('../../src/dialogs/DecisionFormDialog.vue', import.meta.url),
+	),
 	'utf8',
 )
 
@@ -35,7 +37,10 @@ describe('decision form excluded fields', () => {
 		expect(decisionFormExcludedFields()).toEqual(
 			expect.arrayContaining(AMENDMENT_WRITTEN_FIELDS),
 		)
-		expect(AMENDMENT_WRITTEN_FIELDS).toEqual(['originalText', 'amendmentHistory'])
+		expect(AMENDMENT_WRITTEN_FIELDS).toEqual([
+			'originalText',
+			'amendmentHistory',
+		])
 	})
 
 	it('offers nothing else to leave out and returns a fresh array each call', () => {
