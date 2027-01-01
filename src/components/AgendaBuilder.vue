@@ -970,23 +970,30 @@ export default {
 		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
 		 */
 		async confirmRemove(item) {
+			const url = `/apps/decidiq/api/agendas/${this.meetingId}/items/${item.id}`
 			try {
-				await axios.delete(
-					OC.generateUrl(
-						`/apps/decidiq/api/agendas/${this.meetingId}/items/${item.id}`,
-					),
-				)
-				this.$refs.removeDialog?.setResult({ success: true })
-				// The parents listen to the existing event name, so it stays.
-				// eslint-disable-next-line vue/custom-event-name-casing
-				this.$emit('item-updated', item.id)
+				await axios.delete(OC.generateUrl(url))
 			} catch (e) {
-				this.$refs.removeDialog?.setResult({
-					error:
-						e?.response?.data?.message
-						|| this.t('decidiq', 'The agenda item could not be removed.'),
-				})
+				this.$refs.removeDialog?.setResult({ error: this.removalRefusal(e) })
+				return
 			}
+			this.$refs.removeDialog?.setResult({ success: true })
+			// The parents listen to the existing event name, so it stays.
+			// eslint-disable-next-line vue/custom-event-name-casing
+			this.$emit('item-updated', item.id)
+		},
+
+		/**
+		 * The message a refused removal shows, or a generic one when the route gave none.
+		 *
+		 * @param {Error} error The failed request
+		 * @return {string}
+		 */
+		removalRefusal(error) {
+			return (
+				error?.response?.data?.message
+				|| this.t('decidiq', 'The agenda item could not be removed.')
+			)
 		},
 
 		/**
