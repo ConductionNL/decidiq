@@ -51,6 +51,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Decidiq\Service\VoteCastGuard::class)]
 #[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
 #[UsesClass(\OCA\Decidiq\Service\VotingErrorResponder::class)]
+#[UsesClass(\OCA\Decidiq\Service\ParticipantResolver::class)]
 class VoteCastGuardTest extends TestCase {
 
 	/**
