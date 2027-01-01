@@ -144,16 +144,25 @@ export default {
 		async save(index, links) {
 			if (!this.template || !this.templateItems()[index]) return
 			this.saving = true
-			const items = this.templateItems().map((item, at) =>
-				at === index ? { ...item, links } : item,
-			)
+			const template = { ...this.template, items: this.withLinks(index, links) }
 			await this.run(async () => {
-				this.template = await saveOrThrow(this.store(), TYPE, {
-					...this.template,
-					items,
-				})
+				this.template = await saveOrThrow(this.store(), TYPE, template)
 			}, this.t('decidiq', 'The links were not saved.'))
 			this.saving = false
+		},
+
+		/**
+		 * The template items with new links on one of them.
+		 *
+		 * @param {number} index The position of the item
+		 * @param {Array<object>} links The new list of links
+		 * @return {Array<object>} The items, the others as they were
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 */
+		withLinks(index, links) {
+			return this.templateItems().map((item, at) =>
+				at === index ? { ...item, links } : item,
+			)
 		},
 	},
 }
