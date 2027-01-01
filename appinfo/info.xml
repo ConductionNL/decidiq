@@ -284,6 +284,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Decidiq\Migration\MigrateEmailLinksToRegistry</step>
             <step>OCA\Decidiq\Migration\MigrateCommentsToTalkLeaf</step>
             <step>OCA\Decidiq\Migration\MigrateActionItemsToDeckLeaf</step>
+            <!--
+                one-place-for-body-members task 5: a body's roles live on its memberships.
+                Before the scopes are projected from them, a participant's body-level role
+                becomes the role of that person's membership of the body (created when
+                missing, strengthened when weaker). Idempotent; never deletes a participant.
+            -->
+            <step>OCA\Decidiq\Migration\MoveParticipantRolesToMemberships</step>
             <step>OCA\Decidiq\Migration\ProjectGovernanceRoleScopes</step>
             <!--
                 Must run AFTER the register sync that adds the English columns, so it
