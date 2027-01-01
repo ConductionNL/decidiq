@@ -59,6 +59,12 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Show the links of the item the parent now passes.
+		 *
+		 * @param {object} next The agenda item
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+		 */
 		item(next) {
 			this.links = agendaItemLinks(next)
 		},
@@ -70,6 +76,7 @@ export default {
 		 * when the server refuses it.
 		 *
 		 * @param {Array<object>} next The new list of links
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-008-whoever-may-edit-the-item-may-change-its-links
 		 */
 		async onLinks(next) {
 			if (!this.objectStore) {
@@ -78,13 +85,23 @@ export default {
 			this.links = next
 			this.saving = true
 			this.error = ''
-			const result = await saveAgendaItemLinks(
-				this.objectStore,
-				this.item,
-				next,
-				t('decidiq', 'The links could not be saved.'),
-			)
+			const result = await saveAgendaItemLinks(this.objectStore, {
+				item: this.item,
+				links: next,
+				fallback: t('decidiq', 'The links could not be saved.'),
+			})
 			this.saving = false
+			this.settle(result)
+		},
+
+		/**
+		 * Show a refusal and restore the stored links, or pass the saved
+		 * item on to the parent.
+		 *
+		 * @param {{item: object, error: string}} result The outcome of the save
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+		 */
+		settle(result) {
 			this.error = result.error
 			if (result.error) {
 				this.links = agendaItemLinks(this.item)

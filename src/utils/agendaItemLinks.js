@@ -32,13 +32,14 @@ export function agendaItemLinks(item) {
  * caller shows the message and keeps the links the item still has.
  *
  * @param {object} store The nextcloud-vue object store
- * @param {object} item The agenda item as it is stored now
- * @param {Array<object>} links The new list of links
- * @param {string} fallback The message to show when the server gives none
+ * @param {object} change The save to make
+ * @param {object} change.item The agenda item as it is stored now
+ * @param {Array<object>} change.links The new list of links
+ * @param {string} change.fallback The message to show when the server gives none
  * @return {Promise<{item: object, error: string}>} The saved item, or the unchanged item and the refusal
  * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-008-whoever-may-edit-the-item-may-change-its-links
  */
-export async function saveAgendaItemLinks(store, item, links, fallback) {
+export async function saveAgendaItemLinks(store, { item, links, fallback }) {
 	try {
 		const saved = await saveOrThrow(store, 'agenda-item', { ...item, links })
 		return { item: saved, error: '' }

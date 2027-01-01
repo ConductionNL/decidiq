@@ -44,7 +44,11 @@ describe('saveAgendaItemLinks', () => {
 		const store = {
 			saveObject: vi.fn(async (type, data) => ({ ...data, updated: 'now' })),
 		}
-		const result = await saveAgendaItemLinks(store, ITEM, [SALES], 'fallback')
+		const result = await saveAgendaItemLinks(store, {
+			item: ITEM,
+			links: [SALES],
+			fallback: 'fallback',
+		})
 
 		expect(store.saveObject).toHaveBeenCalledWith('agenda-item', {
 			...ITEM,
@@ -61,12 +65,11 @@ describe('saveAgendaItemLinks', () => {
 			saveObject: vi.fn(async () => null),
 			getError: () => ({ message }),
 		}
-		const result = await saveAgendaItemLinks(
-			store,
-			ITEM,
-			[{ label: 'Site', path: 'https://example.org', newTab: false }],
-			'fallback',
-		)
+		const result = await saveAgendaItemLinks(store, {
+			item: ITEM,
+			links: [{ label: 'Site', path: 'https://example.org', newTab: false }],
+			fallback: 'fallback',
+		})
 
 		expect(result.item).toBe(ITEM)
 		expect(result.item.links).toEqual([])
@@ -79,12 +82,11 @@ describe('saveAgendaItemLinks', () => {
 				throw new Error('')
 			}),
 		}
-		const result = await saveAgendaItemLinks(
-			store,
-			ITEM,
-			[SALES],
-			'The links could not be saved.',
-		)
+		const result = await saveAgendaItemLinks(store, {
+			item: ITEM,
+			links: [SALES],
+			fallback: 'The links could not be saved.',
+		})
 
 		expect(result.item).toBe(ITEM)
 		expect(result.error).toBe('The links could not be saved.')
