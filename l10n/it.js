@@ -5496,7 +5496,9 @@ OC.L10N.register(
         "Explanation (optional)": "Spiegazione (facoltativa)",
         "The item goes to the bottom as number {n} and can be taken up at once.": "Il punto viene aggiunto in fondo come numero {n} e può essere trattato subito.",
         "by {name}": "di {name}",
-        "The item was submitted by {name}. The other items are renumbered.": "Il punto è stato proposto da {name}. Gli altri punti vengono rinumerati."
+        "The item was submitted by {name}. The other items are renumbered.": "Il punto è stato proposto da {name}. Gli altri punti vengono rinumerati.",
+        "Could not load the template": "Impossibile caricare il modello",
+        "This template has no agenda items yet.": "Questo modello non ha ancora punti all'ordine del giorno."
     },
     "nplurals=2; plural=(n != 1);"
 )

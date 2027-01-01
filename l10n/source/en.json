@@ -5660,7 +5660,9 @@
         "Does not repeat": "Does not repeat",
         "The meeting could not be saved.": "The meeting could not be saved.",
         "Save standing agenda": "Save standing agenda",
-        "The standing agenda was not saved.": "The standing agenda was not saved."
+        "The standing agenda was not saved.": "The standing agenda was not saved.",
+        "Could not load the template": "Could not load the template",
+        "This template has no agenda items yet.": "This template has no agenda items yet."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

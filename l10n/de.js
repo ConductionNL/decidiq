@@ -5522,7 +5522,9 @@ OC.L10N.register(
         "Does not repeat": "Wiederholt sich nicht",
         "The meeting could not be saved.": "Die Sitzung konnte nicht gespeichert werden.",
         "Save standing agenda": "Feste Tagesordnung speichern",
-        "The standing agenda was not saved.": "Die feste Tagesordnung wurde nicht gespeichert."
+        "The standing agenda was not saved.": "Die feste Tagesordnung wurde nicht gespeichert.",
+        "Could not load the template": "Die Vorlage konnte nicht geladen werden",
+        "This template has no agenda items yet.": "Diese Vorlage hat noch keine Tagesordnungspunkte."
     },
     "nplurals=2; plural=(n != 1);"
 )
