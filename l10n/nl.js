@@ -428,7 +428,6 @@ OC.L10N.register(
         "configured": "geconfigureerd",
         "Configure": "Instellen",
         "Constant": "Constante",
-        "Copy": "Kopiëren",
         "Copy the name": "Naam kopiëren",
         "Copy the value": "Waarde kopiëren",
         "Copying did not work. Select the text and copy it yourself.": "Kopiëren lukte niet. Selecteer de tekst en kopieer hem zelf.",
@@ -9893,7 +9892,16 @@ OC.L10N.register(
         "Authentication required": "Aanmelden is nodig",
         "Choose informational, discussion or decision as the item type.": "Kies informatief, bespreking of besluit als soort agendapunt.",
         "Only a member of this body can add items to its meetings.": "Alleen een lid van dit orgaan kan punten toevoegen aan zijn vergaderingen.",
-        "Only the member who added the item can withdraw it.": "Alleen het lid dat het punt heeft toegevoegd, kan het intrekken."
+        "Only the member who added the item can withdraw it.": "Alleen het lid dat het punt heeft toegevoegd, kan het intrekken.",
+        "Answer links": "Antwoordlinks",
+        "Each member was sent their own links by notification and mail.": "Elk lid heeft zijn eigen links per melding en per mail gekregen.",
+        "The round is closed: the links show the result and take no answer.": "De ronde is gesloten: de links tonen de uitkomst en nemen geen antwoord meer aan.",
+        "Nextcloud link": "Nextcloud-link",
+        "Portal link": "Portaallink",
+        "Copy": "Kopiëren",
+        "Copy the Nextcloud link of {name}": "Kopieer de Nextcloud-link van {name}",
+        "Copy the portal link of {name}": "Kopieer de portaallink van {name}",
+        "The link could not be copied. Select it and copy it yourself.": "De link kon niet worden gekopieerd. Selecteer hem en kopieer hem zelf."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -37084,6 +37084,136 @@
 			]
 		},
 		{
+			"name": "writtenRoundPortal",
+			"description": "answerWrittenRound as portaliq forwards it (REQ-DKPORT-007). Without a valid X-Portal-Subject assertion the call is refused with 401, even when the body names a Nextcloud user.",
+			"item": [
+				{
+					"name": "POST /api/portal/written-rounds/answer (no assertion)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/portal/written-rounds/answer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"portal",
+								"written-rounds",
+								"answer"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"roundId\":\"00000000-0000-4000-8000-000000000000\",\"token\":\"not-a-token\",\"value\":\"for\",\"nextcloudUser\":\"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/portal/written-rounds/answer (no assertion) answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test('the body names no vote, so nothing was stored', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"vote\"');",
+									"});",
+									"pm.test('a client-sent nextcloudUser is not taken as the account', function () {",
+									"    pm.expect(pm.response.json()).to.eql({ error: 'unauthorized' });",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/portal/written-rounds/answer (forged assertion)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-Portal-Subject",
+								"value": "eyJhbGciOiJIUzI1NiJ9.eyJuZXh0Y2xvdWRVc2VyIjoiYWRtaW4ifQ.forged"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/portal/written-rounds/answer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"portal",
+								"written-rounds",
+								"answer"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"roundId\":\"00000000-0000-4000-8000-000000000000\",\"token\":\"not-a-token\",\"value\":\"for\",\"nextcloudUser\":\"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/portal/written-rounds/answer (forged assertion) answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test('the body names no vote, so nothing was stored', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"vote\"');",
+									"});",
+									"pm.test('a client-sent nextcloudUser is not taken as the account', function () {",
+									"    pm.expect(pm.response.json()).to.eql({ error: 'unauthorized' });",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "99 teardown",
 			"item": [
 				{

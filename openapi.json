@@ -292,6 +292,10 @@
             "description": "Read-only views of an open voting round for the voting panel."
         },
         {
+            "name": "written-round-links",
+            "description": "The personal answer links of a written round, for the signatories of its body."
+        },
+        {
             "name": "voting-round-proxies",
             "description": "The proxies a signed-in user holds and has given on a voting round."
         },
@@ -7947,6 +7951,51 @@
                 "description": "The running tally of an open voting round (vot-14). Every signed-in user who can read the round sees how many votes have been cast; the round is looked up with the user's own rights. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "voting-round-live"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/voting-rounds/{id}/answer-links": {
+            "get": {
+                "operationId": "written-round-links-index",
+                "summary": "The personal answer links of a written round",
+                "description": "Every member's in-app link and portal answer link of a written round, with each member's answer so far and whether the round is still open (REQ-WRS-008). Only the chair, vice-chair or secretary of the round's body sees the list, because it carries every member's portal link. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "written-round-links"
                 ],
                 "parameters": [
                     {
