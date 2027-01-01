@@ -32,9 +32,8 @@ const FILE = path.resolve(__dirname, '../../src/modals/MemberAccountDialog.vue')
  * @return {Promise<{vm: object, saved: object[]}>} The dialog instance and the person saves.
  */
 async function dialogOver(holders) {
-	const relationStore = await import(
-		'../../src/components/tabs/useRelationStore.js'
-	)
+	const relationStore =
+		await import('../../src/components/tabs/useRelationStore.js')
 	const saved = []
 	const personStore = {
 		fetchObject: async (_type, id) => ({ id, name: 'Anna' }),
@@ -58,7 +57,8 @@ async function dialogOver(holders) {
 	})
 	const vm = instanceOf(component, { member: { person: 'p-1' } })
 	vm.$emit = vi.fn()
-	vm.t = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_all, key) => vars[key])
+	vm.t = (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_all, key) => vars[key])
 	return { vm, saved }
 }
 

@@ -242,8 +242,57 @@ class OriSerializer implements OriSerializerInterface {
 
 		$payload['oriType'] = $oriType;
 
-		return ($payload + $this->applyRules(object: $object, rules: self::PAYLOAD_FIELD_RULES));
+		return ($payload + $this->payloadFields(object: $object));
 	}//end serialize()
+
+	/**
+	 * The public fields of a publication payload, with its agenda items stripped of their links.
+	 *
+	 * @param array<string, mixed> $object The publication payload
+	 *
+	 * @return array<string, mixed> The allow-listed fields
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 */
+	private function payloadFields(array $object): array {
+		$fields = $this->applyRules(object: $object, rules: self::PAYLOAD_FIELD_RULES);
+		if (isset($fields['agenda_items']) === true) {
+			$fields['agenda_items'] = $this->withoutLinks(items: $fields['agenda_items']);
+		}
+
+		return $fields;
+	}//end payloadFields()
+
+	/**
+	 * The agenda items of a payload without their links.
+	 *
+	 * An item's links point at places inside this Nextcloud, so neither the
+	 * address nor the label may reach an anonymous reader, whatever the payload
+	 * builder put in the stored payload.
+	 *
+	 * @param mixed $items The agenda items of the payload
+	 *
+	 * @return mixed The items, each without `links`
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 */
+	private function withoutLinks(mixed $items): mixed {
+		if (is_array($items) === false) {
+			return $items;
+		}
+
+		return array_map(
+			static function (mixed $item): mixed {
+				if (is_array($item) === false) {
+					return $item;
+				}
+
+				unset($item['links']);
+				return $item;
+			},
+			$items
+		);
+	}//end withoutLinks()
 
 	/**
 	 * Wrap fields a publication rule already allow-listed in the ORI envelope.
