@@ -1080,7 +1080,10 @@ export default {
 				this.$emit('itemUpdated', item.id)
 			} catch (e) {
 				this.$refs.removeDialog?.setResult({
-					error: this.refusalOf(e),
+					error: this.refusalOf(
+						e,
+						this.t('decidiq', 'The agenda item could not be removed.'),
+					),
 				})
 			}
 		},
@@ -1089,12 +1092,14 @@ export default {
 		 * The message the route refused with, or a generic one when it gave none.
 		 *
 		 * @param {Error} error The failed request.
+		 * @param {string} fallback The message when the route gave none; the add message by default.
 		 * @return {string}
 		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
 		 */
-		refusalOf(error) {
+		refusalOf(error, fallback = '') {
 			return (
 				error?.response?.data?.message
+				|| fallback
 				|| this.t('decidiq', 'The agenda item could not be added.')
 			)
 		},
