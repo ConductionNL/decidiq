@@ -57,24 +57,42 @@ class GovernanceRoleScopeSyncTest extends TestCase {
 	/**
 	 * Build the projector.
 	 *
-	 * @param array<int, array<string, mixed>> $participants The participant rows.
+	 * @param array<int, array<string, mixed>> $participants Membership rows; each row's nextcloudUserId is its person's account.
 	 * @param array<int, string>               $unknownUsers UIDs the user manager does not know.
 	 * @param bool                             $groupsVanish Whether get() finds no group even after create.
 	 *
 	 * @return GovernanceRoleScopeProjector
 	 */
 	private function projector(array $participants, array $unknownUsers=[], bool $groupsVanish=false): GovernanceRoleScopeProjector {
+		$memberships = [];
+		foreach (array_values($participants) as $index => $row) {
+			$memberships[] = ($row + ['person' => 'p-' . $index]);
+		}
+
+		$participants  = array_values($participants);
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
-			function () use ($participants): array {
+			function () use ($memberships): array {
 				return array_map(
 					function (array $row): ObjectEntity {
 						$entity = $this->createMock(ObjectEntity::class);
 						$entity->method('jsonSerialize')->willReturn($row);
 						return $entity;
 					},
-					$participants
+					$memberships
 				);
+			}
+		);
+		$objectService->method('find')->willReturnCallback(
+			function (string $id) use ($participants): ?ObjectEntity {
+				$index = (int)substr($id, 2);
+				if (isset($participants[$index]) === false) {
+					return null;
+				}
+
+				$person = $this->createMock(ObjectEntity::class);
+				$person->method('jsonSerialize')->willReturn(['nextcloudUserId' => ($participants[$index]['nextcloudUserId'] ?? null)]);
+				return $person;
 			}
 		);
 		$users = $this->createMock(IUserManager::class);
