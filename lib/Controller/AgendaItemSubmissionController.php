@@ -31,6 +31,7 @@ use DateTimeImmutable;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\AgendaItemSubmissions;
 use OCA\Decidiq\Service\AgendaSubmissionRequest;
+use OCA\Decidiq\Service\MeetingSessionState;
 use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -43,7 +44,8 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * POST and DELETE on a meeting's agenda items for the members of its body.
+ * POST and DELETE on a meeting's agenda items: the members of its body until the meeting opens,
+ * the chair's route (LiveAgendaItemController) while it is in session.
  *
  * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
  */
@@ -58,6 +60,8 @@ class AgendaItemSubmissionController extends Controller {
 	 * @param AgendaItemSubmissions  $submissions Adds and withdraws members' items.
 	 * @param LoggerInterface        $logger      Logs unexpected failures.
 	 * @param IL10N|null             $l10n        Translates the messages; null keeps the English source.
+	 * @param MeetingSessionState|null      $session The meeting's state; while it is in session the chair's route answers.
+	 * @param LiveAgendaItemController|null $live    The chair's route for a meeting in session.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -65,6 +69,8 @@ class AgendaItemSubmissionController extends Controller {
 		private readonly AgendaItemSubmissions $submissions,
 		private readonly LoggerInterface $logger,
 		private readonly ?IL10N $l10n=null,
+		private readonly ?MeetingSessionState $session=null,
+		private readonly ?LiveAgendaItemController $live=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -80,6 +86,10 @@ class AgendaItemSubmissionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(string $meetingId): JSONResponse {
+		if ($this->live !== null && $this->inSession(meetingId: $meetingId) === true) {
+			return $this->live->create(meetingId: $meetingId);
+		}
+
 		$input = $this->request->getParams();
 		return $this->respond(
 			meetingId: $meetingId,
@@ -99,11 +109,39 @@ class AgendaItemSubmissionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $meetingId, string $itemId): JSONResponse {
+		if ($this->live !== null && $this->inSession(meetingId: $meetingId) === true) {
+			return $this->live->destroy(meetingId: $meetingId, itemId: $itemId);
+		}
+
 		return $this->respond(
 			meetingId: $meetingId,
 			action: fn (AgendaSubmissionRequest $request): array => $this->submissions->withdraw(request: $request, itemId: $itemId)
 		);
 	}//end destroy()
+
+	/**
+	 * Whether the meeting is in session. One url serves both routes (Nextcloud matches the first route), so a
+	 * meeting in session goes to the chair's route and a failed read keeps the member submission.
+	 *
+	 * @param string $meetingId The meeting.
+	 *
+	 * @return bool
+	 */
+	private function inSession(string $meetingId): bool {
+		if ($this->session === null) {
+			return false;
+		}
+
+		try {
+			return $this->session->isInSession(meetingId: $meetingId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Could not read whether meeting {meetingId} is in session: {message}',
+				['meetingId' => $meetingId, 'message' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end inSession()
 
 	/**
 	 * Run an agenda change for the signed-in user: 401 when nobody is signed in, 500 without details on a failure.
