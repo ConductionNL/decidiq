@@ -224,6 +224,12 @@
 						)
 					}}
 				</span>
+				<CnPlaceLinks
+					v-if="rowLinks(row).length > 0"
+					class="decidiq-tab__item-links"
+					:data-testid="`agenda-item-links-${row.id}`"
+					:model-value="rowLinks(row)"
+					:resolve-references="false" />
 			</template>
 			<template #row-actions="{ row }">
 				<CnRowActions
@@ -291,6 +297,7 @@ import {
 	CnDeleteDialog,
 	CnFormDialog,
 	CnNoteCard,
+	CnPlaceLinks,
 	CnRowActions,
 } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
@@ -429,6 +436,7 @@ export default {
 		CnDeleteDialog,
 		CnFormDialog,
 		CnNoteCard,
+		CnPlaceLinks,
 		CnRowActions,
 		DragVertical,
 		NcButton,
@@ -793,6 +801,18 @@ export default {
 		 */
 		annotationCount(itemId) {
 			return countOf(this.annotationCounts, itemId)
+		},
+
+		/**
+		 * The links of an agenda row, shown as plain links under its title so
+		 * a member sees where the item is discussed from.
+		 *
+		 * @param {object} row The agenda row.
+		 * @return {Array<{label: string, path: string, newTab: boolean}>} Its links, none when it has none.
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 */
+		rowLinks(row) {
+			return Array.isArray(row?.links) ? row.links : []
 		},
 
 		/**
