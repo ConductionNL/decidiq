@@ -24,6 +24,12 @@ When a Meeting has lifecycle `opened`, the chair SHALL be able to add new Agenda
 - **THEN** add, remove, and reorder controls are hidden
 - **AND** the agenda is shown in read-only mode
 
+#### Scenario: Chair reorders the live agenda
+- **GIVEN** a Meeting with lifecycle `opened` and several agenda items
+- **WHEN** the chair moves an item to a new position
+- **THEN** the new order is stored on the items' `orderNumber`
+- **AND** the agenda shows the items in the new order
+
 #### Scenario: Chair removes an item with confirmation
 - **WHEN** the chair clicks the delete icon on an agenda item during an open meeting
 - **THEN** a `CnDeleteDialog` confirmation dialog is shown with the warning "Agendapunt wordt verwijderd uit deze vergadering"
