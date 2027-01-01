@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Raġuni għall-bgħit",
         "Forward": "Ibgħat",
         "The motion could not be forwarded.": "Il-mozzjoni ma setgħetx tintbagħat.",
-        "Forwarding": "Bgħit"
+        "Forwarding": "Bgħit",
+        "Remove item?": "Tneħħi l-punt?",
+        "Agenda item {n}": "Punt tal-aġenda {n}",
+        "The other items are renumbered.": "Il-punti l-oħra jiġu nnumerati mill-ġdid."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

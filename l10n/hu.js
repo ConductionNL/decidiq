@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "A továbbítás oka",
         "Forward": "Továbbítás",
         "The motion could not be forwarded.": "Az indítványt nem sikerült továbbítani.",
-        "Forwarding": "Továbbítás"
+        "Forwarding": "Továbbítás",
+        "Remove item?": "Eltávolítja a pontot?",
+        "Agenda item {n}": "{n}. napirendi pont",
+        "The other items are renumbered.": "A többi pont új sorszámot kap."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -121,7 +121,8 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e agenda-live-management::req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
-test('a member sees the agenda of an opened meeting read-only and cannot reorder it', async ({
+// @e2e agenda-live-management::non-chair-cannot-amend-the-agenda-during-the-meeting
+test('a member sees the agenda of an opened meeting read-only and cannot change it', async ({
 	browser,
 }) => {
 	const page = await signInAsMember(browser)
@@ -134,20 +135,46 @@ test('a member sees the agenda of an opened meeting read-only and cannot reorder
 		() =>
 			(window as unknown as { OC: { requestToken: string } }).OC.requestToken,
 	)
-	const response = await page.request.put(
-		`${BASE}/index.php/apps/decidiq/api/agendas/${meetingId}/reorder`,
-		{
-			headers: { requesttoken: token, Accept: 'application/json' },
-			data: { ids: [...itemIds].reverse() },
-		},
-	)
-	expect(response.status()).toBe(403)
+	const headers = { requesttoken: token, Accept: 'application/json' }
+	const api = `${BASE}/index.php/apps/decidiq/api/agendas/${meetingId}`
+	const refused = [
+		[
+			'add',
+			await page.request.post(`${api}/items`, {
+				headers,
+				data: { title: `${tag}-Added by a member` },
+			}),
+		],
+		[
+			'edit',
+			await page.request.patch(`${api}/items/${itemIds[1]}`, {
+				headers,
+				data: { title: `${tag}-Edited by a member` },
+			}),
+		],
+		[
+			'remove',
+			await page.request.delete(`${api}/items/${itemIds[2]}`, { headers }),
+		],
+		[
+			'reorder',
+			await page.request.put(`${api}/reorder`, {
+				headers,
+				data: { ids: [...itemIds].reverse() },
+			}),
+		],
+	] as const
+	for (const [action, response] of refused) {
+		expect(response.status(), `${action}: ${await response.text()}`).toBe(403)
+	}
 	await page.context().close()
 
-	// The refused reorder stores nothing: every item keeps its order number.
+	// The refused changes store nothing: every item is still there, with its
+	// title and its order number.
 	const admin = await browser.newPage()
 	for (const [index, id] of itemIds.entries()) {
 		const item = await getObject(admin, 'agenda-item', id)
+		expect(item?.title).toBe(`${tag}-${titles[index]}`)
 		expect(item?.orderNumber).toBe(index + 1)
 	}
 	await admin.close()

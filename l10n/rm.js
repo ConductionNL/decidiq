@@ -5457,7 +5457,10 @@ OC.L10N.register(
         "Reason for forwarding": "Motiv da la transmissiun",
         "Forward": "Transmetter",
         "The motion could not be forwarded.": "La moziun n'ha betg pudì vegnir transmessa.",
-        "Forwarding": "Transmissiun"
+        "Forwarding": "Transmissiun",
+        "Remove item?": "Allontanar la tractanda?",
+        "Agenda item {n}": "Tractanda {n}",
+        "The other items are renumbered.": "Las autras tractandas vegnan numeradas da nov."
     },
     "nplurals=1; plural=0;"
 )
