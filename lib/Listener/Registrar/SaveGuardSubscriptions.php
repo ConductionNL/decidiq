@@ -136,8 +136,8 @@ final class SaveGuardSubscriptions {
 		// Body members (one-place-for-body-members, REQ-GBD-014): a membership
 		// carries its person's account, so the read and create rules can match
 		// a body's members on their memberships.
-		['event' => ObjectCreatingEvent::class, 'listener' => MembershipAccountListener::class, 'schemas' => [MembershipAccountListener::SCHEMA_MEMBERSHIP]],
-		['event' => ObjectUpdatingEvent::class, 'listener' => MembershipAccountListener::class, 'schemas' => [MembershipAccountListener::SCHEMA_MEMBERSHIP]],
+		['event' => ObjectCreatingEvent::class, 'listener' => MembershipAccountListener::class, 'schemas' => ['membership']],
+		['event' => ObjectUpdatingEvent::class, 'listener' => MembershipAccountListener::class, 'schemas' => ['membership']],
 		// Decision competence (configurable-types-domain-model, REQ-CTM-004):
 		// a decision of a type is recorded only by the body the type names as
 		// competent, on create and on update.

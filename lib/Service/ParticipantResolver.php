@@ -313,7 +313,7 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 */
 	#[Override]
 	public function isParticipant(string $meetingId, string $nextcloudUid): bool {
-		if ($this->holdsMembership(meetingId: $meetingId, nextcloudUid: $nextcloudUid, roles: self::MEMBERSHIP_ROLES) === true) {
+		if (in_array($nextcloudUid, $this->membershipHolders(meetingId: $meetingId, roles: self::MEMBERSHIP_ROLES), true) === true) {
 			return true;
 		}
 
@@ -362,7 +362,7 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 */
 	#[Override]
 	public function hasRole(string $meetingId, string $nextcloudUid, array $roles): bool {
-		if ($this->holdsMembership(meetingId: $meetingId, nextcloudUid: $nextcloudUid, roles: $roles) === true) {
+		if (in_array($nextcloudUid, $this->membershipHolders(meetingId: $meetingId, roles: $roles), true) === true) {
 			return true;
 		}
 
@@ -394,37 +394,34 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	}//end isCaller()
 
 	/**
-	 * Whether the user holds one of the roles on an active membership of the meeting's body.
+	 * The accounts holding one of the roles on an active membership of the meeting's body.
 	 *
-	 * A roster that cannot be read grants nothing here; the participant rows are still asked.
+	 * Only memberships whose person has an account are listed. A roster that cannot be
+	 * read yields nobody here; the participant rows are still asked.
 	 *
-	 * @param string             $meetingId    Meeting UUID
-	 * @param string             $nextcloudUid Nextcloud user ID to check
-	 * @param array<int, string> $roles        Accepted roles; the legacy `chairman` and `vice-chairman` count as chair and vice-chair
+	 * @param string             $meetingId Meeting UUID
+	 * @param array<int, string> $roles     Accepted roles; the legacy `chairman` and `vice-chairman` count as chair and vice-chair
 	 *
-	 * @return bool
+	 * @return array<int, string>
 	 *
 	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
 	 */
-	private function holdsMembership(string $meetingId, string $nextcloudUid, array $roles): bool {
-		if ($nextcloudUid === '') {
-			return false;
-		}
-
+	private function membershipHolders(string $meetingId, array $roles): array {
 		try {
 			$bodyId = $this->resolveGovernanceBodyId(meetingId: $meetingId);
 			if ($bodyId === null) {
-				return false;
+				return [];
 			}
 
-			$names   = new MembershipRole();
-			$wanted  = array_values(array_unique(array_map(static fn (string $role): string => $names->canonical(role: $role), $roles)));
-			$holders = $this->roster->memberRoles(bodyId: $bodyId, roles: $wanted);
+			$names = new MembershipRole();
+			$wanted = array_values(array_unique(array_map(static fn (string $role): string => $names->canonical(role: $role), $roles)));
+			return array_column($this->roster->memberRoles(bodyId: $bodyId, roles: $wanted), 'uid');
 		} catch (Throwable $e) {
-			$this->logger->warning('Decidiq ParticipantResolver: could not read the body\'s memberships', ['meetingId' => $meetingId, 'exception' => $e->getMessage()]);
-			return false;
+			$this->logger->warning(
+				'Decidiq ParticipantResolver: could not read the body\'s memberships',
+				['meetingId' => $meetingId, 'exception' => $e->getMessage()]
+			);
+			return [];
 		}
-
-		return in_array($nextcloudUid, array_column($holders, 'uid'), true);
-	}//end holdsMembership()
+	}//end membershipHolders()
 }//end class

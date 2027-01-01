@@ -85,18 +85,29 @@ class MembershipAccountListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		try {
-			if ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) {
-				$this->beforeMembershipSave(event: $event);
-				return;
-			}
-
-			if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) {
-				$this->afterPersonSave(event: $event);
-			}
+			$this->dispatch(event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: membership account not copied', ['exception' => $e->getMessage()]);
 		}
 	}//end handle()
+
+	/**
+	 * Route a before-save event to the membership and an after-save event to the person.
+	 *
+	 * @param Event $event The OpenRegister object event.
+	 *
+	 * @return void
+	 */
+	private function dispatch(Event $event): void {
+		if ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) {
+			$this->beforeMembershipSave(event: $event);
+			return;
+		}
+
+		if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) {
+			$this->afterPersonSave(event: $event);
+		}
+	}//end dispatch()
 
 	/**
 	 * A membership about to be saved carries its person's account.
@@ -152,15 +163,8 @@ class MembershipAccountListener implements IEventListener {
 		}
 
 		$personId = (string)($entity->getUuid() ?? '');
-		if ($personId === '') {
-			return;
+		if ($personId !== '') {
+			$this->accounts->syncPerson(personId: $personId, account: MembershipAccounts::accountIn(row: $row));
 		}
-
-		$account = trim((string)($row[MembershipAccounts::FIELD] ?? ''));
-		if ($account === '') {
-			$account = null;
-		}
-
-		$this->accounts->syncPerson(personId: $personId, account: $account);
 	}//end afterPersonSave()
 }//end class

@@ -220,13 +220,7 @@ class AgendaItemConfidentialityListener implements IEventListener {
 			return;
 		}
 
-		$meetingId = self::referenceId(value: ($item['meeting'] ?? null));
-		if ($meetingId === null) {
-			return;
-		}
-
-		$meeting = $this->objects->load(id: $meetingId, schema: self::SCHEMA_MEETING);
-		$body = self::referenceId(value: ($meeting['governanceBody'] ?? null));
+		$body = $this->meetingBodyOf(item: $item);
 		$named = self::referenceId(value: ($item['governanceBody'] ?? null));
 		if ($body === null || $named === $body) {
 			return;
@@ -240,6 +234,23 @@ class AgendaItemConfidentialityListener implements IEventListener {
 
 		$event->setModifiedData(array_merge($event->getModifiedData(), ['governanceBody' => $body]));
 	}//end beforeItemSave()
+
+	/**
+	 * The governance body of an agenda item's meeting, or null when it has no meeting or the meeting no body.
+	 *
+	 * @param array<string, mixed> $item The agenda item.
+	 *
+	 * @return string|null
+	 */
+	private function meetingBodyOf(array $item): ?string {
+		$meetingId = self::referenceId(value: ($item['meeting'] ?? null));
+		if ($meetingId === null) {
+			return null;
+		}
+
+		$meeting = $this->objects->load(id: $meetingId, schema: self::SCHEMA_MEETING);
+		return self::referenceId(value: ($meeting['governanceBody'] ?? null));
+	}//end meetingBodyOf()
 
 	/**
 	 * The object a before-save event is about to store.

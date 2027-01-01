@@ -102,7 +102,8 @@ class PathwayStaffGuard {
 			return true;
 		}
 
-		return $this->isBodySecretary(userId: $userId, bodyId: $bodyId);
+		return $this->isSecretaryMember(userId: $userId, bodyId: $bodyId) === true
+			|| $this->isBodySecretary(userId: $userId, bodyId: $bodyId) === true;
 	}//end mayManage()
 
 	/**
@@ -137,9 +138,9 @@ class PathwayStaffGuard {
 	}//end secretariatGroups()
 
 	/**
-	 * Whether the user is a secretary on the body's roster: an active membership
-	 * with role secretary (REQ-GBD-014), or a participant row the repair step
-	 * could not move. Fails closed when the roster cannot be read.
+	 * Whether the user is a secretary on the body's participant rows, for a row
+	 * the repair step could not move to a membership. Fails closed when the
+	 * roster cannot be read.
 	 *
 	 * @param string $userId The Nextcloud uid.
 	 * @param string $bodyId The governance body uuid.
@@ -150,10 +151,6 @@ class PathwayStaffGuard {
 	 */
 	private function isBodySecretary(string $userId, string $bodyId): bool {
 		try {
-			if ($this->isSecretaryMember(userId: $userId, bodyId: $bodyId) === true) {
-				return true;
-			}
-
 			$rows = $this->store->findAll(
 				schema: 'participant',
 				filters: ['governanceBody' => $bodyId, 'role' => 'secretary', 'nextcloudUserId' => $userId]
@@ -192,7 +189,8 @@ class PathwayStaffGuard {
 	}//end isSecretaryRow()
 
 	/**
-	 * Whether the user holds an active secretary membership of the body.
+	 * Whether the user holds an active secretary membership of the body. Fails closed
+	 * when the memberships cannot be read.
 	 *
 	 * @param string $userId The Nextcloud uid.
 	 * @param string $bodyId The governance body uuid.
@@ -206,7 +204,13 @@ class PathwayStaffGuard {
 			return false;
 		}
 
-		$holders = $this->roster->memberRoles(bodyId: $bodyId, roles: ['secretary']);
+		try {
+			$holders = $this->roster->memberRoles(bodyId: $bodyId, roles: ['secretary']);
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq: could not read the memberships to authorise a member pathway step', ['exception' => $e]);
+			return false;
+		}
+
 		return in_array($userId, array_column($holders, 'uid'), true);
 	}//end isSecretaryMember()
 }//end class

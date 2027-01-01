@@ -79,6 +79,17 @@ class MembershipAccounts {
 			return null;
 		}
 
+		return self::accountIn(row: $this->person(personId: $personId));
+	}//end accountOf()
+
+	/**
+	 * A person, read with the app's own authority, or [] when it does not exist.
+	 *
+	 * @param string $personId Person UUID
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function person(string $personId): array {
 		try {
 			$person = $this->objectService->find(
 				id: $personId,
@@ -87,11 +98,11 @@ class MembershipAccounts {
 				_multitenancy: false
 			);
 		} catch (DoesNotExistException) {
-			return null;
+			return [];
 		}
 
-		return self::accountIn(row: self::rowOf(value: $person));
-	}//end accountOf()
+		return self::rowOf(value: $person);
+	}//end person()
 
 	/**
 	 * The account a membership should carry, or null when it already carries it.
@@ -173,7 +184,8 @@ class MembershipAccounts {
 			}
 
 			$offset += self::PAGE_SIZE;
-		} while (count($page) === self::PAGE_SIZE);
+			$full    = (count($page) === self::PAGE_SIZE);
+		} while ($full === true);
 
 		return $rows;
 	}//end memberships()
@@ -209,8 +221,10 @@ class MembershipAccounts {
 	 * @param array<string, mixed> $row A person or membership.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
 	 */
-	private static function accountIn(array $row): ?string {
+	public static function accountIn(array $row): ?string {
 		$account = trim((string)($row[self::FIELD] ?? ''));
 		if ($account === '') {
 			return null;

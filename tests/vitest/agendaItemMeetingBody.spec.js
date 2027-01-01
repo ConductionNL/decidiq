@@ -41,6 +41,8 @@ describe('withMeetingBody', () => {
 			resolve(here, '../../src/components/tabs/MeetingAgendaTab.vue'),
 			'utf8',
 		)
-		expect(source.match(/withMeetingBody\(/g)).toHaveLength(2)
+		expect(source.match(/withMeetingBody\(/g)).toHaveLength(1)
+		expect(source.match(/this\.saveAgendaItem\(/g)).toHaveLength(2)
+		expect(source.match(/saveOrThrow\(store, 'agenda-item'/g)).toBeNull()
 	})
 })
