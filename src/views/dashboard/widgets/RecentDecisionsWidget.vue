@@ -187,22 +187,22 @@ export default {
 	padding: 1px 8px;
 	border-radius: 12px;
 	font-size: 0.8em;
-	background: var(--color-background-dark, #ededed);
-	color: var(--color-main-text, #222);
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
 }
 
 .dashboard-list-widget__badge--success {
-	background: var(--color-success, #2d7b40);
-	color: var(--color-primary-text, #fff);
+	background: var(--color-success);
+	color: var(--color-primary-element-text);
 }
 
 .dashboard-list-widget__badge--error {
-	background: var(--color-error, #c93030);
-	color: var(--color-primary-text, #fff);
+	background: var(--color-error);
+	color: var(--color-primary-element-text);
 }
 
 .dashboard-list-widget__badge--warning {
-	background: var(--color-warning, #c28900);
-	color: var(--color-primary-text, #fff);
+	background: var(--color-warning);
+	color: var(--color-primary-element-text);
 }
 </style>

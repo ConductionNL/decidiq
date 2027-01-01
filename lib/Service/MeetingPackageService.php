@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 use Closure;
 use OCA\Decidiq\Kernel\Contracts\MeetingPackageServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\IConfig;
 use OCP\IUserManager;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -79,6 +80,7 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 	 * @param MeetingFolderService $meetingFolderService Creates / locates the meeting's Files folder tree
 	 * @param PaperStamper $stamper Stamps a paper for the person who takes the package
 	 * @param IUserManager $userManager Names that person on the stamp
+	 * @param IConfig|null $config Gives overwrite.cli.url, the address the links in the pack open on
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -86,6 +88,7 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 		private readonly MeetingFolderService $meetingFolderService,
 		private readonly PaperStamper $stamper,
 		private readonly IUserManager $userManager,
+		private readonly ?IConfig $config=null,
 	) {
 	}//end __construct()
 
@@ -344,6 +347,18 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 			$lines[] = '    (' . implode(', ', $metaBits) . ')';
 		}
 
+		return array_merge($lines, $this->fileLines(item: $item), $this->linkLines(item: $item));
+	}//end tocLinesForItem()
+
+	/**
+	 * The table-of-contents lines for the files attached to one agenda item.
+	 *
+	 * @param array<string, mixed> $item The agenda item
+	 *
+	 * @return array<int, string>
+	 */
+	private function fileLines(array $item): array {
+		$lines = [];
 		foreach ((array)($item['files'] ?? []) as $file) {
 			$fileName = $this->resolveFileLabel(file: $file);
 			if ($fileName !== '') {
@@ -352,7 +367,49 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 		}
 
 		return $lines;
-	}//end tocLinesForItem()
+	}//end fileLines()
+
+	/**
+	 * One line per link of an agenda item: its label and its address on the
+	 * instance's overwrite.cli.url. The pack is a members' document, so it
+	 * carries the address; opening it still asks for sign-in and the target's
+	 * own access (agenda-item-links, REQ-AIL-004).
+	 *
+	 * @param array<string, mixed> $item Agenda item payload
+	 *
+	 * @return array<int, string> Markdown lines, possibly none
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 */
+	private function linkLines(array $item): array {
+		$base  = rtrim((string) ($this->config?->getSystemValue('overwrite.cli.url', '') ?? ''), '/');
+		$lines = [];
+		foreach ((array) ($item['links'] ?? []) as $link) {
+			if (is_array($link) === true && is_string($link['path'] ?? null) === true && str_starts_with($link['path'], '/') === true) {
+				$lines[] = $this->linkLine(link: $link, base: $base);
+			}
+		}
+
+		return $lines;
+	}//end linkLines()
+
+	/**
+	 * The table-of-contents line for one link: its label (its address when it has none) and its address.
+	 *
+	 * @param array<string, mixed> $link One link of an agenda item, with a path that starts with a slash
+	 * @param string               $base The address of this Nextcloud, without a trailing slash
+	 *
+	 * @return string
+	 */
+	private function linkLine(array $link, string $base): string {
+		$address = $base.$link['path'];
+		$label   = trim((string)($link['label'] ?? ''));
+		if ($label === '') {
+			$label = $address;
+		}
+
+		return '    - Link: '.$label.' <'.$address.'>';
+	}//end linkLine()
 
 	/**
 	 * Collect the optional meta descriptors (type, estimated duration) shown

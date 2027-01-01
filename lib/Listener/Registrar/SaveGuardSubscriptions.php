@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Listener\Registrar;
 
 use OCA\Decidiq\Listener\AgendaItemConfidentialityListener;
+use OCA\Decidiq\Listener\AgendaItemLinksGuardListener;
 use OCA\Decidiq\Listener\ApprovalRouteSavedListener;
 use OCA\Decidiq\Listener\BudgetProposalTallyGuardListener;
 use OCA\Decidiq\Listener\ChecklistSaveListener;
@@ -162,6 +163,10 @@ final class SaveGuardSubscriptions {
 			'listener' => PlannedAgendaItemRulesGuardListener::class,
 			'schemas'  => PlannedAgendaItemRulesGuardListener::SCHEMAS,
 		],
+		// Agenda item links (agenda-item-links, REQ-AIL-002): only places in
+		// this Nextcloud, stored as paths, on every write path.
+		['event' => ObjectCreatingEvent::class, 'listener' => AgendaItemLinksGuardListener::class, 'schemas' => AgendaItemLinksGuardListener::SCHEMAS],
+		['event' => ObjectUpdatingEvent::class, 'listener' => AgendaItemLinksGuardListener::class, 'schemas' => AgendaItemLinksGuardListener::SCHEMAS],
 		// Long-term agenda tracks (planning-long-term-agenda-tracks-and-report,
 		// REQ-LTAT-002): a track sits under a topic, one level deep.
 		['event' => ObjectCreatingEvent::class, 'listener' => PlannedAgendaTrackGuardListener::class, 'schemas' => ['planned-agenda-item']],

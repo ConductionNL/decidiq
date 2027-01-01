@@ -229,6 +229,7 @@ class WrittenRoundCloser implements WrittenRoundCloserInterface {
 	 */
 	private static function decided(array $decision, array $outcome): array {
 		$decision['lifecycle'] = 'decided';
+		$decision['writtenRoundState'] = 'closed';
 		$decision['outcome']   = $outcome['result'];
 		if ($outcome['result'] === 'adopted' && $outcome['lastAnswerAt'] !== null) {
 			$decision['decisionDate'] = $outcome['lastAnswerAt'];

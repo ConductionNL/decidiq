@@ -138,7 +138,7 @@ The system SHALL generate every meeting of a series, at creation and when the ma
 
 #### Scenario: Existing series are repaired for meetings that have not started
 
-@e2e exclude not built yet, tracked in ConductionNL/decidiq#3644
+@e2e exclude upgrade repair step, proven by tests/Unit/Service/SeriesTimezoneRepairTest.php (phpunit); the Newman run for the series route is tracked in ConductionNL/decidiq#3644
 
 - GIVEN a series stored before this fix, whose future meetings sit at a fixed UTC time
 - WHEN the repair step runs

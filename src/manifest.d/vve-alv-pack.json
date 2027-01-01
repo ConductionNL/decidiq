@@ -49,6 +49,10 @@
 					{
 						"key": "voteWeightDenominator",
 						"label": "Vote weight denominator"
+					},
+					{
+						"key": "writtenRoundOpeners",
+						"label": "Who opens a written round"
 					}
 				],
 				"actions": [

@@ -140,8 +140,8 @@ import {
 	canPutInWriting,
 	isOpen,
 	latestWrittenRound,
+	openingBodyIds,
 	opensAnswerPanel,
-	presidingBodyIds,
 	progressOf,
 	recordRows,
 	refId,
@@ -201,7 +201,9 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
 		rows() {
-			return this.round ? recordRows(this.round, this.votes || [], this.names) : []
+			return this.round
+				? recordRows(this.round, this.votes || [], this.names)
+				: []
 		},
 
 		/** @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal */
@@ -239,7 +241,7 @@ export default {
 		canOpen() {
 			return (
 				this.bodies.length > 0
-				&& canPutInWriting(this.decision)
+				&& canPutInWriting(this.decision, this.uid)
 				&& !this.open
 			)
 		},
@@ -402,13 +404,13 @@ export default {
 		},
 
 		/**
-		 * The bodies the signed-in user presides over, for the open button.
+		 * The bodies the signed-in user presides over, or may open a round for as a member, for the open button.
 		 *
 		 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
 		 */
 		async loadBodies() {
 			this.bodies = []
-			if (!this.uid || !canPutInWriting(this.decision)) return
+			if (!this.uid || !canPutInWriting(this.decision, this.uid)) return
 			const persons = await ensureRelationType('person').fetchCollection(
 				'person',
 				{ nextcloudUserId: this.uid, _limit: 5 },
@@ -422,8 +424,27 @@ export default {
 			).fetchCollection('membership', { person: person.id, _limit: 100 })
 			const today = new Date().toISOString().slice(0, 10)
 			const bodyStore = ensureRelationType('governance-body')
+			const configurationStore = ensureRelationType(
+				'body-governance-configuration',
+			)
+			const openers = {}
+			for (const id of new Set(
+				memberships.map((m) => refId(m.governanceBody)).filter(Boolean),
+			)) {
+				const configurations = await configurationStore
+					.fetchCollection('body-governance-configuration', {
+						governanceBody: id,
+						_limit: 5,
+					})
+					.catch(() => [])
+				openers[id] = (configurations || []).some(
+					(c) => c?.writtenRoundOpeners === 'members',
+				)
+					? 'members'
+					: 'presiding'
+			}
 			const bodies = []
-			for (const id of presidingBodyIds(memberships, today)) {
+			for (const id of openingBodyIds(memberships, { today, openers })) {
 				const body = await bodyStore
 					.fetchObject('governance-body', id)
 					.catch(() => null)

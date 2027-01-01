@@ -39,6 +39,7 @@ describe('the decisions card on a host tab', () => {
 	it('sets the title on a 1.2 line and the subtitle as a span, 14px through the theme token too', () => {
 		expect(rule('.cn-decisions-tab__title')).toContain('line-height: 1.2')
 		expect(sfc).toContain('<span class="cn-decisions-tab__subtitle">')
+		// The token stays on the component: host pages never load nl-design.css.
 		expect(sfc).toContain('--nldesign-component-paragraph-font-size: 14px;')
 	})
 
@@ -51,7 +52,7 @@ describe('the decisions card on a host tab', () => {
 
 	it("draws the mandate notice on the board's light success ground", () => {
 		expect(rule('.cn-decisions-tab__notice')).toContain(
-			'background: var(--nl-color-green-light, #e7f3ea)',
+			'background: var(--nl-color-green-light, var(--color-background-dark))',
 		)
 	})
 })
