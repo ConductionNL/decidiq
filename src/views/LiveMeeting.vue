@@ -343,6 +343,7 @@ import {
 	sharedCurrentItemId,
 } from '../utils/liveMeeting.js'
 import { references } from '../utils/objectRelations.js'
+import { saveOrThrow } from '../utils/saveOrThrow.js'
 import { itemTypeLabel, meetingLifecycleLabel } from '../utils/statusLabels.js'
 import { teamsJoinUrl } from '../utils/teamsMeeting.js'
 
@@ -793,11 +794,7 @@ export default {
 			this.savingLinks = true
 			this.linksError = ''
 			try {
-				const saved = await this.objectStore.saveObject('agenda-item', { ...item, links })
-				if (!saved) {
-					this.linksError = this.t('decidiq', 'The links were not saved.')
-					return
-				}
+				await saveOrThrow(this.objectStore, 'agenda-item', { ...item, links })
 				await this.refreshItems()
 			} catch (e) {
 				this.linksError = e?.response?.data?.message

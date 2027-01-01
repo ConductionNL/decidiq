@@ -45,3 +45,23 @@ describe('MeetingAgendaTab item links', () => {
 		expect(SOURCE).toMatch(/<CnPlaceLinks[\s\S]*?:model-value="rowLinks\(row\)"[\s\S]*?:resolve-references="false"/)
 	})
 })
+
+describe('MinutesPanel item links', () => {
+	const MINUTES = path.resolve(__dirname, '../../src/components/minutesEditor/MinutesPanel.vue')
+	const source = readFileSync(MINUTES, 'utf8')
+	const modules = Object.fromEntries(
+		[...source.matchAll(/^import\s+[\s\S]*?\s+from\s+'([^']+)'/gm)].map((m) => [m[1], inert()]),
+	)
+	const vm = instanceOf(loadSfcScript(MINUTES, modules), {})
+
+	it('reads the links of a minuted agenda item, and none when it has none', () => {
+		const links = [{ label: 'Finance dashboard', path: '/apps/launchpad/board/9', newTab: false }]
+		expect(vm.itemLinks({ id: 'f1', title: 'Finance', links })).toEqual(links)
+		expect(vm.itemLinks({ id: 'f2' })).toEqual([])
+		expect(vm.itemLinks(undefined)).toEqual([])
+	})
+
+	it('shows them under the item heading as plain links', () => {
+		expect(source).toMatch(/<CnPlaceLinks[\s\S]*?:model-value="itemLinks\(item\)"[\s\S]*?:resolve-references="false"/)
+	})
+})

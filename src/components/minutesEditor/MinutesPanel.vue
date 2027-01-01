@@ -101,6 +101,12 @@
 						{{ t('decidiq', '+ Action item') }}
 					</NcButton>
 				</div>
+				<CnPlaceLinks
+					v-if="itemLinks(item).length > 0"
+					class="minutes-panel__item-links"
+					:data-testid="`minutes-panel-item-links-${item.id}`"
+					:model-value="itemLinks(item)"
+					:resolve-references="false" />
 				<!--
 					@nextcloud/vue v9 renamed the NcTextArea model to
 					`modelValue` / `update:modelValue`. The v8 pair
@@ -137,6 +143,7 @@
 </template>
 
 <script>
+import { CnPlaceLinks } from '@conduction/nextcloud-vue'
 import { NcButton, NcLoadingIcon, NcTextArea } from '@nextcloud/vue'
 import ActionItemCaptureModal from '../../modals/ActionItemCaptureModal.vue'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
@@ -150,7 +157,7 @@ import {
 
 export default {
 	name: 'MinutesPanel',
-	components: { ActionItemCaptureModal, NcButton, NcLoadingIcon, NcTextArea },
+	components: { ActionItemCaptureModal, CnPlaceLinks, NcButton, NcLoadingIcon, NcTextArea },
 	props: {
 		meetingId: { type: String, required: true },
 		agendaItems: { type: Array, default: () => [] },
@@ -223,6 +230,18 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The links of an agenda item, shown under its heading so the minutes
+		 * keep the places the item was discussed from (REQ-AIL-004-S2).
+		 *
+		 * @param {object} item The agenda item.
+		 * @return {Array<{label: string, path: string, newTab: boolean}>} Its links, none when it has none.
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 */
+		itemLinks(item) {
+			return Array.isArray(item?.links) ? item.links : []
+		},
+
 		/**
 		 * Locate the draft Minutes record linked to this meeting.
 		 *

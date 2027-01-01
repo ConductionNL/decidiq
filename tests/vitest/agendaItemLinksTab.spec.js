@@ -10,6 +10,7 @@
 
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
+import * as saveOrThrow from '../../src/utils/saveOrThrow.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 const FILE = path.resolve(
@@ -27,6 +28,7 @@ function widget(store) {
 	const component = loadSfcScript(FILE, {
 		'@conduction/nextcloud-vue': { CnNoteCard: {}, CnPlaceLinks: {} },
 		'@nextcloud/vue': { NcLoadingIcon: {} },
+		'../../utils/saveOrThrow.js': saveOrThrow,
 		'./useRelationStore.js': { ensureRelationType: () => store },
 	})
 	return { component, vm: instanceOf(component, { objectId: 'i1' }) }

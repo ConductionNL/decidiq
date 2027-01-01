@@ -35,6 +35,7 @@
 <script>
 import { CnNoteCard, CnPlaceLinks } from '@conduction/nextcloud-vue'
 import { NcLoadingIcon } from '@nextcloud/vue'
+import { saveOrThrow } from '../../utils/saveOrThrow.js'
 import { objectIdLoader } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
@@ -96,13 +97,7 @@ export default {
 			this.saving = true
 			try {
 				const store = ensureRelationType(TYPE)
-				const saved = await store.saveObject(TYPE, { ...this.item, links })
-				if (!saved) {
-					this.error = store.errors?.[TYPE]?.message
-						|| this.t('decidiq', 'The links were not saved.')
-					return
-				}
-				this.item = saved
+				this.item = await saveOrThrow(store, TYPE, { ...this.item, links })
 			} catch (e) {
 				this.error = e?.response?.data?.message
 					|| e?.message

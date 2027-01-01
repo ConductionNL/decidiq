@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs'
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
+import * as saveOrThrow from '../../src/utils/saveOrThrow.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 const FILE = path.resolve(__dirname, '../../src/views/LiveMeeting.vue')
@@ -27,6 +28,7 @@ function inert() {
 const MODULES = Object.fromEntries(
 	[...readFileSync(FILE, 'utf8').matchAll(/^import\s+[\s\S]*?\s+from\s+'([^']+)'/gm)].map((m) => [m[1], inert()]),
 )
+MODULES['../utils/saveOrThrow.js'] = saveOrThrow
 
 function liveMeeting(overrides) {
 	const component = loadSfcScript(FILE, MODULES)
@@ -77,6 +79,18 @@ describe('LiveMeeting item links', () => {
 
 		expect(vm.linksError).toBe(refusal)
 		expect(refreshed).toBe(0)
+	})
+
+	it('names the store error when the store answers nothing', async () => {
+		const { vm } = liveMeeting({
+			activeItem: SALES,
+			isChair: true,
+			objectStore: { saveObject: async () => null, getError: () => ({ message: 'An agenda item can have at most 20 links' }) },
+			refreshItems: async () => {},
+		})
+		await vm.saveActiveItemLinks([])
+
+		expect(vm.linksError).toBe('An agenda item can have at most 20 links')
 	})
 
 	it('lets only the chair change the links', async () => {
