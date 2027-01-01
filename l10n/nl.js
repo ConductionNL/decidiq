@@ -6377,6 +6377,8 @@ OC.L10N.register(
         "Reminder 6 months": "Rappel 6 maanden",
         "Reminders sent": "Verstuurde herinneringen",
         "Remove": "Verwijderen",
+        "Remove agenda item": "Agendapunt verwijderen",
+        "Remove {title}": "{title} verwijderen",
         "Remove failed.": "Verwijderen mislukt.",
         "Remove from body": "Uit orgaan verwijderen",
         "Remove from consent agenda": "Uit hamerstukken halen",

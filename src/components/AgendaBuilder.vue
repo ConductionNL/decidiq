@@ -39,7 +39,7 @@
 					{{ t('decidiq', 'Add recurring items') }}
 				</NcButton>
 				<NcButton
-					v-if="canAddItem"
+					v-if="canAddItem || canChairAmend"
 					data-testid="add-agenda-item"
 					@click="showProposeDialog = true">
 					{{ t('decidiq', 'Add agenda item') }}
@@ -249,6 +249,20 @@
 						{{ t('decidiq', 'Add sub-item') }}
 					</NcButton>
 
+					<!-- Remove (chair/secretary, meeting in session) -->
+					<NcButton
+						v-if="canChairAmend"
+						size="small"
+						data-testid="remove-agenda-item"
+						:aria-label="
+							t('decidiq', 'Remove {title}', {
+								title: node.item.title,
+							})
+						"
+						@click="removeTarget = node.item">
+						{{ t('decidiq', 'Remove') }}
+					</NcButton>
+
 					<!-- Move buttons (keyboard accessible) -->
 					<NcButton
 						v-if="isChair"
@@ -348,6 +362,18 @@
 						</NcButton>
 
 						<NcButton
+							v-if="canChairAmend"
+							size="small"
+							data-testid="remove-agenda-item"
+							:aria-label="
+								t('decidiq', 'Remove {title}', {
+									title: child.title,
+								})
+							"
+							@click="removeTarget = child">
+							{{ t('decidiq', 'Remove') }}
+						</NcButton>
+						<NcButton
 							v-if="isChair"
 							size="small"
 							:disabled="childIndex === 0"
@@ -386,8 +412,19 @@
 		<!-- Propose item dialog -->
 		<ProposeAgendaItemDialog
 			v-if="showProposeDialog"
+			:direct="canChairAmend"
 			@submit="submitProposal"
 			@close="showProposeDialog = false" />
+
+		<!-- The chair removes an item of the meeting in session, after confirming -->
+		<CnDeleteDialog
+			v-if="removeTarget"
+			ref="removeDialog"
+			:item="removeTarget"
+			nameField="title"
+			:dialogTitle="t('decidiq', 'Remove agenda item')"
+			@confirm="confirmRemove"
+			@close="removeTarget = null" />
 
 		<!-- Spokesperson selector dialog -->
 		<SpokespersonDialog
@@ -410,7 +447,7 @@
 </template>
 
 <script>
-import { CnStatusBadge } from '@conduction/nextcloud-vue'
+import { CnDeleteDialog, CnStatusBadge } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcUserBubble } from '@nextcloud/vue'
 import AddSubItemDialog from '../dialogs/AddSubItemDialog.vue'
@@ -445,6 +482,7 @@ export default {
 
 	components: {
 		AddSubItemDialog,
+		CnDeleteDialog,
 		CnStatusBadge,
 		NcButton,
 		NcNoteCard,
@@ -490,6 +528,7 @@ export default {
 			dragIndex: null,
 			showRecurringDialog: false,
 			showProposeDialog: false,
+			removeTarget: null,
 			submitError: '',
 			recurringItems: [],
 			spokespersonDialog: { open: false, item: null },
@@ -533,6 +572,15 @@ export default {
 		 */
 		canAddItem() {
 			return ['draft', 'scheduled'].includes(this.lifecycle)
+		},
+
+		/**
+		 * The chair adds and removes items of a meeting in session; the server checks the role too.
+		 *
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		canChairAmend() {
+			return this.isChair && this.lifecycle === 'opened'
 		},
 
 		/** @spec openspec/specs/agenda-management/spec.md */
@@ -980,6 +1028,29 @@ export default {
 				this.submitError = this.refusalOf(e)
 			}
 			this.showProposeDialog = false
+		},
+
+		/**
+		 * Remove the confirmed item through the guarded route, which renumbers the rest.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		async confirmRemove() {
+			const item = this.removeTarget
+			try {
+				await axios.delete(
+					OC.generateUrl(
+						`/apps/decidiq/api/agendas/${this.meetingId}/items/${item.id}`,
+					),
+				)
+				this.$refs.removeDialog?.setResult({ success: true })
+				this.$emit('item-updated', item.id)
+			} catch (e) {
+				this.$refs.removeDialog?.setResult({
+					error: this.refusalOf(e),
+				})
+			}
 		},
 
 		/**
