@@ -793,6 +793,26 @@
 											"doneField": "@source.answered"
 										}
 									]
+								},
+								"deliberating": {
+									"title": "What now? It is being decided in writing",
+									"source": {
+										"url": "/apps/decidiq/api/decisions/@objectId/written-round/own-answer"
+									},
+									"after": [
+										"Then: the round closes on {writtenRoundDeadline|datetime}",
+										"Then: the round closes at its deadline"
+									],
+									"checklist": [
+										{
+											"label": "Answer the written round",
+											"hint": [
+												"You answered: {@source.answerLabel}",
+												"Every member answers for, against or abstain"
+											],
+											"doneField": "@source.answered"
+										}
+									]
 								}
 							}
 						}
