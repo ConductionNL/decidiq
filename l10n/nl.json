@@ -704,7 +704,13 @@
         "Elapsed": "Verstreken tijd",
         "Motion \"%1$s\" was forwarded to %2$s": "Motie \"%1$s\" doorgestuurd naar %2$s",
         "Motion {object} was forwarded to %1$s": "Motie {object} doorgestuurd naar %1$s",
-        "File type not allowed": "Bestandstype niet toegestaan"
+        "File type not allowed": "Bestandstype niet toegestaan",
+        "The meeting has started; ask the chair to add the item": "De vergadering is begonnen; vraag de voorzitter het punt toe te voegen",
+        "An agenda item needs a title.": "Een agendapunt heeft een titel nodig.",
+        "Authentication required": "Aanmelden is nodig",
+        "Choose informational, discussion or decision as the item type.": "Kies informatief, bespreking of besluit als soort agendapunt.",
+        "Only a member of this body can add items to its meetings.": "Alleen een lid van dit orgaan kan punten toevoegen aan zijn vergaderingen.",
+        "Only the member who added the item can withdraw it.": "Alleen het lid dat het punt heeft toegevoegd, kan het intrekken."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

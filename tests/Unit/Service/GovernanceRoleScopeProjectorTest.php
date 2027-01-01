@@ -257,9 +257,9 @@ class GovernanceRoleScopeProjectorTest extends TestCase {
 		$schemas = [];
 		$rows    = [
 			'governance-body' => [['id' => 'body-1'], ['@self' => ['id' => 'body-2']], ['name' => 'no id']],
-			'participant' => [
-				['role' => 'chair', 'nextcloudUserId' => 'alice', 'governanceBody' => 'body-1'],
-				['role' => 'secretary', 'nextcloudUserId' => 'bob', 'governanceBody' => 'body-2'],
+			'membership' => [
+				['role' => 'chair', 'person' => 'p-alice', 'governanceBody' => 'body-1'],
+				['role' => 'secretary', 'person' => 'p-bob', 'governanceBody' => 'body-2'],
 			],
 		];
 		$current = '';
@@ -284,6 +284,10 @@ class GovernanceRoleScopeProjectorTest extends TestCase {
 			}
 		);
 
+		$objectService->method('find')->willReturnCallback(
+			fn (string $id): ?ObjectEntity => $this->entityOf(row: ['nextcloudUserId' => substr($id, 2)])
+		);
+
 		$count = $this->makeProjector([], $objectService)->reconcileAll();
 
 		$this->assertSame(2, $count);
@@ -292,6 +296,82 @@ class GovernanceRoleScopeProjectorTest extends TestCase {
 		$this->assertSame(['bob' => true], $this->groups['decidesk:body:body-2:signatory']);
 		$this->assertArrayNotHasKey('decidesk:body:body-2:chair', $this->groups);
 	}//end testReconcileAllReconcilesEveryBody()
+
+	/**
+	 * The legacy participant roles still count: chairman as chair, vice-chairman as vice-chair.
+	 *
+	 * @return void
+	 */
+	public function testLegacyRoleNamesAreReadAsTheirNewOnes(): void {
+		$this->makeProjector(
+			[
+				['role' => 'chairman', 'nextcloudUserId' => 'alice', 'governanceBody' => 'body-1'],
+				['role' => 'vice-chairman', 'nextcloudUserId' => 'bob', 'governanceBody' => 'body-1'],
+			]
+		)->reconcileBody('body-1');
+
+		$this->assertSame(['alice' => true], $this->groups['decidesk:body:body-1:chair']);
+		$this->assertSame(['alice' => true, 'bob' => true], $this->groups['decidesk:body:body-1:signatory']);
+	}//end testLegacyRoleNamesAreReadAsTheirNewOnes()
+
+	/**
+	 * Only an active membership whose person has an account joins a scope; a
+	 * plain member joins none.
+	 *
+	 * @return void
+	 */
+	public function testOnlyActiveMembershipsWithAnAccountCount(): void {
+		$this->makeProjector(
+			[
+				['role' => 'chair', 'nextcloudUserId' => 'ended', 'governanceBody' => 'body-1', 'endDate' => '2000-01-31'],
+				['role' => 'chair', 'nextcloudUserId' => 'future', 'governanceBody' => 'body-1', 'startDate' => '2999-01-01'],
+				['role' => 'chair', 'nextcloudUserId' => null, 'governanceBody' => 'body-1'],
+				['role' => 'member', 'nextcloudUserId' => 'dave', 'governanceBody' => 'body-1'],
+				['role' => 'secretary', 'nextcloudUserId' => 'erin', 'governanceBody' => 'body-1', 'startDate' => '2000-01-01', 'endDate' => '2999-12-31'],
+			]
+		)->reconcileBody('body-1');
+
+		$this->assertArrayNotHasKey('decidesk:body:body-1:chair', $this->groups);
+		$this->assertSame(['erin' => true], $this->groups['decidesk:body:body-1:signatory']);
+	}//end testOnlyActiveMembershipsWithAnAccountCount()
+
+	/**
+	 * A person's change reconciles each body they are a member of once; an
+	 * empty person id reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testReconcileForPersonReconcilesTheirBodies(): void {
+		$this->makeProjector(
+			[
+				['role' => 'chair', 'nextcloudUserId' => 'alice', 'governanceBody' => 'body-1'],
+				['role' => 'secretary', 'nextcloudUserId' => 'alice', 'governanceBody' => 'body-2'],
+			]
+		)->reconcileForPerson('p-0');
+
+		$this->assertSame(['alice' => true], $this->groups['decidesk:body:body-1:chair']);
+		$this->assertSame(['alice' => true], $this->groups['decidesk:body:body-2:signatory']);
+
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->expects($this->never())->method('findAll');
+		$this->makeProjector([], $objectService)->reconcileForPerson('');
+	}//end testReconcileForPersonReconcilesTheirBodies()
+
+	/**
+	 * A failing membership read for a person is logged and changes no scope.
+	 *
+	 * @return void
+	 */
+	public function testReconcileForPersonFailingReadIsLogged(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willThrowException(new \RuntimeException('db down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+
+		$this->makeProjector([], $objectService, $logger)->reconcileForPerson('p-1');
+
+		$this->assertSame([], $this->groups);
+	}//end testReconcileForPersonFailingReadIsLogged()
 
 	/**
 	 * Build a projector whose ObjectService returns the given participant rows.
@@ -312,20 +392,42 @@ class GovernanceRoleScopeProjectorTest extends TestCase {
 	}//end makeProjector()
 
 	/**
-	 * An ObjectService whose findAll returns the given participant rows.
+	 * An ObjectService over the given members: each row becomes a membership
+	 * of its body whose person (`p-<uid>`) carries the row's account.
 	 *
-	 * @param array<int, array<string, mixed>> $participants Participant rows
+	 * @param array<int, array<string, mixed>> $participants Rows of role, nextcloudUserId, governanceBody and optional dates
 	 *
 	 * @return ObjectServiceInterface
 	 */
 	private function participantService(array $participants): ObjectServiceInterface {
+		$memberships = [];
+		$persons     = [];
+		foreach ($participants as $index => $row) {
+			$personId = 'p-' . $index;
+			$persons[$personId] = ['id' => $personId, 'nextcloudUserId' => ($row['nextcloudUserId'] ?? null)];
+			unset($row['nextcloudUserId']);
+			$memberships[] = ($row + ['person' => $personId]);
+		}
+
+		return $this->memberService(memberships: $memberships, persons: $persons);
+	}//end participantService()
+
+	/**
+	 * An ObjectService whose findAll returns the memberships and whose find returns the persons.
+	 *
+	 * @param array<int, array<string, mixed>>    $memberships Membership rows
+	 * @param array<string, array<string, mixed>> $persons     Person rows by id
+	 *
+	 * @return ObjectServiceInterface
+	 */
+	private function memberService(array $memberships, array $persons): ObjectServiceInterface {
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('setRegister');
 		$objectService->method('setSchema');
 		$objectService->method('findAll')->willReturnCallback(
-			function () use ($participants): array {
+			function () use ($memberships): array {
 				$entities = [];
-				foreach ($participants as $row) {
+				foreach ($memberships as $row) {
 					$entity = $this->createMock(ObjectEntity::class);
 					$entity->method('jsonSerialize')->willReturn($row);
 					$entities[] = $entity;
@@ -334,9 +436,29 @@ class GovernanceRoleScopeProjectorTest extends TestCase {
 				return $entities;
 			}
 		);
+		$objectService->method('find')->willReturnCallback(
+			fn (string $id): ?ObjectEntity => $this->entityOf(row: ($persons[$id] ?? null))
+		);
 
 		return $objectService;
-	}//end participantService()
+	}//end memberService()
+
+	/**
+	 * An entity serialising to the row, or null for no row.
+	 *
+	 * @param array<string, mixed>|null $row The row
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function entityOf(?array $row): ?ObjectEntity {
+		if ($row === null) {
+			return null;
+		}
+
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn($row);
+		return $entity;
+	}//end entityOf()
 
 	/**
 	 * Build a projector over an ObjectService and the recorded groups.

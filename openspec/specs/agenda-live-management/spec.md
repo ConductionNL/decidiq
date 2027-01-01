@@ -12,8 +12,6 @@ Lets the chair run the agenda live during an open meeting. The chair can add, re
 ### Requirement: REQ-LIV-001 Chair can amend the agenda during an open meeting
 When a Meeting has lifecycle `opened`, the chair SHALL be able to add new AgendaItems, remove items (with confirmation), and reorder items. All amendments SHALL be saved immediately via `ObjectService.saveObject()`. Non-chair participants SHALL see the updated agenda in real-time on page refresh or store poll.
 
-@e2e exclude no test adds, removes or reorders an agenda item from the live meeting view, or checks that a member sees it read-only. AgendaServiceTest::testReorderItemsAssignsSequentialNumbers covers the backend renumbering only: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
-
 #### Scenario: Chair adds an item during the meeting
 - **GIVEN** a Meeting with lifecycle `opened`
 - **WHEN** the chair clicks "Agendapunt toevoegen" in the live agenda view
@@ -25,6 +23,12 @@ When a Meeting has lifecycle `opened`, the chair SHALL be able to add new Agenda
 - **WHEN** the user views the live agenda page
 - **THEN** add, remove, and reorder controls are hidden
 - **AND** the agenda is shown in read-only mode
+
+#### Scenario: Chair reorders the live agenda
+- **GIVEN** a Meeting with lifecycle `opened` and several agenda items
+- **WHEN** the chair moves an item to a new position
+- **THEN** the new order is stored on the items' `orderNumber`
+- **AND** the agenda shows the items in the new order
 
 #### Scenario: Chair removes an item with confirmation
 - **WHEN** the chair clicks the delete icon on an agenda item during an open meeting

@@ -305,6 +305,81 @@
         }
     ],
     "paths": {
+        "/portal/written-rounds/answer": {
+            "post": {
+                "operationId": "written-round-portal-answer",
+                "summary": "Answer a written round through the portal",
+                "description": "Store a member's answer to a written round, forwarded by the portal for the member's own link. Needs the portal's signed X-Portal-Subject assertion; the vote is stored only when the asserted Nextcloud account is the member the link was issued to.",
+                "tags": [
+                    "written-round-links"
+                ],
+                "parameters": [
+                    {
+                        "name": "X-Portal-Subject",
+                        "in": "header",
+                        "required": true,
+                        "description": "The portal's signed assertion of the signed-in member.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "roundId",
+                                    "token",
+                                    "value"
+                                ],
+                                "properties": {
+                                    "roundId": {
+                                        "type": "string",
+                                        "description": "The written round."
+                                    },
+                                    "token": {
+                                        "type": "string",
+                                        "description": "The token of the member's link."
+                                    },
+                                    "value": {
+                                        "type": "string",
+                                        "description": "The answer."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The answer is stored; the body holds the vote and the round.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/agenda-items/{id}/bob-phase": {
             "put": {
                 "operationId": "agenda-advance-bob-phase",

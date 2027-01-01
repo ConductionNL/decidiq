@@ -39,10 +39,10 @@ class MoveParticipantRolesToMembershipsTest extends TestCase {
 	 */
 	public function testReportsTheCounts(): void {
 		$migration = $this->createMock(ParticipantRolesToMemberships::class);
-		$migration->method('run')->willReturn(['updated' => 2, 'created' => 3, 'unmatched' => 1]);
+		$migration->method('run')->willReturn(['updated' => 2, 'created' => 3, 'unmatched' => 1, 'ambiguous' => 4, 'bodyless' => 5]);
 		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with(
-			'Body roles moved to memberships: 2 updated, 3 created, 1 participants without a matching person.'
+			'Body roles moved to memberships: 2 updated, 3 created, 1 participants without a matching person, 4 matching more than one person, 5 memberships without a body.'
 		);
 		$output->expects(self::never())->method('warning');
 

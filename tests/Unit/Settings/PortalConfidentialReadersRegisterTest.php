@@ -77,7 +77,7 @@ class PortalConfidentialReadersRegisterTest extends TestCase {
 
 		self::assertSame(['agenda-item', 'person'], array_values(array_map(static fn (array $schema): string => (string)($schema['slug'] ?? ''), $schemas)));
 		// A later fragment may raise the version again; it must never fall below this one.
-		self::assertTrue(version_compare(MergedRegisterSchema::forSlug(slug: 'agenda-item')['version'], '1.8.0', '>='));
+		self::assertTrue(version_compare(MergedRegisterSchema::forSlug(slug: 'agenda-item')['version'], '1.9.0', '>='));
 		self::assertSame('0.4.0', MergedRegisterSchema::forSlug(slug: 'person')['version']);
 
 	}//end testEveryFragmentSchemaHasASlugAndItsVersionWins()
