@@ -157,7 +157,13 @@ import {
 
 export default {
 	name: 'MinutesPanel',
-	components: { ActionItemCaptureModal, CnPlaceLinks, NcButton, NcLoadingIcon, NcTextArea },
+	components: {
+		ActionItemCaptureModal,
+		CnPlaceLinks,
+		NcButton,
+		NcLoadingIcon,
+		NcTextArea,
+	},
 	props: {
 		meetingId: { type: String, required: true },
 		agendaItems: { type: Array, default: () => [] },

@@ -21,7 +21,13 @@ const FILE = path.resolve(
 const ITEM = {
 	id: 'i1',
 	title: 'Incidents',
-	links: [{ label: 'Incidents dashboard', path: '/apps/launchpad/board/1', newTab: false }],
+	links: [
+		{
+			label: 'Incidents dashboard',
+			path: '/apps/launchpad/board/1',
+			newTab: false,
+		},
+	],
 }
 
 function widget(store) {
@@ -55,22 +61,37 @@ describe('AgendaItemLinksTab', () => {
 		const { vm } = widget({
 			async saveObject(type, object) {
 				saved.push([type, object])
-				return { ...object, links: [{ label: 'Hours board', path: '/apps/deck/board/7', newTab: true }] }
+				return {
+					...object,
+					links: [
+						{
+							label: 'Hours board',
+							path: '/apps/deck/board/7',
+							newTab: true,
+						},
+					],
+				}
 			},
 		})
 		vm.item = ITEM
-		const next = [...ITEM.links, { label: 'Hours board', path: '/apps/deck/board/7', newTab: true }]
+		const next = [
+			...ITEM.links,
+			{ label: 'Hours board', path: '/apps/deck/board/7', newTab: true },
+		]
 		await vm.save(next)
 
 		expect(saved).toHaveLength(1)
 		expect(saved[0][0]).toBe('agenda-item')
 		expect(saved[0][1]).toEqual({ ...ITEM, links: next })
-		expect(vm.item.links).toEqual([{ label: 'Hours board', path: '/apps/deck/board/7', newTab: true }])
+		expect(vm.item.links).toEqual([
+			{ label: 'Hours board', path: '/apps/deck/board/7', newTab: true },
+		])
 		expect(vm.saving).toBe(false)
 	})
 
 	it('shows the server refusal and keeps the links the item had', async () => {
-		const refusal = 'Only links to places in this Nextcloud can be added. Put other links in the description.'
+		const refusal =
+			'Only links to places in this Nextcloud can be added. Put other links in the description.'
 		const { vm } = widget({
 			async saveObject() {
 				const error = new Error('Request failed with status code 400')
@@ -79,7 +100,9 @@ describe('AgendaItemLinksTab', () => {
 			},
 		})
 		vm.item = ITEM
-		await vm.save([{ label: 'Site', path: 'https://example.org', newTab: false }])
+		await vm.save([
+			{ label: 'Site', path: 'https://example.org', newTab: false },
+		])
 
 		expect(vm.error).toBe(refusal)
 		expect(vm.item).toBe(ITEM)
@@ -88,13 +111,19 @@ describe('AgendaItemLinksTab', () => {
 
 	it('names the store error when the store answers nothing', async () => {
 		const { vm } = widget({
-			errors: { 'agenda-item': { message: 'An agenda item can have at most 20 links' } },
+			errors: {
+				'agenda-item': {
+					message: 'An agenda item can have at most 20 links',
+				},
+			},
 			async saveObject() {
 				return null
 			},
 		})
 		vm.item = ITEM
-		await vm.save(new Array(21).fill({ label: 'x', path: '/apps/files', newTab: false }))
+		await vm.save(
+			new Array(21).fill({ label: 'x', path: '/apps/files', newTab: false }),
+		)
 
 		expect(vm.error).toBe('An agenda item can have at most 20 links')
 		expect(vm.item).toBe(ITEM)

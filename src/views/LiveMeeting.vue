@@ -192,10 +192,7 @@
 					:editable="isChair && !savingLinks"
 					:max="20"
 					@update:modelValue="saveActiveItemLinks" />
-				<p
-					v-if="linksError"
-					class="live-meeting__links-error"
-					role="alert">
+				<p v-if="linksError" class="live-meeting__links-error" role="alert">
 					{{ linksError }}
 				</p>
 
@@ -310,7 +307,11 @@
 </template>
 
 <script>
-import { CnPlaceLinks, CnStatusBadge, CnTimelineStages } from '@conduction/nextcloud-vue'
+import {
+	CnPlaceLinks,
+	CnStatusBadge,
+	CnTimelineStages,
+} from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import AgendaBuilder from '../components/AgendaBuilder.vue'
@@ -794,10 +795,14 @@ export default {
 			this.savingLinks = true
 			this.linksError = ''
 			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', { ...item, links })
+				await saveOrThrow(this.objectStore, 'agenda-item', {
+					...item,
+					links,
+				})
 				await this.refreshItems()
 			} catch (e) {
-				this.linksError = e?.response?.data?.message
+				this.linksError =
+					e?.response?.data?.message
 					|| e?.message
 					|| this.t('decidiq', 'The links were not saved.')
 			} finally {

@@ -22,11 +22,22 @@ function inert() {
 	const fn = function () {
 		return proxy
 	}
-	const proxy = new Proxy(fn, { get: (_t, key) => (key === 'default' ? proxy : key === Symbol.toPrimitive ? () => '' : proxy) })
+	const proxy = new Proxy(fn, {
+		get: (_t, key) =>
+			key === 'default'
+				? proxy
+				: key === Symbol.toPrimitive
+					? () => ''
+					: proxy,
+	})
 	return proxy
 }
 const MODULES = Object.fromEntries(
-	[...readFileSync(FILE, 'utf8').matchAll(/^import\s+[\s\S]*?\s+from\s+'([^']+)'/gm)].map((m) => [m[1], inert()]),
+	[
+		...readFileSync(FILE, 'utf8').matchAll(
+			/^import\s+[\s\S]*?\s+from\s+'([^']+)'/gm,
+		),
+	].map((m) => [m[1], inert()]),
 )
 MODULES['../utils/saveOrThrow.js'] = saveOrThrow
 
@@ -37,7 +48,13 @@ function liveMeeting(overrides) {
 	return { component, vm }
 }
 
-const SALES = { id: 's1', title: 'Sales', links: [{ label: 'Sales dashboard', path: '/apps/launchpad/board/4', newTab: false }] }
+const SALES = {
+	id: 's1',
+	title: 'Sales',
+	links: [
+		{ label: 'Sales dashboard', path: '/apps/launchpad/board/4', newTab: false },
+	],
+}
 
 describe('LiveMeeting item links', () => {
 	it('shows the links of the item under discussion, and none for an item without links', () => {
@@ -48,16 +65,26 @@ describe('LiveMeeting item links', () => {
 		expect(links.call({ activeItem: null })).toEqual([])
 	})
 
-	it('saves the chair\'s new links on the item and reloads the agenda', async () => {
+	it("saves the chair's new links on the item and reloads the agenda", async () => {
 		const saved = []
 		let refreshed = 0
 		const { vm } = liveMeeting({
 			activeItem: SALES,
 			isChair: true,
-			objectStore: { saveObject: async (type, object) => { saved.push([type, object]); return object } },
-			refreshItems: async () => { refreshed++ },
+			objectStore: {
+				saveObject: async (type, object) => {
+					saved.push([type, object])
+					return object
+				},
+			},
+			refreshItems: async () => {
+				refreshed++
+			},
 		})
-		const next = [...SALES.links, { label: 'Hours board', path: '/apps/deck/board/7', newTab: true }]
+		const next = [
+			...SALES.links,
+			{ label: 'Hours board', path: '/apps/deck/board/7', newTab: true },
+		]
 		await vm.saveActiveItemLinks(next)
 
 		expect(saved).toEqual([['agenda-item', { ...SALES, links: next }]])
@@ -67,15 +94,26 @@ describe('LiveMeeting item links', () => {
 	})
 
 	it('shows the refusal and saves nothing more when the server refuses a link', async () => {
-		const refusal = 'Only links to places in this Nextcloud can be added. Put other links in the description.'
+		const refusal =
+			'Only links to places in this Nextcloud can be added. Put other links in the description.'
 		let refreshed = 0
 		const { vm } = liveMeeting({
 			activeItem: SALES,
 			isChair: true,
-			objectStore: { saveObject: async () => { const e = new Error('400'); e.response = { data: { message: refusal } }; throw e } },
-			refreshItems: async () => { refreshed++ },
+			objectStore: {
+				saveObject: async () => {
+					const e = new Error('400')
+					e.response = { data: { message: refusal } }
+					throw e
+				},
+			},
+			refreshItems: async () => {
+				refreshed++
+			},
 		})
-		await vm.saveActiveItemLinks([{ label: 'Site', path: 'https://example.org', newTab: false }])
+		await vm.saveActiveItemLinks([
+			{ label: 'Site', path: 'https://example.org', newTab: false },
+		])
 
 		expect(vm.linksError).toBe(refusal)
 		expect(refreshed).toBe(0)
@@ -85,7 +123,12 @@ describe('LiveMeeting item links', () => {
 		const { vm } = liveMeeting({
 			activeItem: SALES,
 			isChair: true,
-			objectStore: { saveObject: async () => null, getError: () => ({ message: 'An agenda item can have at most 20 links' }) },
+			objectStore: {
+				saveObject: async () => null,
+				getError: () => ({
+					message: 'An agenda item can have at most 20 links',
+				}),
+			},
 			refreshItems: async () => {},
 		})
 		await vm.saveActiveItemLinks([])
@@ -98,7 +141,12 @@ describe('LiveMeeting item links', () => {
 		const { vm } = liveMeeting({
 			activeItem: SALES,
 			isChair: false,
-			objectStore: { saveObject: async (type, object) => { saved.push(object); return object } },
+			objectStore: {
+				saveObject: async (type, object) => {
+					saved.push(object)
+					return object
+				},
+			},
 			refreshItems: async () => {},
 		})
 		await vm.saveActiveItemLinks([])

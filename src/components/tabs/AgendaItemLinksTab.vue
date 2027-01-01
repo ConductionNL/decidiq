@@ -16,7 +16,10 @@
 		<NcLoadingIcon v-if="loading" :size="32" />
 
 		<template v-else-if="item">
-			<CnNoteCard v-if="error" type="error" data-testid="agenda-item-links-error">
+			<CnNoteCard
+				v-if="error"
+				type="error"
+				data-testid="agenda-item-links-error">
 				{{ error }}
 			</CnNoteCard>
 			<CnPlaceLinks
@@ -78,7 +81,8 @@ export default {
 				const store = ensureRelationType(TYPE)
 				this.item = (await store.fetchObject(TYPE, this.objectId)) || null
 			} catch (e) {
-				this.error = e?.message || this.t('decidiq', 'Could not load the links')
+				this.error =
+					e?.message || this.t('decidiq', 'Could not load the links')
 			} finally {
 				this.loading = false
 			}
@@ -99,7 +103,8 @@ export default {
 				const store = ensureRelationType(TYPE)
 				this.item = await saveOrThrow(store, TYPE, { ...this.item, links })
 			} catch (e) {
-				this.error = e?.response?.data?.message
+				this.error =
+					e?.response?.data?.message
 					|| e?.message
 					|| this.t('decidiq', 'The links were not saved.')
 			} finally {
