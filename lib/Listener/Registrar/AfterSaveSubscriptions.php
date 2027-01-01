@@ -38,6 +38,7 @@ use OCA\Decidiq\Listener\GovernanceRoleProjectionListener;
 use OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener;
 use OCA\Decidiq\Listener\ImplementationUpdateListener;
 use OCA\Decidiq\Listener\MeetingFolderListener;
+use OCA\Decidiq\Listener\MembershipAccountListener;
 use OCA\Decidiq\Listener\PlanningCycleCreatedListener;
 use OCA\Decidiq\Listener\RatificationPlacedReportListener;
 use OCA\Decidiq\Listener\RatificationPlacementListener;
@@ -70,6 +71,10 @@ final class AfterSaveSubscriptions {
 		// on every object create on the instance; schema-only is exactly the
 		// guard the handler already applies.
 		['event' => ObjectCreatedEvent::class, 'listener' => MeetingFolderListener::class, 'schemas' => ['meeting']],
+		// Body members (one-place-for-body-members, REQ-GBD-014): a person's
+		// account is copied onto their memberships.
+		['event' => ObjectCreatedEvent::class, 'listener' => MembershipAccountListener::class, 'schemas' => [MembershipAccountListener::SCHEMA_PERSON]],
+		['event' => ObjectUpdatedEvent::class, 'listener' => MembershipAccountListener::class, 'schemas' => [MembershipAccountListener::SCHEMA_PERSON]],
 		// Governance role projection: the listener's own slug lists (a
 		// deletion also for a body, whose scope groups go with it).
 		[
