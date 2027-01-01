@@ -6003,6 +6003,7 @@ OC.L10N.register(
         "Over time": "Over de tijd",
         "Overall score: {score}": "Totaalscore: {score}",
         "Overdue": "Te laat",
+        "Overdue action items": "Te late actiepunten",
         "Overdue actions": "Te late acties",
         "Overig": "Overig",
         "Overlapping edit conflict detected": "Overlappend bewerkingsconflict gedetecteerd",
