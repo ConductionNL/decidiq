@@ -21,6 +21,7 @@ import * as agendaPublication from '../../src/utils/agendaPublication.js'
 import * as closedAgendaPlaceholders from '../../src/utils/closedAgendaPlaceholders.js'
 import * as documentAccessibility from '../../src/utils/documentAccessibility.js'
 import * as formalities from '../../src/utils/formalities.js'
+import * as requestHeaders from '../../src/utils/requestHeaders.js'
 import * as saveOrThrowModule from '../../src/utils/saveOrThrow.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
@@ -113,6 +114,7 @@ function tab(answers) {
 		'../../utils/formalities.js': formalities,
 		'../../utils/annotations.js': { countOf: () => 0 },
 		'../../utils/closedAgendaPlaceholders.js': closedAgendaPlaceholders,
+		'../../utils/requestHeaders.js': requestHeaders,
 		'../../store/annotation.js': {
 			useAnnotationStore: () => ({ loadCounts: async () => ({}) }),
 		},
