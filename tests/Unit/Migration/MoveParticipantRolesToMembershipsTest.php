@@ -23,7 +23,6 @@ namespace OCA\Decidiq\Tests\Unit\Migration;
 use OCA\Decidiq\Migration\MoveParticipantRolesToMemberships;
 use OCA\Decidiq\Service\ParticipantRolesToMemberships;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,7 +30,6 @@ use RuntimeException;
 /**
  * The step reports the counts, and an unavailable register is a warning.
  */
-#[CoversClass(MoveParticipantRolesToMemberships::class)]
 class MoveParticipantRolesToMembershipsTest extends TestCase {
 
 	/**

@@ -7,7 +7,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn() } }))
+vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn(), get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (path, params = {}) =>
 		path.replace(/\{(\w+)\}/g, (_, key) => params[key]),
@@ -17,8 +17,10 @@ const { default: axios } = await import('@nextcloud/axios')
 const {
 	answerWrittenRound,
 	canPutInWriting,
+	fetchAnswerLinks,
 	latestWrittenRound,
 	openWrittenRound,
+	opensAnswerPanel,
 	presidingBodyIds,
 	progressOf,
 	recordRows,
@@ -178,5 +180,42 @@ describe('writtenRound', () => {
 			),
 		).toBe('You are not one of the members this decision was put to.')
 		expect(refusalOf({}, 'fallback')).toBe('fallback')
+	})
+})
+
+describe('answer links (REQ-WRS-008)', () => {
+	beforeEach(() => {
+		axios.get.mockReset()
+	})
+
+	it('reads the opener list from the round', async () => {
+		const list = { roundId: 'r-1', open: true, links: [{ userId: 'mark' }] }
+		axios.get.mockResolvedValue({ data: list })
+
+		await expect(fetchAnswerLinks('r-1')).resolves.toEqual(list)
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/decidiq/api/voting-rounds/r-1/answer-links',
+		)
+	})
+
+	it('is null when the server refuses or knows no round', async () => {
+		axios.get.mockRejectedValueOnce({ response: { status: 403 } })
+		await expect(fetchAnswerLinks('r-1')).resolves.toBeNull()
+		axios.get.mockRejectedValueOnce({ response: { status: 404 } })
+		await expect(fetchAnswerLinks('r-404')).resolves.toBeNull()
+	})
+
+	it('passes any other failure on', async () => {
+		const failure = { response: { status: 500 } }
+		axios.get.mockRejectedValueOnce(failure)
+		await expect(fetchAnswerLinks('r-1')).rejects.toBe(failure)
+	})
+
+	it('opens the answer panel only for answer=1', () => {
+		expect(opensAnswerPanel({ query: { answer: '1' } })).toBe(true)
+		expect(opensAnswerPanel({ query: { answer: 1 } })).toBe(true)
+		expect(opensAnswerPanel({ query: { answer: '0' } })).toBe(false)
+		expect(opensAnswerPanel({ query: {} })).toBe(false)
+		expect(opensAnswerPanel(undefined)).toBe(false)
 	})
 })

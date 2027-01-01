@@ -118,6 +118,34 @@ class ParticipantRolesToMembershipsTest extends TestCase {
 	}//end testAMembershipWithoutARoleGetsOne()
 
 	/**
+	 * With an ended and a current term of one body, the current term gets the
+	 * role; without a current one, the term that started last does.
+	 *
+	 * @return void
+	 */
+	public function testTheCurrentTermGetsTheRole(): void {
+		$this->rows = [
+			'person' => [['id' => 'p-1', 'nextcloudUserId' => 'erin'], ['id' => 'p-2', 'nextcloudUserId' => 'finn']],
+			'participant' => [
+				['id' => 'x-1', 'nextcloudUserId' => 'erin', 'governanceBody' => 'b-1', 'role' => 'chair'],
+				['id' => 'x-2', 'nextcloudUserId' => 'finn', 'governanceBody' => 'b-1', 'role' => 'chair'],
+			],
+			'membership' => [
+				['id' => 'm-old', 'person' => 'p-1', 'governanceBody' => 'b-1', 'role' => 'chair', 'startDate' => '2018-01-01', 'endDate' => '2022-01-01'],
+				['id' => 'm-now', 'person' => 'p-1', 'governanceBody' => 'b-1', 'role' => 'member', 'startDate' => '2022-01-02'],
+				['id' => 'f-older', 'person' => 'p-2', 'governanceBody' => 'b-1', 'role' => 'member', 'startDate' => '2010-01-01', 'endDate' => '2014-01-01'],
+				['id' => 'f-newer', 'person' => 'p-2', 'governanceBody' => 'b-1', 'role' => 'member', 'startDate' => '2015-01-01', 'endDate' => '2019-01-01'],
+			],
+		];
+
+		self::assertSame(['updated' => 2, 'created' => 0, 'unmatched' => 0], (new ParticipantRolesToMemberships(store: $this->store()))->run());
+		self::assertSame(
+			['membership patch m-now {"role":"chair"}', 'membership patch f-newer {"role":"chair"}'],
+			$this->writes
+		);
+	}//end testTheCurrentTermGetsTheRole()
+
+	/**
 	 * A store over $this->rows that filters on plain equal fields and records writes.
 	 *
 	 * @return RegisterObjectStore

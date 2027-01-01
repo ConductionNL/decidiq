@@ -1,0 +1,60 @@
+<?php
+
+/**
+ * Members Add Agenda Items Register Test
+ *
+ * @category Test
+ * @package  OCA\Decidiq\Tests\Unit\Settings
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ */
+
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
+// SPDX-License-Identifier: EUPL-1.2
+declare(strict_types=1);
+
+namespace OCA\Decidiq\Tests\Unit\Settings;
+
+use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The merged register keeps a proposal's status, names the submitter, offers the body's agenda setting
+ * and keeps agenda item create away from ordinary signed-in users.
+ *
+ * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+ */
+class MembersAddAgendaItemsRegisterTest extends TestCase {
+
+	/**
+	 * An agenda item declares status with the English values, and the submitter.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-006-participants-can-propose-agenda-items-for-chair-review
+	 */
+	public function testAnAgendaItemKeepsItsProposalStatusAndSubmitter(): void {
+		$properties = MergedRegisterSchema::forSlug(slug: 'agenda-item')['properties'];
+
+		self::assertSame(expected: ['proposed', 'accepted', 'rejected'], actual: $properties['status']['enum']);
+		self::assertSame(expected: 'string', actual: $properties['submitter']['type']);
+	}//end testAnAgendaItemKeepsItsProposalStatusAndSubmitter()
+
+	/**
+	 * The body configuration offers direct and proposal, proposal by default.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/members-add-agenda-items/specs/generic-body-configuration/spec.md
+	 */
+	public function testTheBodyChoosesHowMembersItemsArrive(): void {
+		$setting = MergedRegisterSchema::forSlug(slug: 'body-governance-configuration')['properties']['agendaSubmission'];
+
+		self::assertSame(expected: ['direct', 'proposal'], actual: $setting['enum']);
+		self::assertSame(expected: 'proposal', actual: $setting['default']);
+	}//end testTheBodyChoosesHowMembersItemsArrive()
+}//end class

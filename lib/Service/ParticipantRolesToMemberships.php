@@ -105,21 +105,42 @@ class ParticipantRolesToMemberships {
 	private function strongestRoles(array $persons): array {
 		$wanted = [];
 		foreach ($this->store->findAll(schema: 'participant', filters: ['_limit' => self::LIMIT]) as $participant) {
-			$role = $this->roles->canonical(role: (string)($participant['role'] ?? ''));
-			$body = self::idOf(value: ($participant['governanceBody'] ?? null));
-			if ($body === null || in_array($role, self::ROLE_ORDER, true) === false) {
+			$candidate = $this->candidateOf(participant: $participant, persons: $persons);
+			if ($candidate === null) {
 				continue;
 			}
 
-			$person = self::personOf(participant: $participant, persons: $persons);
-			$key    = (($person ?? ('unmatched:' . (string)self::uuidOf(row: $participant))) . '|' . $body);
-			if (isset($wanted[$key]) === false || self::isStronger(role: $role, than: $wanted[$key]['role']) === true) {
-				$wanted[$key] = ['person' => $person, 'body' => $body, 'role' => $role];
+			$key = $candidate['key'];
+			unset($candidate['key']);
+			if (isset($wanted[$key]) === false || self::isStronger(role: $candidate['role'], than: $wanted[$key]['role']) === true) {
+				$wanted[$key] = $candidate;
 			}
 		}
 
 		return $wanted;
 	}//end strongestRoles()
+
+	/**
+	 * The role a participant asks for, or null when it has no body or no
+	 * body-level role.
+	 *
+	 * @param array<string, mixed>             $participant The participant
+	 * @param array<int, array<string, mixed>> $persons     Every person
+	 *
+	 * @return array{key: string, person: string|null, body: string, role: string}|null
+	 */
+	private function candidateOf(array $participant, array $persons): ?array {
+		$role = $this->roles->canonical(role: (string)($participant['role'] ?? ''));
+		$body = self::idOf(value: ($participant['governanceBody'] ?? null));
+		if ($body === null || in_array($role, self::ROLE_ORDER, true) === false) {
+			return null;
+		}
+
+		$person = self::personOf(participant: $participant, persons: $persons);
+		$owner  = ($person ?? ('unmatched:' . (string)self::uuidOf(row: $participant)));
+
+		return ['key' => $owner . '|' . $body, 'person' => $person, 'body' => $body, 'role' => $role];
+	}//end candidateOf()
 
 	/**
 	 * Create or strengthen the person's membership of the body.
@@ -129,33 +150,63 @@ class ParticipantRolesToMemberships {
 	 * @return string|null 'created', 'updated', or null when nothing changed
 	 */
 	private function apply(array $wanted): ?string {
-		$memberships = $this->store->findAll(
+		$membership = self::pick(memberships: $this->membershipsOf(wanted: $wanted), day: gmdate('Y-m-d'));
+		if ($membership === null) {
+			$this->store->save(schema: 'membership', object: ['person' => $wanted['person'], 'governanceBody' => $wanted['body'], 'role' => $wanted['role']]);
+			return 'created';
+		}
+
+		$current = $this->roles->canonical(role: (string)($membership['role'] ?? ''));
+		if ($current !== '' && self::isStronger(role: $wanted['role'], than: $current) === false) {
+			return null;
+		}
+
+		$this->store->patch(schema: 'membership', data: ['role' => $wanted['role']], uuid: (string)self::uuidOf(row: $membership));
+		return 'updated';
+	}//end apply()
+
+	/**
+	 * The person's memberships of the body.
+	 *
+	 * @param array{person: string|null, body: string, role: string} $wanted The role to hold
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function membershipsOf(array $wanted): array {
+		$found = $this->store->findAll(
 			schema: 'membership',
 			filters: ['governanceBody' => $wanted['body'], 'person' => $wanted['person'], '_limit' => self::LIMIT]
 		);
 
+		return array_values(
+			array_filter(
+				$found,
+				static fn (array $row): bool => self::idOf(value: ($row['person'] ?? null)) === $wanted['person']
+					&& self::idOf(value: ($row['governanceBody'] ?? null)) === $wanted['body']
+			)
+		);
+	}//end membershipsOf()
+
+	/**
+	 * The membership that should hold the role: the one active on the day,
+	 * else the one that started last; null when there is none.
+	 *
+	 * @param list<array<string, mixed>> $memberships The person's memberships of the body
+	 * @param string                     $day         The day as Y-m-d
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function pick(array $memberships, string $day): ?array {
+		$roles = new MembershipRole();
 		foreach ($memberships as $membership) {
-			if (self::idOf(value: ($membership['person'] ?? null)) !== $wanted['person']
-				|| self::idOf(value: ($membership['governanceBody'] ?? null)) !== $wanted['body']
-			) {
-				continue;
+			if ($roles->isActiveOn(membership: $membership, day: $day) === true) {
+				return $membership;
 			}
-
-			$current = $this->roles->canonical(role: (string)($membership['role'] ?? ''));
-			if ($current !== '' && self::isStronger(role: $wanted['role'], than: $current) === false) {
-				return null;
-			}
-
-			$this->store->patch(schema: 'membership', data: ['role' => $wanted['role']], uuid: (string)self::uuidOf(row: $membership));
-			return 'updated';
 		}
 
-		$this->store->save(
-			schema: 'membership',
-			object: ['person' => $wanted['person'], 'governanceBody' => $wanted['body'], 'role' => $wanted['role']]
-		);
-		return 'created';
-	}//end apply()
+		usort($memberships, static fn (array $one, array $two): int => strcmp((string)($two['startDate'] ?? ''), (string)($one['startDate'] ?? '')));
+		return ($memberships[0] ?? null);
+	}//end pick()
 
 	/**
 	 * The person a participant is: the person with the same account, else

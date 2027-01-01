@@ -428,7 +428,6 @@ OC.L10N.register(
         "configured": "geconfigureerd",
         "Configure": "Instellen",
         "Constant": "Constante",
-        "Copy": "Kopiëren",
         "Copy the name": "Naam kopiëren",
         "Copy the value": "Waarde kopiëren",
         "Copying did not work. Select the text and copy it yourself.": "Kopiëren lukte niet. Selecteer de tekst en kopieer hem zelf.",
@@ -9890,7 +9889,16 @@ OC.L10N.register(
         "Pick the person's account so they can chair, sign and answer written rounds.": "Kies het account van de persoon, zodat die kan voorzitten, ondertekenen en schriftelijke rondes kan beantwoorden.",
         "Link account": "Account koppelen",
         "Choose the Nextcloud account of {name}.": "Kies het Nextcloud-account van {name}.",
-        "The account could not be linked.": "Het account kon niet worden gekoppeld."
+        "The account could not be linked.": "Het account kon niet worden gekoppeld.",
+        "Answer links": "Antwoordlinks",
+        "Each member was sent their own links by notification and mail.": "Elk lid heeft zijn eigen links per melding en per mail gekregen.",
+        "The round is closed: the links show the result and take no answer.": "De ronde is gesloten: de links tonen de uitkomst en nemen geen antwoord meer aan.",
+        "Nextcloud link": "Nextcloud-link",
+        "Portal link": "Portaallink",
+        "Copy": "Kopiëren",
+        "Copy the Nextcloud link of {name}": "Kopieer de Nextcloud-link van {name}",
+        "Copy the portal link of {name}": "Kopieer de portaallink van {name}",
+        "The link could not be copied. Select it and copy it yourself.": "De link kon niet worden gekopieerd. Selecteer hem en kopieer hem zelf."
     },
     "nplurals=2; plural=(n != 1);"
 )
