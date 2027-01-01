@@ -39,7 +39,10 @@
 			</section>
 		</template>
 
-		<CnNoteCard v-else-if="error" type="error">
+		<CnNoteCard
+			v-else-if="error"
+			type="error"
+			data-testid="agenda-template-links-load-error">
 			{{ error }}
 		</CnNoteCard>
 	</div>
