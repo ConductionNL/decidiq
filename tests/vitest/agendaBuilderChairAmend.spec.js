@@ -148,6 +148,6 @@ describe('agenda-live-management: the chair amends the agenda', () => {
 				},
 			},
 		])
-		expect(emitted).toEqual([['item-updated', 'item-9']])
+		expect(emitted).toEqual([['itemUpdated', 'item-9']])
 	})
 })
