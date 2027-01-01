@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Reconciles a body's OR RBAC scopes on Participant/Membership writes.
+ * Reconciles a body's OR RBAC scopes on Membership and Person writes.
  *
  * @implements IEventListener<Event>
  *
@@ -52,11 +52,27 @@ use Throwable;
 class GovernanceRoleProjectionListener implements IEventListener {
 
 	/**
-	 * Schema slugs whose writes change a body's signatory roster.
+	 * Schema slugs whose writes change a body's signatory roster. A body's
+	 * roles live on its memberships; a participant is one meeting's attendee
+	 * and no longer decides who chairs a body.
 	 *
 	 * @var string[]
 	 */
-	public const ROSTER_SCHEMAS = ['participant', 'membership'];
+	public const ROSTER_SCHEMAS = ['membership'];
+
+	/**
+	 * Schema slug of a person, whose Nextcloud account decides who joins the
+	 * scopes of every body they are a member of.
+	 */
+	public const SCHEMA_PERSON = 'person';
+
+	/**
+	 * Schema slugs whose create or update the listener handles: the roster,
+	 * and a person, whose linked account changes the scopes.
+	 *
+	 * @var string[]
+	 */
+	public const WRITE_SCHEMAS = ['membership', self::SCHEMA_PERSON];
 
 	/**
 	 * Schema slug of a governance body, whose deletion ends its scopes.
@@ -69,7 +85,7 @@ class GovernanceRoleProjectionListener implements IEventListener {
 	 *
 	 * @var string[]
 	 */
-	public const DELETE_SCHEMAS = ['participant', 'membership', self::SCHEMA_BODY];
+	public const DELETE_SCHEMAS = ['membership', self::SCHEMA_PERSON, self::SCHEMA_BODY];
 
 	/**
 	 * Constructor.
@@ -151,6 +167,11 @@ class GovernanceRoleProjectionListener implements IEventListener {
 
 		if (in_array($slug, self::ROSTER_SCHEMAS, true) === true) {
 			$this->projector->reconcileFromMemberRow($row);
+			return;
+		}
+
+		if ($slug === self::SCHEMA_PERSON) {
+			$this->projector->reconcileForPerson(personId: $this->schemaResolver->readValue(entity: $entity, getter: 'getUuid'));
 		}
 	}//end project()
 
