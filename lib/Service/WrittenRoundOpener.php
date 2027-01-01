@@ -107,40 +107,19 @@ class WrittenRoundOpener {
 		$request = $this->request(params: $params, now: $now);
 
 		$presides = $this->guard->presides(userId: $userId, bodyId: $request['body']);
-
 		$decision = $this->decision(decisionId: $request['decision'], userId: $userId);
 		$snapshot = $this->reachableElectorate(bodyId: $request['body'], day: $now);
-		$this->guard->assertInElectorate(userId: $userId, presides: $presides, electorateUserIds: array_column($snapshot['electorate'], 'userId'));
-
-		$round = [
-			'procedure' => 'written',
-			'decision' => (string)$decision['id'],
-			'governanceBody' => $request['body'],
-			'votingMethod' => 'for-against-abstain',
-			'isSecret' => false,
-			'writtenRule' => $request['rule'],
-			'voteThreshold' => $request['threshold'],
-			'electorate' => array_map(static fn (array $member): array => array_diff_key($member, ['name' => true]), $snapshot['electorate']),
-			'electorateUserIds' => array_values(array_unique(array_column($snapshot['electorate'], 'userId'))),
-			'openedAt' => $now->format(DateTimeInterface::ATOM),
-			'votingDeadline' => $request['deadline'],
-			'closedAt' => null,
-		];
-
-		$stageId = $this->activeVoteStage(decision: $decision, bodyId: $request['body']);
-		if ($stageId !== null) {
-			$round['decisionStage'] = $stageId;
-		}
-
-		$marked = [...$decision, 'writtenRoundState' => 'open', 'writtenRoundDeadline' => $request['deadline']];
-		if ((string)($decision['lifecycle'] ?? '') === self::DRAFT) {
-			$marked['lifecycle'] = 'proposed';
-			$marked['proposer']  = $this->proposerOf(decision: $decision, electorate: $snapshot['electorate'], userId: $userId);
-		}
+		$this->guard->assertInElectorate(presides: $presides, inElectorate: in_array($userId, array_column($snapshot['electorate'], 'userId'), true));
 
 		// The round first: a failed round save leaves the decision unmarked.
-		$stored = $this->store->save(schema: 'voting-round', object: $round);
-		$this->store->save(schema: 'decision', object: $marked);
+		$round   = [
+			...self::roundFields(request: $request, snapshot: $snapshot),
+			'decision' => (string)$decision['id'],
+			'openedAt' => $now->format(DateTimeInterface::ATOM),
+		];
+		$opening = ['deadline' => $request['deadline'], 'creatorName' => self::nameOf(electorate: $snapshot['electorate'], userId: $userId)];
+		$stored  = $this->store->save(schema: 'voting-round', object: $this->withStage(round: $round, decision: $decision));
+		$this->store->save(schema: 'decision', object: self::marked(decision: $decision, opening: $opening));
 
 		$saved = $this->withAnswerLinks(saved: $stored);
 		$this->notifier->announceWritten(round: $saved, decisionId: (string)$decision['id'], decisionTitle: (string)($decision['title'] ?? ''));
@@ -149,23 +128,95 @@ class WrittenRoundOpener {
 	}//end open()
 
 	/**
+	 * The fields of the voting round that come from the request and the electorate.
+	 *
+	 * @param array<string, mixed> $request  The validated request (see request()).
+	 * @param array<string, mixed> $snapshot The electorate snapshot.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function roundFields(array $request, array $snapshot): array {
+		return [
+			'procedure' => 'written',
+			'governanceBody' => $request['body'],
+			'votingMethod' => 'for-against-abstain',
+			'isSecret' => false,
+			'writtenRule' => $request['rule'],
+			'voteThreshold' => $request['threshold'],
+			'electorate' => array_map(static fn (array $member): array => array_diff_key($member, ['name' => true]), $snapshot['electorate']),
+			'electorateUserIds' => array_values(array_unique(array_column($snapshot['electorate'], 'userId'))),
+			'votingDeadline' => $request['deadline'],
+			'closedAt' => null,
+		];
+	}//end roundFields()
+
+	/**
+	 * The round with the decision's active vote stage for its body, when the decision has one.
+	 *
+	 * @param array<string, mixed> $round    The round.
+	 * @param array<string, mixed> $decision The decision.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withStage(array $round, array $decision): array {
+		$stageId = $this->activeVoteStage(decision: $decision, bodyId: (string)$round['governanceBody']);
+		if ($stageId !== null) {
+			$round['decisionStage'] = $stageId;
+		}
+
+		return $round;
+	}//end withStage()
+
+	/**
+	 * The decision marked as being decided in writing; a draft becomes proposed and names its proposer.
+	 *
+	 * @param array<string, mixed>                       $decision The decision.
+	 * @param array{deadline: string, creatorName: string} $opening  The round's deadline (ATOM) and the opener's member name,
+	 *                                                              used when a draft names no proposer.
+	 *
+	 * @return array<string, mixed> The decision to save.
+	 *
+	 * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#requirement-req-wrs-007-any-member-opens-a-written-round-where-the-body-allows-it-and-answers-like-everyone-else
+	 */
+	private static function marked(array $decision, array $opening): array {
+		$marked = [...$decision, 'writtenRoundState' => 'open', 'writtenRoundDeadline' => $opening['deadline']];
+		if ((string)($decision['lifecycle'] ?? '') === self::DRAFT) {
+			$marked['lifecycle'] = 'proposed';
+			$marked['proposer']  = self::proposerOf(decision: $decision, creatorName: $opening['creatorName']);
+		}
+
+		return $marked;
+	}//end marked()
+
+	/**
 	 * Who submitted a draft the creator puts in writing: the proposer it names, else the creator's own member name,
 	 * so the decision page can say who submitted it (REQ-WRS-007-S4).
 	 *
-	 * @param array<string, mixed>             $decision   The draft decision.
-	 * @param array<int, array<string, mixed>> $electorate The round's electorate, with each member's name.
-	 * @param string                           $userId     The creator opening the round.
+	 * @param array<string, mixed> $decision    The draft decision.
+	 * @param string               $creatorName The creator's member name, or ''.
 	 *
 	 * @return string The proposer's name, or '' when neither is known.
 	 *
 	 * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#requirement-req-wrs-007-any-member-opens-a-written-round-where-the-body-allows-it-and-answers-like-everyone-else
 	 */
-	private function proposerOf(array $decision, array $electorate, string $userId): string {
+	private static function proposerOf(array $decision, string $creatorName): string {
 		$named = trim((string)($decision['proposer'] ?? ''));
 		if ($named !== '') {
 			return $named;
 		}
 
+		return $creatorName;
+	}//end proposerOf()
+
+	/**
+	 * The member name of a user in the electorate.
+	 *
+	 * @param array<int, array<string, mixed>> $electorate The round's electorate, with each member's name.
+	 * @param string                           $userId     The user.
+	 *
+	 * @return string The trimmed name, or '' when the user is not in it.
+	 */
+	private static function nameOf(array $electorate, string $userId): string {
 		foreach ($electorate as $member) {
 			if ((string)($member['userId'] ?? '') === $userId) {
 				return trim((string)($member['name'] ?? ''));
@@ -173,7 +224,7 @@ class WrittenRoundOpener {
 		}
 
 		return '';
-	}//end proposerOf()
+	}//end nameOf()
 
 	/**
 	 * Stores the members' answer-link hashes on a just-saved round (REQ-WRS-008).
@@ -339,9 +390,7 @@ class WrittenRoundOpener {
 			throw new InvalidArgumentException($this->translate(text: 'This decision belongs to a meeting; vote on it in the meeting.'));
 		}
 
-		$lifecycle = (string)($decision['lifecycle'] ?? '');
-		$ownDraft  = ($lifecycle === self::DRAFT && $userId !== '' && (string)($decision['@self']['owner'] ?? $decision['owner'] ?? '') === $userId);
-		if ($ownDraft === false && in_array($lifecycle, self::OPEN_FROM, true) === false) {
+		if (self::canBePutInWriting(decision: $decision, userId: $userId) === false) {
 			throw new InvalidArgumentException($this->translate(text: 'Only a proposed or deliberating decision can be put to the body in writing.'));
 		}
 
@@ -349,6 +398,23 @@ class WrittenRoundOpener {
 
 		return $decision;
 	}//end decision()
+
+	/**
+	 * Whether a decision may be put in writing by the user: a proposed or deliberating one, or the user's own draft.
+	 *
+	 * @param array<string, mixed> $decision The decision.
+	 * @param string               $userId   The user opening the round.
+	 *
+	 * @return bool
+	 */
+	private static function canBePutInWriting(array $decision, string $userId): bool {
+		$lifecycle = (string)($decision['lifecycle'] ?? '');
+		if (in_array($lifecycle, self::OPEN_FROM, true) === true) {
+			return true;
+		}
+
+		return $lifecycle === self::DRAFT && $userId !== '' && (string)($decision['@self']['owner'] ?? $decision['owner'] ?? '') === $userId;
+	}//end canBePutInWriting()
 
 	/**
 	 * The decision's active vote stage assigned to the body, if it has one.

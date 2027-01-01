@@ -65,7 +65,7 @@ class WrittenRoundOpenerGuardTest extends TestCase {
 		$guard = $this->guard(presiding: ['jan'], setting: WrittenRoundOpeners::PRESIDING);
 
 		$this->assertTrue(condition: $guard->presides(userId: 'jan', bodyId: 'board'));
-		$guard->assertInElectorate(userId: 'jan', presides: true, electorateUserIds: []);
+		$guard->assertInElectorate(presides: true, inElectorate: false);
 	}//end testThePresidingRolesAlwaysOpen()
 
 	/**
@@ -89,7 +89,7 @@ class WrittenRoundOpenerGuardTest extends TestCase {
 		$presides = $guard->presides(userId: 'mark', bodyId: 'board');
 
 		$this->assertFalse(condition: $presides);
-		$guard->assertInElectorate(userId: 'mark', presides: $presides, electorateUserIds: ['jan', 'mark']);
+		$guard->assertInElectorate(presides: $presides, inElectorate: true);
 	}//end testAMemberOfTheElectorateOpensWhereTheBodyAllowsIt()
 
 	/**
@@ -101,6 +101,6 @@ class WrittenRoundOpenerGuardTest extends TestCase {
 		$guard = $this->guard(presiding: ['jan'], setting: WrittenRoundOpeners::MEMBERS);
 
 		$this->expectException(exception: AccessDeniedException::class);
-		$guard->assertInElectorate(userId: 'stranger', presides: $guard->presides(userId: 'stranger', bodyId: 'board'), electorateUserIds: ['jan', 'mark']);
+		$guard->assertInElectorate(presides: $guard->presides(userId: 'stranger', bodyId: 'board'), inElectorate: false);
 	}//end testSomeoneOutsideTheElectorateIsRefused()
 }//end class

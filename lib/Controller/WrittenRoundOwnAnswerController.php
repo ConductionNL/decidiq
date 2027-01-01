@@ -69,11 +69,8 @@ class WrittenRoundOwnAnswerController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function show(string $id): JSONResponse {
-		$auth = $this->requireUserOr401(session: $this->userSession);
-		if ($auth !== null) {
-			return $auth;
-		}
+		$userId = (string)$this->userSession->getUser()?->getUID();
 
-		return new JSONResponse($this->ownAnswer->stateFor(decisionId: $id, userId: (string)$this->userSession->getUser()?->getUID()));
+		return $this->requireUserOr401(session: $this->userSession) ?? new JSONResponse($this->ownAnswer->stateFor(decisionId: $id, userId: $userId));
 	}//end show()
 }//end class

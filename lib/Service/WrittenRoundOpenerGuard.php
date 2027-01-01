@@ -78,9 +78,8 @@ class WrittenRoundOpenerGuard {
 	/**
 	 * A user who opens only as a member must be in the round's electorate.
 	 *
-	 * @param string             $userId            The user opening the round.
-	 * @param bool               $presides          What presides() answered for the user.
-	 * @param array<int, string> $electorateUserIds The round's electorate.
+	 * @param bool $presides     What presides() answered for the user.
+	 * @param bool $inElectorate Whether the user is in the round's electorate.
 	 *
 	 * @return void
 	 *
@@ -88,8 +87,8 @@ class WrittenRoundOpenerGuard {
 	 *
 	 * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#requirement-req-wrs-007-any-member-opens-a-written-round-where-the-body-allows-it-and-answers-like-everyone-else
 	 */
-	public function assertInElectorate(string $userId, bool $presides, array $electorateUserIds): void {
-		if ($presides === false && in_array($userId, $electorateUserIds, true) === false) {
+	public function assertInElectorate(bool $presides, bool $inElectorate): void {
+		if ($presides === false && $inElectorate === false) {
 			$this->refuse();
 		}
 	}//end assertInElectorate()

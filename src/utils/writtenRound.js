@@ -74,20 +74,37 @@ export const OPENERS_MEMBERS = 'members'
  * `writtenRoundOpeners` is `members`. The server decides; this only shows the button.
  *
  * @param {Array<object>} memberships The person's memberships.
- * @param {string} today The day, YYYY-MM-DD.
- * @param {Object<string,string>} openers The `writtenRoundOpeners` value per body id; a missing body reads as `presiding`.
+ * @param {object} context The day and the body settings.
+ * @param {string} context.today The day, YYYY-MM-DD.
+ * @param {Object<string,string>} context.openers The `writtenRoundOpeners` value per body id; a missing body reads as `presiding`.
  * @return {Array<string>} The body ids, each once.
  * @spec openspec/changes/members-open-written-rounds/tasks.md
  */
-export function openingBodyIds(memberships, today, openers) {
+export function openingBodyIds(memberships, { today, openers } = {}) {
 	const ids = new Set(presidingBodyIds(memberships, today))
 	for (const m of memberships || []) {
-		const id = refId(m?.governanceBody)
-		if (id !== '' && isActiveOn(m, today) && openers?.[id] === OPENERS_MEMBERS) {
+		const id = memberOpeningBodyId(m, { today, openers })
+		if (id !== '') {
 			ids.add(id)
 		}
 	}
 	return [...ids]
+}
+
+/**
+ * The body a membership lets its member open a written round on as a member:
+ * an active membership of a body whose setting is `members`.
+ *
+ * @param {object} membership The membership.
+ * @param {object} context The day and the body settings, as for openingBodyIds.
+ * @param {string} context.today The day, YYYY-MM-DD.
+ * @param {Object<string,string>} context.openers The `writtenRoundOpeners` value per body id.
+ * @return {string} The body id, or '' when the membership does not let them.
+ */
+function memberOpeningBodyId(membership, { today, openers }) {
+	const id = refId(membership?.governanceBody)
+	const opens = id !== '' && isActiveOn(membership, today)
+	return opens && openers?.[id] === OPENERS_MEMBERS ? id : ''
 }
 
 /**
@@ -100,15 +117,22 @@ export function openingBodyIds(memberships, today, openers) {
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
  */
 export function canPutInWriting(decision, uid = '') {
-	const ownDraft =
-		decision?.lifecycle === 'draft'
-		&& uid !== ''
-		&& String(decision?.['@self']?.owner || decision?.owner || '') === uid
-	return (
-		Boolean(decision)
-		&& refId(decision.meeting) === ''
-		&& (OPEN_FROM.includes(decision.lifecycle) || ownDraft)
-	)
+	if (!decision || refId(decision.meeting) !== '') {
+		return false
+	}
+	return OPEN_FROM.includes(decision.lifecycle) || isOwnDraft(decision, uid)
+}
+
+/**
+ * Whether a decision is a draft the signed-in user owns.
+ *
+ * @param {object} decision The decision.
+ * @param {string} uid The signed-in user's id.
+ * @return {boolean} True when it is.
+ */
+function isOwnDraft(decision, uid) {
+	const owner = String(decision['@self']?.owner || decision.owner || '')
+	return decision.lifecycle === 'draft' && uid !== '' && owner === uid
 }
 
 /**

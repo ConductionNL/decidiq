@@ -444,7 +444,7 @@ export default {
 					: 'presiding'
 			}
 			const bodies = []
-			for (const id of openingBodyIds(memberships, today, openers)) {
+			for (const id of openingBodyIds(memberships, { today, openers })) {
 				const body = await bodyStore
 					.fetchObject('governance-body', id)
 					.catch(() => null)

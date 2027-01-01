@@ -71,13 +71,28 @@ class WrittenRoundOwnAnswer {
 			return $state;
 		}
 
-		$state['inElectorate'] = true;
-		$state['answer']       = $this->answerOf(roundId: (string)$this->store->idOf(value: $round['id'] ?? null), membership: $membership);
-		$state['answered']     = ($state['answer'] !== null);
-		$state['answerLabel']  = $this->labelOf(answer: $state['answer']);
+		$roundId = (string)$this->store->idOf(value: $round['id'] ?? null);
 
-		return $state;
+		return $this->withAnswer(state: $state, answer: $this->answerOf(roundId: $roundId, membership: $membership));
 	}//end stateFor()
+
+	/**
+	 * The state of a member of the electorate, with their latest answer.
+	 *
+	 * @param array<string, mixed> $state  The state so far.
+	 * @param string|null          $answer The member's latest answer, or null.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withAnswer(array $state, ?string $answer): array {
+		return [
+			...$state,
+			'inElectorate' => true,
+			'answer' => $answer,
+			'answered' => ($answer !== null),
+			'answerLabel' => $this->labelOf(answer: $answer),
+		];
+	}//end withAnswer()
 
 	/**
 	 * The answer as the member reads it: For, Against or Abstain, translated.
@@ -143,12 +158,8 @@ class WrittenRoundOwnAnswer {
 	private function answerOf(string $roundId, string $membership): ?string {
 		$latest = null;
 		foreach ($this->store->findAll(schema: 'vote', filters: ['votingRound' => $roundId]) as $vote) {
-			if ($this->store->idOf(value: ($vote['membership'] ?? null)) !== $membership) {
-				continue;
-			}
-
-			if ($latest === null || strcmp((string)($vote['castAt'] ?? ''), (string)($latest['castAt'] ?? '')) > 0) {
-				$latest = $vote;
+			if ($this->store->idOf(value: ($vote['membership'] ?? null)) === $membership) {
+				$latest = self::later(latest: $latest, vote: $vote);
 			}
 		}
 
@@ -158,4 +169,20 @@ class WrittenRoundOwnAnswer {
 
 		return (string)($latest['value'] ?? '');
 	}//end answerOf()
+
+	/**
+	 * The later cast of two votes; the first one seen wins a tie.
+	 *
+	 * @param array<string, mixed>|null $latest The latest vote so far, or null.
+	 * @param array<string, mixed>      $vote   The next vote.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function later(?array $latest, array $vote): array {
+		if ($latest === null || strcmp((string)($vote['castAt'] ?? ''), (string)($latest['castAt'] ?? '')) > 0) {
+			return $vote;
+		}
+
+		return $latest;
+	}//end later()
 }//end class
