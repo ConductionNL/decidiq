@@ -5552,7 +5552,10 @@
         "Reason for forwarding": "Begrundelse for videresendelse",
         "Forward": "Videresend",
         "The motion could not be forwarded.": "Forslaget kunne ikke videresendes.",
-        "Forwarding": "Videresendelse"
+        "Forwarding": "Videresendelse",
+        "Remove item?": "Fjern punktet?",
+        "Agenda item {n}": "Dagsordenspunkt {n}",
+        "The other items are renumbered.": "De øvrige punkter nummereres igen."
     },
     "plurals": null
 }
