@@ -1045,7 +1045,7 @@ export default {
 					),
 				)
 				this.$refs.removeDialog?.setResult({ success: true })
-				this.$emit('item-updated', item.id)
+				this.$emit('itemUpdated', item.id)
 			} catch (e) {
 				this.$refs.removeDialog?.setResult({
 					error: this.refusalOf(e),

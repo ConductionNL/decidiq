@@ -93,7 +93,7 @@ describe('agenda-live-management: the chair amends the agenda', () => {
 			'/index.php/apps/decidiq/api/agendas/meeting-7/items/item-4',
 		])
 		expect(results).toEqual([{ success: true }])
-		expect(emitted).toEqual([['item-updated', 'item-4']])
+		expect(emitted).toEqual([['itemUpdated', 'item-4']])
 	})
 
 	it('scenario: a refusal is shown in the dialog and the agenda is not reloaded', async () => {
