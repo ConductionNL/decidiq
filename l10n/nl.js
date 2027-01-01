@@ -9886,7 +9886,8 @@ OC.L10N.register(
         "Forward": "Doorsturen",
         "The motion could not be forwarded.": "De motie kon niet worden doorgestuurd.",
         "Forwarding": "Doorzending",
-        "File type not allowed": "Bestandstype niet toegestaan"
+        "File type not allowed": "Bestandstype niet toegestaan",
+        "Pick the person's account so they can chair, sign and answer written rounds.": "Kies het account van de persoon, zodat die kan voorzitten, ondertekenen en schriftelijke rondes kan beantwoorden."
     },
     "nplurals=2; plural=(n != 1);"
 )

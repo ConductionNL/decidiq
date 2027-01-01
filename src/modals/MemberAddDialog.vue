@@ -12,6 +12,9 @@
  mirroring the crosswalk resolver's own match-or-create step
  (design.md Decision 1).
 
+ The Nextcloud account picker links the person to their account, so the
+ member is in the written-round electorate and, as chair, vice-chair or
+ secretary, in the body's role scopes (one-place-for-body-members).
  A shared body also asks on behalf of which participating organisation
  the member sits (bodies-shared-body-participations, bod-13).
 
@@ -22,6 +25,7 @@
  @spec openspec/specs/admin-settings/spec.md
  @spec openspec/specs/shared-governance-bodies/spec.md#requirement-req-sgbp-001-the-secretary-keeps-the-participations-of-a-shared-body
  @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
+ @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
 -->
 <template>
 	<CnDialog
@@ -31,6 +35,23 @@
 		@closing="$emit('close')">
 		<template #default>
 			<div class="member-add__form">
+				<NcSelect
+					v-model="selectedAccount"
+					:inputLabel="t('decidiq', 'Nextcloud account')"
+					:options="accountOptions"
+					label="label"
+					:loading="searchingAccounts"
+					:filterable="false"
+					data-testid="member-add-account"
+					@search="onAccountSearch" />
+				<p class="member-add__hint">
+					{{
+						t(
+							'decidiq',
+							"Pick the person's account so they can chair, sign and answer written rounds.",
+						)
+					}}
+				</p>
 				<NcTextField
 					v-model="name"
 					data-testid="member-add-name"
@@ -124,6 +145,7 @@ import {
 	ensureRelationType,
 	resolveOrCreatePerson,
 } from '../components/tabs/useRelationStore.js'
+import { searchDelegateUsers } from '../components/userSettings/userPreferences.js'
 import { factionsOf, startOfDay } from '../utils/bodyMembership.js'
 import {
 	isSharedBody,
@@ -157,6 +179,11 @@ export default {
 			email: '',
 			party: '',
 			selectedRole: null,
+			// The member's Nextcloud account ({ id, label }), or null.
+			selectedAccount: null,
+			accountOptions: [],
+			searchingAccounts: false,
+			accountSearchTimer: null,
 			// Term start: the body's current term start (set once the body
 			// loads), today until then or when the body has none.
 			startDate: new Date(),
@@ -190,6 +217,12 @@ export default {
 		},
 	},
 
+	watch: {
+		selectedAccount(account) {
+			this.onAccountChosen(account)
+		},
+	},
+
 	/** @spec openspec/specs/governance-bodies/spec.md#requirement-req-bmt-003-members-belong-to-a-faction-with-its-own-workspace */
 	async created() {
 		this.selectedRole =
@@ -211,7 +244,44 @@ export default {
 		await this.loadOnBehalfOf(body)
 	},
 
+	beforeUnmount() {
+		clearTimeout(this.accountSearchTimer)
+	},
+
 	methods: {
+		/**
+		 * Debounced search for Nextcloud accounts as the clerk types.
+		 *
+		 * @param {string} search The typed search term.
+		 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+		 */
+		onAccountSearch(search) {
+			clearTimeout(this.accountSearchTimer)
+			if (!search || search.length < 2) {
+				return
+			}
+			this.accountSearchTimer = setTimeout(async () => {
+				this.searchingAccounts = true
+				try {
+					this.accountOptions = await searchDelegateUsers(search)
+				} finally {
+					this.searchingAccounts = false
+				}
+			}, 300)
+		},
+
+		/**
+		 * A chosen account fills the name when it is still empty.
+		 *
+		 * @param {{id: string, label: string}|null} account The chosen account.
+		 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+		 */
+		onAccountChosen(account) {
+			if (account && !this.name.trim()) {
+				this.name = account.label || account.id
+			}
+		},
+
 		/**
 		 * The body the member is added to; null when it cannot be read.
 		 *
@@ -307,6 +377,7 @@ export default {
 				const person = await resolveOrCreatePerson(personStore, {
 					name: trimmedName,
 					email: this.email.trim(),
+					nextcloudUserId: this.selectedAccount?.id || '',
 				})
 				const personId = person?.id
 				if (!personId) {
