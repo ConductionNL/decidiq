@@ -12,6 +12,7 @@ The system SHALL define a `Nevenfunctie` schema in the decidesk register via `li
 
 #### Scenario: Raadslid declares a paid nevenfunctie
 
+@e2e tests/e2e/ancillary-positions-register.spec.ts
 - GIVEN a Person with an active Membership in the gemeenteraad
 - WHEN the member registers a nevenfunctie with organisatie "Stichting Welzijn Noord", functie "bestuurslid", bezoldigd true, urenIndicatie "4 uur/week", and startDate
 - THEN a Nevenfunctie object is created in the decidesk register in lifecycle `gemeld`, linked to the person and the gemeenteraad
@@ -38,6 +39,7 @@ The `Nevenfunctie` schema SHALL declare its disclosure workflow exclusively via 
 
 #### Scenario: Griffie verifies and discloses a declaration
 
+@e2e tests/e2e/ancillary-positions-register.spec.ts
 - GIVEN a Nevenfunctie in lifecycle `gemeld` for a raadslid
 - WHEN the griffie sets it to `openbaar`
 - THEN the transition is accepted per the declared transition map
@@ -45,12 +47,14 @@ The `Nevenfunctie` schema SHALL declare its disclosure workflow exclusively via 
 
 #### Scenario: Invalid transition rejected declaratively
 
+@e2e tests/e2e/ancillary-positions-register.spec.ts
 - GIVEN a Nevenfunctie in lifecycle `beëindigd`
 - WHEN any user attempts to set the lifecycle back to `gemeld`
 - THEN OpenRegister rejects the transition per the declared transition map
 
 #### Scenario: Nevenfunctie ends
 
+@e2e tests/e2e/ancillary-positions-register.spec.ts
 - GIVEN an `openbaar` Nevenfunctie whose holder resigns from the position
 - WHEN the member or griffie sets lifecycle `beëindigd` with an endDate
 - THEN the object is terminal and the register shows it as ended per that date
@@ -87,18 +91,21 @@ The system SHALL make the public nevenfunctiesregister available through OpenReg
 
 #### Scenario: Published nevenfunctie is anonymously readable
 
+@e2e tests/e2e/interests-and-integrity.spec.ts
 - GIVEN an `openbaar` Nevenfunctie published by the griffie (publicatiedatum in the past)
 - WHEN an unauthenticated client reads the OR published-predicate surface
 - THEN the nevenfunctie is returned with person, organisatie, functie, bezoldigd, q.q. flag, and dates
 
 #### Scenario: Ended position is live on the public register
 
+@e2e tests/e2e/interests-and-integrity.spec.ts
 - GIVEN a published Nevenfunctie
 - WHEN the holder ends it (lifecycle `beëindigd`, endDate set)
 - THEN the next anonymous read shows the ended state without any republish step
 
 #### Scenario: Internal declaration is not public
 
+@e2e tests/e2e/interests-and-integrity.spec.ts
 - GIVEN an `intern` Nevenfunctie of an RvC member without `publicatiedatum`
 - WHEN an unauthenticated client queries the published surface
 - THEN the nevenfunctie is not returned
@@ -109,6 +116,7 @@ The system SHALL define a `Geschenk` schema (slug `geschenk`, same fragment), an
 
 #### Scenario: Member registers a received gift
 
+@e2e tests/e2e/interests-and-integrity.spec.ts
 - GIVEN a raadslid who received a book worth ~EUR 20 from a bezoekende delegatie
 - WHEN the member registers it with type `geschenk`, gever, omschrijving, geschatteWaarde 20, ontvangenOp, and besluit `aanvaard`
 - THEN a Geschenk object is created linked to the member and the body
@@ -116,6 +124,7 @@ The system SHALL define a `Geschenk` schema (slug `geschenk`, same fragment), an
 
 #### Scenario: Invitation registered and handed over
 
+@e2e tests/e2e/interests-and-integrity.spec.ts
 - GIVEN a bestuurslid invited to a paid conference dinner (estimated EUR 120)
 - WHEN the registration is saved with type `uitnodiging` and besluit `overgedragen`
 - THEN the register shows the invitation with its decision and toelichting
@@ -200,6 +209,7 @@ The annual review prompt SHALL be declared exclusively via the canonical `x-open
 
 #### Scenario: Member confirms own declaration
 
+@e2e tests/e2e/interests-and-integrity.spec.ts
 - GIVEN a member on the MyDeclarations page with a rappel-flagged nevenfunctie
 - WHEN the member confirms it is still accurate
 - THEN `reviewedAt` is set to today on that object and no other field changes
@@ -233,6 +243,7 @@ The system SHALL provide, as manifest pages in `src/manifest.d/interests-and-int
 
 #### Scenario: Member manages own declarations
 
+@e2e tests/e2e/interests-and-integrity.spec.ts
 - GIVEN a logged-in member with one nevenfunctie and one geschenk
 - WHEN they open MyDeclarations
 - THEN they see only their own objects and can add a nevenfunctie, register a geschenk, end a position, and confirm the annual review
@@ -240,6 +251,7 @@ The system SHALL provide, as manifest pages in `src/manifest.d/interests-and-int
 
 #### Scenario: Griffie filters the per-body register and exports
 
+@e2e tests/e2e/interests-and-integrity.spec.ts
 - GIVEN nevenfuncties across two governance bodies
 - WHEN the griffie filters the Nevenfuncties index on the gemeenteraad and exports via the mass-export dialog
 - THEN only that body's declarations are listed and the CSV contains person, organisatie, functie, bezoldigd, q.q., dates, and lifecycle
@@ -254,6 +266,7 @@ The system SHALL provide, as manifest pages in `src/manifest.d/interests-and-int
 
 #### Scenario: Dashboard KPI counts overdue reviews
 
+@e2e tests/e2e/interests-and-integrity.spec.ts
 - GIVEN two non-terminal nevenfuncties with reviews older than 12 months, one current, and one `beëindigd`
 - WHEN the dashboard renders
 - THEN the KPI shows 2 and clicking it opens the Nevenfuncties index filtered to the overdue set

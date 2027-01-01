@@ -184,6 +184,7 @@ The system MUST support motion withdrawal by the proposer before voting. Motions
 A meeting SHALL carry an optional `submissionOpensAt` beside `submissionDeadline`, and the meeting page SHALL show both.
 
 #### Scenario: The griffier sets the window
+@e2e tests/e2e/motion-submission-window.spec.ts
 - GIVEN the council meeting of 14 October
 - WHEN the griffier sets submission to open on 4 October at 09:00 and close on 13 October at 12:00
 - THEN the meeting's Planning widget shows "Submission opens 4 October 09:00" and "Submission deadline 13 October 12:00"
@@ -194,12 +195,14 @@ The app SHALL refuse, with HTTP 422 and a message naming the opening time, the c
 
 #### Scenario: A member is too early
 
+@e2e tests/e2e/motion-submission-window.spec.ts
 - GIVEN submission for the council meeting of 14 October opens on 4 October at 09:00
 - WHEN council member Pieter submits a motion on 2 October
 - THEN the motion is refused with "Submission of motions and amendments for this meeting opens on 4 October 2026 09:00."
 
 #### Scenario: Inside the window
 
+@e2e tests/e2e/motion-submission-window.spec.ts
 - GIVEN the same meeting
 - WHEN Pieter submits the motion on 6 October
 - THEN the motion is created
@@ -210,6 +213,7 @@ The app SHALL refuse to save a meeting whose `submissionOpensAt` is not before i
 
 #### Scenario: A typo in the dates
 
+@e2e tests/e2e/motion-submission-window.spec.ts
 - GIVEN the griffier sets submission to open on 14 October and close on 13 October
 - WHEN she saves the meeting
 - THEN the save is refused with "The submission window opens after it closes."
@@ -285,6 +289,7 @@ The motion page SHALL offer a line-numbered view of the motion text. Lines MUST 
 
 #### Scenario: The griffier turns on line numbers
 
+@e2e tests/e2e/motion-change-recommendations.spec.ts
 - GIVEN the motion "Verlichting fietspaden 2027" with three paragraphs
 - WHEN the griffier turns on Regelnummers on the motion page
 - THEN every line of the text shows its number, starting at 1
@@ -296,6 +301,7 @@ The chair or secretary SHALL be able to recommend a change by picking a first an
 
 #### Scenario: The griffier recommends a corrected amount
 
+@e2e tests/e2e/motion-change-recommendations.spec.ts
 - GIVEN lines 4 and 5 of the motion read "Een krediet van 640.000 euro beschikbaar stellen"
 - WHEN the griffier picks lines 4 to 5 under Wijziging aanbevelen, enters "Een krediet van 645.000 euro beschikbaar stellen" and the reason "Bedrag uit de begrotingswijziging"
 - THEN a pending recommendation for lines 4 to 5 shows under Aanbevolen wijzigingen
@@ -316,6 +322,7 @@ When the chair or secretary accepts a pending recommendation, the system SHALL r
 
 #### Scenario: Accepting the corrected amount
 
+@e2e tests/e2e/motion-change-recommendations.spec.ts
 - GIVEN the pending recommendation for lines 4 to 5
 - WHEN the secretary presses Accept
 - THEN the motion text reads "645.000 euro"
@@ -336,6 +343,7 @@ When the chair or secretary rejects a pending recommendation, the system SHALL s
 
 #### Scenario: Rejecting a wording suggestion
 
+@e2e tests/e2e/motion-change-recommendations.spec.ts
 - GIVEN a pending recommendation to reword line 9
 - WHEN the chair presses Reject
 - THEN the recommendation shows Afgewezen

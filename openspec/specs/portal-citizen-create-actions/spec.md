@@ -19,6 +19,7 @@ parent is not open. `minTrust` MUST be `low`.
 
 #### Scenario: A citizen reacts to an open consultation
 
+@e2e tests/e2e/portal-citizen-contribution.spec.ts
 - GIVEN a resolved `citizen` subject and an open (`status: open`) `PublicConsultation`
 - WHEN the citizen submits `createReaction` with `{consultation, body}`
 - THEN a `ConsultationReaction` is created with `submitterId` stamped from `subjectRef`, `moderationStatus: 'pending'` and `submittedAt` stamped server-side
@@ -95,6 +96,7 @@ A reaction or budget proposal a resident submits through the public portal SHALL
 
 #### Scenario: A resident reacts and the griffie approves
 
+@e2e tests/e2e/portal-citizen-contribution.spec.ts
 - GIVEN portaliq and decidiq on one instance and the open consultation Herinrichting Marktplein
 - WHEN resident Jan-Willem submits a reaction on the portal
 - THEN the griffie sees it on the consultation's moderation list as pending
@@ -104,6 +106,7 @@ A reaction or budget proposal a resident submits through the public portal SHALL
 
 #### Scenario: A reaction on a closed consultation is refused end to end
 
+@e2e tests/e2e/portal-citizen-contribution.spec.ts
 - GIVEN a consultation whose status is closed
 - WHEN a resident submits a reaction to it on the portal
 - THEN the portal shows that reacting is closed

@@ -54,6 +54,7 @@ the case system and SHALL NOT be fetched twice.
 
 #### Scenario: The griffier fetches the raadsvoorstel
 
+@e2e tests/e2e/case-system-exchange.spec.ts
 - GIVEN the linked item and a case holding "Raadsvoorstel omgevingsvisie.pdf" and "Bijlage 1 kaart.pdf"
 - WHEN the griffier opens "Fetch documents from the case", ticks both and confirms
 - THEN both files are in the item's Documents widget and the dialog marks them as fetched
@@ -86,6 +87,7 @@ confidential with their ground. Sending before approval SHALL be refused.
 
 #### Scenario: The griffier sends the file after the council meeting
 
+@e2e tests/e2e/case-system-exchange.spec.ts
 - GIVEN approved minutes for the council meeting of 12 March and one item linked to case Z-2026-00412
 - WHEN the griffier presses "Send the meeting file to the case system" on the minutes page
 - THEN the item's decision reaches case Z-2026-00412, a case for the meeting receives the whole file, and the Case system widget on the meeting page shows every document as sent
@@ -114,6 +116,7 @@ be retried automatically.
 
 #### Scenario: One document failed
 
+@e2e tests/e2e/case-system-exchange.spec.ts
 - GIVEN a send with five lines `sent` and one `failed` with "The case system refused the document"
 - WHEN the griffier presses "Send again" in the Case system widget
 - THEN only the failed line is sent, and the widget shows its new status

@@ -30,6 +30,7 @@ The system SHALL define a `TermijnagendaItem` schema in the decidesk register vi
 
 #### Scenario: Register fragment is additive
 
+@e2e tests/e2e/planned-agenda.spec.ts
 - GIVEN a decidiq installation upgrading to this change
 - WHEN the register configuration is loaded
 - THEN the TermijnagendaItem schema is registered from fragment 50
@@ -41,6 +42,7 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 
 #### Scenario: Month and quarter items sort chronologically together
 
+@e2e tests/e2e/planned-agenda.spec.ts
 
 - GIVEN items planned in `2026-11`, `2026-Q4`, and `2027-Q1`
 - WHEN the board or list orders by period
@@ -48,6 +50,7 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 
 #### Scenario: Invalid period rejected
 
+@e2e tests/e2e/planned-agenda.spec.ts
 
 - GIVEN a termijnagenda item being saved with plannedPeriod `november 2026`
 - WHEN OpenRegister validates the object
@@ -55,6 +58,7 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 
 #### Scenario: Overdue definition
 
+@e2e tests/e2e/planned-agenda.spec.ts
 
 - GIVEN today is 2027-01-15 and an item planned `2026-Q4` in lifecycle `gepland` with no realisation link
 - WHEN overdue status is evaluated
@@ -67,6 +71,7 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 
 #### Scenario: Item is shifted and later realised
 
+@e2e tests/e2e/planned-agenda.spec.ts
 
 - GIVEN a TermijnagendaItem in lifecycle `gepland`
 - WHEN the griffier reschedules it (per REQ-LTA-004) and later marks it `gerealiseerd` with a link to the actual agenda item
@@ -74,6 +79,7 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 
 #### Scenario: Dropping an item requires a reason
 
+@e2e tests/e2e/planned-agenda.spec.ts
 
 - GIVEN a TermijnagendaItem in lifecycle `gepland`
 - WHEN a user sets it to `vervallen` without `redenVervallen`
@@ -82,6 +88,7 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 
 #### Scenario: Terminal states are final
 
+@e2e tests/e2e/planned-agenda.spec.ts
 
 - GIVEN a TermijnagendaItem in lifecycle `gerealiseerd`
 - WHEN any user attempts to set the lifecycle back to `gepland`
@@ -93,6 +100,7 @@ Rescheduling a TermijnagendaItem SHALL (a) set the lifecycle to `verschoven`, (b
 
 #### Scenario: Reschedule appends to history
 
+@e2e tests/e2e/planned-agenda.spec.ts
 
 - GIVEN an item planned `2026-Q4` in lifecycle `gepland` with an empty shift history
 - WHEN the griffier reschedules it to `2027-Q1` with reason "Wacht op uitkomst regionale samenwerking"
@@ -101,6 +109,7 @@ Rescheduling a TermijnagendaItem SHALL (a) set the lifecycle to `verschoven`, (b
 
 #### Scenario: Second shift preserves the first
 
+@e2e tests/e2e/planned-agenda.spec.ts
 
 - GIVEN the item from the previous scenario
 - WHEN it is rescheduled again to `2027-Q2` with a reason
@@ -112,12 +121,14 @@ The system SHALL provide a Termijnagenda board page (manifest fragment `src/mani
 
 #### Scenario: Drag to a later quarter
 
+@e2e tests/e2e/planned-agenda.spec.ts
 - GIVEN the board for the gemeenteraad shows an item in column `2026-Q4`
 - WHEN the griffier drags the card to column `2027-Q1` and confirms the reason dialog
 - THEN the item moves to the `2027-Q1` column, is in lifecycle `verschoven`, and the shift history has a new entry
 
 #### Scenario: Cancelled drag writes nothing
 
+@e2e tests/e2e/planned-agenda.spec.ts
 - GIVEN the same board
 - WHEN the griffier drags a card to another column and cancels the reason dialog
 - THEN the card returns to its original column
@@ -125,6 +136,7 @@ The system SHALL provide a Termijnagenda board page (manifest fragment `src/mani
 
 #### Scenario: Reschedule without dragging
 
+@e2e tests/e2e/planned-agenda.spec.ts
 - GIVEN a keyboard-only user on the board
 - WHEN they invoke the card's reschedule action and pick the target period and reason in the dialog
 - THEN the same reschedule is performed as via drag-and-drop
@@ -135,6 +147,7 @@ Marking an item `gerealiseerd` SHALL support linking it to the actual `AgendaIte
 
 #### Scenario: Realise with an assistive suggestion
 
+@e2e tests/e2e/planned-agenda.spec.ts
 - GIVEN an item "Herziening parkeerbeleid" planned for the gemeenteraad and an AgendaItem "Raadsvoorstel herziening parkeerbeleid" on an upcoming raadsvergadering of that body
 - WHEN the griffier marks the item `gerealiseerd`
 - THEN the dialog suggests that agenda item and, after confirmation, `realisedAgendaItem` references it
@@ -142,6 +155,7 @@ Marking an item `gerealiseerd` SHALL support linking it to the actual `AgendaIte
 
 #### Scenario: Origin links navigate without duplication
 
+@e2e tests/e2e/planned-agenda.spec.ts
 - GIVEN an item created from a toezegging and a motion (originToezegging and originMotie set)
 - WHEN a user opens the item's detail page
 - THEN both origins render as navigable references
@@ -153,6 +167,7 @@ The system SHALL provide a Termijnagenda index (list) page as a manifest page (`
 
 #### Scenario: Filter and export the termijnagenda
 
+@e2e tests/e2e/planned-agenda.spec.ts
 - GIVEN items across two governance bodies and mixed lifecycles
 - WHEN the griffier filters on the gemeenteraad and lifecycle `gepland`/`verschoven` and exports via the mass-export dialog
 - THEN only matching rows are listed and the downloaded CSV contains those items with onderwerp, period, expected type, owner, and lifecycle
@@ -190,12 +205,14 @@ The system SHALL make the termijnagenda publicly readable through OpenRegister's
 
 #### Scenario: Published item is anonymously readable and live
 
+@e2e tests/e2e/planned-agenda.spec.ts
 - GIVEN a published termijnagenda item (publicatiedatum in the past) planned `2026-Q4`
 - WHEN it is rescheduled to `2027-Q1` and an unauthenticated client reads the OR published-predicate surface
 - THEN the item is returned with plannedPeriod `2027-Q1`, lifecycle `verschoven`, and its shift history, without any republish step
 
 #### Scenario: Unpublished item is not public
 
+@e2e tests/e2e/planned-agenda.spec.ts
 - GIVEN a termijnagenda item without `publicatiedatum`
 - WHEN an unauthenticated client queries the published surface
 - THEN the item is not returned
@@ -206,6 +223,7 @@ The Dashboard manifest page SHALL carry a declarative stat widget "Termijnagenda
 
 #### Scenario: KPI counts only overdue open items
 
+@e2e tests/e2e/planned-agenda.spec.ts
 - GIVEN two overdue items in lifecycle `gepland`/`verschoven`, one past-period `gerealiseerd` item, and one future-period `gepland` item
 - WHEN the dashboard renders
 - THEN the KPI shows 2
@@ -221,12 +239,14 @@ clerk add a track in place. The topic SHALL carry `trackCount` and
 
 #### Scenario: The clerk splits a topic into tracks
 
+@e2e tests/e2e/long-term-agenda-tracks.spec.ts
 - GIVEN the topic "Energietransitie" on the long-term agenda
 - WHEN the griffier opens it and adds the tracks "Warmtevisie 2.0" for 2026-Q4 and "Regionale energiestrategie 2.0" for 2027-Q1 in the Tracks widget
 - THEN the topic page lists both tracks with their own period and status, and the topic shows two open tracks
 
 #### Scenario: The list can show topics only
 
+@e2e tests/e2e/long-term-agenda-tracks.spec.ts
 - GIVEN the topic and its two tracks
 - WHEN the griffier chooses the quick filter "Topics only" on the long-term agenda
 - THEN only "Energietransitie" is listed
@@ -253,12 +273,14 @@ reference shown as the column "Author".
 
 #### Scenario: A councillor asks for everything of one portfolio holder
 
+@e2e tests/e2e/long-term-agenda-tracks.spec.ts
 - GIVEN items owned by wethouder De Boer and by wethouder Yilmaz
 - WHEN the griffier picks "De Boer" under the "Portfolio holder" facet on the long-term agenda
 - THEN only De Boer's items are listed, each showing her name in the Portfolio holder column
 
 #### Scenario: The clerk finds what one official is drafting
 
+@e2e tests/e2e/long-term-agenda-tracks.spec.ts
 - GIVEN two items with author S. Visser and one with another author
 - WHEN the griffier picks "S. Visser" under the "Author" facet
 - THEN the two items are listed

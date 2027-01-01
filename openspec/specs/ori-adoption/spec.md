@@ -123,6 +123,7 @@ retired `/apps/procest/feed/ori/*.rss` feeds), declared `#[PublicPage]` +
 - **THEN** the output uses the ORI wire vocabulary (e.g. status `afgelast`) while the stored object keeps its English identifiers
 
 #### Scenario: Public feeds serve without a session
+@e2e tests/e2e/ori-feeds.spec.ts
 - **GIVEN** an anonymous client with no Nextcloud session
 - **WHEN** it requests `/apps/decidiq/feed/ori/meetings.rss`
 - **THEN** it receives HTTP 200 with an RSS document listing public meetings, and non-public objects are absent

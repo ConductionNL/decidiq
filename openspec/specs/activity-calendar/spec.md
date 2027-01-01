@@ -32,12 +32,14 @@ audience set" and SHALL NOT disappear silently.
 
 #### Scenario: A clerk looks at what is on for the executive
 
+@e2e tests/e2e/activity-calendar.spec.ts
 - GIVEN a "Collegevergadering" type with audience `executive` and a "Raadsvergadering" type with `council` and `residents`, each with a meeting in April
 - WHEN the clerk opens the calendar for April and chooses "Executive" under "Audience"
 - THEN only the collegevergadering is on the grid, and the address carries the filter
 
 #### Scenario: A meeting without a type stays findable
 
+@e2e tests/e2e/activity-calendar.spec.ts
 - GIVEN an April meeting that still uses the deprecated meeting type list
 - WHEN the clerk chooses "No audience set" under "Audience"
 - THEN that meeting is on the grid
