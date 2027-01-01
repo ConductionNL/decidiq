@@ -131,7 +131,8 @@ test('a member sees the agenda of an opened meeting read-only and cannot reorder
 	await expect(page.getByTestId('remove-agenda-item')).toHaveCount(0)
 
 	const token = await page.evaluate(
-		() => (window as unknown as { OC: { requestToken: string } }).OC.requestToken,
+		() =>
+			(window as unknown as { OC: { requestToken: string } }).OC.requestToken,
 	)
 	const response = await page.request.put(
 		`${BASE}/index.php/apps/decidiq/api/agendas/${meetingId}/reorder`,
