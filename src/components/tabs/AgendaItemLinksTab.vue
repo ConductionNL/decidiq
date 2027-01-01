@@ -103,13 +103,25 @@ export default {
 				const store = ensureRelationType(TYPE)
 				this.item = await saveOrThrow(store, TYPE, { ...this.item, links })
 			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| e?.message
-					|| this.t('decidiq', 'The links were not saved.')
+				this.error = this.saveError(e)
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * The message to show for a refused save: the server's reason when it
+		 * gave one, else a generic one.
+		 *
+		 * @param {Error} e The error the save threw
+		 * @return {string} The message
+		 */
+		saveError(e) {
+			return (
+				e?.response?.data?.message
+				|| e?.message
+				|| this.t('decidiq', 'The links were not saved.')
+			)
 		},
 	},
 }
