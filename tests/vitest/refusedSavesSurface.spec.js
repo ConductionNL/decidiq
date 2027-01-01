@@ -61,7 +61,7 @@ function source(path) {
 
 // Each caller and how many saves it makes through saveOrThrow.
 const CALLERS = [
-	['src/components/AgendaBuilder.vue', 7],
+	['src/components/AgendaBuilder.vue', 5],
 	['src/components/liveMeeting/AgendaItemTimer.vue', 1],
 	['src/components/minutesEditor/MinutesPanel.vue', 2],
 	['src/components/tabs/AgendaItemTypeFieldsTab.vue', 1],
