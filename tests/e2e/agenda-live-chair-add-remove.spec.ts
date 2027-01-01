@@ -184,7 +184,10 @@ test('a chair who is not an admin adds an item to the opened meeting and removes
 	await page
 		.getByRole('button', { name: `Remove ${tag}-Any other business` })
 		.click()
-	await page.getByRole('button', { name: 'Delete', exact: true }).click()
+	const confirm = page.getByRole('dialog', { name: 'Remove item?' })
+	await expect(confirm.getByText('Agenda item 2')).toBeVisible()
+	await expect(confirm.getByText('The other items are renumbered.')).toBeVisible()
+	await confirm.getByRole('button', { name: 'Remove', exact: true }).click()
 	await expect(page.getByText(`${tag}-Any other business`)).toHaveCount(0)
 	await expect
 		.poll(() => storedOrder(page))

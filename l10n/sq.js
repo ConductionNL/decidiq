@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Arsyeja e përcjelljes",
         "Forward": "Përcill",
         "The motion could not be forwarded.": "Mocioni nuk mund të përcillej.",
-        "Forwarding": "Përcjellja"
+        "Forwarding": "Përcjellja",
+        "Remove item?": "Të hiqet pika?",
+        "Agenda item {n}": "Pika {n} e rendit të ditës",
+        "The other items are renumbered.": "Pikat e tjera rinumërohen."
     },
     "nplurals=2; plural=(n != 1);"
 )

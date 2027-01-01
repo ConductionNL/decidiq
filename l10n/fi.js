@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Välittämisen syy",
         "Forward": "Välitä",
         "The motion could not be forwarded.": "Aloitetta ei voitu välittää.",
-        "Forwarding": "Välittäminen"
+        "Forwarding": "Välittäminen",
+        "Remove item?": "Poistetaanko kohta?",
+        "Agenda item {n}": "Esityslistan kohta {n}",
+        "The other items are renumbered.": "Muut kohdat numeroidaan uudelleen."
     },
     "nplurals=2; plural=(n != 1);"
 )

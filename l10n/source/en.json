@@ -2100,7 +2100,6 @@
         "Reminders sent": "Reminders sent",
         "Remove": "Remove",
         "The agenda item could not be removed.": "The agenda item could not be removed.",
-        "Remove agenda item": "Remove agenda item",
         "Remove {title}": "Remove {title}",
         "Remove failed.": "Remove failed.",
         "Remove from body": "Remove from body",
@@ -5589,7 +5588,10 @@
         "Copy the portal link of {name}": "Copy the portal link of {name}",
         "The link could not be copied. Select it and copy it yourself.": "The link could not be copied. Select it and copy it yourself.",
         "No account": "No account",
-        "Members without a Nextcloud account do not count in written rounds until their account is linked.": "Members without a Nextcloud account do not count in written rounds until their account is linked."
+        "Members without a Nextcloud account do not count in written rounds until their account is linked.": "Members without a Nextcloud account do not count in written rounds until their account is linked.",
+        "Remove item?": "Remove item?",
+        "Agenda item {n}": "Agenda item {n}",
+        "The other items are renumbered.": "The other items are renumbered."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

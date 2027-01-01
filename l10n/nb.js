@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Begrunnelse for videresending",
         "Forward": "Videresend",
         "The motion could not be forwarded.": "Forslaget kunne ikke videresendes.",
-        "Forwarding": "Videresending"
+        "Forwarding": "Videresending",
+        "Remove item?": "Fjerne punktet?",
+        "Agenda item {n}": "Agendapunkt {n}",
+        "The other items are renumbered.": "De andre punktene nummereres på nytt."
     },
     "nplurals=2; plural=(n != 1);"
 )
