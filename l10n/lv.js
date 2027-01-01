@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Pārsūtīšanas iemesls",
         "Forward": "Pārsūtīt",
         "The motion could not be forwarded.": "Priekšlikumu neizdevās pārsūtīt.",
-        "Forwarding": "Pārsūtīšana"
+        "Forwarding": "Pārsūtīšana",
+        "Remove item?": "Noņemt punktu?",
+        "Agenda item {n}": "Darba kārtības punkts {n}",
+        "The other items are renumbered.": "Pārējie punkti tiek pārnumurēti."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

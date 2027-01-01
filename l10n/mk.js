@@ -5481,7 +5481,10 @@ OC.L10N.register(
         "Reason for forwarding": "Причина за препраќање",
         "Forward": "Препрати",
         "The motion could not be forwarded.": "Предлогот не можеше да се препрати.",
-        "Forwarding": "Препраќање"
+        "Forwarding": "Препраќање",
+        "Remove item?": "Да се отстрани точката?",
+        "Agenda item {n}": "Точка од дневниот ред {n}",
+        "The other items are renumbered.": "Другите точки се пренумерираат."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

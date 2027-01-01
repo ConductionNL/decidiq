@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Playwright e2e: an ordinary member of a meeting in session sees the live
- * agenda read-only. There is no "Add agenda item" button, the meeting-started
- * note is shown, and the server refuses a reorder with 403 and keeps the order
+ * agenda read-only. There is no "Add agenda item" or remove button (the live
+ * view gives only the chair the agenda builder), and the server refuses a
+ * reorder with 403 and keeps the order
  * (REQ-LIV-001, live-agenda-chair-rights).
  *
  * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md
@@ -120,33 +121,60 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e agenda-live-management::req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
-test('a member sees the agenda of an opened meeting read-only and cannot reorder it', async ({
+// @e2e agenda-live-management::non-chair-cannot-amend-the-agenda-during-the-meeting
+test('a member sees the agenda of an opened meeting read-only and cannot change it', async ({
 	browser,
 }) => {
 	const page = await signInAsMember(browser)
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${meetingId}/live`)
-	await expect(page.getByTestId('agenda-closed')).toBeVisible()
 	await expect(page.getByText(`${tag}-${titles[0]}`).first()).toBeVisible()
 	await expect(page.getByTestId('add-agenda-item')).toHaveCount(0)
 	await expect(page.getByTestId('remove-agenda-item')).toHaveCount(0)
 
 	const token = await page.evaluate(
-		() => (window as unknown as { OC: { requestToken: string } }).OC.requestToken,
+		() =>
+			(window as unknown as { OC: { requestToken: string } }).OC.requestToken,
 	)
-	const response = await page.request.put(
-		`${BASE}/index.php/apps/decidiq/api/agendas/${meetingId}/reorder`,
-		{
-			headers: { requesttoken: token, Accept: 'application/json' },
-			data: { ids: [...itemIds].reverse() },
-		},
-	)
-	expect(response.status()).toBe(403)
+	const headers = { requesttoken: token, Accept: 'application/json' }
+	const api = `${BASE}/index.php/apps/decidiq/api/agendas/${meetingId}`
+	const refused = [
+		[
+			'add',
+			await page.request.post(`${api}/items`, {
+				headers,
+				data: { title: `${tag}-Added by a member` },
+			}),
+		],
+		[
+			'edit',
+			await page.request.patch(`${api}/items/${itemIds[1]}`, {
+				headers,
+				data: { title: `${tag}-Edited by a member` },
+			}),
+		],
+		[
+			'remove',
+			await page.request.delete(`${api}/items/${itemIds[2]}`, { headers }),
+		],
+		[
+			'reorder',
+			await page.request.put(`${api}/reorder`, {
+				headers,
+				data: { ids: [...itemIds].reverse() },
+			}),
+		],
+	] as const
+	for (const [action, response] of refused) {
+		expect(response.status(), `${action}: ${await response.text()}`).toBe(403)
+	}
 	await page.context().close()
 
-	// The refused reorder stores nothing: every item keeps its order number.
+	// The refused changes store nothing: every item is still there, with its
+	// title and its order number.
 	const admin = await browser.newPage()
 	for (const [index, id] of itemIds.entries()) {
 		const item = await getObject(admin, 'agenda-item', id)
+		expect(item?.title).toBe(`${tag}-${titles[index]}`)
 		expect(item?.orderNumber).toBe(index + 1)
 	}
 	await admin.close()

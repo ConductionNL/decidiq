@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Edastamise põhjus",
         "Forward": "Edasta",
         "The motion could not be forwarded.": "Ettepanekut ei õnnestunud edastada.",
-        "Forwarding": "Edastamine"
+        "Forwarding": "Edastamine",
+        "Remove item?": "Kas eemaldada punkt?",
+        "Agenda item {n}": "Päevakorra punkt {n}",
+        "The other items are renumbered.": "Ülejäänud punktid nummerdatakse ümber."
     },
     "nplurals=2; plural=(n != 1);"
 )
