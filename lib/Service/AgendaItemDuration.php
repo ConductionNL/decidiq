@@ -32,6 +32,11 @@ namespace OCA\Decidiq\Service;
  */
 final class AgendaItemDuration {
 	/**
+	 * The longest duration accepted, in minutes: one day. A larger value is a typo or an abuse, not an agenda item.
+	 */
+	public const MAX_MINUTES = 1440;
+
+	/**
 	 * Construct the duration.
 	 *
 	 * @param mixed $value The request's `estimatedDuration`.
@@ -42,17 +47,22 @@ final class AgendaItemDuration {
 	}//end __construct()
 
 	/**
-	 * The duration in whole minutes, rounded up, or null when the value is no positive number.
+	 * The duration in whole minutes, rounded up, or null when the value is no positive, finite number of at most a day.
 	 *
 	 * @return int|null
 	 *
 	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
 	 */
 	public function minutes(): ?int {
-		if (is_numeric($this->value) === false || (float)$this->value <= 0) {
+		if (is_numeric($this->value) === false) {
 			return null;
 		}
 
-		return (int)ceil((float)$this->value);
+		$minutes = (float)$this->value;
+		if (is_finite($minutes) === false || $minutes <= 0 || $minutes > self::MAX_MINUTES) {
+			return null;
+		}
+
+		return (int)ceil($minutes);
 	}//end minutes()
 }//end class
