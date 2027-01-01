@@ -200,6 +200,43 @@ export async function answerWrittenRound(roundId, value) {
 }
 
 /**
+ * The per-member answer links of a written round, for a signatory of its body (REQ-WRS-008).
+ *
+ * Resolves to null when the server refuses the list (403) or knows no such
+ * round (404): only the chair, vice-chair or secretary sees every member's links.
+ *
+ * @param {string} roundId The voting round id.
+ * @return {Promise<{roundId: string, open: boolean, links: Array<object>}|null>} The list, or null.
+ * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
+ */
+export async function fetchAnswerLinks(roundId) {
+	try {
+		const { data } = await axios.get(
+			generateUrl('/apps/decidiq/api/voting-rounds/{id}/answer-links', {
+				id: roundId,
+			}),
+		)
+		return data
+	} catch (error) {
+		if ([403, 404].includes(error?.response?.status)) {
+			return null
+		}
+		throw error
+	}
+}
+
+/**
+ * Whether the page was opened through a member's in-app answer link (`?answer=1`).
+ *
+ * @param {object|undefined} route The current vue-router route.
+ * @return {boolean} True when the answer panel should open.
+ * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
+ */
+export function opensAnswerPanel(route) {
+	return String(route?.query?.answer ?? '') === '1'
+}
+
+/**
  * The server's message of a refused request, or the fallback.
  *
  * @param {Error|object} error The axios error.
