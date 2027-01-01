@@ -55,6 +55,10 @@ const AgendaItemLinksTab = lazyComponent(
 	() => import('./components/tabs/AgendaItemLinksTab.vue'),
 	'AgendaItemLinksTab',
 )
+const AgendaTemplateLinksTab = lazyComponent(
+	() => import('./components/tabs/AgendaTemplateLinksTab.vue'),
+	'AgendaTemplateLinksTab',
+)
 const AgendaItemPhaseTab = lazyComponent(
 	() => import('./components/tabs/AgendaItemPhaseTab.vue'),
 	'AgendaItemPhaseTab',
@@ -764,6 +768,7 @@ export default {
 	CommitmentPublicationTab: page(CommitmentPublicationTab),
 	AgendaItemConflictsTab: page(AgendaItemConflictsTab),
 	AgendaItemLinksTab: page(AgendaItemLinksTab),
+	AgendaTemplateLinksTab: page(AgendaTemplateLinksTab),
 	AgendaItemPhaseTab: page(AgendaItemPhaseTab),
 	// Public speakers (inspreekrecht-plenair REQ-INS-007): approved slots and
 	// pending requests on the agenda item, and the meeting-level ones.
