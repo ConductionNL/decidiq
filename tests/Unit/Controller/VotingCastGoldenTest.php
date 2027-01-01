@@ -105,7 +105,7 @@ final class VotingCastGoldenTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$voting = $this->createMock(VotingService::class);
-		$voting->method('resolveParticipantUuid')->willReturn($participant);
+		$voting->method('resolveCasterUuid')->willReturn($participant);
 		$voting->method('castVote')->willReturnCallback(
 			function (VoteCast $cast, string $callerUid): array {
 				$this->casts[] = [

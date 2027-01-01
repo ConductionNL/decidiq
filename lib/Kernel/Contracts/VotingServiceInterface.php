@@ -132,6 +132,19 @@ interface VotingServiceInterface {
 	public function resolveParticipantUuid(string $nextcloudUid): ?string;
 
 	/**
+	 * The id the signed-in user votes under in a round: their row in the round's
+	 * meeting, else their first participant row.
+	 *
+	 * @param string $roundId      The voting round.
+	 * @param string $nextcloudUid The signed-in user.
+	 *
+	 * @return string|null The id, or null when the user has none
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
+	 */
+	public function resolveCasterUuid(string $roundId, string $nextcloudUid): ?string;
+
+	/**
 	 * Record a show-of-hands tally for an open VotingRound.
 	 *
 	 * @param string $votingRoundId The voting round UUID

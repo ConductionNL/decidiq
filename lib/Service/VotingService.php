@@ -115,6 +115,23 @@ class VotingService implements VotingServiceInterface {
 	}//end resolveParticipantUuid()
 
 	/**
+	 * The id the signed-in user votes under in a round: their row in the round's
+	 * meeting (a participant row or an active membership), else their first
+	 * participant row as before.
+	 *
+	 * @param string $roundId      The voting round.
+	 * @param string $nextcloudUid The signed-in user.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
+	 */
+	#[Override]
+	public function resolveCasterUuid(string $roundId, string $nextcloudUid): ?string {
+		return ($this->caster->casterOf(roundId: $roundId, nextcloudUid: $nextcloudUid) ?? $this->resolveParticipantUuid(nextcloudUid: $nextcloudUid));
+	}//end resolveCasterUuid()
+
+	/**
 	 * Check whether quorum is met for a given meeting.
 	 *
 	 * @param string $meetingId The meeting UUID

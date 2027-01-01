@@ -256,6 +256,34 @@ class VoteCastGuardTest extends TestCase {
 	}//end testMeetingMembership()
 
 	/**
+	 * The caller votes under their row in the round's meeting: a participant row,
+	 * an owner-only row, or the row an active membership gives; nobody else has one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
+	 */
+	public function testTheCallerVotesUnderTheirRowInTheMeeting(): void {
+		$this->amendmentOrder->method('resolveMeetingIdForRound')->willReturnCallback(
+			fn (array $round) => ($round['meeting'] ?? null)
+		);
+		$this->participants->method('resolveMeetingParticipants')->willReturn(
+			[
+				['id' => 'participant-ann', 'nextcloudUserId' => 'ann'],
+				['id' => 'participant-owned', 'owner' => 'olga'],
+				['id' => 'membership-bob', 'nextcloudUserId' => 'bob', 'membership' => 'membership-bob'],
+			]
+		);
+		$guard = $this->guard();
+
+		$this->assertSame('participant-ann', $guard->casterIn(round: ['meeting' => 'm-1'], nextcloudUid: 'ann'));
+		$this->assertSame('participant-owned', $guard->casterIn(round: ['meeting' => 'm-1'], nextcloudUid: 'olga'));
+		$this->assertSame('membership-bob', $guard->casterIn(round: ['meeting' => 'm-1'], nextcloudUid: 'bob'));
+		$this->assertNull($guard->casterIn(round: ['meeting' => 'm-1'], nextcloudUid: 'carol'));
+		$this->assertNull($guard->casterIn(round: [], nextcloudUid: 'ann'), 'A round without a meeting has no electorate to look in.');
+	}//end testTheCallerVotesUnderTheirRowInTheMeeting()
+
+	/**
 	 * A Proxy note from the delegator to the participant is a grant; other
 	 * notes and other pairs are not.
 	 *
