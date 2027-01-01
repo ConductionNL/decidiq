@@ -77,6 +77,7 @@ class WrittenRoundOpener {
 	 * @param VotingOpenedNotifier      $notifier   Tells the electorate the round opened.
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 * @param WrittenRoundOpeners|null $openers Reads the body's writtenRoundOpeners setting; null keeps the presiding roles only
+	 * @param WrittenRoundAnswerLinks|null $answerLinks Stores each member's answer-link hash; null stores none
 	 */
 	public function __construct(
 		private readonly WrittenRoundStore $store,
@@ -86,6 +87,7 @@ class WrittenRoundOpener {
 		private readonly VotingOpenedNotifier $notifier,
 		private readonly ?IL10N $l10n=null,
 		private readonly ?WrittenRoundOpeners $openers=null,
+		private readonly ?WrittenRoundAnswerLinks $answerLinks=null,
 	) {
 	}//end __construct()
 
@@ -145,11 +147,32 @@ class WrittenRoundOpener {
 
 		$this->store->save(schema: 'decision', object: $marked);
 
-		$saved = $this->store->save(schema: 'voting-round', object: $round);
+		$saved = $this->withAnswerLinks(saved: $this->store->save(schema: 'voting-round', object: $round));
 		$this->notifier->announceWritten(round: $saved, decisionId: (string)$decision['id'], decisionTitle: (string)($decision['title'] ?? ''));
 
 		return $saved;
 	}//end open()
+
+	/**
+	 * Stores the members' answer-link hashes on a just-saved round (REQ-WRS-008).
+	 *
+	 * The token is bound to the round id, so the hashes can only be made once the round has one.
+	 *
+	 * @param array<string, mixed> $saved The saved round.
+	 *
+	 * @return array<string, mixed> The round with its answerLinks, or as saved when it has no id.
+	 */
+	private function withAnswerLinks(array $saved): array {
+		$roundId = $this->store->idOf(value: ($saved['id'] ?? null));
+		if ($this->answerLinks === null || $roundId === null) {
+			return $saved;
+		}
+
+		$saved['id']          = $roundId;
+		$saved['answerLinks'] = $this->answerLinks->storedLinks(round: $saved);
+
+		return $this->store->save(schema: 'voting-round', object: $saved);
+	}//end withAnswerLinks()
 
 	/**
 	 * Refuse a user the body does not let open a written round (REQ-WRS-001, REQ-WRS-007).

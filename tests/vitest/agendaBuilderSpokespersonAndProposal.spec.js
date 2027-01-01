@@ -4,8 +4,8 @@
  *
  * Scenarios of agenda-builder on what the builder writes: a spokesperson is a
  * relation from the agenda item to the participant and is removed as one, and
- * a proposal is an agenda item with status voorstel that lands in the chair's
- * proposal inbox, not on the agenda.
+ * a member's item is posted to the guarded agenda route, and a proposal (status
+ * proposed) lands in the chair's proposal inbox, not on the agenda.
  *
  * @spec openspec/specs/agenda-builder/spec.md
  */
@@ -17,10 +17,23 @@ import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 globalThis.t = (_app, text) => text
 
 const saves = []
+const posts = []
+const axiosAnswer = { error: null }
 const component = loadSfcScript(
 	path.resolve(__dirname, '../../src/components/AgendaBuilder.vue'),
 	{
 		'@conduction/nextcloud-vue': { CnStatusBadge: {} },
+		'@nextcloud/axios': {
+			default: {
+				post: async (url, data) => {
+					posts.push({ url, data })
+					if (axiosAnswer.error) {
+						throw axiosAnswer.error
+					}
+					return { data: {} }
+				},
+			},
+		},
 		'@nextcloud/vue': { NcButton: {}, NcNoteCard: {}, NcUserBubble: {} },
 		'../dialogs/AddSubItemDialog.vue': { default: {} },
 		'../dialogs/ProposeAgendaItemDialog.vue': { default: {} },
@@ -98,26 +111,75 @@ describe('agenda-builder: spokesperson and proposals', () => {
 		expect(builder().getSpokesperson(saves[0].object)).toBeNull()
 	})
 
-	it('scenario: participant submits a proposal, which lands in the chair inbox and not on the agenda', async () => {
+	it('scenario: a member adds an item through the guarded route; a proposal lands in the chair inbox and not on the agenda', async () => {
 		saves.length = 0
+		posts.length = 0
+		axiosAnswer.error = null
+		globalThis.OC = {
+			generateUrl: (url) => `/index.php${url}`,
+			requestToken: 'token',
+		}
+
 		await builder().submitProposal({
 			title: 'Parkeren Oude Haven',
 			description: 'Graag bespreken',
 		})
 
-		const proposal = saves[0].object
-		expect(proposal).toMatchObject({
+		expect(saves).toHaveLength(0)
+		expect(posts).toHaveLength(1)
+		expect(posts[0].url).toBe(
+			'/index.php/apps/decidiq/api/agendas/meeting-7/items',
+		)
+		expect(posts[0].data).toEqual({
 			title: 'Parkeren Oude Haven',
-			status: 'voorstel',
-			meeting: 'meeting-7',
-			relations: { meeting: [{ id: 'meeting-7' }] },
+			description: 'Graag bespreken',
 		})
 
+		const proposal = {
+			id: 'item-2',
+			title: 'Parkeren Oude Haven',
+			status: 'proposed',
+		}
+		const rejected = { id: 'item-3', title: 'Oud punt', status: 'rejected' }
 		const vm = builder()
-		vm.localItems = [{ id: 'item-1', title: 'Opening' }, proposal]
+		vm.localItems = [{ id: 'item-1', title: 'Opening' }, proposal, rejected]
 		expect(component.computed.proposalItems.call(vm)).toEqual([proposal])
 		expect(component.computed.agendaTree.call(vm)).toEqual([
 			{ id: 'item-1', title: 'Opening' },
 		])
+	})
+
+	it('scenario: adding closes when the meeting opens, and the refusal is shown', async () => {
+		axiosAnswer.error = {
+			response: {
+				status: 403,
+				data: {
+					message:
+						'The meeting has started; ask the chair to add the item',
+				},
+			},
+		}
+
+		const vm = builder()
+		for (const lifecycle of ['draft', 'scheduled']) {
+			vm.lifecycle = lifecycle
+			expect(component.computed.canAddItem.call(vm)).toBe(true)
+		}
+		for (const lifecycle of ['opened', 'paused', 'closed']) {
+			vm.lifecycle = lifecycle
+			expect(component.computed.canAddItem.call(vm)).toBe(false)
+		}
+
+		await vm.submitProposal({ title: 'Te laat' })
+		expect(vm.submitError).toBe(
+			'The meeting has started; ask the chair to add the item',
+		)
+	})
+
+	it('scenario: the items the builder creates name the body, so its chair may create them', () => {
+		const vm = builder()
+		expect(vm.bodyFields()).toEqual({})
+		vm.governanceBody = 'body-3'
+		expect(vm.bodyFields()).toEqual({ governanceBody: 'body-3' })
 	})
 })

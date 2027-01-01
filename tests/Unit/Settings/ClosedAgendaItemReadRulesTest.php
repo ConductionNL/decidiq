@@ -114,7 +114,8 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	}//end testAPaperUnderEmbargoAdmitsOnlyItsAudience()
 
 	/**
-	 * Declaring a schema block replaces the register baseline for every action, so writing repeats it unchanged.
+	 * Declaring a schema block replaces the register baseline for every action, so writing repeats it unchanged,
+	 * except agenda item create, which is kept to the administrators and the secretariat.
 	 *
 	 * @param string $slug The schema slug.
 	 *
@@ -128,6 +129,12 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 		$authorization = MergedRegisterSchema::forSlug(slug: $slug)['authorization'];
 
 		foreach (['create', 'update', 'delete'] as $action) {
+			if ($slug === 'agenda-item' && $action === 'create') {
+				// Members add items through the guarded route only (members-add-agenda-items, REQ-BLD-008).
+				self::assertSame(expected: ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'], actual: array_slice($authorization[$action], 0, 3));
+				continue;
+			}
+
 			self::assertSame(expected: $baseline[$action], actual: $authorization[$action], message: $action);
 		}
 
@@ -164,7 +171,7 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFragmentVersionsWin(): void {
-		self::assertSame(expected: '1.7.0', actual: MergedRegisterSchema::forSlug(slug: 'agenda-item')['version']);
+		self::assertSame(expected: '1.8.0', actual: MergedRegisterSchema::forSlug(slug: 'agenda-item')['version']);
 		self::assertSame(expected: '0.6.0', actual: MergedRegisterSchema::forSlug(slug: 'digital-document')['version']);
 
 	}//end testTheFragmentVersionsWin()
