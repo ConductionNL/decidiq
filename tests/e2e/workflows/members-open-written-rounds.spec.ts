@@ -313,10 +313,8 @@ test('all three members answer for and the decision is adopted', async ({ browse
 			)
 		}
 		if (i === 0) {
-			// The opener's own answer is ticked on the next-step card, with its label.
-			// The card reads the answer when the page loads, so load it again.
-			await page.reload()
-			await openRouteTab(page)
+			// The opener's own answer is ticked on the next-step card, with its
+			// label, without reloading the page.
 			const card = page.getByTestId('cn-detail-page-next-step')
 			await expect(card).toContainText('You answered: For', { timeout: 20_000 })
 			const item = card.getByTestId('cn-next-step-item').filter({ hasText: 'Answer the written round' })

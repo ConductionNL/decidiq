@@ -136,6 +136,7 @@ import { NcButton } from '@nextcloud/vue'
 import WrittenResolutionModal from '../../modals/WrittenResolutionModal.vue'
 import WrittenRoundLinksBlock from './WrittenRoundLinksBlock.vue'
 import {
+	announceAnswer,
 	answerWrittenRound,
 	canPutInWriting,
 	isOpen,
@@ -455,15 +456,18 @@ export default {
 
 		/**
 		 * Answer as the signed-in member; the server refuses anyone outside the electorate.
+		 * A saved answer refreshes the page, so the "What now?" card ticks it.
 		 *
 		 * @param {string} value The answer.
 		 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
+		 * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#scenario-req-wrs-007-s5-the-page-tells-the-member-what-to-do-during-a-round
 		 */
 		async answerWith(value) {
 			this.saving = true
 			this.answerError = ''
 			try {
 				await answerWrittenRound(this.round.id, value)
+				announceAnswer()
 				await this.refresh()
 			} catch (e) {
 				this.answerError = refusalOf(
