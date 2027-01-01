@@ -125,7 +125,8 @@ test('a chair who is not an admin reorders the agenda of an opened meeting', asy
 	const page = await signInAsChair(browser)
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${meetingId}/live`)
 	const token = await page.evaluate(
-		() => (window as unknown as { OC: { requestToken: string } }).OC.requestToken,
+		() =>
+			(window as unknown as { OC: { requestToken: string } }).OC.requestToken,
 	)
 
 	const reversed = [...itemIds].reverse()
@@ -138,10 +139,12 @@ test('a chair who is not an admin reorders the agenda of an opened meeting', asy
 	)
 	expect(response.status(), await response.text()).toBe(200)
 
-	const stored = await page.context().request.get(
-		`${BASE}/index.php/apps/openregister/api/objects?_limit=50&meeting=${meetingId}`,
-		{ headers: { requesttoken: token, Accept: 'application/json' } },
-	)
+	const stored = await page
+		.context()
+		.request.get(
+			`${BASE}/index.php/apps/openregister/api/objects/decidiq/agenda-item?_limit=50&meeting=${meetingId}`,
+			{ headers: { requesttoken: token, Accept: 'application/json' } },
+		)
 	expect(stored.ok(), await stored.text()).toBe(true)
 	const results = ((await stored.json()).results ?? []) as Array<
 		Record<string, any>
