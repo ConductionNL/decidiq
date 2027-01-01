@@ -105,7 +105,7 @@ class AgendaProposalDecisionTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function proposalOnMeeting(string $status='voorstel'): void {
+	private function proposalOnMeeting(string $status='proposed'): void {
 		$proposal = $this->entity(['id' => 'ai-9', 'meeting' => 'm-1', 'title' => 'Speeltuin', 'status' => $status], 'fenna');
 		$this->objects->method('find')->willReturn($proposal);
 		$this->objects->method('findAll')->willReturn([
@@ -115,6 +115,15 @@ class AgendaProposalDecisionTest extends TestCase {
 			['id' => 'ai-7', 'orderNumber' => 999, 'status' => 'rejected'],
 		]);
 	}//end proposalOnMeeting()
+
+	/**
+	 * A proposal a member submits is stored as `proposed`; the chair can only answer what is stored.
+	 *
+	 * @return void
+	 */
+	public function testTheWaitingStatusIsTheOneMembersSubmit(): void {
+		self::assertSame('proposed', AgendaProposalDecision::PROPOSED);
+	}//end testTheWaitingStatusIsTheOneMembersSubmit()
 
 	/**
 	 * Accepting puts the proposal after the last agenda item, past the schema rights, and tells nobody.
