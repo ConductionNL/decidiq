@@ -8,12 +8,7 @@
  * the v2 five-row grid, the four-card KPI row, custom-widget visibility, the
  * English stats-block title, the governance-health chart, and the empty state.
  *
- * @e2e openspec/specs/dashboard/spec.md#default-grid-layout-on-first-load
  * @e2e openspec/specs/dashboard/spec.md#empty-state-for-new-installation
- * @e2e openspec/specs/dashboard/spec.md#display-active-decisions-count
- * @e2e openspec/specs/dashboard/spec.md#display-upcoming-meetings-kpi
- * @e2e openspec/specs/dashboard/spec.md#display-pending-votes-kpi
- * @e2e openspec/specs/dashboard/spec.md#display-overdue-actions-kpi
  */
 
 import { expect, test } from '@playwright/test'
@@ -41,7 +36,6 @@ function engineKpi(page, layoutId: string) {
 	return page.locator(`[gs-id="${layoutId}"]`).locator('[data-testid^="cn-stats-block"]').first()
 }
 
-// @e2e openspec/specs/dashboard/spec.md#default-grid-layout-on-first-load
 test('v2 grid renders the KPI row, list widgets and governance-health chart', async ({
 	page,
 }) => {
@@ -91,7 +85,6 @@ test('v2 grid renders the KPI row, list widgets and governance-health chart', as
 	await expect(page.locator('[data-testid="incoming-documents"]')).toHaveCount(0)
 })
 
-// @e2e openspec/specs/dashboard/spec.md#display-active-decisions-count
 test('active-decisions KPI card renders from the report template', async ({
 	page,
 }) => {
@@ -100,19 +93,16 @@ test('active-decisions KPI card renders from the report template', async ({
 	await expect(engineKpi(page, '1')).toBeVisible()
 })
 
-// @e2e openspec/specs/dashboard/spec.md#display-upcoming-meetings-kpi
 test('upcoming-meetings KPI widget renders at gridX=3', async ({ page }) => {
 	await gotoDashboard(page)
 	await expect(engineKpi(page, '2')).toBeVisible()
 })
 
-// @e2e openspec/specs/dashboard/spec.md#display-pending-votes-kpi
 test('pending-votes KPI widget renders at gridX=6', async ({ page }) => {
 	await gotoDashboard(page)
 	await expect(page.locator('[data-testid="pending-votes-kpi"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/dashboard/spec.md#display-overdue-actions-kpi
 test('overdue-actions KPI widget renders at gridX=9', async ({ page }) => {
 	await gotoDashboard(page)
 	await expect(engineKpi(page, '4')).toBeVisible()

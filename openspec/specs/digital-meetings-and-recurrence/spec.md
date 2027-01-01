@@ -259,6 +259,7 @@ The `SpeakingTimePanel.vue` MUST only be rendered when `Meeting.lifecycle === 'o
 A digital or hybrid meeting page SHALL let the secretary create or link a Talk room and SHALL show participants a Join video call button.
 
 #### Scenario: A member joins the call
+@e2e tests/e2e/meeting-video-call.spec.ts
 - GIVEN a hybrid committee meeting with a linked Talk room
 - WHEN member Pieter opens the meeting page
 - THEN he sees Join video call and it opens the Talk room

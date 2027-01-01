@@ -19,9 +19,6 @@
  * greeting and the counters, and the next test makes a decision open for
  * voting and sees the same card appear.
  *
- * @e2e openspec/specs/dashboard/spec.md#nothing-is-open-for-voting
- * @e2e openspec/specs/dashboard/spec.md#the-attention-card-and-the-voting-view
- * @e2e openspec/specs/dashboard/spec.md#open-commitments
  * @e2e openspec/specs/dashboard/spec.md#the-views-of-the-proposals-list
  */
 
@@ -115,7 +112,6 @@ test.describe('The simple dashboard and lists', () => {
 		await api.dispose()
 	})
 
-	// @e2e dashboard::nothing-is-open-for-voting
 	test('with no decision open for voting the attention card does not show', async ({
 		page,
 		playwright,
@@ -134,7 +130,6 @@ test.describe('The simple dashboard and lists', () => {
 		}
 	})
 
-	// @e2e dashboard::the-attention-card-and-the-voting-view
 	test('a decision open for voting brings the attention card, whose primary action opens Decisions on lifecycle=voting with a counted Voting view', async ({
 		page,
 		playwright,
@@ -202,7 +197,6 @@ test.describe('The simple dashboard and lists', () => {
 		}
 	})
 
-	// @e2e dashboard::open-commitments
 	test('"View all" on the open commitments opens Commitments on lifecycle=open', async ({
 		page,
 	}) => {

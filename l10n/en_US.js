@@ -5427,7 +5427,13 @@ OC.L10N.register(
         "Forwarding": "Forwarding",
         "Remove item?": "Remove item?",
         "Agenda item {n}": "Agenda item {n}",
-        "The other items are renumbered.": "The other items are renumbered."
+        "The other items are renumbered.": "The other items are renumbered.",
+        "Add": "Add",
+        "Duration (minutes)": "Duration (minutes)",
+        "Explanation (optional)": "Explanation (optional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "The item goes to the bottom as number {n} and can be taken up at once.",
+        "by {name}": "by {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "The item was submitted by {name}. The other items are renumbered."
     },
     "nplurals=2; plural=(n != 1);"
 )

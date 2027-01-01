@@ -5490,7 +5490,13 @@ OC.L10N.register(
         "Forwarding": "Edastamine",
         "Remove item?": "Kas eemaldada punkt?",
         "Agenda item {n}": "Päevakorra punkt {n}",
-        "The other items are renumbered.": "Ülejäänud punktid nummerdatakse ümber."
+        "The other items are renumbered.": "Ülejäänud punktid nummerdatakse ümber.",
+        "Add": "Lisa",
+        "Duration (minutes)": "Kestus (minutid)",
+        "Explanation (optional)": "Selgitus (valikuline)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punkt lisatakse lõppu numbriga {n} ja seda saab kohe arutada.",
+        "by {name}": "esitaja {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Punkti esitas {name}. Ülejäänud punktid nummerdatakse ümber."
     },
     "nplurals=2; plural=(n != 1);"
 )

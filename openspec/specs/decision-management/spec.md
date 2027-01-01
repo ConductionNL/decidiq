@@ -464,6 +464,7 @@ The decision list SHALL offer an in-force filter exposing the values `in force`,
 
 #### Scenario: Superseded banner with chain navigation
 
+@e2e tests/e2e/decision-superseded-banner.spec.ts
 - **GIVEN** a decision whose effectiveStatus is `superseded` by "Programmabegroting 2027"
 - **WHEN** the user opens its detail view
 - **THEN** a banner states it is superseded by "Programmabegroting 2027" with its date, activating the banner navigates to "Programmabegroting 2027", and the original lifecycle badge remains visible
@@ -827,6 +828,7 @@ The Decision Detail page MUST render a read-only declarative `object-list` widge
 In the simple structure, the decision page MUST show one primary button: the transition that leaves the decision's current state. The button MUST post to the guarded transition endpoint with the action and nothing else. The page MUST NOT decide who may take a step. The full structure MUST keep the page as the manifest declares it.
 
 #### Scenario: A decision in deliberation
+@e2e tests/e2e/simple-decision-page.spec.ts
 - **GIVEN** the simple structure and a decision whose lifecycle is `deliberating`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Open voting
@@ -840,12 +842,14 @@ In the simple structure, the decision page MUST show one primary button: the tra
 - **AND** none MUST be offered in a state the map does not allow it from
 
 #### Scenario: A member tries a chair-only step
+@e2e tests/e2e/decision-chair-only-step.spec.ts
 - **GIVEN** a decision in deliberation and a member who is not the chair
 - **WHEN** they choose Open voting
 - **THEN** the server MUST refuse it, as it does today
 - **AND** the page MUST show the server's message
 
 #### Scenario: An enacted decision that is not public
+@e2e tests/e2e/simple-decision-page.spec.ts
 - **GIVEN** a decision whose lifecycle is `enacted` and whose publication state is not `public`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Publish, and it MUST ask before it publishes
@@ -861,6 +865,7 @@ In the simple structure, the decision page MUST show one primary button: the tra
 Every state with a next step MUST have a card with a checklist. Each item MUST read a field of the decision. A decision without a state MUST show no card and no next-step button.
 
 #### Scenario: A draft with its text written
+@e2e tests/e2e/simple-decision-page.spec.ts
 - **GIVEN** a draft decision with a text, a proposer and a legal basis
 - **WHEN** the card is drawn
 - **THEN** all three items MUST be ticked
@@ -876,6 +881,7 @@ Every state with a next step MUST have a card with a checklist. Each item MUST r
 The page MUST show the seven states of a decision as a bar, with the current one marked. The bar MUST NOT move a decision. A withdrawn decision MUST be said to be withdrawn in words.
 
 #### Scenario: A decision in voting
+@e2e tests/e2e/simple-decision-page.spec.ts
 - **GIVEN** a decision whose lifecycle is `voting`
 - **WHEN** the bar is drawn
 - **THEN** Draft, Proposed and Deliberating MUST be done, Voting current, and the rest upcoming
@@ -902,6 +908,7 @@ In the simple structure the fifteen blocks MUST be behind the tabs Content, Rout
 In the simple structure the motion page MUST show the state as a pill, one primary button for the step that leaves the state, and a what-now card. The buttons MUST post to the motion transition endpoint with the words the Stage block sends. Its blocks MUST stay where they are.
 
 #### Scenario: A motion in voting
+@e2e tests/e2e/simple-decision-page.spec.ts
 - **GIVEN** a motion whose lifecycle is `voting`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Record as adopted
@@ -988,11 +995,13 @@ The `decision` schema SHALL expose an `awaitingRatification` field derived decla
 The app SHALL let the secretariat add an implementation update to a decision that is decided or enacted with outcome adopted: a date, a status (not started, on track, delayed, completed, will not be implemented), an optional percentage and a text, with evidence files attached. It SHALL refuse updates on any other decision. The decision page and the motion page SHALL list the updates newest first.
 
 #### Scenario: The griffier reports progress on a motion
+@e2e tests/e2e/followup-implementation-progress.spec.ts
 - GIVEN the council adopted "Motie meer groen in de wijk" in January
 - WHEN the griffier adds an update on 15 June, status delayed, 45 percent, "Aanbesteding uitgesteld tot na de zomer"
 - THEN the motion page lists that update above the one of 1 March
 
 #### Scenario: A rejected motion takes no updates
+@e2e tests/e2e/followup-implementation-progress.spec.ts
 - GIVEN a motion the council rejected
 - WHEN the griffier tries to add an update
 - THEN the update is refused with a message that only adopted decisions are followed up
@@ -1002,6 +1011,7 @@ The app SHALL let the secretariat add an implementation update to a decision tha
 The decision SHALL carry an implementation status and its date, taken from its newest update by date. A back-dated update SHALL not replace a newer status.
 
 #### Scenario: The status follows the newest update
+@e2e tests/e2e/followup-implementation-progress.spec.ts
 - GIVEN a motion whose newest update says on track
 - WHEN an update dated later says delayed
 - THEN the motion's implementation status reads delayed with that date
@@ -1011,6 +1021,7 @@ The decision SHALL carry an implementation status and its date, taken from its n
 The Motions and Decisions lists SHALL show the implementation status as a column and offer it as a quick filter.
 
 #### Scenario: The council asks which motions are delayed
+@e2e tests/e2e/followup-implementation-progress.spec.ts
 - GIVEN twelve adopted motions, three of them delayed
 - WHEN the griffier filters the Motions list on delayed
 - THEN three motions are listed

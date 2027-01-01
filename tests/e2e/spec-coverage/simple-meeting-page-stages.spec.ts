@@ -18,12 +18,7 @@
  * closed-meeting scenario asserts. So that test first sees the header and the
  * step bar drawn for the closed state, and only then reads the absences.
  *
- * @e2e openspec/specs/meeting-detail-view/spec.md#a-convened-meeting
- * @e2e openspec/specs/meeting-detail-view/spec.md#a-closed-meeting
- * @e2e openspec/specs/meeting-detail-view/spec.md#a-convened-meeting-that-is-ready
- * @e2e openspec/specs/meeting-detail-view/spec.md#a-paused-meeting
  * @e2e openspec/specs/meeting-detail-view/spec.md#a-member-opens-a-convened-meeting
- * @e2e openspec/specs/meeting-detail-view/spec.md#the-chair-opens-a-convened-meeting
  */
 
 import type {
@@ -160,7 +155,6 @@ test.describe('The meeting page in the simple structure', () => {
 		await api.dispose()
 	})
 
-	// @e2e meeting-detail-view::a-convened-meeting
 	test('a convened meeting offers Open meeting as the one primary button, asks before it opens, and keeps Close under More', async ({
 		page,
 		playwright,
@@ -205,7 +199,6 @@ test.describe('The meeting page in the simple structure', () => {
 		}
 	})
 
-	// @e2e meeting-detail-view::a-closed-meeting
 	test('a closed meeting shows no step button and no What now card', async ({
 		page,
 		playwright,
@@ -230,7 +223,6 @@ test.describe('The meeting page in the simple structure', () => {
 		}
 	})
 
-	// @e2e meeting-detail-view::a-convened-meeting-that-is-ready
 	test('a convened meeting with a published agenda, a sent convocation and a quorum has all three items ticked', async ({
 		page,
 		playwright,
@@ -266,7 +258,6 @@ test.describe('The meeting page in the simple structure', () => {
 		}
 	})
 
-	// @e2e meeting-detail-view::a-paused-meeting
 	test('a paused meeting has Draft and Convened done, In session current and Closed upcoming, and says the break', async ({
 		page,
 		playwright,
@@ -291,7 +282,6 @@ test.describe('The meeting page in the simple structure', () => {
 		}
 	})
 
-	// @e2e meeting-detail-view::the-chair-opens-a-convened-meeting
 	test('the chair (or an administrator) who is offered open does not see the chair-or-secretary sentence', async ({
 		page,
 		playwright,

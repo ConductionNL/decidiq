@@ -143,11 +143,11 @@ The system MUST add an optional, nullable `goal` property (→ Goal) to the `Ter
 The system MUST declare a Goals index page and a Goals detail page via a `manifest.d/organisation-goals.json` fragment, using the generic `data`/`related` widgets (the same declarative shape as the existing `termijnagenda.json` fragment), plus exactly one menu entry.
 
 #### Scenario: Goals pages render without new Vue components
+@e2e exclude manifest configuration; proven by tests/vitest/goalsPagesAreGenericManifestPages.spec.js (the Goals index and detail pages are generic manifest page types with no custom component) (vitest)
+
 - GIVEN the `organisation-goals.json` manifest fragment is merged by `main.js`'s existing `require.context('./manifest.d/', ...)` glob
 - WHEN the app loads
 - THEN a Goals index page and Goals detail page are available at their declared routes, rendered entirely by existing generic manifest-driven components
-
-@e2e exclude manifest configuration; proven by tests/vitest/goalsPagesAreGenericManifestPages.spec.js (the Goals index and detail pages are generic manifest page types with no custom component) (vitest)
 
 #### Scenario: Menu placement is a documented handoff, not a file edit
 - GIVEN the concurrent `ia-six-clusters` change owns the "Tasks & Commitments" cluster nav layout
@@ -160,6 +160,7 @@ The system MUST declare a Goals index page and a Goals detail page via a `manife
 The `decision` schema SHALL carry an optional `goal` reference to a `goal` object. The decision form SHALL offer the goals in state draft, active or at-risk, and the decision's data widget SHALL show the linked goal as a link to its detail page. A decision without a goal SHALL stay valid.
 
 #### Scenario: A clerk links a decision to a goal
+@e2e tests/e2e/spec-coverage/decision-goal-link.spec.ts
 - GIVEN the active goal "Verlichte en veilige fietsroutes in 2027"
 - WHEN a clerk edits the decision "Raadsvoorstel verlichting fietspaden 2027" and picks that goal
 - THEN the decision stores the goal's id
@@ -175,12 +176,14 @@ The `decision` schema SHALL carry an optional `goal` reference to a `goal` objec
 The goal detail page SHALL show a list "Wat aan dit doel bijdraagt" with the columns Soort, Wat, Termijn and Status, holding every governance commitment, action item, planned agenda item and decision whose `goal` is this goal, with the total in the heading and a link Alle n bekijken to the full list. Each row SHALL link to the object's own detail page. The tab Gerelateerd SHALL carry the same total.
 
 #### Scenario: Four kinds of contribution
+@e2e tests/e2e/goal-page.spec.ts
 - GIVEN a goal with two commitments, one action item, one planned agenda item and one decision pointing at it
 - WHEN a user opens the goal page
 - THEN the list heading reads 5 and shows rows of Soort Toezegging, Actiepunt, Termijnagenda and Besluit
 - AND the Termijn of the planned agenda item names its meeting
 
 #### Scenario: A goal nothing points at
+@e2e tests/e2e/spec-coverage/goal-nothing-linked.spec.ts
 - GIVEN a new goal with no linked objects
 - WHEN a user opens the goal page
 - THEN the list shows an empty state that says nothing is linked yet
@@ -190,11 +193,13 @@ The goal detail page SHALL show a list "Wat aan dit doel bijdraagt" with the col
 The goal's aggregations SHALL count `governance-commitment` (settled when `lifecycle` is `disposed`), `action-item` (done when `taskStatus` is `completed`) and child goals (reached when `status` is `achieved`), and SHALL count linked planned agenda items and decisions. No aggregation SHALL name a retired schema. The progress card SHALL show, as "x van y", the current against the target value with its unit, Toezeggingen afgedaan, Actiepunten klaar and Subdoelen bereikt, and SHALL hide a line whose total is zero.
 
 #### Scenario: Commitments on the renamed schema count
+@e2e tests/e2e/goal-page.spec.ts
 - GIVEN a goal with four `governance-commitment` objects pointing at it, two of them disposed
 - WHEN the goal page loads
 - THEN the progress card reads "Toezeggingen afgedaan 2 van 4"
 
 #### Scenario: The target value
+@e2e tests/e2e/goal-page.spec.ts
 - GIVEN a goal with `targetValue` 12, `currentValue` 7 and unit "fietsroutes met verlichting"
 - WHEN the goal page loads
 - THEN the card reads "Doelwaarde 7 van 12 fietsroutes met verlichting"
@@ -220,11 +225,13 @@ When a governance commitment, action item, planned agenda item, decision or chil
 The goal detail page SHALL show a Subdoelen table (Subdoel, Eigenaar, Deadline, Status) of the goals whose `parentGoal` is this goal, with an action Subdoel toevoegen that opens the goal form with `parentGoal` filled in, and SHALL show a Hoofddoel card with the parent's title and how many of the parent's subgoals are reached. The stepper SHALL show Concept, Actief and Bereikt with their dates.
 
 #### Scenario: Adding a subgoal
+@e2e tests/e2e/goal-page.spec.ts
 - GIVEN the goal "Verlichte en veilige fietsroutes in 2027"
 - WHEN a user clicks Subdoel toevoegen and saves "Schoolroutes veilig ingericht"
 - THEN the new goal has that goal as `parentGoal` and appears in the Subdoelen table
 
 #### Scenario: Parent card
+@e2e tests/e2e/goal-page.spec.ts
 - GIVEN the parent "Mobiliteitsvisie 2030" has three subgoals, one achieved
 - WHEN a user opens one of its subgoals
 - THEN the Hoofddoel card reads "3 subdoelen, waarvan 1 bereikt"
