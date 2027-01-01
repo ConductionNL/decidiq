@@ -200,8 +200,6 @@ The annual review prompt SHALL be declared exclusively via the canonical `x-open
 
 #### Scenario: Member confirms own declaration
 
-@e2e exclude the confirmed record is built by a pure function; proven by tests/vitest/ownDeclarations.spec.js (sets reviewedAt to today and changes no other field) (vitest)
-
 - GIVEN a member on the MyDeclarations page with a rappel-flagged nevenfunctie
 - WHEN the member confirms it is still accurate
 - THEN `reviewedAt` is set to today on that object and no other field changes
@@ -255,8 +253,6 @@ The system SHALL provide, as manifest pages in `src/manifest.d/interests-and-int
 - THEN those two members are marked as lacking a current reviewed declaration and the third shows as current
 
 #### Scenario: Dashboard KPI counts overdue reviews
-
-@e2e exclude the count and the deep link are computed by pure functions; proven by tests/vitest/integrityCompliance.spec.js (counts two of: two outdated, one current, one ended; deep-links to the index narrowed to open positions with an old review; counts the overdue positions and warns while there are any) (vitest)
 
 - GIVEN two non-terminal nevenfuncties with reviews older than 12 months, one current, and one `beëindigd`
 - WHEN the dashboard renders

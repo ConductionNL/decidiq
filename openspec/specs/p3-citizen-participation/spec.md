@@ -177,12 +177,10 @@ The system SHALL allow authenticated citizens to submit `BudgetProposal` objects
 #### Scenario: Submission rejected after deadline
 - **WHEN** `submissionDeadline` has passed or `ParticipatoryBudget.status != "submission"`
 - **THEN** HTTP 400 is returned with the static message "This budget round is not open for proposal submission" and nothing is created
-@e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testALateProposalIsRefusedAndNothingIsCreated, seen failing with the proposal window check disabled) (phpunit)
 
 #### Scenario: Oversized proposal rejected
 - **WHEN** `requestedAmount` exceeds `ParticipatoryBudget.totalAmount`
 - **THEN** HTTP 422 is returned with a validation error naming `requestedAmount`
-@e2e exclude server-side validation before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAnOversizedProposalNamesRequestedAmountAndCreatesNothing) (phpunit)
 
 ---
 
@@ -196,7 +194,6 @@ The system SHALL allow authenticated citizens to vote on a validated budget prop
 #### Scenario: Vote rejected outside voting phase
 - **WHEN** the budget `status` is not `"voting"` or `votingDeadline` has passed
 - **THEN** HTTP 400 is returned with "Voting is closed for this budget round" and the tally is unchanged
-@e2e exclude server-side refusal that leaves the tally unchanged; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAVoteOutsideTheVotingPhaseLeavesTheTallyUnchanged, seen failing with the voting window check disabled) (phpunit)
 
 ---
 
@@ -248,7 +245,6 @@ The system SHALL allow citizens to submit feedback (a `ConsultationReaction`) on
 #### Scenario: Feedback submission rejected after deadline
 - **WHEN** the `submissionDeadline` has passed
 - **THEN** HTTP 400 is returned with the static message "This consultation is not open for submissions" and nothing is created
-@e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testFeedbackAfterTheDeadlineIsRefusedAndNothingIsCreated, seen failing with the submission window check disabled) (phpunit)
 
 #### Scenario: Published feedback visible after deadline
 - **WHEN** staff approved and published one reaction and approved but did not publish another, and the public lists the consultation's `consultation-reaction` objects through the OpenRegister object API

@@ -37,7 +37,6 @@ audience set" and SHALL NOT disappear silently.
 - THEN only the collegevergadering is on the grid, and the address carries the filter
 
 #### Scenario: A meeting without a type stays findable
-@e2e exclude the calendar's filter rule, not a page state; proven by tests/vitest/meetingCalendarLoad.spec.js (keeps a meeting without a type findable under No audience set: a meeting with no type, or a type without audiences, stays on the grid) (vitest)
 
 - GIVEN an April meeting that still uses the deprecated meeting type list
 - WHEN the clerk chooses "No audience set" under "Audience"

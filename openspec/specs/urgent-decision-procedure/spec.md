@@ -23,8 +23,6 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Unauthorised actor is rejected
 
-@e2e exclude a refusal of the declaration route with no screen; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnotherUserIsRefusedAndNothingChanges: 403 and nothing saved; testABodyWithoutAPolicyFailsClosed: 422, the urgent procedure is not configured for this body) (phpunit)
-
 - GIVEN a Decision for a body whose `urgencyPolicy.allowedTriggerRoles` is `["chair"]`
 - WHEN an authenticated user who is not the resolved chair attempts the urgency declaration
 - THEN the request is rejected with an authorization error
@@ -39,8 +37,6 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 - THEN the request is rejected indicating the urgent procedure is not configured for this body
 
 #### Scenario: Declaration without justification is rejected
-
-@e2e exclude a validation refusal with no screen; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnEmptyReasonIsRefused: 422, urgencyReason is required) (phpunit)
 
 - GIVEN an authorised chair on an eligible decision
 - WHEN they submit the urgency declaration with an empty `urgencyReason`
@@ -79,8 +75,6 @@ The system SHALL support an expedited written round for an urgent decision by re
 - AND the stage outcome derives from the round result exactly as for a regular written resolution
 
 #### Scenario: Deadline outside the configured bounds is rejected
-
-@e2e exclude a refusal of the expedited round route with no screen; proven by tests/Unit/Service/ExpeditedRoundServiceTest.php (testHoursOutsideTheBoundsAreRefused: 422 naming the bounds 4 and 72, no round saved for a 1-hour deadline) (phpunit)
 
 - GIVEN a body whose `urgencyPolicy.responseDeadlineHours` is `{min: 4, max: 72}`
 - WHEN the chair attempts to open an expedited round with a 1-hour deadline

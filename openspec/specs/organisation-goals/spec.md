@@ -143,11 +143,11 @@ The system MUST add an optional, nullable `goal` property (→ Goal) to the `Ter
 The system MUST declare a Goals index page and a Goals detail page via a `manifest.d/organisation-goals.json` fragment, using the generic `data`/`related` widgets (the same declarative shape as the existing `termijnagenda.json` fragment), plus exactly one menu entry.
 
 #### Scenario: Goals pages render without new Vue components
+@e2e exclude manifest configuration; proven by tests/vitest/goalsPagesAreGenericManifestPages.spec.js (the Goals index and detail pages are generic manifest page types with no custom component) (vitest)
+
 - GIVEN the `organisation-goals.json` manifest fragment is merged by `main.js`'s existing `require.context('./manifest.d/', ...)` glob
 - WHEN the app loads
 - THEN a Goals index page and Goals detail page are available at their declared routes, rendered entirely by existing generic manifest-driven components
-
-@e2e exclude manifest configuration; proven by tests/vitest/goalsPagesAreGenericManifestPages.spec.js (the Goals index and detail pages are generic manifest page types with no custom component) (vitest)
 
 #### Scenario: Menu placement is a documented handoff, not a file edit
 - GIVEN the concurrent `ia-six-clusters` change owns the "Tasks & Commitments" cluster nav layout

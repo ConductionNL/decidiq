@@ -16,7 +16,6 @@
  *
  * @e2e openspec/specs/process-configuration/spec.md#create-a-process-template-for-alv-decisions
  * @e2e openspec/specs/process-configuration/spec.md#duplicate-and-customize-an-existing-template
- * @e2e openspec/specs/process-configuration/spec.md#built-in-templates-are-read-only
  * @e2e openspec/specs/process-configuration/spec.md#reject-an-invalid-transition-graph
  */
 
@@ -39,7 +38,6 @@ async function openProcessTemplates(page: Page): Promise<boolean> {
 		.catch(() => false)
 }
 
-// @e2e openspec/specs/process-configuration/spec.md#built-in-templates-are-read-only
 test('Template list shows built-in templates as read-only (duplicate, no delete)', async ({
 	page,
 }) => {

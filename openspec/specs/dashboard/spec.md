@@ -29,6 +29,8 @@ The dashboard MUST use the `CnDashboardPage` component to render a configurable 
 **Feature tier**: MVP
 
 #### Scenario: Default grid layout on first load
+@e2e exclude the first row is as written, proven by tests/vitest/dashboardKpiRow.spec.js (vitest); the rest of the grid has grown past the spec: the lists sit at gridY=4 and below, minutes-in-review is a stats-block in row 2 beside the commitments stat, and the dashboard holds 25 cells, so the other rows are not asserted and no test renders the page
+
 
 @e2e exclude the first row is as written, proven by tests/vitest/dashboardKpiRow.spec.js (vitest); the rest of the grid has grown past the spec: the lists sit at gridY=4 and below, minutes-in-review is a stats-block in row 2 beside the commitments stat, and the dashboard holds 25 cells, so the other rows are not asserted and no test renders the page
 
@@ -65,8 +67,8 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 **Feature tier**: MVP
 
 #### Scenario: Display active decisions count
-
 @e2e exclude the card is placed at column 0, row 0, three wide and two high and drawn by ActiveDecisionsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the count of decisions whose outcome is null is the widget's own query, which no test runs
+
 
 
 @e2e annotate REQ-kpi-active-decisions
@@ -76,8 +78,8 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 - AND the widget SHALL display the count of decisions whose `outcome` is null (not yet adopted or rejected — see REQ-013 in the widgets change for the component specification)
 
 #### Scenario: Display upcoming meetings KPI
-
 @e2e exclude the card is placed at column 3, row 0, three wide and two high and drawn by UpcomingMeetingsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
 
 
 @e2e annotate REQ-kpi-upcoming-meetings
@@ -86,8 +88,8 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 - THEN the "Upcoming meetings" KPI card (id: `upcoming-meetings-kpi`, type: `custom`, slot: `UpcomingMeetingsKpiWidget`) MUST be rendered in the grid at gridX=3, gridY=0, gridWidth=3, gridHeight=2
 
 #### Scenario: Display pending votes KPI
-
 @e2e exclude the card is placed at column 6, row 0, three wide and two high and drawn by PendingVotesKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
 
 
 @e2e annotate REQ-kpi-pending-votes
@@ -96,8 +98,8 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 - THEN the "Pending votes" KPI card (id: `pending-votes-kpi`, type: `custom`, slot: `PendingVotesKpiWidget`) MUST be rendered in the grid at gridX=6, gridY=0, gridWidth=3, gridHeight=2
 
 #### Scenario: Display overdue actions KPI
-
 @e2e exclude the card is placed at column 9, row 0, three wide and two high and drawn by OverdueActionsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
 
 
 @e2e annotate REQ-kpi-overdue-actions
@@ -114,8 +116,8 @@ The dashboard MUST include a widget showing decisions awaiting the current user'
 **Feature tier**: MVP
 
 #### Scenario: Show pending votes with urgency indicators
-
 @e2e exclude the list of rounds the user has not voted in is proven by tests/vitest/dashboard/widgetLogic.spec.js (pendingVotingRounds returns open rounds the participant has not voted in) (vitest); the title, body and time remaining and the under-24-hours mark are drawn by the widget, which the vitest environment cannot render
+
 
 
 - GIVEN the user has 3 decisions pending their vote
@@ -347,8 +349,6 @@ The dashboard MUST include a `PendingVotesKpiWidget` component showing the count
 
 #### Scenario: Count open voting rounds pending user's vote
 
-@e2e exclude the list behind the count is proven by tests/vitest/dashboard/dashboardData.spec.js (getPendingVotingRounds reads only the user's participant and only their votes: of the open rounds the one already voted in is left out, so one is pending) (vitest); the widget's displayed count and the warning variant need the widget mounted on a provisioned instance
-
 - GIVEN 2 voting-rounds with lifecycle=open exist and the current user has voted in 1 of them
 - WHEN the `PendingVotesKpiWidget` loads
 - THEN it SHALL display count 1
@@ -361,8 +361,6 @@ The dashboard MUST include a `PendingVotesKpiWidget` component showing the count
 - THEN count SHALL be 0 and variant SHALL be "default"
 
 #### Scenario: User without participant record sees zero
-
-@e2e exclude the list behind the count is proven by tests/vitest/dashboard/dashboardData.spec.js (getPendingVotingRounds: a user who is no voting member gets an empty list and costs no vote read) (vitest); the displayed 0 and the default variant need the widget mounted on a provisioned instance
 
 - GIVEN open voting-rounds exist
 - AND no participant record has `nextcloudUserId` matching the current user
@@ -424,8 +422,6 @@ The dashboard MUST include a `PendingVotesListWidget` component listing decision
 
 
 #### Scenario: List decisions pending the user's vote with urgency
-
-@e2e exclude the open rounds the user has not voted in are proven by tests/vitest/dashboard/widgetLogic.spec.js (isOpenVotingRound, pendingVotingRounds) (vitest); the deadline badge is drawn by the widget, which the vitest environment cannot render
 
 
 - GIVEN 2 voting-rounds are open and the user has not voted in either

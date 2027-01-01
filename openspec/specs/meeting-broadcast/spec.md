@@ -46,14 +46,12 @@ as `ok` or `problems` with a note, and the widget SHALL show the last result
 with its date and author.
 
 #### Scenario: The clerk checks picture and sound before the meeting
-@e2e exclude covered in part: the test broadcast is `testing` on the staff preview with no player address or publication date; that the widget plays the preview and the portal lists no row is not drawn in a browser; covered by tests/Unit/Service/MeetingBroadcastServiceTest.php::testATestBroadcastRunsOnTheStaffPreviewOnly (phpunit)
 
 - GIVEN the committee meeting of 19 March with a planned broadcast and a connected streaming service
 - WHEN the secretary presses "Run a test broadcast" in the Broadcast widget on the meeting page
 - THEN the widget plays the preview, the broadcast is in `testing`, and the portal still shows no row for that meeting
 
 #### Scenario: The clerk records what the test showed
-@e2e exclude the result, note, name and time are stored and the broadcast returns to planned; the widget showing them is not drawn in a browser; covered by tests/Unit/Service/MeetingBroadcastServiceTest.php::testTheClerkRecordsWhatTheTestShowed (phpunit)
 
 
 - GIVEN a broadcast in `testing`
@@ -90,7 +88,6 @@ buttons.
 - THEN the Broadcast widget reads "No streaming service is connected" and shows no buttons
 
 #### Scenario: Going live makes the stream public
-@e2e exclude a stored state change: live, player address, publication date and one open window; the button press is not drawn in a browser; covered by tests/Unit/Service/MeetingBroadcastServiceTest.php::testGoingLiveMakesTheStreamPublic (phpunit)
 
 
 - GIVEN a public meeting with a planned broadcast and a connected service
@@ -115,7 +112,6 @@ recording address.
 - THEN the broadcast holds a closed window from 0 to 5400 and an open window from 6300
 
 #### Scenario: Stopping ends the broadcast
-@e2e exclude a stored state change: ended, the last window closed and the recording address kept; the button press is not drawn in a browser; covered by tests/Unit/Service/MeetingBroadcastServiceTest.php::testStoppingEndsTheBroadcast (phpunit)
 
 - GIVEN a live broadcast
 - WHEN the chair presses "Stop the broadcast"

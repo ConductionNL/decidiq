@@ -46,8 +46,8 @@ The system MUST support creating meetings with a title, date/time, location (phy
 - AND both `location` (physical) and `virtualLocation` (video link) MUST be stored
 
 #### Scenario: Schedule a recurring monthly meeting
-
 @e2e exclude proven in part by tests/Unit/Service/MeetingSeriesServiceTest.php (testMonthlyExpansionProducesNineInstances, testMonthlyExpansionStopsBeforeAnOccurrencePastUntil: a monthly pattern expands to individual instances up to its end) (phpunit); the pattern 'every 2nd Tuesday at 14:00' is not asserted
+
 
 
 - GIVEN a user with meeting management access
@@ -56,8 +56,8 @@ The system MUST support creating meetings with a title, date/time, location (phy
 - AND each instance MUST be independently editable
 
 #### Scenario: Generate a meeting series from a recurrence pattern
-
 @e2e exclude the expansion is proven by tests/Unit/Service/MeetingSeriesServiceTest.php (testMonthlyExpansionProducesNineInstances, testExpansionCapsAtFiftyTwoInstances, testExpansionValidatesPattern) (phpunit); the Series tab, the preview and the trigger are drawn by components the vitest environment cannot render
+
 
 
 - GIVEN a meeting detail page with the Series tab open
@@ -131,8 +131,8 @@ The system MUST track attendance for each meeting and automatically calculate qu
 **Legal reference**: BW 2:38 (ALV quorum), Gemeentewet 20 (council quorum)
 
 #### Scenario: Register attendance and verify quorum is met
-
 @e2e exclude the threshold and the answer are proven by tests/Unit/Service/MeetingManagementQuorumTest.php (testTenOfFifteenMeetAMajorityQuorum: a majority of fifteen is eight, and eight present with two by proxy meet it) (phpunit); the '10/15 (67%)' display and enabling the voting button are drawn by components the vitest environment cannot render
+
 
 
 - GIVEN a meeting for a body with 15 members and quorum requirement of 50%+1 (8 members)
@@ -142,8 +142,6 @@ The system MUST track attendance for each meeting and automatically calculate qu
 
 #### Scenario: Quorum not met — meeting cannot proceed to voting
 
-@e2e exclude the answer is proven by tests/Unit/Service/MeetingManagementQuorumTest.php (testFiveOfFifteenMissAMajorityQuorum) (phpunit); the '5/15 (33%)' display, the disabled voting button and the adjourn or wait offer are drawn by components the vitest environment cannot render
-
 
 - GIVEN a meeting for a body with 15 members and quorum requirement of 50%+1
 - WHEN only 5 members have checked in
@@ -152,8 +150,8 @@ The system MUST track attendance for each meeting and automatically calculate qu
 - AND the chair MUST be offered the option to adjourn or wait
 
 #### Scenario: Track proxy votes toward quorum
-
 @e2e exclude proven by tests/Unit/Service/MeetingManagementQuorumTest.php (testAProxyCountsTowardTheQuorum: seven present miss the majority of fifteen, seven present and one represented by proxy make it) (phpunit)
+
 
 
 - GIVEN a member who has granted a digital proxy (volmacht) to another member
@@ -227,8 +225,6 @@ When a meeting is created, fields left empty SHALL be filled from its meeting ty
 
 #### Scenario: The clerk plans a committee meeting
 
-@e2e exclude the defaults are filled by a save listener and the page only shows the stored values; proven by tests/Unit/Listener/MeetingDefaultsListenerTest.php (testTheClerkPlansACommitteeMeeting: quorum 5 and an end 90 minutes after the start are filled in) (phpunit)
-
 - GIVEN meeting type Commissie sets 90 minutes and quorum 5
 - WHEN the clerk creates a meeting of type Commissie without entering either
 - THEN the meeting page shows 90 minutes and quorum 5
@@ -253,8 +249,6 @@ A meeting SHALL be able to point at a parent meeting, making it a session of tha
 
 #### Scenario: A session outside the evening
 
-@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/ParallelSessionListenerTest.php (testSessionOutsideItsEveningIsRefused: the message names the evening's day and times, for a late start, an early start and an overrun) (phpunit)
-
 - GIVEN the same evening
 - WHEN the griffier schedules a session at 23:30
 - THEN the save is refused with a message naming the evening's times
@@ -273,8 +267,6 @@ The page of a meeting with sessions SHALL show its sessions next to each other, 
 The meetings calendar SHALL show an evening once, with its sessions inside it, and the meetings list SHALL filter on the evening.
 
 #### Scenario: The calendar on 3 November
-
-@e2e exclude the grouping is a pure function over the loaded meetings; proven by tests/vitest/meetingCalendarSessions.spec.js (shows the evening once, holding its three sessions in time order; places grouped evenings on the grid and lists their sessions inside the event) (vitest)
 
 - GIVEN the evening and its three sessions
 - WHEN the griffier opens the meetings calendar at 3 November

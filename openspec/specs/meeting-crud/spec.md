@@ -40,7 +40,6 @@ The app SHALL allow users to create a new Meeting object via a schema-driven for
 - **THEN** the new Meeting object is persisted via `ObjectService.saveObject()` and appears in the list
 
 #### Scenario: Validation prevents save without required fields
-@e2e exclude the refusal is the schema's, not a page's; covered by tests/Unit/Settings/MeetingRequiredFieldsRegisterTest.php::testAMeetingWithoutTitleOrStartDateIsRefused (phpunit), the form's message itself is CnFormDialog's
 - **WHEN** the user submits the form with `title` or `scheduledDate` empty
 - **THEN** the form displays a validation error and the object is not saved
 

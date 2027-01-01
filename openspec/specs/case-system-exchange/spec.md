@@ -53,7 +53,6 @@ the item's folder. Each fetched document SHALL be recorded with its address in
 the case system and SHALL NOT be fetched twice.
 
 #### Scenario: The griffier fetches the raadsvoorstel
-@e2e exclude a server-side copy, not a page state; proven by tests/Unit/Service/CaseSystemExchangeTest.php (testADocumentFetchedBeforeIsNotFetchedAgain: both chosen files are added to the item, the listing marks them fetched, and a second fetch skips them) (phpunit)
 
 - GIVEN the linked item and a case holding "Raadsvoorstel omgevingsvisie.pdf" and "Bijlage 1 kaart.pdf"
 - WHEN the griffier opens "Fetch documents from the case", ticks both and confirms
@@ -86,7 +85,6 @@ Documents under a confidentiality restriction SHALL be sent marked
 confidential with their ground. Sending before approval SHALL be refused.
 
 #### Scenario: The griffier sends the file after the council meeting
-@e2e exclude a server-side send, not a page state; proven by tests/Unit/Service/CaseSystemExchangeTest.php (testTheGriffierSendsTheFileAfterTheCouncilMeeting: the item's decision reaches its case, a meeting case receives the whole file, every line is sent) (phpunit)
 
 - GIVEN approved minutes for the council meeting of 12 March and one item linked to case Z-2026-00412
 - WHEN the griffier presses "Send the meeting file to the case system" on the minutes page
@@ -115,7 +113,6 @@ a "Send again" action that resends only failed lines. A failed line SHALL NOT
 be retried automatically.
 
 #### Scenario: One document failed
-@e2e exclude a server-side resend, not a page state; proven by tests/Unit/Service/CaseSystemExchangeTest.php (testSendAgainSendsOnlyTheFailedLine: send again delivers only the failed line and every line ends sent) (phpunit)
 
 - GIVEN a send with five lines `sent` and one `failed` with "The case system refused the document"
 - WHEN the griffier presses "Send again" in the Case system widget

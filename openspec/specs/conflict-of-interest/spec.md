@@ -130,7 +130,6 @@ A member SHALL be able to declare a conflict of interest on an agenda item or mo
 The vote path SHALL refuse a ballot from a member with an active recusal on the motion or its agenda item, and SHALL leave her out of the eligible count.
 
 #### Scenario: Anna cannot vote
-@e2e exclude A guard on the casting path and the round opener, not a screen; proven by tests/Unit/Service/RecusalGuardTest.php (testCastingRefusesARecusedMemberAndWritesNoBallot: the refusal naming the declaration; testARecusedMemberIsNamedAmongTheEligibleVoters) and tests/Unit/Service/VotingRoundRecusalTest.php (testARecusedMemberMovesFromEligibleToExcluded: one eligible voter fewer) (phpunit)
 - GIVEN Anna has an active recusal on motion M-12
 - WHEN she tries to cast a vote in the open round on M-12
 - THEN the vote is refused with a message naming her declaration and the round shows one eligible voter fewer
