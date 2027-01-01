@@ -4,11 +4,30 @@
 
 The system SHALL derive a body's chair and signatory roles and its written-round electorate from the same source: the body's active memberships. `GovernanceRoleScopeProjector` SHALL read the roles from memberships, not from a separate participant list. Participants SHALL remain only for one meeting's attendees and guests. A repair step SHALL turn existing body-level participant roles into membership roles without creating duplicate memberships, and running it twice SHALL change nothing. The step SHALL put the role on the person's membership of the body that is active today; when every such membership has ended, it SHALL create a new membership, because a participant role is a current role. A membership the step creates SHALL have no start date. The step SHALL report, and not move, a participant that matches more than one person, and SHALL report memberships that have no body.
 
+A meeting's voting electorate SHALL be the body's active memberships of members with a Nextcloud account, joined with the body's participant rows. A member whose account already has a participant row keeps that row, so votes recorded against participant ids stay attributed to the same person; participant rows remain for guests. Counts, reminders, minutes attendance, proxies and substitutions SHALL read the same electorate.
+
 #### Scenario: Roles and electorate come from the same source
 
 - GIVEN a body with three active memberships, one of them chair
 - WHEN a written round opens or the chair's rights are checked
 - THEN both read the memberships; no separate participant entry is needed
+
+#### Scenario: A member of a memberships-only body votes in a meeting round
+
+- GIVEN a body whose members exist only as memberships with a Nextcloud account
+- WHEN the chair opens a voting round in a meeting of that body
+- THEN every member with an active membership is in the electorate and can cast a vote
+
+#### Scenario: Counts and minutes use the same members
+
+- GIVEN that round has closed
+- THEN the counts, the attendance in the minutes and the reminders name the same members
+
+#### Scenario: Existing votes keep working
+
+- GIVEN votes recorded against participant ids before this change
+- WHEN the round or the minutes are read
+- THEN those votes are still counted and attributed to the same person
 
 #### Scenario: Existing participant roles become membership roles
 
