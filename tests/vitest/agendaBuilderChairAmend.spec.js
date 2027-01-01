@@ -94,6 +94,7 @@ describe('agenda-live-management: the chair amends the agenda', () => {
 		expect(eyebrow(null)).toBe('')
 	})
 
+	// @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#scenario-the-row-and-the-remove-dialog-name-who-submitted-the-item
 	it('scenario: the dialog and the row name the participant who submitted the item', () => {
 		const vm = builder({
 			isChair: true,
