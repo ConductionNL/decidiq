@@ -512,7 +512,7 @@ export default {
 		participants: { type: Array, default: () => [] },
 	},
 
-	emits: ['reordered', 'item-updated'],
+	emits: ['reordered', 'itemUpdated'],
 
 	/** @spec exclude setup() only wires the shared object store ref; no domain logic */
 	setup() {
@@ -768,7 +768,7 @@ export default {
 					orderNumber: maxOrder + 1,
 					...this.meetingFields(),
 				})
-				this.$emit('item-updated', null)
+				this.$emit('itemUpdated', null)
 			} catch (e) {
 				console.error('Failed to create sub-item:', e)
 			} finally {
@@ -810,7 +810,7 @@ export default {
 						spokesperson: [{ id: participant.id }],
 					},
 				})
-				this.$emit('item-updated', item.id)
+				this.$emit('itemUpdated', item.id)
 			} catch (e) {
 				console.error('Failed to assign spokesperson:', e)
 			} finally {
@@ -830,7 +830,7 @@ export default {
 					...item,
 					relations,
 				})
-				this.$emit('item-updated', item.id)
+				this.$emit('itemUpdated', item.id)
 			} catch (e) {
 				console.error('Failed to remove spokesperson:', e)
 			} finally {
@@ -916,7 +916,7 @@ export default {
 			}
 
 			this.showRecurringDialog = false
-			this.$emit('item-updated', null)
+			this.$emit('itemUpdated', null)
 		},
 
 		// -----------------------------------------------------------------------
@@ -975,7 +975,7 @@ export default {
 					console.error('Failed to decide the proposal:', response.status)
 					return
 				}
-				this.$emit('item-updated', item.id)
+				this.$emit('itemUpdated', item.id)
 			} catch (e) {
 				console.error('Failed to decide the proposal:', e)
 			}
@@ -1022,7 +1022,7 @@ export default {
 					),
 					{ title: payload.title, description: payload.description },
 				)
-				this.$emit('item-updated', null)
+				this.$emit('itemUpdated', null)
 			} catch (e) {
 				console.error('Failed to add agenda item:', e)
 				this.submitError = this.refusalOf(e)
