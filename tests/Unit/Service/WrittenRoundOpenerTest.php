@@ -250,6 +250,23 @@ class WrittenRoundOpenerTest extends TestCase {
 	}//end testAnOpenRoundMarksTheDecisionAsDecidedInWriting()
 
 	/**
+	 * REQ-WRS-007-S3: opening a round is not an answer. The opener is in the electorate,
+	 * is notified like the others and no vote is saved for anyone.
+	 *
+	 * @return void
+	 */
+	public function testOpeningARoundIsNotAnAnswerForTheOpener(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+
+		$round = $this->opener()->open(params: self::request(), userId: 'mark');
+
+		$this->assertContains('mark', $round['electorateUserIds']);
+		$this->assertContains('mark', array_column($this->notified, 0));
+		$this->assertSame([], $this->world->savesOf('vote'));
+		$this->assertNull($round['closedAt']);
+	}//end testOpeningARoundIsNotAnAnswerForTheOpener()
+
+	/**
 	 * Someone else's draft cannot be put in writing, and nothing is saved.
 	 *
 	 * @return void
