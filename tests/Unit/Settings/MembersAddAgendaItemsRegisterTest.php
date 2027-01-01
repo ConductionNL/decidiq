@@ -57,4 +57,19 @@ class MembersAddAgendaItemsRegisterTest extends TestCase {
 		self::assertSame(expected: ['direct', 'proposal'], actual: $setting['enum']);
 		self::assertSame(expected: 'proposal', actual: $setting['default']);
 	}//end testTheBodyChoosesHowMembersItemsArrive()
+
+	/**
+	 * Creating an agenda item through the object API is for administrators and the secretariat only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#scenario-req-bld-008-s3-adding-closes-when-the-meeting-opens
+	 */
+	public function testTheObjectApiCannotBypassTheCutOff(): void {
+		$create = MergedRegisterSchema::forSlug(slug: 'agenda-item')['authorization']['create'];
+
+		self::assertSame(expected: ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'], actual: array_slice($create, 0, 3));
+		self::assertSame(expected: ['role' => ['$in' => ['chair', 'secretary']]], actual: $create[3]['match']['governanceBody']['$memberOf']['where']);
+		self::assertCount(expectedCount: 4, haystack: $create);
+	}//end testTheObjectApiCannotBypassTheCutOff()
 }//end class

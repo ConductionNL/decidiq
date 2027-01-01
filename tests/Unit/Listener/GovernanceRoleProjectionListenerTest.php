@@ -26,6 +26,7 @@ use OCA\Decidiq\Service\GovernanceRoleScopeProjector;
 use OCA\Decidiq\Service\ListenerSchemaResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -61,7 +62,7 @@ class GovernanceRoleProjectionListenerTest extends TestCase {
 			 * @return Schema
 			 */
 			public function find(string|int $id): Schema {
-				$slugs = ['11' => 'governance-body', '12' => 'participant'];
+				$slugs = ['11' => 'governance-body', '12' => 'membership', '15' => 'participant', '16' => 'person'];
 				if (isset($slugs[(string)$id]) === false) {
 					throw new RuntimeException('Schema ' . $id . ' does not exist');
 				}
@@ -125,33 +126,58 @@ class GovernanceRoleProjectionListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testABodyIsSubscribedForDeletionOnly(): void {
-		self::assertSame(['participant', 'membership', 'governance-body'], GovernanceRoleProjectionListener::DELETE_SCHEMAS);
+		self::assertSame(['membership', 'person', 'governance-body'], GovernanceRoleProjectionListener::DELETE_SCHEMAS);
+		self::assertSame(['membership', 'person'], GovernanceRoleProjectionListener::WRITE_SCHEMAS);
 		self::assertNotContains('governance-body', GovernanceRoleProjectionListener::ROSTER_SCHEMAS);
 	}//end testABodyIsSubscribedForDeletionOnly()
 
 	/**
-	 * A participant write, its schema stamped as an id, reconciles its body.
+	 * A membership write, its schema stamped as an id, reconciles its body.
 	 *
 	 * @return void
 	 */
-	public function testAParticipantWriteReconcilesItsBody(): void {
+	public function testAMembershipWriteReconcilesItsBody(): void {
 		$row = ['role' => 'chair', 'nextcloudUserId' => 'alice', 'governanceBody' => 'body-1'];
 		$this->projector->expects(self::once())->method('reconcileFromMemberRow')->with(
 			self::callback(static fn (array $sent): bool => ($sent['governanceBody'] ?? null) === 'body-1')
 		);
 
 		$this->listener->handle(new ObjectDeletedEvent($this->entity(uuid: 'part-1', schemaId: '12', payload: $row)));
-	}//end testAParticipantWriteReconcilesItsBody()
+	}//end testAMembershipWriteReconcilesItsBody()
 	/**
-	 * An updated participant reconciles its body too, not only a deleted one.
+	 * An updated membership reconciles its body too, not only a deleted one.
 	 *
 	 * @return void
 	 */
-	public function testAParticipantUpdateReconcilesItsBody(): void {
+	public function testAMembershipUpdateReconcilesItsBody(): void {
 		$participant = $this->entity(uuid: 'part-2', schemaId: '12', payload: ['role' => 'member', 'governanceBody' => 'body-2']);
 		$this->projector->expects(self::once())->method('reconcileFromMemberRow');
 		$this->listener->handle(new ObjectUpdatedEvent($participant, $participant));
-	}//end testAParticipantUpdateReconcilesItsBody()
+	}//end testAMembershipUpdateReconcilesItsBody()
+
+	/**
+	 * A person write reconciles every body the person is a member of.
+	 *
+	 * @return void
+	 */
+	public function testAPersonWriteReconcilesTheirBodies(): void {
+		$person = $this->entity(uuid: 'person-1', schemaId: '16', payload: ['nextcloudUserId' => 'alice']);
+		$this->projector->expects(self::once())->method('reconcileForPerson')->with('person-1');
+		$this->projector->expects(self::never())->method('reconcileFromMemberRow');
+		$this->listener->handle(new ObjectUpdatedEvent($person, $person));
+	}//end testAPersonWriteReconcilesTheirBodies()
+
+	/**
+	 * A participant is one meeting's attendee: its write reconciles nothing.
+	 *
+	 * @return void
+	 */
+	public function testAParticipantWriteReconcilesNothing(): void {
+		$participant = $this->entity(uuid: 'part-3', schemaId: '15', payload: ['role' => 'chair', 'governanceBody' => 'body-1']);
+		$this->projector->expects(self::never())->method('reconcileFromMemberRow');
+		$this->projector->expects(self::never())->method('reconcileForPerson');
+		$this->listener->handle(new ObjectCreatedEvent($participant));
+	}//end testAParticipantWriteReconcilesNothing()
 
 	/**
 	 * An event that is no object write is ignored without a failure to log.

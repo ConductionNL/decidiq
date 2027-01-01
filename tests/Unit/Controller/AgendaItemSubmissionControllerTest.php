@@ -20,8 +20,11 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\AgendaItemSubmissionController;
+use OCA\Decidiq\Controller\LiveAgendaItemController;
 use OCA\Decidiq\Service\AgendaItemSubmissions;
 use OCA\Decidiq\Service\AgendaSubmissionRequest;
+use OCA\Decidiq\Service\MeetingSessionState;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -110,14 +113,54 @@ class AgendaItemSubmissionControllerTest extends TestCase {
 	}//end testAFailureHidesItsDetails()
 
 	/**
-	 * The controller with a request body, a session and the service.
+	 * A meeting in session hands the add and the remove to the chair's route; the member submission is not asked.
 	 *
-	 * @param AgendaItemSubmissions $submissions The service.
-	 * @param string|null           $userId      The signed-in user, or null.
+	 * @return void
+	 */
+	public function testAMeetingInSessionGoesToTheChairsRoute(): void {
+		$submissions = $this->createMock(AgendaItemSubmissions::class);
+		$submissions->expects($this->never())->method('add');
+		$submissions->expects($this->never())->method('withdraw');
+
+		$live = $this->createMock(LiveAgendaItemController::class);
+		$live->expects($this->once())->method('create')->with('meeting-1')->willReturn(new JSONResponse(['success' => true], 201));
+		$live->expects($this->once())->method('destroy')->with('meeting-1', 'item-9')->willReturn(new JSONResponse(['message' => 'no'], Http::STATUS_FORBIDDEN));
+
+		$controller = $this->controller(submissions: $submissions, userId: 'chair', inSession: true, live: $live);
+
+		$this->assertSame(201, $controller->create(meetingId: 'meeting-1')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->destroy(meetingId: 'meeting-1', itemId: 'item-9')->getStatus());
+	}//end testAMeetingInSessionGoesToTheChairsRoute()
+
+	/**
+	 * A meeting not in session, or one whose state cannot be read, keeps the member submission.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingNotInSessionKeepsTheMemberSubmission(): void {
+		foreach ([false, null] as $inSession) {
+			$submissions = $this->createMock(AgendaItemSubmissions::class);
+			$submissions->expects($this->once())->method('add')->willReturn(['status' => 201, 'body' => ['id' => 'new']]);
+
+			$live = $this->createMock(LiveAgendaItemController::class);
+			$live->expects($this->never())->method('create');
+
+			$controller = $this->controller(submissions: $submissions, userId: 'member', inSession: $inSession, live: $live);
+			$this->assertSame(201, $controller->create(meetingId: 'meeting-1')->getStatus());
+		}
+	}//end testAMeetingNotInSessionKeepsTheMemberSubmission()
+
+	/**
+	 * Build the controller.
+	 *
+	 * @param AgendaItemSubmissions         $submissions The member submission.
+	 * @param string|null                   $userId      The signed-in user, or null.
+	 * @param bool|null                     $inSession   Whether the meeting is in session; null when reading it fails.
+	 * @param LiveAgendaItemController|null $live        The chair's route.
 	 *
 	 * @return AgendaItemSubmissionController
 	 */
-	private function controller(AgendaItemSubmissions $submissions, ?string $userId): AgendaItemSubmissionController {
+	private function controller(AgendaItemSubmissions $submissions, ?string $userId, ?bool $inSession=false, ?LiveAgendaItemController $live=null): AgendaItemSubmissionController {
 		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn(['title' => 'Office lease renewal']);
 
@@ -130,11 +173,20 @@ class AgendaItemSubmissionControllerTest extends TestCase {
 		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
+		$state = $this->createStub(MeetingSessionState::class);
+		if ($inSession === null) {
+			$state->method('isInSession')->willThrowException(new RuntimeException('read failed'));
+		} else {
+			$state->method('isInSession')->willReturn($inSession);
+		}
+
 		return new AgendaItemSubmissionController(
 			request: $request,
 			submissions: $submissions,
 			userSession: $session,
-			logger: $this->createStub(LoggerInterface::class)
+			logger: $this->createStub(LoggerInterface::class),
+			session: $state,
+			live: $live
 		);
 	}//end controller()
 }//end class

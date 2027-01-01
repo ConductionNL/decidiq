@@ -145,7 +145,7 @@ class TermOfOfficeRemindersRegisterTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 */
 	public function testTheScheduleIsNotStored(): void {
-		$term = ['role' => 'member', 'startDate' => '2026-03-30T00:00:00+02:00', 'endDate' => '2030-03-29T00:00:00+02:00'];
+		$term = ['role' => 'member', 'governanceBody' => '00000000-0000-4000-8000-000000000001', 'startDate' => '2026-03-30T00:00:00+02:00', 'endDate' => '2030-03-29T00:00:00+02:00'];
 		self::assertSame([], MergedRegisterSchema::violations(slug: 'membership', payload: $term));
 
 		foreach (['step-down-schedule', 'term-of-office'] as $slug) {
