@@ -91,7 +91,7 @@ describe('agenda-builder: the chair decides a proposal through the guarded route
 		expect(init.method).toBe('PUT')
 		expect(init.headers.requesttoken).toBe('rt')
 		expect(JSON.parse(init.body)).toEqual({ decision: 'accept', reason: '' })
-		expect(emits).toEqual([['item-updated', 'ai-9']])
+		expect(emits).toEqual([['itemUpdated', 'ai-9']])
 		expect(saves).toEqual([])
 	})
 
