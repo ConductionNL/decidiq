@@ -23,7 +23,9 @@ function files(dir) {
 /** The CSS text of a file: the whole file for .css, the style blocks for .vue. */
 function styles(path, text) {
 	if (path.endsWith('.css')) return text
-	return [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')
+	return [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
+		.map((m) => m[1])
+		.join('\n')
 }
 
 // The one --nldesign-* declaration allowed outside nl-design.css, with its reason:
@@ -37,9 +39,19 @@ describe('colour audit', () => {
 	it('finds no hex, rgb(), hsl() value or --nldesign-* reference outside nl-design.css', () => {
 		const found = []
 		for (const path of files(SRC)) {
-			const css = styles(path, readFileSync(path, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '')
+			const css = styles(path, readFileSync(path, 'utf8')).replace(
+				/\/\*[\s\S]*?\*\//g,
+				'',
+			)
 			css.split('\n').forEach((line) => {
-				if (COLOUR.test(line) && !(relative(SRC, path) === EXEMPT_FILE && EXEMPT_LINE.test(line.trim()))) found.push(`${relative(SRC, path)}: ${line.trim()}`)
+				if (
+					COLOUR.test(line)
+					&& !(
+						relative(SRC, path) === EXEMPT_FILE
+						&& EXEMPT_LINE.test(line.trim())
+					)
+				)
+					found.push(`${relative(SRC, path)}: ${line.trim()}`)
 			})
 		}
 		expect(found).toEqual([])

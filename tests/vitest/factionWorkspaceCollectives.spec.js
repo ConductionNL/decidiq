@@ -19,7 +19,9 @@ const read = (file) => readFileSync(resolve(root, file), 'utf8')
 
 describe('the collectives leaf is declared, not built into the app', () => {
 	const fragment = JSON.parse(
-		read('lib/Settings/register.d/41-migrate-workspaces-to-collectives-leaf.json'),
+		read(
+			'lib/Settings/register.d/41-migrate-workspaces-to-collectives-leaf.json',
+		),
 	)
 	const [leaf] = fragment['x-openregister'].consumes.integrations
 

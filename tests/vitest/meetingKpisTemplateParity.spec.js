@@ -22,10 +22,24 @@ import {
 	upcomingMeetings,
 } from '../../src/views/dashboard/widgets/widgetLogic.js'
 
-const register = JSON.parse(readFileSync(resolve(__dirname, '../../lib/Settings/decidesk_register.json'), 'utf8'))
-const template = (register.components.objects || []).find((object) => object.slug === 'meeting-kpis')
+const register = JSON.parse(
+	readFileSync(
+		resolve(__dirname, '../../lib/Settings/decidesk_register.json'),
+		'utf8',
+	),
+)
+const template = (register.components.objects || []).find(
+	(object) => object.slug === 'meeting-kpis',
+)
 
-const isEmpty = (value) => value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
+function isEmpty(value) {
+	return (
+		value === null
+		|| value === undefined
+		|| value === ''
+		|| (Array.isArray(value) && value.length === 0)
+	)
+}
 
 /**
  * Replace every `{ $param: name }` marker with its bound value.
@@ -39,7 +53,9 @@ function bind(value, params) {
 		if ('$param' in value) {
 			return params[value.$param]
 		}
-		return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, bind(inner, params)]))
+		return Object.fromEntries(
+			Object.entries(value).map(([key, inner]) => [key, bind(inner, params)]),
+		)
 	}
 	return value
 }
@@ -57,16 +73,18 @@ function passes(actual, filter) {
 	}
 	return Object.entries(filter).every(([operator, expected]) => {
 		switch (operator) {
-		case 'empty':
-			return isEmpty(actual) === expected
-		case 'in':
-			return !isEmpty(actual) && expected.includes(actual)
-		case 'gte':
-			return !isEmpty(actual) && Date.parse(actual) >= Date.parse(expected)
-		case 'lt':
-			return !isEmpty(actual) && Date.parse(actual) < Date.parse(expected)
-		default:
-			throw new Error('operator not covered by this evaluator: ' + operator)
+			case 'empty':
+				return isEmpty(actual) === expected
+			case 'in':
+				return !isEmpty(actual) && expected.includes(actual)
+			case 'gte':
+				return !isEmpty(actual) && Date.parse(actual) >= Date.parse(expected)
+			case 'lt':
+				return !isEmpty(actual) && Date.parse(actual) < Date.parse(expected)
+			default:
+				throw new Error(
+					'operator not covered by this evaluator: ' + operator,
+				)
 		}
 	})
 }
@@ -83,7 +101,9 @@ function sectionCount(key, fixture, params) {
 	const section = template.sections.find((candidate) => candidate.key === key)
 	const filters = bind(section.filters || {}, params)
 	return (fixture[section.schema] || []).filter((object) =>
-		Object.entries(filters).every(([field, filter]) => passes(object[field], filter)),
+		Object.entries(filters).every(([field, filter]) =>
+			passes(object[field], filter),
+		),
 	).length
 }
 
@@ -118,55 +138,108 @@ const fixture = {
 describe('the meeting-kpis template', () => {
 	it('ships in the register with a required today parameter', () => {
 		expect(template).toBeDefined()
-		expect(template['@self']).toEqual({ register: 'report-templates', schema: 'report-templates', slug: 'meeting-kpis' })
-		expect(template.parameters).toEqual([{ name: 'today', type: 'date', required: true }])
+		expect(template['@self']).toEqual({
+			register: 'report-templates',
+			schema: 'report-templates',
+			slug: 'meeting-kpis',
+		})
+		expect(template.parameters).toEqual([
+			{ name: 'today', type: 'date', required: true },
+		])
 	})
 
 	it('counts active decisions as the old helper does', () => {
-		expect(sectionCount('active-decisions', fixture, { today })).toBe(activeDecisionCount(fixture.decision))
+		expect(sectionCount('active-decisions', fixture, { today })).toBe(
+			activeDecisionCount(fixture.decision),
+		)
 		expect(activeDecisionCount(fixture.decision)).toBe(3)
 	})
 
 	it('counts upcoming meetings as the old helper does', () => {
-		expect(sectionCount('upcoming-meetings', fixture, { today })).toBe(upcomingMeetings(fixture.meeting, now).length)
+		expect(sectionCount('upcoming-meetings', fixture, { today })).toBe(
+			upcomingMeetings(fixture.meeting, now).length,
+		)
 		expect(upcomingMeetings(fixture.meeting, now)).toHaveLength(3)
 	})
 
 	it('counts overdue actions as the old helper does', () => {
-		expect(sectionCount('overdue-actions', fixture, { today })).toBe(overdueActions(fixture['action-item'], now).length)
+		expect(sectionCount('overdue-actions', fixture, { today })).toBe(
+			overdueActions(fixture['action-item'], now).length,
+		)
 		expect(overdueActions(fixture['action-item'], now)).toHaveLength(3)
 	})
 
 	it('leaves out an action item without a status, the one deliberate difference', () => {
-		const withoutStatus = { 'action-item': [{ id: 'a7', dueDate: '2026-12-01' }] }
+		const withoutStatus = {
+			'action-item': [{ id: 'a7', dueDate: '2026-12-01' }],
+		}
 
 		expect(overdueActions(withoutStatus['action-item'], now)).toHaveLength(1)
 		expect(sectionCount('overdue-actions', withoutStatus, { today })).toBe(0)
 	})
 
-	it('counts overdue reviews as the old helper does, by the section\'s condition', () => {
-		const section = template.sections.find((candidate) => candidate.key === 'overdue-reviews')
+	it("counts overdue reviews as the old helper does, by the section's condition", () => {
+		const section = template.sections.find(
+			(candidate) => candidate.key === 'overdue-reviews',
+		)
 		const cutoffHours = 8760
-		expect(section).toMatchObject({ type: 'metric', schema: 'ancillary-position', filters: { lifecycle: { in: OPEN_STATES } } })
+		expect(section).toMatchObject({
+			type: 'metric',
+			schema: 'ancillary-position',
+			filters: { lifecycle: { in: OPEN_STATES } },
+		})
 		expect(section.condition).toBe(
-			'(reviewedAt IS NULL AND declaredAt IS NULL) OR reviewedAt < NOW - ' + cutoffHours + 'h OR (reviewedAt IS NULL AND declaredAt < NOW - ' + cutoffHours + 'h)',
+			'(reviewedAt IS NULL AND declaredAt IS NULL) OR reviewedAt < NOW - '
+				+ cutoffHours
+				+ 'h OR (reviewedAt IS NULL AND declaredAt < NOW - '
+				+ cutoffHours
+				+ 'h)',
 		)
 
 		// The condition above, read as the engine reads it: an empty side compares false.
 		const cutoff = now - cutoffHours * 3600 * 1000
 		const before = (value) => !isEmpty(value) && Date.parse(value) < cutoff
-		const meets = (p) => (isEmpty(p.reviewedAt) && isEmpty(p.declaredAt)) || before(p.reviewedAt) || (isEmpty(p.reviewedAt) && before(p.declaredAt))
+		const meets = (p) =>
+			(isEmpty(p.reviewedAt) && isEmpty(p.declaredAt))
+			|| before(p.reviewedAt)
+			|| (isEmpty(p.reviewedAt) && before(p.declaredAt))
 		const positions = [
-			{ id: 'p1', lifecycle: 'public', reviewedAt: '2025-06-01', declaredAt: '2024-01-01' },
-			{ id: 'p2', lifecycle: 'public', reviewedAt: '2026-06-01', declaredAt: '2024-01-01' },
-			{ id: 'p3', lifecycle: 'reported', reviewedAt: null, declaredAt: '2025-03-01' },
-			{ id: 'p4', lifecycle: 'internal', reviewedAt: null, declaredAt: '2026-09-01' },
+			{
+				id: 'p1',
+				lifecycle: 'public',
+				reviewedAt: '2025-06-01',
+				declaredAt: '2024-01-01',
+			},
+			{
+				id: 'p2',
+				lifecycle: 'public',
+				reviewedAt: '2026-06-01',
+				declaredAt: '2024-01-01',
+			},
+			{
+				id: 'p3',
+				lifecycle: 'reported',
+				reviewedAt: null,
+				declaredAt: '2025-03-01',
+			},
+			{
+				id: 'p4',
+				lifecycle: 'internal',
+				reviewedAt: null,
+				declaredAt: '2026-09-01',
+			},
 			{ id: 'p5', lifecycle: 'internal' },
 			{ id: 'p6', lifecycle: 'ended', reviewedAt: '2020-01-01' },
 		]
-		const counted = positions.filter((p) => passes(p.lifecycle, section.filters.lifecycle) && meets(p)).map((p) => p.id)
+		const counted = positions
+			.filter(
+				(p) => passes(p.lifecycle, section.filters.lifecycle) && meets(p),
+			)
+			.map((p) => p.id)
 
-		expect(counted).toEqual(positions.filter((p) => isReviewOverdue(p, now)).map((p) => p.id))
+		expect(counted).toEqual(
+			positions.filter((p) => isReviewOverdue(p, now)).map((p) => p.id),
+		)
 		expect(counted).toEqual(['p1', 'p3', 'p5'])
 	})
 })
