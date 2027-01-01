@@ -1487,6 +1487,9 @@
 			"route": "/motions/:id/integrations",
 			"type": "detail",
 			"title": "Motion integrations",
+			"slots": {
+				"form-dialog": "DecisionFormDialog"
+			},
 			"config": {
 				"register": "decidiq",
 				"schema": "decision",

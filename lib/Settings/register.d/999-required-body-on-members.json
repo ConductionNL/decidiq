@@ -1,0 +1,17 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment, change one-place-for-body-members task 2 (REQ-PMB-015). A membership always belongs to a governance body: OpenRegister refuses a save without one, through the app and through the object API alike, and stores nothing. The role on a membership is already declared and required in the base register. A participant stays optional here on purpose: a guest of a meeting without a governing body is stored as a participant with no body (GuestInvitationService), so the body is required for a participant only where the app adds one to a body. Named so it sorts after every other fragment that touches the membership schema, so its version wins the merge.",
+  "components": {
+    "schemas": {
+      "Membership": {
+        "slug": "membership",
+        "version": "0.6.0",
+        "required": [
+          "governanceBody"
+        ]
+      }
+    }
+  }
+}

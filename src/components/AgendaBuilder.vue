@@ -38,11 +38,33 @@
 					@click="showRecurringDialog = true">
 					{{ t('decidiq', 'Add recurring items') }}
 				</NcButton>
-				<NcButton v-if="canEdit" @click="showProposeDialog = true">
-					{{ t('decidiq', 'Propose agenda item') }}
+				<NcButton
+					v-if="canAddItem || canChairAmend"
+					data-testid="add-agenda-item"
+					@click="showProposeDialog = true">
+					{{ t('decidiq', 'Add agenda item') }}
 				</NcButton>
 			</div>
 		</div>
+
+		<!-- Members add items until the meeting opens (REQ-BLD-008) -->
+		<NcNoteCard
+			v-if="!canAddItem && !isChair"
+			type="info"
+			data-testid="agenda-closed">
+			{{
+				t(
+					'decidiq',
+					'The meeting has started; ask the chair to add the item',
+				)
+			}}
+		</NcNoteCard>
+		<NcNoteCard
+			v-if="submitError"
+			type="error"
+			data-testid="add-agenda-item-error">
+			{{ submitError }}
+		</NcNoteCard>
 
 		<!-- Statutory ALV items warning (BW 2:38) -->
 		<NcNoteCard
@@ -227,6 +249,20 @@
 						{{ t('decidiq', 'Add sub-item') }}
 					</NcButton>
 
+					<!-- Remove (chair/secretary, meeting in session) -->
+					<NcButton
+						v-if="canChairAmend"
+						size="small"
+						data-testid="remove-agenda-item"
+						:aria-label="
+							t('decidiq', 'Remove {title}', {
+								title: node.item.title,
+							})
+						"
+						@click="removeTarget = node.item">
+						{{ t('decidiq', 'Remove') }}
+					</NcButton>
+
 					<!-- Move buttons (keyboard accessible) -->
 					<NcButton
 						v-if="isChair"
@@ -326,6 +362,18 @@
 						</NcButton>
 
 						<NcButton
+							v-if="canChairAmend"
+							size="small"
+							data-testid="remove-agenda-item"
+							:aria-label="
+								t('decidiq', 'Remove {title}', {
+									title: child.title,
+								})
+							"
+							@click="removeTarget = child">
+							{{ t('decidiq', 'Remove') }}
+						</NcButton>
+						<NcButton
 							v-if="isChair"
 							size="small"
 							:disabled="childIndex === 0"
@@ -364,8 +412,19 @@
 		<!-- Propose item dialog -->
 		<ProposeAgendaItemDialog
 			v-if="showProposeDialog"
+			:direct="canChairAmend"
 			@submit="submitProposal"
 			@close="showProposeDialog = false" />
+
+		<!-- The chair removes an item of the meeting in session, after confirming -->
+		<CnDeleteDialog
+			v-if="removeTarget"
+			ref="removeDialog"
+			:item="removeTarget"
+			nameField="title"
+			:dialogTitle="t('decidiq', 'Remove agenda item')"
+			@confirm="confirmRemove"
+			@close="removeTarget = null" />
 
 		<!-- Spokesperson selector dialog -->
 		<SpokespersonDialog
@@ -388,7 +447,8 @@
 </template>
 
 <script>
-import { CnStatusBadge } from '@conduction/nextcloud-vue'
+import { CnDeleteDialog, CnStatusBadge } from '@conduction/nextcloud-vue'
+import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcUserBubble } from '@nextcloud/vue'
 import AddSubItemDialog from '../dialogs/AddSubItemDialog.vue'
 import ProposeAgendaItemDialog from '../dialogs/ProposeAgendaItemDialog.vue'
@@ -405,6 +465,16 @@ import { saveOrThrow } from '../utils/saveOrThrow.js'
 import { itemTypeLabel } from '../utils/statusLabels.js'
 
 /**
+ * Whether an item waits off the agenda: a proposal, or a rejected one.
+ *
+ * @param {object} item The agenda item
+ * @return {boolean}
+ */
+function isOffAgenda(item) {
+	return item.status === 'proposed' || item.status === 'rejected'
+}
+
+/**
  * @spec openspec/specs/agenda-management/spec.md
  */
 export default {
@@ -412,6 +482,7 @@ export default {
 
 	components: {
 		AddSubItemDialog,
+		CnDeleteDialog,
 		CnStatusBadge,
 		NcButton,
 		NcNoteCard,
@@ -426,6 +497,11 @@ export default {
 		meetingId: { type: String, required: true },
 		/** Whether to show edit controls (chair/secretary) */
 		isChair: { type: Boolean, default: false },
+		/**
+		 * The meeting's governance body. Sent with the items the builder creates, so the
+		 * register lets the body's chair and secretary create them (REQ-BLD-008).
+		 */
+		governanceBody: { type: String, default: '' },
 		/** Meeting lifecycle (scheduled/opened/paused/etc.) */
 		lifecycle: { type: String, default: 'scheduled' },
 		/** Meeting type — `general_assembly` activates statutory ALV enforcement */
@@ -436,7 +512,7 @@ export default {
 		participants: { type: Array, default: () => [] },
 	},
 
-	emits: ['reordered', 'item-updated'],
+	emits: ['reordered', 'itemUpdated'],
 
 	/** @spec exclude setup() only wires the shared object store ref; no domain logic */
 	setup() {
@@ -452,6 +528,8 @@ export default {
 			dragIndex: null,
 			showRecurringDialog: false,
 			showProposeDialog: false,
+			removeTarget: null,
+			submitError: '',
 			recurringItems: [],
 			spokespersonDialog: { open: false, item: null },
 			addSubItemDialog: { open: false, parent: null },
@@ -461,9 +539,7 @@ export default {
 	computed: {
 		/** @spec openspec/specs/agenda-management/spec.md */
 		agendaTree() {
-			return buildAgendaTree(
-				this.localItems.filter((i) => i.status !== 'voorstel'),
-			)
+			return buildAgendaTree(this.localItems.filter((i) => !isOffAgenda(i)))
 		},
 
 		/** @spec openspec/specs/agenda-management/spec.md */
@@ -481,12 +557,30 @@ export default {
 
 		/** @spec openspec/specs/agenda-management/spec.md */
 		proposalItems() {
-			return this.localItems.filter((i) => i.status === 'voorstel')
+			return this.localItems.filter((i) => i.status === 'proposed')
 		},
 
 		/** @spec openspec/specs/agenda-management/spec.md */
 		canEdit() {
 			return ['scheduled', 'opened'].includes(this.lifecycle)
+		},
+
+		/**
+		 * Members add items while the meeting is draft or scheduled; adding closes when it opens.
+		 *
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		canAddItem() {
+			return ['draft', 'scheduled'].includes(this.lifecycle)
+		},
+
+		/**
+		 * The chair adds and removes items of a meeting in session; the server checks the role too.
+		 *
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		canChairAmend() {
+			return this.isChair && this.lifecycle === 'opened'
 		},
 
 		/** @spec openspec/specs/agenda-management/spec.md */
@@ -672,10 +766,9 @@ export default {
 					estimatedDuration: payload.estimatedDuration,
 					parentItem: parent.id,
 					orderNumber: maxOrder + 1,
-					meeting: this.meetingId,
-					relations: { meeting: [{ id: this.meetingId }] },
+					...this.meetingFields(),
 				})
-				this.$emit('item-updated', null)
+				this.$emit('itemUpdated', null)
 			} catch (e) {
 				console.error('Failed to create sub-item:', e)
 			} finally {
@@ -717,7 +810,7 @@ export default {
 						spokesperson: [{ id: participant.id }],
 					},
 				})
-				this.$emit('item-updated', item.id)
+				this.$emit('itemUpdated', item.id)
 			} catch (e) {
 				console.error('Failed to assign spokesperson:', e)
 			} finally {
@@ -737,7 +830,7 @@ export default {
 					...item,
 					relations,
 				})
-				this.$emit('item-updated', item.id)
+				this.$emit('itemUpdated', item.id)
 			} catch (e) {
 				console.error('Failed to remove spokesperson:', e)
 			} finally {
@@ -814,8 +907,7 @@ export default {
 						estimatedDuration: src.estimatedDuration,
 						isRecurring: true,
 						orderNumber: order,
-						meeting: this.meetingId,
-						relations: { meeting: [{ id: this.meetingId }] },
+						...this.meetingFields(),
 					})
 					order++
 				} catch (e) {
@@ -824,7 +916,7 @@ export default {
 			}
 
 			this.showRecurringDialog = false
-			this.$emit('item-updated', null)
+			this.$emit('itemUpdated', null)
 		},
 
 		// -----------------------------------------------------------------------
@@ -832,37 +924,60 @@ export default {
 		// -----------------------------------------------------------------------
 
 		/**
-		 * @param item
-		 * @spec openspec/specs/agenda-management/spec.md
+		 * Accept a proposal: the guarded route puts it after the last agenda item.
+		 *
+		 * @param {object} item The proposed agenda item
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-005-the-chairs-agenda-rights-come-from-the-body-role-not-from-ownership-or-admin
 		 */
 		async approveProposal(item) {
-			const nextOrder =
-				this.localItems.filter((i) => i.status !== 'voorstel').length + 1
-			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
-					...item,
-					status: null,
-					orderNumber: nextOrder,
-				})
-				this.$emit('item-updated', item.id)
-			} catch (e) {
-				console.error('Failed to approve proposal:', e)
-			}
+			await this.decideProposal(item, 'accept', '')
 		},
 
 		/**
-		 * @param item
-		 * @spec openspec/specs/agenda-management/spec.md
+		 * Reject a proposal: the guarded route marks it rejected and tells the proposer.
+		 *
+		 * @param {object} item The proposed agenda item
+		 * @param {string} reason Why it is rejected
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-005-the-chairs-agenda-rights-come-from-the-body-role-not-from-ownership-or-admin
 		 */
-		async rejectProposal(item) {
+		async rejectProposal(item, reason = '') {
+			await this.decideProposal(item, 'reject', reason)
+		},
+
+		/**
+		 * Send the chair's decision on a proposal to the guarded route, which checks
+		 * the chair server-side; a refusal leaves the inbox as it was.
+		 *
+		 * @param {object} item The proposed agenda item
+		 * @param {string} decision accept or reject
+		 * @param {string} reason Why it is rejected
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-005-the-chairs-agenda-rights-come-from-the-body-role-not-from-ownership-or-admin
+		 */
+		async decideProposal(item, decision, reason) {
 			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
-					...item,
-					status: 'rejected',
-				})
-				this.$emit('item-updated', item.id)
+				const response = await fetch(
+					OC.generateUrl(
+						`/apps/decidiq/api/agendas/${this.meetingId}/items/${item.id}/proposal`,
+					),
+					{
+						method: 'PUT',
+						headers: {
+							'Content-Type': 'application/json',
+							requesttoken: OC.requestToken,
+						},
+						body: JSON.stringify({ decision, reason }),
+					},
+				)
+				if (!response.ok) {
+					console.error('Failed to decide the proposal:', response.status)
+					return
+				}
+				this.$emit('itemUpdated', item.id)
 			} catch (e) {
-				console.error('Failed to reject proposal:', e)
+				console.error('Failed to decide the proposal:', e)
 			}
 		},
 
@@ -871,25 +986,99 @@ export default {
 		// -----------------------------------------------------------------------
 
 		/**
+		 * The body field for an item the builder creates; none when the meeting names no body.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		bodyFields() {
+			return this.governanceBody ? { governanceBody: this.governanceBody } : {}
+		},
+
+		/**
+		 * The meeting link, body field and meeting relation every item the builder creates carries.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		meetingFields() {
+			return {
+				meeting: this.meetingId,
+				...this.bodyFields(),
+				relations: { meeting: [{ id: this.meetingId }] },
+			}
+		},
+
+		/**
 		 * @param payload
 		 * @spec openspec/specs/agenda-management/spec.md
 		 */
 		async submitProposal(payload) {
+			this.submitError = ''
 			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
-					title: payload.title,
-					description: payload.description,
-					status: 'voorstel',
-					itemType: 'discussion',
-					orderNumber: 999,
-					meeting: this.meetingId,
-					relations: { meeting: [{ id: this.meetingId }] },
-				})
-				this.showProposeDialog = false
-				this.$emit('item-updated', null)
+				await axios.post(
+					OC.generateUrl(
+						`/apps/decidiq/api/agendas/${this.meetingId}/items`,
+					),
+					{ title: payload.title, description: payload.description },
+				)
+				this.$emit('itemUpdated', null)
 			} catch (e) {
-				console.error('Failed to submit proposal:', e)
+				console.error('Failed to add agenda item:', e)
+				this.submitError = this.refusalOf(e)
 			}
+			this.showProposeDialog = false
+		},
+
+		/**
+		 * The guarded route of one item of this meeting.
+		 *
+		 * @param {object} item The agenda item
+		 * @return {string}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		itemUrl(item) {
+			return OC.generateUrl(
+				`/apps/decidiq/api/agendas/${this.meetingId}/items/${item.id}`,
+			)
+		},
+
+		/**
+		 * Remove the confirmed item through the guarded route, which renumbers the rest.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		async confirmRemove() {
+			const item = this.removeTarget
+			try {
+				await axios.delete(this.itemUrl(item))
+				this.$refs.removeDialog?.setResult({ success: true })
+				this.$emit('itemUpdated', item.id)
+			} catch (e) {
+				this.$refs.removeDialog?.setResult({
+					error: this.refusalOf(
+						e,
+						this.t('decidiq', 'The agenda item could not be removed.'),
+					),
+				})
+			}
+		},
+
+		/**
+		 * The message the route refused with, or a generic one when it gave none.
+		 *
+		 * @param {Error} error The failed request.
+		 * @param {string} fallback The message when the route gave none; the add message by default.
+		 * @return {string}
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		refusalOf(error, fallback = '') {
+			return (
+				error?.response?.data?.message
+				|| fallback
+				|| this.t('decidiq', 'The agenda item could not be added.')
+			)
 		},
 	},
 }
