@@ -41,7 +41,7 @@ import { ensureRelationType } from './useRelationStore.js'
 const TYPE = 'agenda-item'
 
 /** The most links an agenda item keeps (REQ-AIL-001-S3); the server enforces it too. */
-export const MAX_AGENDA_ITEM_LINKS = 20
+const MAX_AGENDA_ITEM_LINKS = 20
 
 export default {
 	name: 'AgendaItemLinksTab',
