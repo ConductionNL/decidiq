@@ -183,19 +183,6 @@
 					}}
 				</h3>
 
-				<!-- The places in this Nextcloud the item is discussed from (agenda-item-links, REQ-AIL-004, REQ-AIL-008) -->
-				<CnPlaceLinks
-					v-if="isChair || activeItemLinks.length > 0"
-					:key="'links-' + activeItem.id"
-					data-testid="meeting-live-item-links"
-					:modelValue="activeItemLinks"
-					:editable="isChair && !savingLinks"
-					:max="20"
-					@update:modelValue="saveActiveItemLinks" />
-				<p v-if="linksError" class="live-meeting__links-error" role="alert">
-					{{ linksError }}
-				</p>
-
 				<!-- Agenda-item countdown timer (meeting-efficiency) -->
 				<AgendaItemTimer
 					:key="activeItem.id"
@@ -307,11 +294,7 @@
 </template>
 
 <script>
-import {
-	CnPlaceLinks,
-	CnStatusBadge,
-	CnTimelineStages,
-} from '@conduction/nextcloud-vue'
+import { CnStatusBadge, CnTimelineStages } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import AgendaBuilder from '../components/AgendaBuilder.vue'
@@ -344,7 +327,6 @@ import {
 	sharedCurrentItemId,
 } from '../utils/liveMeeting.js'
 import { references } from '../utils/objectRelations.js'
-import { saveOrThrow } from '../utils/saveOrThrow.js'
 import { itemTypeLabel, meetingLifecycleLabel } from '../utils/statusLabels.js'
 import { teamsJoinUrl } from '../utils/teamsMeeting.js'
 
@@ -361,7 +343,6 @@ export default {
 	components: {
 		NcButton,
 		NcLoadingIcon,
-		CnPlaceLinks,
 		CnStatusBadge,
 		CnTimelineStages,
 		AgendaBuilder,
@@ -393,8 +374,6 @@ export default {
 			// queue (inspreekrecht-plenair REQ-INS-009).
 			publicSpeakers: null,
 			advancingBob: false,
-			savingLinks: false,
-			linksError: '',
 			processingHamerstukken: false,
 			confirmHamerstukken: false,
 			// Live-update subscription handles, populated in created().
@@ -550,16 +529,6 @@ export default {
 		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.2 */
 		activeItem() {
 			return this.allItems.find((i) => i.id === this.activeItemId) ?? null
-		},
-
-		/**
-		 * The links of the item under discussion, so members open the same
-		 * dashboard or board the chair talks from.
-		 *
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
-		 */
-		activeItemLinks() {
-			return Array.isArray(this.activeItem?.links) ? this.activeItem.links : []
 		},
 
 		/**
@@ -782,34 +751,6 @@ export default {
 		 * @param item
 		 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.3
 		 */
-		/**
-		 * The chair changes the links of the item under discussion. The server
-		 * refuses a link to another site; the links then stay as they were.
-		 *
-		 * @param {Array<{label: string, path: string, newTab: boolean}>} links The new list
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
-		 */
-		async saveActiveItemLinks(links) {
-			const item = this.activeItem
-			if (!item || !this.isChair) return
-			this.savingLinks = true
-			this.linksError = ''
-			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
-					...item,
-					links,
-				})
-				await this.refreshItems()
-			} catch (e) {
-				this.linksError =
-					e?.response?.data?.message
-					|| e?.message
-					|| this.t('decidiq', 'The links were not saved.')
-			} finally {
-				this.savingLinks = false
-			}
-		},
-
 		async advanceBobPhase(item) {
 			this.advancingBob = true
 			try {
