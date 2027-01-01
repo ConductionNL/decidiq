@@ -83,7 +83,13 @@ class GoverningDocumentCurrentDateListener implements IEventListener {
 		}
 
 		try {
-			$this->consolidation->recordCurrentEffectiveDate(version: $row);
+			$updated = $this->consolidation->recordCurrentEffectiveDate(version: $row);
+			if ($updated === true) {
+				$this->logger->debug(
+					message: 'Decidiq: the current effective date of a governing document was updated',
+					context: ['document' => (string)($row['document'] ?? '')]
+				);
+			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: 'Decidiq: the current effective date of a governing document could not be updated',

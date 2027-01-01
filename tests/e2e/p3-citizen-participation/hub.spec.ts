@@ -299,15 +299,15 @@ test.describe('Reaction moderation', () => {
 		const approveId = await pendingReaction(first, approveBody)
 		const keepId = await pendingReaction(second, keepBody)
 
-		await open(page, '/moderation-queue', 'moderation-queue-page')
+		await open(page, '/moderation-queue', 'cn-object-row')
 
-		const items = page.getByTestId('consultation-reactions-item')
-		const toApprove = items.filter({ hasText: approveBody })
-		const toKeep = items.filter({ hasText: keepBody })
+		const rows = page.getByTestId('cn-object-row')
+		const toApprove = rows.filter({ hasText: approveBody })
+		const toKeep = rows.filter({ hasText: keepBody })
 		await expect(toApprove).toBeVisible({ timeout: 30_000 })
 		await expect(toKeep).toBeVisible()
 
-		await toApprove.getByTestId('consultation-reactions-approve').click()
+		await toApprove.getByRole('button', { name: 'Approve' }).click()
 		await expect(page.getByTestId('reaction-approve-modal')).toBeVisible()
 		await page.getByTestId('reaction-approve-confirm').click()
 		await expect(toApprove).toHaveCount(0, { timeout: 15_000 })
