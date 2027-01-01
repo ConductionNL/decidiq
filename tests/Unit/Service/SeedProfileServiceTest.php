@@ -347,10 +347,19 @@ class SeedProfileServiceTest extends TestCase {
 			$sent = array_unique($keys[1]);
 			$this->assertNotEmpty($sent, 'the setup/config payload carries no key');
 
+			// The controller may read the key through its PROFILE_KEY constant,
+			// which points at SetupStatusReport::PROFILE_KEY; that key is read
+			// even though its literal is not in the controller's source.
+			$readThroughConstant = [];
+			if (str_contains($controller, 'PROFILE_KEY = SetupStatusReport::PROFILE_KEY') === true
+				&& str_contains($controller, 'getParam(self::PROFILE_KEY)') === true
+			) {
+				$readThroughConstant[] = \OCA\Decidiq\Controller\SetupStatusReport::PROFILE_KEY;
+			}
+
 			foreach ($sent as $key) {
-				$this->assertStringContainsString(
-					"'" . $key . "'",
-					$controller,
+				$this->assertTrue(
+					str_contains($controller, "'" . $key . "'") === true || in_array($key, $readThroughConstant, true) === true,
 					'ci-seed.sh posts setup config key "' . $key . '", which SetupController does not read'
 				);
 			}

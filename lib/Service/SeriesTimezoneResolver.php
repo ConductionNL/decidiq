@@ -25,8 +25,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeZone;
-
 /**
  * The timezone of a new series: the template's own, else its body's, else the creator's.
  *
@@ -74,7 +72,7 @@ final class SeriesTimezoneResolver {
 			return false;
 		}
 
-		return in_array($timezone, DateTimeZone::listIdentifiers(), true);
+		return in_array($timezone, timezone_identifiers_list(), true);
 
 	}//end isKnown()
 }//end class
