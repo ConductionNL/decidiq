@@ -81,7 +81,7 @@ final class RosterMatcher {
 	/**
 	 * Every match key of a list of people or members, as a set.
 	 *
-	 * @param iterable<array{keys: list<string>}> $items The people or members.
+	 * @param iterable<array{keys: list<string>, ...<string, mixed>}> $items The people or members.
 	 *
 	 * @return array<string, true>
 	 *
