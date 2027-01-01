@@ -119,6 +119,29 @@ describe('agenda-builder: spokesperson and proposals', () => {
 		expect(builder().getSpokesperson(saves[0].object)).toBeNull()
 	})
 
+	it("scenario: the chair's add sends the item's type and duration to the guarded route", async () => {
+		posts.length = 0
+		axiosAnswer.error = null
+		globalThis.OC = {
+			generateUrl: (url) => `/index.php${url}`,
+			requestToken: 'token',
+		}
+
+		await builder().submitProposal({
+			title: 'Parkeren',
+			description: '',
+			itemType: 'decision',
+			estimatedDuration: 15,
+		})
+		expect(posts).toHaveLength(1)
+		expect(posts[0].data).toEqual({
+			title: 'Parkeren',
+			description: '',
+			itemType: 'decision',
+			estimatedDuration: 15,
+		})
+	})
+
 	it('scenario: a member adds an item through the guarded route; a proposal lands in the chair inbox and not on the agenda', async () => {
 		saves.length = 0
 		posts.length = 0
@@ -202,7 +225,11 @@ describe('agenda-builder: the changes the live meeting refreshes on', () => {
 		vm.localItems = [{ id: 'item-1', orderNumber: 2 }]
 		vm.addSubItemDialog = { open: true, parent: { id: 'item-1' } }
 
-		await vm.createSubItem({ title: 'Toelichting', itemType: 'discussion', estimatedDuration: 5 })
+		await vm.createSubItem({
+			title: 'Toelichting',
+			itemType: 'discussion',
+			estimatedDuration: 5,
+		})
 
 		expect(saves[0].object.parentItem).toBe('item-1')
 		expect(saves[0].object.orderNumber).toBe(3)
@@ -214,7 +241,14 @@ describe('agenda-builder: the changes the live meeting refreshes on', () => {
 		emitted.length = 0
 		const vm = builder()
 		vm.localItems = []
-		vm.recurringItems = [{ id: 'rec-1', title: 'Opening', itemType: 'opening', estimatedDuration: 2 }]
+		vm.recurringItems = [
+			{
+				id: 'rec-1',
+				title: 'Opening',
+				itemType: 'opening',
+				estimatedDuration: 2,
+			},
+		]
 
 		await vm.addSelectedRecurring(['rec-1', 'unknown'])
 

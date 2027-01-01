@@ -12,6 +12,7 @@ The system SHALL define a `Toezegging` schema in the decidesk register (via a `l
 
 #### Scenario: Griffier registers a commitment made during a meeting
 
+@e2e tests/e2e/commitments-register.spec.ts
 - GIVEN an open council meeting with an active agenda item
 - WHEN the griffier registers a toezegging with text, the wethouder as madeBy, and a deadline
 - THEN a Toezegging object is created in the decidesk register linked to the meeting, agenda item, and governance body
@@ -32,6 +33,7 @@ The `Toezegging` schema SHALL declare its status workflow exclusively via the ca
 
 #### Scenario: Commitment is settled
 
+@e2e tests/e2e/commitments-register.spec.ts
 - GIVEN a Toezegging in lifecycle `in-uitvoering`
 - WHEN the griffier sets it to `afgedaan` with an afdoening note and an evidence link (e.g. the raadsbrief)
 - THEN the transition is accepted and the object is terminal
@@ -51,6 +53,7 @@ A Toezegging SHALL NOT be written as, or mirrored to, a CalDAV VTODO ActionItem,
 
 #### Scenario: Commitment stemming from a college takeover of a motion
 
+@e2e tests/e2e/commitments-register.spec.ts
 - GIVEN a motion taken over by the college (overgenomen-door-college) with an UitvoeringsUpdate log
 - WHEN the griffier registers the resulting toezegging with `relatedMotion` set to that motion
 - THEN the Toezegging detail links to the motion and its execution updates
@@ -97,18 +100,21 @@ The system SHALL make the public toezeggingenlijst available through OpenRegiste
 
 #### Scenario: Published commitment is anonymously readable
 
+@e2e tests/e2e/commitments-register.spec.ts
 - GIVEN a Toezegging published by the griffier (publicatiedatum in the past)
 - WHEN an unauthenticated client reads the OR published-predicate surface
 - THEN the toezegging is returned with its text, madeBy, deadline, and lifecycle
 
 #### Scenario: Status change is live on the public list
 
+@e2e tests/e2e/commitments-register.spec.ts
 - GIVEN a published Toezegging in lifecycle `open`
 - WHEN the griffier sets it to `afgedaan`
 - THEN the next anonymous read shows lifecycle `afgedaan` without any republish step
 
 #### Scenario: Unpublished commitment is not public
 
+@e2e tests/e2e/commitments-register.spec.ts
 - GIVEN a Toezegging without `publicatiedatum`
 - WHEN an unauthenticated client queries the published surface
 - THEN the toezegging is not returned
@@ -119,6 +125,7 @@ The system SHALL provide a Toezeggingen index page and a ToezeggingDetail page a
 
 #### Scenario: Griffier browses and filters the toezeggingenlijst
 
+@e2e tests/e2e/commitments-register.spec.ts
 - GIVEN registered toezeggingen across two governance bodies
 - WHEN the griffier opens the Toezeggingen page and filters on lifecycle `open`
 - THEN only open toezeggingen are listed
@@ -126,6 +133,7 @@ The system SHALL provide a Toezeggingen index page and a ToezeggingDetail page a
 
 #### Scenario: Export toezeggingenlijst to CSV
 
+@e2e tests/e2e/commitments-register.spec.ts
 - GIVEN a filtered toezeggingen list
 - WHEN the griffier exports via the mass-export dialog
 - THEN a CSV downloads containing the commitment text, portefeuillehouder, meeting date, deadline, lifecycle, and afdoening note
@@ -136,6 +144,7 @@ The Dashboard manifest page SHALL carry a declarative stat widget "Open toezeggi
 
 #### Scenario: KPI counts only overdue non-terminal commitments
 
+@e2e tests/e2e/commitments-register.spec.ts
 - GIVEN three toezeggingen past their deadline in lifecycle `open`/`in-uitvoering`, one past-deadline `afgedaan`, and one future-deadline `open`
 - WHEN the dashboard renders
 - THEN the KPI shows 3

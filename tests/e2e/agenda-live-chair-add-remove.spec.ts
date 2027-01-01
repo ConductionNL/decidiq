@@ -175,7 +175,10 @@ test('a chair who is not an admin adds an item to the opened meeting and removes
 	await page.getByTestId('add-agenda-item').click()
 	const dialog = page.getByTestId('propose-item-dialog')
 	await dialog.getByLabel('Title').fill(`${tag}-Parking`)
-	await dialog.getByRole('button', { name: 'Add agenda item' }).click()
+	await expect(dialog.getByTestId('add-item-placement')).toContainText(
+		'as number 4',
+	)
+	await dialog.getByRole('button', { name: 'Add', exact: true }).click()
 	await expect(page.getByText(`${tag}-Parking`).first()).toBeVisible()
 	await expect
 		.poll(async () => (await storedOrder(page)).Parking)

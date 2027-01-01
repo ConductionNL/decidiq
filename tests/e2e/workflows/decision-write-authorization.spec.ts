@@ -47,9 +47,7 @@
  * @e2e openspec/specs/authorization-via-or-rbac/spec.md#an-administrator-group-member-edits-a-decision-they-did-not-create
  * @e2e openspec/specs/authorization-via-or-rbac/spec.md#a-direct-write-to-a-flow-owned-publication-field-is-refused
  * @e2e openspec/specs/authorization-via-or-rbac/spec.md#a-member-outside-the-administrator-groups-cannot-edit-a-decision-they-did-not-create
- * @e2e openspec/specs/authorization-via-or-rbac/spec.md#any-member-can-raise-a-decision
  * @e2e openspec/specs/authorization-via-or-rbac/spec.md#a-non-owner-cannot-rewrite-another-users-object
- * @e2e openspec/specs/authorization-via-or-rbac/spec.md#reads-and-creates-are-unchanged
  */
 
 import type {

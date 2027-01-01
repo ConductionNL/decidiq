@@ -6,15 +6,11 @@
  *
  * @e2e openspec/specs/meeting-management/spec.md#create-a-board-meeting-with-physical-location
  * @e2e openspec/specs/meeting-management/spec.md#create-a-hybrid-alv-meeting
- * @e2e openspec/specs/meeting-management/spec.md#schedule-a-recurring-monthly-meeting
  * @e2e openspec/specs/meeting-management/spec.md#send-alv-convocation-within-statutory-deadline
  * @e2e openspec/specs/meeting-management/spec.md#include-agenda-and-supporting-documents-in-convocation
- * @e2e openspec/specs/meeting-management/spec.md#register-attendance-and-verify-quorum-is-met
  * @e2e openspec/specs/meeting-management/spec.md#quorum-not-met-meeting-cannot-proceed-to-voting
- * @e2e openspec/specs/meeting-management/spec.md#track-proxy-votes-toward-quorum
  * @e2e openspec/specs/meeting-management/spec.md#view-upcoming-meetings-in-calendar-format
  * @e2e openspec/specs/meeting-management/spec.md#join-meeting-remotely-with-full-participation-rights
- * @e2e openspec/specs/meeting-management/spec.md#generate-a-meeting-series-from-a-recurrence-pattern
  * @e2e openspec/specs/meeting-management/spec.md#convocation-records-per-recipient-delivery-status
  */
 
@@ -69,7 +65,6 @@ test('Add Meeting dialog opens with required fields', async ({ page }) => {
 })
 
 // @e2e openspec/specs/meeting-management/spec.md#create-a-hybrid-alv-meeting
-// @e2e openspec/specs/meeting-management/spec.md#schedule-a-recurring-monthly-meeting
 test('meetings list shows multiple meeting rows', async ({ page }) => {
 	await page.goto(`${BASE}/apps/decidiq/meetings`)
 	await page.waitForSelector('[data-testid="app-root"]', { timeout: 15_000 })
@@ -156,9 +151,7 @@ test('meetings list shows lifecycle column values', async ({ page }) => {
 	).toBe(true)
 })
 
-// @e2e openspec/specs/meeting-management/spec.md#register-attendance-and-verify-quorum-is-met
 // @e2e openspec/specs/meeting-management/spec.md#quorum-not-met-meeting-cannot-proceed-to-voting
-// @e2e openspec/specs/meeting-management/spec.md#track-proxy-votes-toward-quorum
 // @e2e openspec/specs/meeting-management/spec.md#join-meeting-remotely-with-full-participation-rights
 // Attendance and quorum UI require a live meeting context; verified via the LiveMeeting view mounting
 test('live meeting view mounts for an existing meeting', async ({ page }) => {
@@ -181,8 +174,6 @@ test('live meeting view mounts for an existing meeting', async ({ page }) => {
 	await expect(page.locator('[data-testid="meeting-live"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/meeting-management/spec.md#generate-a-meeting-series-from-a-recurrence-pattern
-// @e2e openspec/specs/meeting-management/spec.md#schedule-a-recurring-monthly-meeting
 // Series tab UI (meeting-agenda-gaps-v1): recurrence pattern form, live
 // preview count, and generate action on the meeting detail sidebar.
 test('meeting detail Series tab shows pattern form, preview and generate action', async ({

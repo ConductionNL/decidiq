@@ -5490,7 +5490,13 @@ OC.L10N.register(
         "Forwarding": "Pārsūtīšana",
         "Remove item?": "Noņemt punktu?",
         "Agenda item {n}": "Darba kārtības punkts {n}",
-        "The other items are renumbered.": "Pārējie punkti tiek pārnumurēti."
+        "The other items are renumbered.": "Pārējie punkti tiek pārnumurēti.",
+        "Add": "Pievienot",
+        "Duration (minutes)": "Ilgums (minūtes)",
+        "Explanation (optional)": "Paskaidrojums (neobligāti)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punkts tiek pievienots beigās ar numuru {n}, un to var uzreiz izskatīt.",
+        "by {name}": "iesniedza {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Punktu iesniedza {name}. Pārējie punkti tiek pārnumurēti."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

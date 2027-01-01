@@ -120,6 +120,7 @@ The `DigitalDocument` schema MUST gain additive optional properties: `embargoUnt
 
 #### Scenario: Entitled member sees the document immediately
 
+@e2e tests/e2e/embargo-member-access.spec.ts
 - GIVEN a document with `embargoUntil` tomorrow and `embargoAudience` "fractievoorzitters"
 - WHEN a fractievoorzitter opens the meeting's documents today
 - THEN the document MUST be readable
@@ -127,8 +128,7 @@ The `DigitalDocument` schema MUST gain additive optional properties: `embargoUnt
 
 #### Scenario: Wider member access unlocks at the embargo moment
 
-@e2e exclude a background job with no screen of its own; proven by tests/Unit/BackgroundJob/DocumentEmbargoSweepTest.php (testAPassedEmbargoIsReleasedWithEveryOtherField: a passed embargo is written with embargoActive false and every other field kept; testAFutureEmbargoStaysAndTheMomentItselfReleases: the moment itself releases, an earlier one does not) and tests/Unit/BackgroundJob/DocumentEmbargoReleaseJobTest.php (testItRunsEveryFifteenMinutes: the documented granularity) (phpunit); that a regular member then reads it is OpenRegister's read rule
-
+@e2e tests/e2e/embargo-member-access.spec.ts
 
 - GIVEN the same document after `embargoUntil` has passed
 - WHEN the embargo-release job runs
@@ -198,17 +198,21 @@ Objects under an active geheimhouding (lifecycle `opgelegd` or `bekrachtigd`) MU
 The `GeheimhoudingDetail` page MUST render a `confidentiality-status-timeline` widget showing the record's lifecycle as an ordered sequence — imposed (`imposedAt`, `imposedBy`/`imposedByBody`) → bekrachtiging (`ratificationDeadline`, and once set, `ratificationDate`/`ratificationDecision`/`ratificationAgendaItem`) → dissolution (`liftingDate`/`dissolutionDecision`, when present) — with each populated stage showing its date and, where set, a resolved link to the relevant Decision/AgendaItem. Stages that have not yet occurred (e.g. dissolution on a still-`imposed` record) MUST render as pending, not omitted, so the reader sees the full expected sequence.
 
 #### Scenario: Imposed-only record shows two pending stages
+@e2e tests/e2e/spec-coverage/confidentiality-timeline-stages.spec.ts
 - GIVEN a `geheimhouding` with `lifecycle: "imposed"`, `imposedAt` set, and no ratification or dissolution fields set
 - WHEN the user opens `GeheimhoudingDetail`
 - THEN the timeline shows the imposed stage populated and the bekrachtiging + dissolution stages as pending
 
 
 #### Scenario: Ratified record links to its ratification decision
+@e2e tests/e2e/spec-coverage/confidentiality-timeline-stages.spec.ts
 - GIVEN a `geheimhouding` with `ratificationDate` and `ratificationDecision` set
 - WHEN the user views the timeline
 - THEN the bekrachtiging stage shows the ratification date and a link to the ratification Decision
 
 #### Scenario: Overdue bekrachtiging is visually distinguished
+@e2e exclude tests/e2e/spec-coverage/register-detail-widgets.spec.ts asserts the ground resolves to its citation text ("Geheimhouding raadsstukken") via `confidentiality-ground`, but the seeded fixture it uses is not confirmed to carry a `legacyCitation`, so the "both citations render together" half of this scenario is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
+
 - GIVEN a `geheimhouding` with `lifecycle: "imposed"` and `ratificationDeadline` in the past
 - WHEN the user views the timeline
 - THEN the bekrachtiging stage renders an overdue indicator distinct from a not-yet-due pending stage
@@ -250,6 +254,7 @@ The `Geheimhoudingen` index's bekrachtiging-deadline column MUST be keyed on the
 A confidentiality restriction SHALL carry an optional `imposingDecision` (reference to the decision that imposed it), an optional `liftBy` date (the latest planned lifting) beside the free-text `liftingConditions`, and `sentToBodyAt` with `sentWithAgendaItem` (when and with which agenda item the restricted papers went to the ratifying body). The detail page SHALL show the imposing decision as a link, and Voorwaarden opheffing as the conditions followed by "uiterlijk <liftBy>". A `liftBy` before `imposedAt` SHALL be refused.
 
 #### Scenario: Imposed by a college decision with an end date
+@e2e tests/e2e/confidentiality-term-detail.spec.ts
 - GIVEN the college imposes a restriction on "Onderbouwing tarieven grondexploitatie.pdf" by Collegebesluit 2026-0912 with conditions "Na gunning van de grondexploitatie" and liftBy 1 July 2027
 - WHEN the restriction page opens
 - THEN Opgelegd links to Collegebesluit 2026-0912
@@ -257,13 +262,13 @@ A confidentiality restriction SHALL carry an optional `imposingDecision` (refere
 
 #### Scenario: An end date before the start
 
-@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/ConfidentialityTermGuardListenerTest.php (testALiftByBeforeTheImposedDayIsRefusedNamingBothDates: the save is stopped with a message naming both dates; testMovingTheLiftByBeforeTheImposedDayOnUpdateIsRefused: the same on an update) (phpunit)
-
+@e2e tests/e2e/confidentiality-term-detail.spec.ts
 - GIVEN a restriction imposed on 10 September 2026
 - WHEN a clerk saves liftBy 1 September 2026
 - THEN the save is refused with a message naming both dates
 
 #### Scenario: Sent to the council
+@e2e tests/e2e/confidentiality-term-detail.spec.ts
 - GIVEN the restricted paper is attached to the council's agenda item "Raadsvoorstel tarieven grondexploitatie" on 24 September
 - WHEN the restriction page opens
 - THEN its timeline shows "24 september 2026, Met het raadsvoorstel naar de raad"
@@ -324,6 +329,7 @@ When a restriction in `imposed` or `ratified` has a `liftBy` within the lead tim
 The restriction detail page SHALL show the stepper Opgelegd, Bekrachtigd, Opgeheven (Vervallen in place of Bekrachtigd once lapsed), the header line "Bekrachtiging door <body> uiterlijk <ratificationDeadline>" while ratification is open, and a status timeline of four steps: Opgelegd (date, imposing body, imposing decision, ground), Met het voorstel naar <body> (date and agenda item, when sent), Bekrachtiging (planned date and agenda item, with the line that the restriction lapses when not ratified, or the outcome), and Opheffen (conditions and liftBy, with the line that lifting needs a decision of the body). Steps that have not happened SHALL show as planned, not be left out.
 
 #### Scenario: An imposed restriction before the council meets
+@e2e tests/e2e/confidentiality-detail-steps.spec.ts
 - GIVEN the example restriction imposed on 10 September and sent on 24 September, ratification planned 15 October
 - WHEN its page opens
 - THEN the header reads "Bekrachtiging door de raad uiterlijk 15 oktober 2026"

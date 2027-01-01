@@ -12,21 +12,16 @@
  * deadline guards, notification dialect, published-predicate data shape) carry
  * `@e2e exclude` in the spec deltas and are covered by Newman + PHPUnit.
  *
- * @e2e openspec/specs/citizen-participation/spec.md#staff-opens-a-consultation
  * @e2e openspec/specs/citizen-participation/spec.md#staff-creates-a-consultation-round
  * @e2e openspec/specs/citizen-participation/spec.md#authenticated-citizen-submits-a-reaction
  * @e2e openspec/specs/citizen-participation/spec.md#submission-rejected-after-deadline
  * @e2e openspec/specs/citizen-participation/spec.md#moderator-approves-a-reaction
  * @e2e openspec/specs/citizen-participation/spec.md#moderator-rejects-a-reaction
- * @e2e openspec/specs/citizen-participation/spec.md#staff-opens-the-submission-phase
  * @e2e openspec/specs/citizen-participation/spec.md#citizen-submits-a-valid-proposal
  * @e2e openspec/specs/citizen-participation/spec.md#oversized-proposal-rejected
  * @e2e openspec/specs/citizen-participation/spec.md#only-validated-proposals-enter-voting
  * @e2e openspec/specs/citizen-participation/spec.md#citizen-votes-on-a-proposal
  * @e2e openspec/specs/citizen-participation/spec.md#duplicate-vote-rejected
- * @e2e openspec/specs/citizen-participation/spec.md#consultation-results-published
- * @e2e openspec/specs/citizen-participation/spec.md#budget-results-published-with-allocation
- * @e2e openspec/specs/citizen-participation/spec.md#opencatalogi-absent-degrades-gracefully
  * @e2e openspec/specs/citizen-participation/spec.md#admin-sets-instance-defaults
  */
 

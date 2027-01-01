@@ -335,110 +335,13 @@ class DocumentAccessibilityScanService {
 	 * @return list<array<string, string>>
 	 */
 	private function pdfFindings(array $facts): array {
-		$checks = [
-			$this->taggedFinding(facts: $facts),
-			$this->textLayerFinding(facts: $facts),
-			$this->languageFinding(facts: $facts),
-			$this->titleFinding(facts: $facts),
-			$this->bookmarksFinding(facts: $facts),
-			$this->altTextFinding(facts: $facts),
-		];
+		$findings = [];
+		foreach ((new PdfAccessibilityChecks())->failing(facts: $facts) as $failed) {
+			$findings[] = $this->finding(code: $failed['code'], evidence: $failed['evidence']);
+		}
 
-		return array_values(array_filter($checks, static fn (?array $finding): bool => $finding !== null));
+		return $findings;
 	}//end pdfFindings()
-
-	/**
-	 * An untagged PDF: screen readers cannot follow its structure.
-	 *
-	 * @param array<string, mixed> $facts The structural facts.
-	 *
-	 * @return array<string, string>|null The finding, or null when it does not apply.
-	 */
-	private function taggedFinding(array $facts): ?array {
-		if ($facts['tagged'] !== false) {
-			return null;
-		}
-
-		return $this->finding(code: 'not-tagged', evidence: 'No StructTreeRoot in the document catalog');
-	}//end taggedFinding()
-
-	/**
-	 * A PDF of images with almost no text: a scan without a text layer.
-	 *
-	 * @param array<string, mixed> $facts The structural facts.
-	 *
-	 * @return array<string, string>|null The finding, or null when it does not apply.
-	 */
-	private function textLayerFinding(array $facts): ?array {
-		$pages = $facts['pages'];
-		if ($pages <= 0 || $facts['images'] <= 0 || $facts['textCharacters'] >= ($pages * self::MIN_TEXT_PER_PAGE)) {
-			return null;
-		}
-
-		$evidence = sprintf('%d extractable characters across %d pages, %d images', $facts['textCharacters'], $pages, $facts['images']);
-		return $this->finding(code: 'no-text-layer', evidence: $evidence);
-	}//end textLayerFinding()
-
-	/**
-	 * No document language.
-	 *
-	 * @param array<string, mixed> $facts The structural facts.
-	 *
-	 * @return array<string, string>|null The finding, or null when it does not apply.
-	 */
-	private function languageFinding(array $facts): ?array {
-		if ($facts['language'] !== null) {
-			return null;
-		}
-
-		return $this->finding(code: 'no-language', evidence: 'No /Lang in the document catalog');
-	}//end languageFinding()
-
-	/**
-	 * No document title.
-	 *
-	 * @param array<string, mixed> $facts The structural facts.
-	 *
-	 * @return array<string, string>|null The finding, or null when it does not apply.
-	 */
-	private function titleFinding(array $facts): ?array {
-		if ($facts['title'] !== null) {
-			return null;
-		}
-
-		return $this->finding(code: 'no-title', evidence: 'No title in the document information or metadata');
-	}//end titleFinding()
-
-	/**
-	 * A long document without bookmarks.
-	 *
-	 * @param array<string, mixed> $facts The structural facts.
-	 *
-	 * @return array<string, string>|null The finding, or null when it does not apply.
-	 */
-	private function bookmarksFinding(array $facts): ?array {
-		if ($facts['pages'] <= self::LONG_DOCUMENT_PAGES || $facts['outlines'] !== false) {
-			return null;
-		}
-
-		return $this->finding(code: 'no-bookmarks', evidence: sprintf('%d pages, no outline', $facts['pages']));
-	}//end bookmarksFinding()
-
-	/**
-	 * Figures without alternative text.
-	 *
-	 * @param array<string, mixed> $facts The structural facts.
-	 *
-	 * @return array<string, string>|null The finding, or null when it does not apply.
-	 */
-	private function altTextFinding(array $facts): ?array {
-		$withoutAlt = ($facts['figures'] - $facts['figuresWithAlt']);
-		if ($withoutAlt <= 0) {
-			return null;
-		}
-
-		return $this->finding(code: 'missing-alt-text', evidence: sprintf('%d of %d figures without /Alt', $withoutAlt, $facts['figures']));
-	}//end altTextFinding()
 
 	/**
 	 * The result for a file that could not be read.

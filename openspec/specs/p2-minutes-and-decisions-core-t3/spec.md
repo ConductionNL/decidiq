@@ -255,11 +255,13 @@ The system SHALL provide a "Publiceren" action on adopted Motions that sets `isP
 The system SHALL support full-text search on adopted Motions (decisions) across the fields `title`, `text`, `decisionText`, and `legalBasis` using OpenRegister's `IndexService`. The `schema:SearchAction` type annotation SHALL be used for the search action. Search results SHALL be ranked by relevance and paginated. The search endpoint SHALL be `GET /api/ori/v1/motions?search={query}` for public ORI access and the standard OpenRegister object search for internal access.
 
 #### Scenario: Full-text search returns relevant decisions
+@e2e tests/e2e/decisions-search-body-filter-and-export.spec.ts
 - **GIVEN** three adopted Motions exist, one with `decisionText` containing "dijkversterking Vecht"
 - **WHEN** a user searches for "dijkversterking"
 - **THEN** the system SHALL return the matching Motion in the results with relevance ranking
 
 #### Scenario: Search across multiple decision fields
+@e2e tests/e2e/decisions-search-body-filter-and-export.spec.ts
 - **GIVEN** an adopted Motion with `legalBasis: "Wet ruimtelijke ordening artikel 3.1"` and no mention of "ruimtelijke" in other fields
 - **WHEN** a user searches for "ruimtelijke ordening"
 - **THEN** the system SHALL return the Motion because `legalBasis` is indexed
@@ -275,6 +277,7 @@ The system SHALL provide faceted filtering for decisions using `CnFacetSidebar` 
 - **THEN** only February decisions SHALL be displayed
 
 #### Scenario: Filter by governance body
+@e2e tests/e2e/decisions-search-body-filter-and-export.spec.ts
 - **GIVEN** decisions from two different GovernanceBodies
 - **WHEN** the user selects one GovernanceBody from the facet sidebar
 - **THEN** only decisions from that GovernanceBody SHALL be shown with correct facet counts
@@ -285,6 +288,7 @@ The system SHALL provide faceted filtering for decisions using `CnFacetSidebar` 
 The system SHALL support export of filtered decision lists in CSV, JSON, and PDF formats using OpenRegister's `ExportService` and `CnMassExportDialog`. The export SHALL include all visible columns and apply any active filters. PDF export SHALL use a business-specific template with the GovernanceBody name, export date, and applied filters in the header.
 
 #### Scenario: Export filtered decisions to CSV
+@e2e tests/e2e/decisions-search-body-filter-and-export.spec.ts
 - **GIVEN** a filtered decision list showing 15 adopted decisions from a specific GovernanceBody
 - **WHEN** the user selects "Exporteren" → "CSV"
 - **THEN** the system SHALL download a CSV file containing the 15 decisions with all displayed columns
@@ -383,6 +387,7 @@ The Motion entity (Popolo: `opengov:Motion`) SHALL expose the decision outcome f
 Minutes, decision lists and motions SHALL be sendable to the external signing service with signers in a chosen order, and the signed copy SHALL be stored back on the record.
 
 #### Scenario: The decision list is signed
+@e2e tests/e2e/signing-external-service-with-order.spec.ts
 - GIVEN the decision list of 14 October with signers chair then griffier
 - WHEN the griffier presses Send for signature
 - THEN the signing service receives both signers in that order and, once signed, the signed copy is linked on the decision list
