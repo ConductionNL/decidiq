@@ -42,7 +42,7 @@ final class AgendaItemCopier {
 	 *
 	 * @var string[]
 	 */
-	public const KEPT_FIELDS = ['title', 'itemType', 'description', 'estimatedDuration', 'type', 'typeFields', 'isFormality'];
+	public const KEPT_FIELDS = ['title', 'itemType', 'description', 'estimatedDuration', 'type', 'typeFields', 'isFormality', 'links'];
 
 	/**
 	 * The new items, in the earlier order, numbered from $startAt, for the
