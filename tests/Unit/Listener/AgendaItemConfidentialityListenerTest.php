@@ -367,6 +367,49 @@ class AgendaItemConfidentialityListenerTest extends TestCase {
 	}//end testAnItemCarriesItsMeetingsBody()
 
 	/**
+	 * A new item that names another body than its meeting's is refused, so a chair of one
+	 * body cannot pass the create rule on their own body and land the item in another.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
+	 */
+	public function testANewItemNamingAnotherBodyIsRefused(): void {
+		$this->objectService->method('find')
+			->willReturn($this->entity(uuid: 'meeting-3', schemaId: '93', payload: ['governanceBody' => 'body-raad']));
+
+		$item  = ['title' => 'Verlichting', 'meeting' => 'meeting-3', 'governanceBody' => 'body-mt'];
+		$event = new ObjectCreatingEvent($this->entity(uuid: 'item-7', schemaId: '41', payload: $item));
+		$this->listener->handle($event);
+
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame(expected: ['message' => AgendaItemConfidentialityListener::BODY_MISMATCH_MESSAGE], actual: $event->getErrors());
+		self::assertSame(expected: [], actual: $event->getModifiedData());
+	}//end testANewItemNamingAnotherBodyIsRefused()
+
+	/**
+	 * An update that names another body is corrected to the meeting's body, not refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
+	 */
+	public function testAnUpdateNamingAnotherBodyIsCorrected(): void {
+		$this->objectService->method('find')
+			->willReturn($this->entity(uuid: 'meeting-3', schemaId: '93', payload: ['governanceBody' => 'body-raad']));
+
+		$row   = ['meeting' => 'meeting-3', 'governanceBody' => 'body-mt'];
+		$event = new ObjectUpdatingEvent(
+			$this->entity(uuid: 'item-7', schemaId: '41', payload: $row),
+			$this->entity(uuid: 'item-7', schemaId: '41', payload: $row)
+		);
+		$this->listener->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame(expected: ['governanceBody' => 'body-raad'], actual: $event->getModifiedData());
+	}//end testAnUpdateNamingAnotherBodyIsCorrected()
+
+	/**
 	 * An item that already names its meeting's body, or has no meeting, is left as it is.
 	 *
 	 * @return void

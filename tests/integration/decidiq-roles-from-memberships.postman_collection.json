@@ -1,0 +1,231 @@
+{
+ "info": {"name": "Decidiq roles from memberships", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json", "description": "REQ-GBD-014 (one-place-for-body-members, story #3742): a non-admin chair whose body has memberships only, and no participant rows, holds the chair role in the body's meetings, reads the chair-only speaking slots and adds an agenda item through the object API with the meeting's body. A chair of another body, and a former chair whose term has ended, hold no role; an item naming the chair's body but another body's meeting is refused. Seeds two bodies, two persons, two memberships and two meetings as the administrator."},
+ "variable": [
+  {"key": "baseUrl", "value": "http://localhost:8080"},
+  {"key": "adminUser", "value": "admin"},
+  {"key": "adminPass", "value": "admin"},
+  {"key": "chairUser", "value": "decidiq-newman-mchair"},
+  {"key": "chairPass", "value": "Decidiq-MChair!42x"},
+  {"key": "exChairUser", "value": "decidiq-newman-exchair"},
+  {"key": "exChairPass", "value": "Decidiq-ExChair!42x"},
+  {"key": "bodyId", "value": ""},
+  {"key": "otherBodyId", "value": ""},
+  {"key": "chairPersonId", "value": ""},
+  {"key": "exChairPersonId", "value": ""},
+  {"key": "meetingId", "value": ""},
+  {"key": "otherMeetingId", "value": ""}
+ ],
+ "item": [
+  {
+   "name": "Create the chair account",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{adminUser}}", "type": "string"}, {"key": "password", "value": "{{adminPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+    "body": {"mode": "raw", "raw": "{\"userid\": \"{{chairUser}}\", \"password\": \"{{chairPass}}\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('the chair exists', () => pm.expect([200, 400]).to.include(pm.response.code));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "Create the former chair account",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{adminUser}}", "type": "string"}, {"key": "password", "value": "{{adminPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+    "body": {"mode": "raw", "raw": "{\"userid\": \"{{exChairUser}}\", \"password\": \"{{exChairPass}}\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('the former chair exists', () => pm.expect([200, 400]).to.include(pm.response.code));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "Create the body",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{adminUser}}", "type": "string"}, {"key": "password", "value": "{{adminPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body",
+    "body": {"mode": "raw", "raw": "{\"name\": \"Newman roles from memberships\", \"bodyType\": \"operational\", \"domain\": \"newman\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('body created', () => pm.expect([200, 201]).to.include(pm.response.code));", "pm.collectionVariables.set('bodyId', pm.response.json().id || pm.response.json()['@self'].id);"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "Create another body",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{adminUser}}", "type": "string"}, {"key": "password", "value": "{{adminPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body",
+    "body": {"mode": "raw", "raw": "{\"name\": \"Newman other body\", \"bodyType\": \"operational\", \"domain\": \"newman\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('other body created', () => pm.expect([200, 201]).to.include(pm.response.code));", "pm.collectionVariables.set('otherBodyId', pm.response.json().id || pm.response.json()['@self'].id);"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "Create the chair's person",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{adminUser}}", "type": "string"}, {"key": "password", "value": "{{adminPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/person",
+    "body": {"mode": "raw", "raw": "{\"name\": \"Newman Chair\", \"nextcloudUserId\": \"{{chairUser}}\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('person created', () => pm.expect([200, 201]).to.include(pm.response.code));", "pm.collectionVariables.set('chairPersonId', pm.response.json().id || pm.response.json()['@self'].id);"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "Create the former chair's person",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{adminUser}}", "type": "string"}, {"key": "password", "value": "{{adminPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/person",
+    "body": {"mode": "raw", "raw": "{\"name\": \"Newman Former Chair\", \"nextcloudUserId\": \"{{exChairUser}}\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('person created', () => pm.expect([200, 201]).to.include(pm.response.code));", "pm.collectionVariables.set('exChairPersonId', pm.response.json().id || pm.response.json()['@self'].id);"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "Make the chair the body's chair through a membership only",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{adminUser}}", "type": "string"}, {"key": "password", "value": "{{adminPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/membership",
+    "body": {"mode": "raw", "raw": "{\"role\": \"chair\", \"person\": \"{{chairPersonId}}\", \"governanceBody\": \"{{bodyId}}\", \"nextcloudUserId\": \"someone-else\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('membership created', () => pm.expect([200, 201]).to.include(pm.response.code));", "pm.test('the membership carries the person\\'s account, not the one sent', () => pm.expect(pm.response.json().nextcloudUserId).to.eql(pm.collectionVariables.get('chairUser')));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "Give the former chair an ended chair term",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{adminUser}}", "type": "string"}, {"key": "password", "value": "{{adminPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/membership",
+    "body": {"mode": "raw", "raw": "{\"role\": \"chair\", \"person\": \"{{exChairPersonId}}\", \"governanceBody\": \"{{bodyId}}\", \"startDate\": \"2000-01-01\", \"endDate\": \"2001-12-31\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('membership created', () => pm.expect([200, 201]).to.include(pm.response.code));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "Create the body's meeting",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{adminUser}}", "type": "string"}, {"key": "password", "value": "{{adminPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting",
+    "body": {"mode": "raw", "raw": "{\"title\": \"Newman MT Monday\", \"meetingType\": \"regular\", \"scheduledDate\": \"2027-06-07T11:00:00+02:00\", \"meetingMode\": \"in-person\", \"lifecycle\": \"scheduled\", \"governanceBody\": \"{{bodyId}}\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('meeting created', () => pm.expect([200, 201]).to.include(pm.response.code));", "pm.collectionVariables.set('meetingId', pm.response.json().id || pm.response.json()['@self'].id);"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "Create the other body's meeting",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{adminUser}}", "type": "string"}, {"key": "password", "value": "{{adminPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting",
+    "body": {"mode": "raw", "raw": "{\"title\": \"Newman other meeting\", \"meetingType\": \"regular\", \"scheduledDate\": \"2027-06-08T11:00:00+02:00\", \"meetingMode\": \"in-person\", \"lifecycle\": \"scheduled\", \"governanceBody\": \"{{otherBodyId}}\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('meeting created', () => pm.expect([200, 201]).to.include(pm.response.code));", "pm.collectionVariables.set('otherMeetingId', pm.response.json().id || pm.response.json()['@self'].id);"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "The chair holds the chair role without a participant row",
+   "request": {
+    "method": "GET",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{chairUser}}", "type": "string"}, {"key": "password", "value": "{{chairPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{meetingId}}/my-roles"
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('answers 200', () => pm.response.to.have.status(200));", "pm.test('chair is true', () => pm.expect(pm.response.json().chair).to.eql(true));", "pm.test('not an admin', () => pm.expect(pm.response.json().admin).to.eql(false));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "The chair reads the speaking slots",
+   "request": {
+    "method": "GET",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{chairUser}}", "type": "string"}, {"key": "password", "value": "{{chairPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{meetingId}}/speaking-slots"
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('answers 200', () => pm.response.to.have.status(200));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "The chair holds no role in another body's meeting",
+   "request": {
+    "method": "GET",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{chairUser}}", "type": "string"}, {"key": "password", "value": "{{chairPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{otherMeetingId}}/my-roles"
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('chair is false', () => pm.expect(pm.response.json().chair).to.eql(false));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "An ended term gives no chair role",
+   "request": {
+    "method": "GET",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{exChairUser}}", "type": "string"}, {"key": "password", "value": "{{exChairPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{meetingId}}/my-roles"
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('chair is false', () => pm.expect(pm.response.json().chair).to.eql(false));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "An ended term cannot read the speaking slots",
+   "request": {
+    "method": "GET",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{exChairUser}}", "type": "string"}, {"key": "password", "value": "{{exChairPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{meetingId}}/speaking-slots"
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('answers 403', () => pm.response.to.have.status(403));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "The chair adds an agenda item on the Agenda tab",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{chairUser}}", "type": "string"}, {"key": "password", "value": "{{chairPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+    "body": {"mode": "raw", "raw": "{\"title\": \"Newman item from the chair\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{meetingId}}\", \"governanceBody\": \"{{bodyId}}\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('answers 201', () => pm.expect([200, 201]).to.include(pm.response.code));", "pm.test('the item is in the meeting\\'s body', () => pm.expect(pm.response.json().governanceBody).to.eql(pm.collectionVariables.get('bodyId')));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "The chair cannot put an item in another body's meeting",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{chairUser}}", "type": "string"}, {"key": "password", "value": "{{chairPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+    "body": {"mode": "raw", "raw": "{\"title\": \"Newman spoofed item\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{otherMeetingId}}\", \"governanceBody\": \"{{bodyId}}\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('is refused', () => pm.expect(pm.response.code).to.be.within(400, 499));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  },
+  {
+   "name": "An ended term cannot add an agenda item",
+   "request": {
+    "method": "POST",
+    "auth": {"type": "basic", "basic": [{"key": "username", "value": "{{exChairUser}}", "type": "string"}, {"key": "password", "value": "{{exChairPass}}", "type": "string"}]},
+    "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}, {"key": "OCS-APIRequest", "value": "true"}],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+    "body": {"mode": "raw", "raw": "{\"title\": \"Newman item from the former chair\", \"itemType\": \"discussion\", \"orderNumber\": 2, \"meeting\": \"{{meetingId}}\", \"governanceBody\": \"{{bodyId}}\"}", "options": {"raw": {"language": "json"}}}
+   },
+   "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('answers 403', () => pm.response.to.have.status(403));"]}}],
+   "protocolProfileBehavior": {"disableCookies": true}
+  }
+ ]
+}

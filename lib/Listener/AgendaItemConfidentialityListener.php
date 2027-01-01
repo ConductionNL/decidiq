@@ -67,6 +67,8 @@ class AgendaItemConfidentialityListener implements IEventListener {
 
 	public const SCHEMA_MEETING = 'meeting';
 
+	public const BODY_MISMATCH_MESSAGE = 'An agenda item belongs to the governance body of its meeting.';
+
 	/**
 	 * Loads, saves and closes the item and its papers.
 	 *
@@ -197,11 +199,15 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	/**
 	 * An agenda item carries its meeting's governance body, so its read rule can admit the body's members.
 	 *
+	 * A new item that names another body than its meeting's is refused: the create rule
+	 * admitted the caller on the body the item names, so that body must be the meeting's.
+	 *
 	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The before-save event.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/tasks.md#task-1-fields-and-read-rules
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
 	 */
 	private function beforeItemSave(ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
 		$entity = self::savedEntity(event: $event);
@@ -214,17 +220,47 @@ class AgendaItemConfidentialityListener implements IEventListener {
 			return;
 		}
 
-		$meetingId = self::referenceId(value: ($item['meeting'] ?? null));
-		if ($meetingId === null) {
+		$body = $this->meetingBodyOf(item: $item);
+		if ($body !== null && self::referenceId(value: ($item['governanceBody'] ?? null)) !== $body) {
+			self::settleBody(event: $event, body: $body);
+		}
+	}//end beforeItemSave()
+
+	/**
+	 * An item whose body is not its meeting's: a new one that names a body is refused, anything else gets the meeting's body.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The before-save event.
+	 * @param string                                  $body  The governance body of the item's meeting.
+	 *
+	 * @return void
+	 */
+	private static function settleBody(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $body): void {
+		$item = array_merge((array)self::savedEntity(event: $event)?->getObject(), $event->getModifiedData());
+		if ($event instanceof ObjectCreatingEvent && self::referenceId(value: ($item['governanceBody'] ?? null)) !== null) {
+			$event->setErrors(['message' => self::BODY_MISMATCH_MESSAGE]);
+			$event->stopPropagation();
 			return;
 		}
 
-		$meeting = $this->objects->load(id: $meetingId, schema: self::SCHEMA_MEETING);
-		$body = self::referenceId(value: ($meeting['governanceBody'] ?? null));
-		if ($body !== null && self::referenceId(value: ($item['governanceBody'] ?? null)) !== $body) {
-			$event->setModifiedData(array_merge($event->getModifiedData(), ['governanceBody' => $body]));
+		$event->setModifiedData(array_merge($event->getModifiedData(), ['governanceBody' => $body]));
+	}//end settleBody()
+
+	/**
+	 * The governance body of an agenda item's meeting, or null when it has no meeting or the meeting no body.
+	 *
+	 * @param array<string, mixed> $item The agenda item.
+	 *
+	 * @return string|null
+	 */
+	private function meetingBodyOf(array $item): ?string {
+		$meetingId = self::referenceId(value: ($item['meeting'] ?? null));
+		if ($meetingId === null) {
+			return null;
 		}
-	}//end beforeItemSave()
+
+		$meeting = $this->objects->load(id: $meetingId, schema: self::SCHEMA_MEETING);
+		return self::referenceId(value: ($meeting['governanceBody'] ?? null));
+	}//end meetingBodyOf()
 
 	/**
 	 * The object a before-save event is about to store.

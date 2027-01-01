@@ -330,6 +330,7 @@ import {
 	nextOrderNumber,
 	refId,
 	templateFromItems,
+	withMeetingBody,
 } from '../../utils/agendaCopy.js'
 import {
 	agendaKindDisplay,
@@ -960,7 +961,7 @@ export default {
 			try {
 				const store = ensureRelationType('agenda-item')
 				for (const item of items) {
-					await saveOrThrow(store, 'agenda-item', item)
+					await this.saveAgendaItem(store, item)
 				}
 				this.copyOpen = false
 				this.copyNotice = this.t('decidiq', 'Agenda items added: {count}.', {
@@ -1315,7 +1316,26 @@ export default {
 		},
 
 		/**
-		 * @param formData
+		 * Save an agenda item of this meeting, naming the meeting's body.
+		 *
+		 * @param {object} store The agenda item store
+		 * @param {object} item The agenda item
+		 * @return {Promise<object>} The saved item
+		 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
+		 */
+		async saveAgendaItem(store, item) {
+			if (!this.meeting) await this.loadMeeting()
+			return saveOrThrow(
+				store,
+				'agenda-item',
+				withMeetingBody(item, this.meeting),
+			)
+		},
+
+		/**
+		 * Save the agenda item the form holds in this meeting and its body.
+		 *
+		 * @param {object} formData The form's fields
 		 * @spec openspec/specs/relation-tab-ui/spec.md
 		 */
 		async onConfirm(formData) {
@@ -1333,7 +1353,7 @@ export default {
 			}
 			const store = ensureRelationType('agenda-item')
 			try {
-				await saveOrThrow(store, 'agenda-item', {
+				await this.saveAgendaItem(store, {
 					...formData,
 					typeFields: this.formTypeFields,
 					meeting: this.objectId,
