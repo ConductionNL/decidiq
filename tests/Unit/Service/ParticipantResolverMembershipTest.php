@@ -24,6 +24,7 @@ use OCA\Decidiq\Service\WrittenElectorateResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -31,6 +32,8 @@ use Psr\Log\NullLogger;
  * Members of a body vote in its meeting rounds without a participant list.
  */
 #[CoversClass(ParticipantResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\BodyRosterReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\MembershipRole::class)]
 class ParticipantResolverMembershipTest extends TestCase {
 
 	/**
