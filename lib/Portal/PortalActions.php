@@ -36,6 +36,13 @@ use DateTimeInterface;
 final class PortalActions {
 
 	/**
+	 * The instance-local receiver of the `answerWrittenRound` endpoint action.
+	 *
+	 * @var string
+	 */
+	public const ANSWER_WRITTEN_ROUND_ENDPOINT = '/index.php/apps/decidiq/api/portal/written-rounds/answer';
+
+	/**
 	 * The three `type: create` actions on the `citizen` manifest (see
 	 * {@see citizenContribution()} for the documented whitelist/stamp/
 	 * parentConstraint rationale, portal-citizen-create-actions
@@ -225,13 +232,6 @@ final class PortalActions {
 
 		return [$this->answerWrittenRoundAction()];
 	}//end memberActions()
-
-	/**
-	 * The instance-local receiver of the `answerWrittenRound` endpoint action.
-	 *
-	 * @var string
-	 */
-	public const ANSWER_WRITTEN_ROUND_ENDPOINT = '/index.php/apps/decidiq/api/portal/written-rounds/answer';
 
 	/**
 	 * The member action: answer a written round through one's own answer link.
