@@ -108,7 +108,9 @@ test.beforeAll(async ({ browser }) => {
 		itemType: 'informational',
 		orderNumber: 1,
 		meeting: meetingId,
-		links: [{ label: 'Incidents dashboard', path: dashboardPath, newTab: false }],
+		links: [
+			{ label: 'Incidents dashboard', path: dashboardPath, newTab: false },
+		],
 	})
 	incidentsItemId = objId(incidents)
 	const finance = await createObject(page, ledger, 'agenda-item', {
