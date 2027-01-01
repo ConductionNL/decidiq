@@ -1,7 +1,7 @@
 # Tasks
 
 - [ ] 1. Amend board DcWrittenDecision: "Submitted by", the opener's own pending answer, the written-round next-step text (design sub-agent).
-- [ ] 2. Body setting `writtenRoundOpeners` (`presiding`, `members`) in a `register.d` fragment and in the body's settings form.
+- [x] 2. Body setting `writtenRoundOpeners` (`presiding`, `members`) in a `register.d` fragment and in the body's settings form.
 - [x] 3. `WrittenRoundOpener` reads the setting server-side; `PRESIDING_ROLES` and `canPutInWriting` in `src/utils/writtenRound.js` and `WrittenResolutionTab.canOpen` follow it.
 - [ ] 4. Draft to proposed inside the open action for the decision's creator; Decision `update` authorization allows the creator while the decision is `draft` or `proposed`.
 - [ ] 5. Next-step text on the decision page during an open written round.

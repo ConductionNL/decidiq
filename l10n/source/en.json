@@ -5558,7 +5558,8 @@
         "Forward": "Forward",
         "The motion could not be forwarded.": "The motion could not be forwarded.",
         "Forwarding": "Forwarding",
-        "File type not allowed": "File type not allowed"
+        "File type not allowed": "File type not allowed",
+        "Who opens a written round": "Who opens a written round"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
