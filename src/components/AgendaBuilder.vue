@@ -477,6 +477,24 @@ import { saveOrThrow } from '../utils/saveOrThrow.js'
 import { itemTypeLabel } from '../utils/statusLabels.js'
 
 /**
+ * The body of an agenda add: title and description, plus the type and duration when the chair's dialog gave them.
+ *
+ * @param {object} payload What the add dialog submitted.
+ * @return {object} The request body.
+ * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+ */
+function proposalBody(payload) {
+	const body = { title: payload.title, description: payload.description }
+	if (payload.itemType) {
+		body.itemType = payload.itemType
+	}
+	if (payload.estimatedDuration) {
+		body.estimatedDuration = payload.estimatedDuration
+	}
+	return body
+}
+
+/**
  * Whether an item waits off the agenda: a proposal, or a rejected one.
  *
  * @param {object} item The agenda item
@@ -1058,14 +1076,7 @@ export default {
 					OC.generateUrl(
 						`/apps/decidiq/api/agendas/${this.meetingId}/items`,
 					),
-					{
-						title: payload.title,
-						description: payload.description,
-						...(payload.itemType ? { itemType: payload.itemType } : {}),
-						...(payload.estimatedDuration
-							? { estimatedDuration: payload.estimatedDuration }
-							: {}),
-					},
+					proposalBody(payload),
 				)
 				this.$emit('itemUpdated', null)
 			} catch (e) {
