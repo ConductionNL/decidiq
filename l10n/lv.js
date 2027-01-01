@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Izņēmuma datumi",
         "Expired": "Beidzies",
         "Export": "Eksportēt",
+        "Export (CSV)": "Eksportēt (CSV)",
         "Export agenda": "Eksportēt darba kārtību",
         "Extend 10 min": "Pagarināt par 10 min",
         "Extend 10 minutes": "Pagarināt par 10 minūtēm",

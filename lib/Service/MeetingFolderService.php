@@ -49,6 +49,8 @@ use Throwable;
  * This limitation is recorded in the spec delta.
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
+ *
+ * @psalm-api Reached through MeetingFolderServiceInterface, so psalm sees no caller of its public methods.
  */
 class MeetingFolderService implements MeetingFolderServiceInterface {
 

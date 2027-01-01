@@ -1,0 +1,3 @@
+- [x] `ModerationQueue`: declare as index (consultationReaction, filter status=pending) with approve/reject row actions.
+- [x] Delete the components and CSS that are no longer used, and update or remove their specs.
+- [x] Spec delta and tests.

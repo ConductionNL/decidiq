@@ -546,18 +546,10 @@ const MeetingViewToggle = lazyComponent(
 	() => import('./views/meetings/MeetingViewToggle.vue'),
 	'MeetingViewToggle',
 )
-const MotionIntegrations = lazyComponent(
-	() => import('./views/MotionIntegrations.vue'),
-	'MotionIntegrations',
-)
-const ModerationQueuePage = lazyComponent(
-	() => import('./views/participation/ModerationQueuePage.vue'),
-	'ModerationQueuePage',
-)
 // Citizen-participation pages (citizen-participation). The consultation/budget
 // list+detail pages are auto-rendered by CnPageRenderer from the manifest
-// schema config; these two are bespoke action surfaces (citizen + staff
-// participation, and the staff moderation queue).
+// schema config; this one is a bespoke action surface (citizen + staff
+// participation).
 const ParticipationPage = lazyComponent(
 	() => import('./views/participation/ParticipationPage.vue'),
 	'ParticipationPage',
@@ -673,7 +665,6 @@ export default {
 	// this motion page's component was once named by the manifest and never
 	// registered, so resolution fell through and the page rendered NOTHING.
 	// `type: "custom"` needs the registration; `type: "detail"` ignores it.
-	MotionIntegrations: page(MotionIntegrations),
 
 	// --- Detail-tab components (one per cross-schema relation). ---
 	// Each lives in /components/tabs/. Full-CRUD (or read-only where
@@ -976,5 +967,4 @@ export default {
 	ParticipationPage: page(ParticipationPage),
 	// termijnagenda: the per-body period board (REQ-LTA-005).
 	PlannedAgendaBoard: page(PlannedAgendaBoard),
-	ModerationQueuePage: page(ModerationQueuePage),
 }

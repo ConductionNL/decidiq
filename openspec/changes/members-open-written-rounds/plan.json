@@ -1,0 +1,17 @@
+{
+  "change": "members-open-written-rounds",
+  "project": "decidiq",
+  "repo": "ConductionNL/decidiq",
+  "base_branch": "main",
+  "tracking_issue": 3649,
+  "feature_branch": "feature/3649/members-open-written-rounds",
+  "created": "2026-12-31",
+  "tasks": [
+    {"id": 1, "title": "1. Amend board DcWrittenDecision", "status": "pending"},
+    {"id": 2, "title": "2. Body setting writtenRoundOpeners", "status": "pending"},
+    {"id": 3, "title": "3. WrittenRoundOpener and the frontend read the setting", "status": "pending"},
+    {"id": 4, "title": "4. Draft to proposed inside the open action for the creator", "status": "pending"},
+    {"id": 5, "title": "5. Next-step text during an open written round", "status": "pending"},
+    {"id": 6, "title": "6. PHPUnit, Newman and Playwright for REQ-WRS-007", "status": "pending"}
+  ]
+}

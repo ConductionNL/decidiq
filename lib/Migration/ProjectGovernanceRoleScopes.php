@@ -40,6 +40,8 @@ use Throwable;
  * Backfills per-body OR RBAC scopes for existing bodies. Idempotent.
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class ProjectGovernanceRoleScopes implements IRepairStep {
 	/**

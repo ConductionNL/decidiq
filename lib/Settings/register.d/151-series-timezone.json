@@ -1,0 +1,33 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment, change series-local-start-time. A meeting series keeps its local start time across the clock changes, so the series names the timezone its meetings are generated in.",
+  "components": {
+    "schemas": {
+      "Meeting": {
+        "slug": "meeting",
+        "version": "1.10.0",
+        "properties": {
+          "timezone": {
+            "title": "Timezone",
+            "type": "string",
+            "nullable": true,
+            "description": "The IANA timezone a meeting series is generated in, for example Europe/Amsterdam. Every meeting of the series starts at the same local time in it all year. Empty for a meeting outside a series."
+          }
+        }
+      },
+      "GovernanceBody": {
+        "slug": "governance-body",
+        "properties": {
+          "timezone": {
+            "title": "Timezone",
+            "type": "string",
+            "nullable": true,
+            "description": "The IANA timezone this body meets in, for example Europe/Amsterdam. A new meeting series of the body is generated in it; when empty, the series takes the creator's own timezone."
+          }
+        }
+      }
+    }
+  }
+}

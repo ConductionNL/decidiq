@@ -43,6 +43,8 @@ use Override;
  * gate; only the name, image and biography ever leave this class.
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-007-the-public-ori-api-names-public-role-holders-only
+ *
+ * @psalm-api Reached through OriPersonPublicationRuleInterface, so psalm sees no caller of its public methods.
  */
 class OriPersonPublicationRule implements OriPersonPublicationRuleInterface {
 

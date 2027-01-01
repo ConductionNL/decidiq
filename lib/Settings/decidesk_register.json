@@ -2601,6 +2601,12 @@
             },
             {
               "from": "proposed",
+              "to": "decided",
+              "_note": "A written round may be opened from proposed, and WrittenRoundCloser decides the decision from this edge when the round closes. No guard action performs it, so a person cannot decide a proposed decision by hand; the deliberating edge below is used by the closer the same way.",
+              "_performedBy": "WrittenRoundCloser"
+            },
+            {
+              "from": "proposed",
               "to": "withdrawn"
             },
             {

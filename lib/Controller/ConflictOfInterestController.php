@@ -41,6 +41,8 @@ use RuntimeException;
  * REST controller for the ConflictOfInterest entity.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-4.3
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ConflictOfInterestController extends Controller {
 	use TranslatesText;

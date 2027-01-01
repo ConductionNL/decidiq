@@ -47,7 +47,7 @@ injected at render time via `organisatie_modus=corp`.
 │  ProxyVoteService             GovernanceReportService            │
 │  RegulatorExportService       MultilingualReconciliationService  │
 │  ITranslationAdapter          CalDavSyncService                  │
-│  QuorumVerificationService                                       │
+│  VotingRoundOpener (quorum via BodyQuorum)                       │
 └──────────────────────────────────────────────────────────────────┘
                             │
                             ▼
@@ -163,7 +163,7 @@ voted
 approved   rejected
 ```
 
-`QuorumVerificationService` and `ConflictOfInterestService` both run as
+The quorum check in `VotingRoundOpener` (`BodyQuorum`) and `ConflictOfInterestService` both run as
 guards before the `vote` transition. The conclude step counts all linked
 `Vote` objects, evaluates against `requiredMajority`, and persists the
 outcome as `result` on the Decision.

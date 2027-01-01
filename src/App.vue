@@ -61,6 +61,15 @@
 		:selectedIds="exportBundleState.selectedIds"
 		:baseFilter="exportBundleState.baseFilter"
 		@close="exportBundleState.open = false" />
+	<!-- Moderation queue row actions: opened by the Approve and Reject handlers. -->
+	<ReactionApproveModal
+		v-if="reactionModerationState.kind === 'approve'"
+		@confirm="moderateReaction('approve', $event)"
+		@close="reactionModerationState.kind = null" />
+	<ReactionRejectModal
+		v-if="reactionModerationState.kind === 'reject'"
+		@confirm="moderateReaction('reject', $event)"
+		@close="reactionModerationState.kind = null" />
 </template>
 
 <script>
@@ -72,13 +81,21 @@ import { generateUrl } from '@nextcloud/router'
 import { defineAsyncComponent, reactive } from 'vue'
 import SpeakingRequestDeadlineCell from './components/cells/SpeakingRequestDeadlineCell.vue'
 import ExportBundleModal from './modals/ExportBundleModal.vue'
+import ReactionApproveModal from './modals/ReactionApproveModal.vue'
+import ReactionRejectModal from './modals/ReactionRejectModal.vue'
 import UserSettings from './views/settings/UserSettings.vue'
 import { DEFAULT_MODE, MODE_LABELS } from './config/modeLabels.js'
+import { approveReaction, rejectReaction } from './services/participationApi.js'
 import { initializeStores, useSettingsStore } from './store/store.js'
 import cellFormatters from './utils/cellFormatters.js'
 import { createConnectionHandlers } from './utils/connectionRegistry.js'
 import { createExportBundleHandlers } from './utils/exportBundle.js'
 import { createPlannedAgendaReportHandlers } from './utils/plannedAgendaReport.js'
+import {
+	moderateReaction,
+	reactionModerationHandlers,
+	reactionModerationState,
+} from './utils/reactionModeration.js'
 
 /**
  * The object sidebar, loaded the first time a detail page opens it.
@@ -110,6 +127,8 @@ export default {
 		CnAppRoot,
 		CnObjectSidebar,
 		ExportBundleModal,
+		ReactionApproveModal,
+		ReactionRejectModal,
 		UserSettings,
 	},
 
@@ -266,6 +285,16 @@ export default {
 
 	computed: {
 		/**
+		 * The moderation dialog state the row action handlers fill.
+		 *
+		 * @return {object} `kind` and `reaction`.
+		 * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
+		 */
+		reactionModerationState() {
+			return reactionModerationState
+		},
+
+		/**
 		 * Active organisatie_modus from the settings store.
 		 * Defaults to DEFAULT_MODE ('gov') when not yet configured.
 		 *
@@ -287,6 +316,16 @@ export default {
 	},
 
 	/** @spec openspec/specs/user-settings/spec.md */
+	/**
+	 * Register the moderation queue's row action handlers beside the others.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
+	 */
+	created() {
+		Object.assign(this.headerActionHandlers, reactionModerationHandlers)
+	},
+
 	mounted() {
 		window.addEventListener('hashchange', this.openUserSettingsFromHash)
 		this.openUserSettingsFromHash()
@@ -298,6 +337,29 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Approve or reject the reaction the moderation dialog was opened for,
+		 * then reload the queue so the row leaves it.
+		 *
+		 * @param {string} kind `approve` or `reject`.
+		 * @param {string} text The approval note or the rejection reason.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
+		 */
+		async moderateReaction(kind, text) {
+			const reaction = this.reactionModerationState.reaction
+			this.reactionModerationState.kind = null
+			const ok = await moderateReaction({
+				kind,
+				id: reaction.id,
+				text,
+				api: { approve: approveReaction, reject: rejectReaction },
+			})
+			if (ok) {
+				window.location.reload()
+			}
+		},
+
 		/**
 		 * The mounted CnAppRoot, or null before it mounts.
 		 *

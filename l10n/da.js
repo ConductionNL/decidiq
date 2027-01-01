@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Undtagelsesdatoer",
         "Expired": "Udløbet",
         "Export": "Eksporter",
+        "Export (CSV)": "Eksporter (CSV)",
         "Export agenda": "Eksporter dagsorden",
         "Extend 10 min": "Forlæng 10 min",
         "Extend 10 minutes": "Forlæng 10 minutter",

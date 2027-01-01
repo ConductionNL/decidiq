@@ -265,6 +265,7 @@ class VotingServiceDelegationGateTest extends TestCase {
 	 * A valid formal proxy grant still casts (the gate never blocks real volmachten).
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
+	 * @spec openspec/specs/proxy-voting/spec.md#scenario-proxy-vote-is-cast-by-the-delegate
 	 *
 	 * @return void
 	 */

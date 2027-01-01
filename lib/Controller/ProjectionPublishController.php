@@ -36,6 +36,8 @@ use OCP\IRequest;
  * Shows a voting round on the public projector page, for the chair or secretary.
  *
  * @spec openspec/specs/live-voting-projection/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ProjectionPublishController extends Controller {
 

@@ -69,6 +69,8 @@ use Override;
  * Resolves a decision type's remedy declaration onto a decision.
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+ *
+ * @psalm-api Reached through LegalRemedyResolverInterface, so psalm sees no caller of its public methods.
  */
 final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 	/**

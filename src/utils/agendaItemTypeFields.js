@@ -196,3 +196,51 @@ export function missingRequiredTypeFields(inputs, values) {
 		})
 		.map((input) => input.label)
 }
+
+/**
+ * Index one agenda-item type's name by its id and by its slug.
+ *
+ * @param {Object<string, string>} names The index (mutated in place).
+ * @param {object} type The type.
+ * @return {void}
+ */
+function indexTypeName(names, type) {
+	// 🔴 INDEXED BY BOTH, BECAUSE A SEED WRITES THE SLUG.
+	// A row created through the UI holds the type's uuid, but
+	// seedData stores a reference exactly as the file wrote it:
+	// measured on a live instance, seeded agenda items carry
+	// `meeting: "raadsvergadering-2025-01-15"`, the slug, not a
+	// uuid. Keying on `id` alone would leave every example-set
+	// item falling back to the coarse enum, so the set that
+	// exists to demonstrate configurable kinds would show none.
+	if (type.id) names[type.id] = type.name
+	const slug = type['@self']?.slug
+	if (slug) names[slug] = type.name
+}
+
+/**
+ * The names of the named agenda-item types, by id and by slug.
+ *
+ * @param {Array<object>|null} types The configured types.
+ * @return {Object<string, string>} The names.
+ */
+export function itemTypeNameIndex(types) {
+	const names = {}
+	for (const itemType of types || []) {
+		if (itemType?.name) indexTypeName(names, itemType)
+	}
+	return names
+}
+
+/**
+ * The kind an agenda item shows in the agenda's Type column: the configured
+ * type's name, else the coarse `itemType` of an item that carries no type or
+ * a type that is not configured.
+ *
+ * @param {Object<string, string>} names The names from `itemTypeNameIndex`.
+ * @param {{type?: string, itemType?: string}} item The agenda item.
+ * @return {string|undefined} The kind to show.
+ */
+export function agendaKindDisplay(names, item) {
+	return names?.[item?.type] || item?.itemType
+}

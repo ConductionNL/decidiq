@@ -80,6 +80,8 @@ use Throwable;
  * listeners compare against.
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
+ *
+ * @psalm-api Reached through ListenerSchemaResolverInterface, so psalm sees no caller of its public methods.
  */
 class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 

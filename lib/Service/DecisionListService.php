@@ -37,6 +37,8 @@ use Override;
  * in the meeting folder.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-004-approving-the-minutes-produces-a-decision-list-document
+ *
+ * @psalm-api Reached through DecisionListServiceInterface, so psalm sees no caller of its public methods.
  */
 class DecisionListService implements DecisionListServiceInterface {
 	/**

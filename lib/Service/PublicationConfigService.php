@@ -36,6 +36,8 @@ use Override;
  *   { "<bodyId>": { "catalog": "<id>", "policy": { "decision": "manual-only"|"prompt-on-transition", ... }, "attendance": "counts"|"role-holders" } }
  *
  * @spec openspec/specs/public-publication/spec.md
+ *
+ * @psalm-api Reached through PublicationConfigServiceInterface, so psalm sees no caller of its public methods.
  */
 class PublicationConfigService implements PublicationConfigServiceInterface {
 	/**

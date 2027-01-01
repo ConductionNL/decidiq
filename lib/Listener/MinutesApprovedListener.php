@@ -44,6 +44,8 @@ use Throwable;
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-004-approving-the-minutes-produces-a-decision-list-document
  *
  * @template-implements IEventListener<Event>
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class MinutesApprovedListener implements IEventListener {
 	/**

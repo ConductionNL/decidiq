@@ -61,4 +61,56 @@ class BodyQuorumTest extends TestCase {
 		self::assertSame(expected: 20, actual: $quorum->threshold(meeting: ['quorumRequired' => 'many'], body: ['quorum' => 20], memberCount: 37));
 		self::assertSame(expected: 20, actual: $quorum->threshold(meeting: ['quorumRequired' => -3], body: ['quorum' => 20], memberCount: 37));
 	}//end testAnExplicitCountOfOneIsHonoured()
+
+	/**
+	 * Three quarters and unanimity round up over the body's members, as the retired proxy-aware count did.
+	 *
+	 * @return void
+	 */
+	public function testThreeQuartersAndUnanimousRoundUp(): void {
+		$quorum = new BodyQuorum();
+
+		self::assertSame(expected: 28, actual: $quorum->threshold(meeting: [], body: ['quorumRule' => 'qualified-majority-three-quarters'], memberCount: 37));
+		self::assertSame(expected: 3, actual: $quorum->threshold(meeting: [], body: ['quorumRule' => 'three-quarters'], memberCount: 4));
+		self::assertSame(expected: 37, actual: $quorum->threshold(meeting: [], body: ['quorumRule' => 'unanimous'], memberCount: 37));
+		self::assertSame(expected: 3, actual: $quorum->threshold(meeting: [], body: ['quorumRule' => 'simple-majority'], memberCount: 4));
+		self::assertSame(expected: 3, actual: $quorum->threshold(meeting: [], body: ['quorumRule' => 'simple-majority'], memberCount: 5));
+	}//end testThreeQuartersAndUnanimousRoundUp()
+
+	/**
+	 * Present and proxy members count, absent and remote-less ones do not, and a member who left is not a member.
+	 *
+	 * @return void
+	 */
+	public function testPresentAndProxyMembersCountTowardTheRule(): void {
+		$quorum = new BodyQuorum();
+		$body   = ['quorumRule' => 'simple-majority'];
+		$rows   = [
+			['attendanceStatus' => 'present'],
+			['attendanceStatus' => 'proxy'],
+			['attendanceStatus' => 'absent'],
+			['attendanceStatus' => 'absent'],
+			['attendanceStatus' => 'present', 'leftAt' => '2026-12-01'],
+		];
+
+		// Four current members: the rule needs three, two are present or by proxy.
+		self::assertFalse($quorum->isMet(meeting: [], body: $body, participants: $rows));
+
+		$rows[2]['attendanceStatus'] = 'present';
+		self::assertTrue($quorum->isMet(meeting: [], body: $body, participants: $rows));
+	}//end testPresentAndProxyMembersCountTowardTheRule()
+
+	/**
+	 * Without attendance every current member counts, and without a rule there is no quorum to miss.
+	 *
+	 * @return void
+	 */
+	public function testNoAttendanceCountsEveryMemberAndNoRuleMeansNoQuorum(): void {
+		$quorum = new BodyQuorum();
+		$rows   = [[], [], []];
+
+		self::assertTrue($quorum->isMet(meeting: [], body: ['quorumRule' => 'unanimous'], participants: $rows));
+		self::assertTrue($quorum->isMet(meeting: [], body: null, participants: $rows));
+		self::assertFalse($quorum->isMet(meeting: ['quorumRequired' => 4], body: null, participants: $rows));
+	}//end testNoAttendanceCountsEveryMemberAndNoRuleMeansNoQuorum()
 }//end class

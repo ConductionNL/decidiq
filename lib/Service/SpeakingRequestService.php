@@ -44,6 +44,8 @@ use Override;
 
 /**
  * Checks a request against the body's speaking policy and moderates it.
+ *
+ * @psalm-api Reached through SpeakingRequestServiceInterface, so psalm sees no caller of its public methods.
  */
 class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	use TranslatesText;
@@ -74,7 +76,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
-		private readonly ITimeFactory $time,
+		ITimeFactory $time,
 		private readonly ?SpeakingSlots $slots = null,
 		private readonly ?IL10N $l10n = null,
 	) {

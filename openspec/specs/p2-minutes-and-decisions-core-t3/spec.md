@@ -65,6 +65,7 @@ The system SHALL implement a lifecycle state machine for Minutes with states: `d
 - **GIVEN** a Minutes object with `lifecycle: draft`
 - **WHEN** an authorized clerk triggers the "Ter beoordeling indienen" action
 - **THEN** the system SHALL transition the Minutes to `lifecycle: submitted`, record the transition in the audit trail, and notify configured reviewers
+@e2e exclude a service transition with no screen of its own; proven by tests/Unit/Service/MinutesWorkflowServiceTest.php (testSubmitForApprovalPersistsReviewAndNotifies: draft minutes are saved in the review state, which the code names for submitted, and the approvers are notified, two in the test; testSubmitForApprovalRefusesNonDraftMinutes: minutes that are not draft are refused with 409 and nothing is saved or notified) (phpunit)
 
 #### Scenario: Invalid transition rejected
 - **GIVEN** a Minutes object with `lifecycle: draft`

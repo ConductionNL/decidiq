@@ -117,7 +117,7 @@ name the narrowed, exact set of remaining `$ref: Participant` consumers rather t
 the shim's reach in general terms, so a future reader does not have to re-derive the current
 consumer set by grepping the register.
 
-@e2e exclude register-shape assertions with no page of their own. RegisterJsonTest::testAllSchemasExist keeps the `Participant` schema in the register, so the shim stays queryable. The deprecation text lives in `lib/Settings/register.d/67-model-debt-cleanup.json` and names exactly the four remaining consumers today, but no test pins it. All four scenarios under this requirement are of this kind.
+@e2e exclude register-shape assertions with no page of their own; the deprecation, the retained shim and the exact consumer list are proven by tests/Unit/Settings/ParticipantShimRegisterTest.php (testParticipantIsMarkedDeprecatedInFavourOfPersonAndMembership, testParticipantSchemaIsStillShipped, testParticipantNamesExactlyItsRemainingConsumers) (phpunit). "New data uses Person + Membership" is not pinned: the example sets under lib/Settings/profiles still seed legacy `participant` objects.
 
 #### Scenario: Participant marked deprecated
 - GIVEN the decidesk register is imported

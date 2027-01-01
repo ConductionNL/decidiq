@@ -36,6 +36,7 @@ import registry from './registry.js'
 import { initializeStores } from './store/store.js'
 import { permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
 import { currentPermissions } from './utils/permissions.js'
+import { readRequestHeaders } from './utils/requestHeaders.js'
 import {
 	buildProfiledManifest,
 	navTheming,
@@ -228,7 +229,7 @@ function applyDefaultViewPreference() {
 	const controller = new AbortController()
 	const timer = setTimeout(() => controller.abort(), 3000)
 	fetch(generateUrl('/apps/decidiq/api/preferences/default-view'), {
-		headers: { Accept: 'application/json' },
+		headers: readRequestHeaders(),
 		signal: controller.signal,
 	})
 		.then((response) => (response.ok ? response.json() : null))

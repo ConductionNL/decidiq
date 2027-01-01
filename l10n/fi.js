@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Poikkeavat päivämäärät",
         "Expired": "Vanhentunut",
         "Export": "Vie",
+        "Export (CSV)": "Vie (CSV)",
         "Export agenda": "Vie esityslista",
         "Extend 10 min": "Pidennä 10 min",
         "Extend 10 minutes": "Pidennä 10 minuuttia",
