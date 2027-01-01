@@ -18,7 +18,9 @@ describe('the library catalogue', () => {
 		expect(source).toMatch(
 			/import\s*\{[^}]*\bregisterTranslations\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/,
 		)
-		expect(source).toMatch(/^\s*(?:const \w+ = |\w+ = )?registerTranslations\(\{ appId: 'decidiq' \}\)/m)
+		expect(source).toMatch(
+			/^\s*(?:const \w+ = |\w+ = )?registerTranslations\(\{ appId: 'decidiq' \}\)/m,
+		)
 		// The page mounts once a returned promise settles: t() is not reactive.
 		expect(source).toMatch(/whenLibraryTranslated\(libraryTranslationsReady,/)
 	})

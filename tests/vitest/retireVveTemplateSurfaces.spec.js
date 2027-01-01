@@ -19,18 +19,30 @@ const ROOT = path.resolve(__dirname, '../..')
 /** @param {string} dir A directory under the repository root. @return {string[]} Its JSON files, sorted. */
 function jsonIn(dir) {
 	const full = path.join(ROOT, dir)
-	return fs.readdirSync(full).filter((name) => name.endsWith('.json')).sort().map((name) => path.join(full, name))
+	return fs
+		.readdirSync(full)
+		.filter((name) => name.endsWith('.json'))
+		.sort()
+		.map((name) => path.join(full, name))
 }
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 
 /** The base manifest and every fragment, as main.js merges them. */
-const manifests = [path.join(ROOT, 'src', 'manifest.json'), ...jsonIn('src/manifest.d')].map(read)
+const manifests = [
+	path.join(ROOT, 'src', 'manifest.json'),
+	...jsonIn('src/manifest.d'),
+].map(read)
 const pages = manifests.flatMap((one) => one.pages ?? [])
 const menu = manifests.flatMap((one) => one.menu ?? [])
 
 /** PascalCase schema key to its kebab-case slug. */
-const slugOf = (key) => key.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').toLowerCase()
+function slugOf(key) {
+	return key
+		.replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+		.replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+		.toLowerCase()
+}
 
 /** The slugs of every schema a register file declares inactive. */
 const retired = new Set(
@@ -48,18 +60,26 @@ describe('Decision templates are reachable', () => {
 		expect(index.type).toBe('index')
 		expect(index.config.schema).toBe('decision-template')
 		expect(index.config.filter).toBeUndefined()
-		expect(index.config.columns.map((column) => column.key)).toEqual(expect.arrayContaining(['context', 'builtIn']))
+		expect(index.config.columns.map((column) => column.key)).toEqual(
+			expect.arrayContaining(['context', 'builtIn']),
+		)
 	})
 
 	it('opens one template on a detail page over the same schema', () => {
-		expect(index.config.actions.find((action) => action.primary).route).toBe('DecisionTemplateDetail')
+		expect(index.config.actions.find((action) => action.primary).route).toBe(
+			'DecisionTemplateDetail',
+		)
 		expect(detail.route).toBe('/decision-templates/:id')
 		expect(detail.config.schema).toBe('decision-template')
-		expect(detail.config.widgets.find((one) => one.type === 'data')).toBeDefined()
+		expect(
+			detail.config.widgets.find((one) => one.type === 'data'),
+		).toBeDefined()
 	})
 
 	it('offers the index from the settings menu', () => {
-		expect(menu.find((one) => one.id === 'DecisionTemplates').route).toBe('DecisionTemplates')
+		expect(menu.find((one) => one.id === 'DecisionTemplates').route).toBe(
+			'DecisionTemplates',
+		)
 	})
 })
 
@@ -70,14 +90,18 @@ describe('A superseded schema keeps no settings surface', () => {
 	})
 
 	it('ships no page over a retired schema', () => {
-		const offending = pages.filter((one) => retired.has(one.config?.schema)).map((one) => `${one.id}:${one.config.schema}`)
+		const offending = pages
+			.filter((one) => retired.has(one.config?.schema))
+			.map((one) => `${one.id}:${one.config.schema}`)
 
 		expect(offending).toEqual([])
 	})
 
 	it('ships no menu entry that opens a page over a retired schema', () => {
 		const routes = new Map(pages.map((one) => [one.id, one.config?.schema]))
-		const offending = menu.filter((one) => retired.has(routes.get(one.route))).map((one) => one.id)
+		const offending = menu
+			.filter((one) => retired.has(routes.get(one.route)))
+			.map((one) => one.id)
 
 		expect(offending).toEqual([])
 	})

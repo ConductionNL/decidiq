@@ -11,12 +11,17 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const FRAGMENT = path.resolve(__dirname, '../../src/manifest.d/configurable-types.json')
+const FRAGMENT = path.resolve(
+	__dirname,
+	'../../src/manifest.d/configurable-types.json',
+)
 
 /** The index page that lists position holders. */
 function positionHoldsPage() {
 	const parsed = JSON.parse(fs.readFileSync(FRAGMENT, 'utf8'))
-	return parsed.pages.find((page) => page.id === 'PositionHolds' && page.type === 'index')
+	return parsed.pages.find(
+		(page) => page.id === 'PositionHolds' && page.type === 'index',
+	)
 }
 
 describe('Position holders page', () => {
