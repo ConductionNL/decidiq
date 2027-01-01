@@ -19,11 +19,13 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(\OCA\Decidiq\Service\MinutesRecordReader::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
 class MinutesRecordReaderTest extends TestCase {
 
 	/**

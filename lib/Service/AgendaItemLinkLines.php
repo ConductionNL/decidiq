@@ -36,33 +36,60 @@ namespace OCA\Decidiq\Service;
  */
 final class AgendaItemLinkLines {
 	/**
+	 * Bundle the address the links open on.
+	 *
+	 * @param string $base The address of this Nextcloud; a trailing slash is dropped
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 */
+	public function __construct(
+		private readonly string $base='',
+	) {
+	}//end __construct()
+
+	/**
 	 * One line per link of an agenda item: the prefix, its label (its address when it has none) and its address.
 	 *
 	 * A link without a path that starts with a slash is left out.
 	 *
 	 * @param array<string, mixed> $item   Agenda item payload
-	 * @param string               $base   The address of this Nextcloud; a trailing slash is dropped
 	 * @param string               $prefix What each line starts with, such as '- Link: '
 	 *
 	 * @return array<int, string> Markdown lines, possibly none
 	 *
 	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
-	public function lines(array $item, string $base, string $prefix): array {
-		$base  = rtrim($base, '/');
+	public function lines(array $item, string $prefix): array {
 		$lines = [];
 		foreach ((array) ($item['links'] ?? []) as $link) {
-			if (is_array($link) === true && is_string($link['path'] ?? null) === true && str_starts_with($link['path'], '/') === true) {
-				$address = $base.$link['path'];
-				$label   = trim((string) ($link['label'] ?? ''));
-				if ($label === '') {
-					$label = $address;
-				}
-
-				$lines[] = $prefix.$label.' <'.$address.'>';
+			$line = $this->line(link: $link, prefix: $prefix);
+			if ($line !== null) {
+				$lines[] = $line;
 			}
 		}
 
 		return $lines;
 	}//end lines()
+
+	/**
+	 * The line for one link, or null when it is not a link to a path on this instance.
+	 *
+	 * @param mixed  $link   One entry of the item's links
+	 * @param string $prefix What the line starts with
+	 *
+	 * @return string|null
+	 */
+	private function line(mixed $link, string $prefix): ?string {
+		if (is_array($link) === false || is_string($link['path'] ?? null) === false || str_starts_with($link['path'], '/') === false) {
+			return null;
+		}
+
+		$address = rtrim($this->base, '/').$link['path'];
+		$label   = trim((string) ($link['label'] ?? ''));
+		if ($label === '') {
+			$label = $address;
+		}
+
+		return $prefix.$label.' <'.$address.'>';
+	}//end line()
 }//end class

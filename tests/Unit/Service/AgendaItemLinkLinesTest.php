@@ -43,7 +43,7 @@ class AgendaItemLinkLinesTest extends TestCase {
 				'- Link: Incidents <https://cloud.example.test/apps/dashboard/#/incidents>',
 				'- Link: Hours <https://cloud.example.test/apps/deck/board/7>',
 			],
-			actual: (new AgendaItemLinkLines())->lines(item: $item, base: 'https://cloud.example.test/', prefix: '- Link: ')
+			actual: (new AgendaItemLinkLines(base: 'https://cloud.example.test/'))->lines(item: $item, prefix: '- Link: ')
 		);
 	}//end testEachLinkIsALineWithLabelAndAddress()
 
@@ -55,9 +55,8 @@ class AgendaItemLinkLinesTest extends TestCase {
 	public function testALinkWithoutALabelShowsItsAddress(): void {
 		self::assertSame(
 			expected: ['    - Link: https://c.test/apps/files/ <https://c.test/apps/files/>'],
-			actual: (new AgendaItemLinkLines())->lines(
+			actual: (new AgendaItemLinkLines(base: 'https://c.test'))->lines(
 				item: ['links' => [['label' => '  ', 'path' => '/apps/files/']]],
-				base: 'https://c.test',
 				prefix: '    - Link: '
 			)
 		);
@@ -75,7 +74,7 @@ class AgendaItemLinkLinesTest extends TestCase {
 			'not a link',
 		]];
 
-		self::assertSame(expected: [], actual: (new AgendaItemLinkLines())->lines(item: $item, base: 'https://c.test', prefix: '- '));
-		self::assertSame(expected: [], actual: (new AgendaItemLinkLines())->lines(item: [], base: 'https://c.test', prefix: '- '));
+		self::assertSame(expected: [], actual: (new AgendaItemLinkLines(base: 'https://c.test'))->lines(item: $item, prefix: '- '));
+		self::assertSame(expected: [], actual: (new AgendaItemLinkLines(base: 'https://c.test'))->lines(item: [], prefix: '- '));
 	}//end testALinkWithoutAnInstancePathIsLeftOut()
 }//end class

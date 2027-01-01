@@ -382,11 +382,8 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
 	private function linkLines(array $item): array {
-		return (new AgendaItemLinkLines())->lines(
-			item: $item,
-			base: (string) ($this->config?->getSystemValue('overwrite.cli.url', '') ?? ''),
-			prefix: '    - Link: '
-		);
+		$base = (string) ($this->config?->getSystemValue('overwrite.cli.url', '') ?? '');
+		return (new AgendaItemLinkLines(base: $base))->lines(item: $item, prefix: '    - Link: ');
 	}//end linkLines()
 
 	/**

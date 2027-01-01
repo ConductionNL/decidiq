@@ -381,16 +381,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 			return '';
 		}
 
-		$item  = $this->reader->agendaItem(agendaItemId: (string)($entry['agendaItem'] ?? ''));
-		$block = "\n### " . $item['title'] . "\n";
-		$links = (new AgendaItemLinkLines())->lines(
-			item: $item['item'],
-			base: (string)($this->config?->getSystemValue('overwrite.cli.url', '') ?? ''),
-			prefix: '- Link: '
-		);
-		if ($links !== []) {
-			$block .= "\n" . implode("\n", $links) . "\n";
-		}
+		$block = $this->itemHeading(agendaItemId: (string)($entry['agendaItem'] ?? ''));
 		if ($notes !== '') {
 			$block .= "\n" . $notes . "\n";
 		}
@@ -401,6 +392,26 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 
 		return $block;
 	}//end renderItemNote()
+
+	/**
+	 * The heading of one agenda item in the notes section, with the item's links listed under it for members.
+	 *
+	 * @param string $agendaItemId UUID of the agenda item
+	 *
+	 * @return string Markdown heading, followed by one line per link when the item has any
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 */
+	private function itemHeading(string $agendaItemId): string {
+		$item  = $this->reader->agendaItem(agendaItemId: $agendaItemId);
+		$base  = (string)($this->config?->getSystemValue('overwrite.cli.url', '') ?? '');
+		$links = (new AgendaItemLinkLines(base: $base))->lines(item: $item['item'], prefix: '- Link: ');
+		if ($links === []) {
+			return "\n### " . $item['title'] . "\n";
+		}
+
+		return "\n### " . $item['title'] . "\n\n" . implode("\n", $links) . "\n";
+	}//end itemHeading()
 
 	/**
 	 * Try to render a PDF via Docudesk; return null when Docudesk is absent
