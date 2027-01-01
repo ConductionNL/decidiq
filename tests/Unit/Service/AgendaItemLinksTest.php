@@ -259,7 +259,7 @@ final class AgendaItemLinksTest extends TestCase {
 	public function testAFilesAddressIsStoredInItsShortForm(string $submitted, string $webRoot, string $expected): void {
 		$stored = $this->links(webRoot: $webRoot)->normalise(links: [['label' => 'MT folder', 'path' => $submitted]]);
 
-		self::assertSame([['label' => 'MT folder', 'path' => $expected, 'newTab' => false]], $stored);
+		self::assertSame(expected: [['label' => 'MT folder', 'path' => $expected, 'newTab' => false]], actual: $stored);
 	}//end testAFilesAddressIsStoredInItsShortForm()
 
 	/**
@@ -291,6 +291,6 @@ final class AgendaItemLinksTest extends TestCase {
 	public function testAFilesLinkWithoutALabelIsLabelledWithItsShortPath(): void {
 		$stored = $this->links()->normalise(links: [['label' => '', 'path' => '/apps/files/files/7?dir=/']]);
 
-		self::assertSame('/f/7', $stored[0]['label']);
+		self::assertSame(expected: '/f/7', actual: $stored[0]['label']);
 	}//end testAFilesLinkWithoutALabelIsLabelledWithItsShortPath()
 }//end class

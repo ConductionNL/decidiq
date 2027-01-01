@@ -61,12 +61,23 @@ async function signInAsMember(browser: Browser): Promise<Page> {
 		storageState: { cookies: [], origins: [] },
 	})
 	const page = await context.newPage()
+	await signIn(page, member, password)
+	return page
+}
+
+/**
+ * Sign a page in through the login form.
+ *
+ * @param page The page.
+ * @param user The account.
+ * @param pass Its password.
+ */
+async function signIn(page: Page, user: string, pass: string): Promise<void> {
 	await page.goto(`${BASE}/index.php/login`)
-	await page.locator('input[name="user"]').fill(member)
-	await page.locator('input[name="password"]').fill(password)
+	await page.locator('input[name="user"]').fill(user)
+	await page.locator('input[name="password"]').fill(pass)
 	await page.locator('button[type="submit"]').click()
 	await page.waitForURL((url) => !url.pathname.includes('/login'))
-	return page
 }
 
 /**
@@ -151,6 +162,7 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e agenda-item-links::req-ail-002-s1-a-pasted-address-of-this-nextcloud-is-accepted-and-normalised
+// @e2e agenda-item-links::req-ail-001-s4-a-link-copied-from-the-files-address-bar-is-stored-in-its-short-form
 test('a link copied from the Files address bar is stored as /f/<id>', async ({ page }) => {
 	const stored = await getObject(page, 'agenda-item', itemId)
 	expect(stored.links).toEqual([{ label, path: `/f/${fileId}`, newTab: false }])
@@ -177,6 +189,7 @@ test('a member who is not an admin sees the link marked No access on the Agenda 
 })
 
 // @e2e agenda-item-links::req-ail-008-s2-another-member-cannot-change-the-links
+// @e2e agenda-item-links::req-ail-008-s4-a-reader-sees-the-links-without-editing-controls
 test('a member who may not edit the item sees its links without editing controls', async ({
 	browser,
 }) => {
@@ -190,3 +203,30 @@ test('a member who may not edit the item sees its links without editing controls
 	await expect(widget.getByRole('textbox')).toHaveCount(0)
 	await page.context().close()
 })
+
+// @e2e agenda-item-links::req-ail-005-s3-another-user-in-the-same-browser-gets-their-own-answer
+test('a member signing in after the admin in the same browser never sees what the admin resolved', async ({
+	browser,
+}) => {
+	const context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
+	const page = await context.newPage()
+	await signIn(page, ADMIN_USER, ADMIN_PASS)
+	await page.goto(`${BASE}/index.php/apps/decidiq/agenda-items/${itemId}`)
+	const widget = page.getByTestId('agenda-item-links-tab')
+	await expect(widget.getByTestId('cn-place-links-item')).toHaveCount(1)
+	await expect(widget.getByTestId('cn-place-links-no-access')).toHaveCount(0)
+
+	const token = await page.evaluate(
+		() => (window as unknown as { OC: { requestToken: string } }).OC.requestToken,
+	)
+	await page.goto(`${BASE}/index.php/logout?requesttoken=${encodeURIComponent(token)}`)
+	await signIn(page, member, password)
+	await page.goto(`${BASE}/index.php/apps/decidiq/agenda-items/${itemId}`)
+	await expect(widget.getByText(label)).toBeVisible()
+	await expect(widget.getByTestId('cn-place-links-no-access')).toHaveText('No access')
+	await expect(widget.getByText(folder)).toHaveCount(0)
+	await context.close()
+})
+
