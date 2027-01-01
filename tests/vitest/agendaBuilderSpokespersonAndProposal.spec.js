@@ -17,10 +17,23 @@ import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 globalThis.t = (_app, text) => text
 
 const saves = []
+const posts = []
+const axiosAnswer = { error: null }
 const component = loadSfcScript(
 	path.resolve(__dirname, '../../src/components/AgendaBuilder.vue'),
 	{
 		'@conduction/nextcloud-vue': { CnStatusBadge: {} },
+		'@nextcloud/axios': {
+			default: {
+				post: async (url, data) => {
+					posts.push({ url, data })
+					if (axiosAnswer.error) {
+						throw axiosAnswer.error
+					}
+					return { data: {} }
+				},
+			},
+		},
 		'@nextcloud/vue': { NcButton: {}, NcNoteCard: {}, NcUserBubble: {} },
 		'../dialogs/AddSubItemDialog.vue': { default: {} },
 		'../dialogs/ProposeAgendaItemDialog.vue': { default: {} },
@@ -100,14 +113,11 @@ describe('agenda-builder: spokesperson and proposals', () => {
 
 	it('scenario: a member adds an item through the guarded route; a proposal lands in the chair inbox and not on the agenda', async () => {
 		saves.length = 0
-		const posts = []
+		posts.length = 0
+		axiosAnswer.error = null
 		globalThis.OC = {
 			generateUrl: (url) => `/index.php${url}`,
 			requestToken: 'token',
-		}
-		globalThis.fetch = async (url, options) => {
-			posts.push({ url, options })
-			return { ok: true, json: async () => ({}) }
 		}
 
 		await builder().submitProposal({
@@ -120,8 +130,7 @@ describe('agenda-builder: spokesperson and proposals', () => {
 		expect(posts[0].url).toBe(
 			'/index.php/apps/decidiq/api/agendas/meeting-7/items',
 		)
-		expect(posts[0].options.method).toBe('POST')
-		expect(JSON.parse(posts[0].options.body)).toEqual({
+		expect(posts[0].data).toEqual({
 			title: 'Parkeren Oude Haven',
 			description: 'Graag bespreken',
 		})
@@ -141,12 +150,15 @@ describe('agenda-builder: spokesperson and proposals', () => {
 	})
 
 	it('scenario: adding closes when the meeting opens, and the refusal is shown', async () => {
-		globalThis.fetch = async () => ({
-			ok: false,
-			json: async () => ({
-				message: 'The meeting has started; ask the chair to add the item',
-			}),
-		})
+		axiosAnswer.error = {
+			response: {
+				status: 403,
+				data: {
+					message:
+						'The meeting has started; ask the chair to add the item',
+				},
+			},
+		}
 
 		const vm = builder()
 		for (const lifecycle of ['draft', 'scheduled']) {

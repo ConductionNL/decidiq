@@ -399,9 +399,8 @@ export default {
 		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
 		 */
 		meetingBodyId() {
-			const body = this.meeting && this.meeting.governanceBody
-			if (body && typeof body === 'object') return body.id || body.uuid || ''
-			return body || ''
+			const body = this.meeting?.governanceBody ?? ''
+			return typeof body === 'object' ? (body.id ?? body.uuid ?? '') : body
 		},
 
 		// Read directly from the shared store cache so the

@@ -411,6 +411,7 @@
 
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
+import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcUserBubble } from '@nextcloud/vue'
 import AddSubItemDialog from '../dialogs/AddSubItemDialog.vue'
 import ProposeAgendaItemDialog from '../dialogs/ProposeAgendaItemDialog.vue'
@@ -717,9 +718,7 @@ export default {
 					estimatedDuration: payload.estimatedDuration,
 					parentItem: parent.id,
 					orderNumber: maxOrder + 1,
-					meeting: this.meetingId,
-					...this.bodyFields(),
-					relations: { meeting: [{ id: this.meetingId }] },
+					...this.meetingFields(),
 				})
 				this.$emit('item-updated', null)
 			} catch (e) {
@@ -860,9 +859,7 @@ export default {
 						estimatedDuration: src.estimatedDuration,
 						isRecurring: true,
 						orderNumber: order,
-						meeting: this.meetingId,
-						...this.bodyFields(),
-						relations: { meeting: [{ id: this.meetingId }] },
+						...this.meetingFields(),
 					})
 					order++
 				} catch (e) {
@@ -928,45 +925,52 @@ export default {
 		},
 
 		/**
+		 * The meeting link, body field and meeting relation every item the builder creates carries.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		meetingFields() {
+			return {
+				meeting: this.meetingId,
+				...this.bodyFields(),
+				relations: { meeting: [{ id: this.meetingId }] },
+			}
+		},
+
+		/**
 		 * @param payload
 		 * @spec openspec/specs/agenda-management/spec.md
 		 */
 		async submitProposal(payload) {
 			this.submitError = ''
 			try {
-				const response = await fetch(
+				await axios.post(
 					OC.generateUrl(
 						`/apps/decidiq/api/agendas/${this.meetingId}/items`,
 					),
-					{
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({
-							title: payload.title,
-							description: payload.description,
-						}),
-					},
+					{ title: payload.title, description: payload.description },
 				)
-				if (!response.ok) {
-					const body = await response.json().catch(() => ({}))
-					this.submitError =
-						body.message
-						|| this.t('decidiq', 'The agenda item could not be added.')
-					this.showProposeDialog = false
-					return
-				}
-				this.showProposeDialog = false
 				this.$emit('item-updated', null)
 			} catch (e) {
 				console.error('Failed to add agenda item:', e)
-				this.submitError = this.t(
-					'decidiq',
-					'The agenda item could not be added.',
-				)
+				this.submitError = this.refusalOf(e)
 			}
+			this.showProposeDialog = false
+		},
+
+		/**
+		 * The message the route refused with, or a generic one when it gave none.
+		 *
+		 * @param {Error} error The failed request.
+		 * @return {string}
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		refusalOf(error) {
+			return (
+				error?.response?.data?.message
+				|| this.t('decidiq', 'The agenda item could not be added.')
+			)
 		},
 	},
 }
