@@ -35,6 +35,7 @@ const FILE = path.resolve(
 const ICONS = [
 	'AccountEdit',
 	'AccountGroup',
+	'AccountKeyOutline',
 	'AccountMultiplePlus',
 	'AccountSwitch',
 	'CalendarRange',
@@ -83,6 +84,7 @@ async function run(data) {
 		},
 		'../../dialogs/MemberTurnoverDialog.vue': { default: {} },
 		'../../modals/ContactDetailsDialog.vue': { default: {} },
+		'../../modals/MemberAccountDialog.vue': { default: {} },
 		'../../modals/MemberAddDialog.vue': { default: {} },
 		'../../modals/MemberCsvImportDialog.vue': { default: {} },
 		'../../modals/MemberGroupImportDialog.vue': { default: {} },
