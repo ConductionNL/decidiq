@@ -1,0 +1,151 @@
+{
+ "info": {
+  "_postman_id": "4f0e7c52-3652-4c1e-9b0a-36520000b0d1",
+  "name": "Decidiq: a membership always has a body",
+  "description": "one-place-for-body-members, REQ-PMB-015. Saving a membership without a governance body through OpenRegister's object API is refused and stores nothing. Self-contained and idempotent: each run tags its attempt with a unique label and looks for that label afterwards.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "adminUser",
+   "value": "admin"
+  },
+  {
+   "key": "adminPass",
+   "value": "admin"
+  },
+  {
+   "key": "runTag",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "a membership without a body is refused",
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   },
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     }
+    ],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/membership",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{adminUser}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{adminPass}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"role\": \"member\", \"label\": \"{{runTag}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.collectionVariables.set('runTag', 'newman-no-body-' + Date.now());"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('the save is refused as invalid', function () {",
+       "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+       "});",
+       "pm.test('the refusal names the missing body', function () {",
+       "    pm.expect(pm.response.text()).to.include('governanceBody');",
+       "});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "the refused membership was not stored",
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   },
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     }
+    ],
+    "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/membership?label={{runTag}}&_limit=5",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{adminUser}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{adminPass}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('no membership carries the refused attempt\\'s label', function () {",
+       "    pm.expect(pm.response.code).to.equal(200);",
+       "    const body = pm.response.json();",
+       "    const rows = (body.results || body.objects || []).filter((row) => row.label === pm.collectionVariables.get('runTag'));",
+       "    pm.expect(rows.length).to.equal(0);",
+       "});"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
