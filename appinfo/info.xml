@@ -533,6 +533,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 alone. Idempotent. <post-migration> only: a fresh install has no actions.
             -->
             <step>OCA\Decidiq\Migration\RepairApprovalActionStates</step>
+            <!-- Series made before a series timezone existed: their upcoming meetings move to the local start time. Idempotent. -->
+            <step>OCA\Decidiq\Migration\RepairSeriesTimezones</step>
             <!--
                 Fifth leg of the rename, on the ADMINISTRATORS GROUP. The
                 register's authorization baseline named `decidesk-administrators`

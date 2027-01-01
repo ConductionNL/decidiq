@@ -165,7 +165,7 @@ export default {
 
 <style scoped>
 .dashboard-list-widget__row--overdue {
-	border-inline-start: 3px solid var(--color-error, #c93030);
+	border-inline-start: 3px solid var(--color-error);
 }
 
 .dashboard-list-widget__main {
@@ -189,7 +189,7 @@ export default {
 
 .dashboard-list-widget__meta {
 	font-size: 0.85em;
-	color: var(--color-text-maxcontrast, #767676);
+	color: var(--color-text-maxcontrast);
 }
 
 .dashboard-list-widget__badge {
@@ -197,12 +197,12 @@ export default {
 	padding: 1px 8px;
 	border-radius: 12px;
 	font-size: 0.8em;
-	background: var(--color-background-dark, #ededed);
-	color: var(--color-main-text, #222);
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
 }
 
 .dashboard-list-widget__badge--overdue {
-	background: var(--color-error, #c93030);
-	color: var(--color-primary-text, #fff);
+	background: var(--color-error);
+	color: var(--color-primary-element-text);
 }
 </style>

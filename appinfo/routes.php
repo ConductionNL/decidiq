@@ -322,6 +322,8 @@ $extra = [
         ['name' => 'votingRoundLive#liveTally', 'url' => '/api/voting-rounds/{id}/live-tally', 'verb' => 'GET'],
         // The opener's per-member answer links of a written round (written-round-answer-links, REQ-WRS-008).
         ['name' => 'writtenRoundLinks#index', 'url' => '/api/voting-rounds/{id}/answer-links', 'verb' => 'GET'],
+        // The signed-in member's own answer on a decision's open written round (members-open-written-rounds, REQ-WRS-007-S5).
+        ['name' => 'writtenRoundOwnAnswer#show', 'url' => '/api/decisions/{id}/written-round/own-answer', 'verb' => 'GET'],
         // Portal answerWrittenRound: portaliq forwards it with a signed X-Portal-Subject assertion (REQ-DKPORT-007).
         ['name' => 'writtenRoundPortal#answer', 'url' => '/api/portal/written-rounds/answer', 'verb' => 'POST'],
         // voting-named-paper-vote-entry: the chair or secretary records a roll call by name.
