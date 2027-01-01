@@ -104,7 +104,7 @@ describe('agenda-builder: the chair removes an item', () => {
 
 		expect(deleted).toEqual(['/index.php/apps/decidiq/api/agendas/meeting-7/items/ai-3'])
 		expect(results).toEqual([{ success: true }])
-		expect(emits).toEqual([['item-updated', 'ai-3']])
+		expect(emits).toEqual([['itemUpdated', 'ai-3']])
 	})
 
 	it('shows the refusal in the dialog and keeps the item when the route refuses', async () => {

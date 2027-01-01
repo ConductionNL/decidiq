@@ -978,9 +978,8 @@ export default {
 				return
 			}
 			this.$refs.removeDialog?.setResult({ success: true })
-			// The parents listen to the existing event name, so it stays.
-			// eslint-disable-next-line vue/custom-event-name-casing
-			this.$emit('item-updated', item.id)
+			// LiveMeeting listens with @itemUpdated, which the kebab-case name never reaches.
+			this.$emit('itemUpdated', item.id)
 		},
 
 		/**
