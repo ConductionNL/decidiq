@@ -143,6 +143,7 @@ class WrittenRoundOpener {
 		$marked = [...$decision, 'writtenRoundState' => 'open', 'writtenRoundDeadline' => $request['deadline']];
 		if ((string)($decision['lifecycle'] ?? '') === self::DRAFT) {
 			$marked['lifecycle'] = 'proposed';
+			$marked['proposer']  = $this->proposerOf(decision: $decision, electorate: $snapshot['electorate'], userId: $userId);
 		}
 
 		$this->store->save(schema: 'decision', object: $marked);
@@ -152,6 +153,33 @@ class WrittenRoundOpener {
 
 		return $saved;
 	}//end open()
+
+	/**
+	 * Who submitted a draft the creator puts in writing: the proposer it names, else the creator's own member name,
+	 * so the decision page can say who submitted it (REQ-WRS-007-S4).
+	 *
+	 * @param array<string, mixed>             $decision   The draft decision.
+	 * @param array<int, array<string, mixed>> $electorate The round's electorate, with each member's name.
+	 * @param string                           $userId     The creator opening the round.
+	 *
+	 * @return string The proposer's name, or '' when neither is known.
+	 *
+	 * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#requirement-req-wrs-007-any-member-opens-a-written-round-where-the-body-allows-it-and-answers-like-everyone-else
+	 */
+	private function proposerOf(array $decision, array $electorate, string $userId): string {
+		$named = trim((string)($decision['proposer'] ?? ''));
+		if ($named !== '') {
+			return $named;
+		}
+
+		foreach ($electorate as $member) {
+			if ((string)($member['userId'] ?? '') === $userId) {
+				return trim((string)($member['name'] ?? ''));
+			}
+		}
+
+		return '';
+	}//end proposerOf()
 
 	/**
 	 * Stores the members' answer-link hashes on a just-saved round (REQ-WRS-008).

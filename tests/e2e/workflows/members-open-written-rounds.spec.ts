@@ -279,6 +279,7 @@ test('S1 and S4: the member opens a written round on their own draft in one step
 	expect(decision.lifecycle, 'the draft moved to proposed').toBe('proposed')
 	expect(decision.writtenRoundState).toBe('open')
 	expect(decision.writtenRoundDeadline, 'the deadline is copied to the decision').toBeTruthy()
+	expect(decision.proposer, 'the creator is named as the one who submitted it').toBe(accounts[0].name)
 })
 
 test('S3 and S5: the opener has no answer yet and the page says what to do', async ({

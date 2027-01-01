@@ -263,8 +263,24 @@ class WrittenRoundOpenerTest extends TestCase {
 		$round = $this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'mark');
 
 		$this->assertSame('d-lease', $round['decision']);
-		$this->assertSame('proposed', $this->world->savesOf('decision')[0]['lifecycle']);
+		$saved = $this->world->savesOf('decision')[0];
+		$this->assertSame(expected: 'proposed', actual: $saved['lifecycle']);
+		$this->assertSame(expected: 'Mark', actual: $saved['proposer'], message: 'the creator is named as the one who submitted it');
 	}//end testTheCreatorPutsADraftInWritingInOneStep()
+
+	/**
+	 * A draft that already names its proposer keeps that name when it is put in writing.
+	 *
+	 * @return void
+	 */
+	public function testADraftKeepsTheProposerItNames(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+		$this->world->put('decision', ['id' => 'd-lease', 'lifecycle' => 'draft', 'proposer' => 'Marleen', '@self' => ['owner' => 'mark']]);
+
+		$this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'mark');
+
+		$this->assertSame(expected: 'Marleen', actual: $this->world->savesOf('decision')[0]['proposer']);
+	}//end testADraftKeepsTheProposerItNames()
 
 	/**
 	 * An open round marks its decision, so the decision page can say it is being decided in writing.
