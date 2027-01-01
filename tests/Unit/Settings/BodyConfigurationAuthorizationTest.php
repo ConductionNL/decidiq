@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Who may read and change a body's governance configuration, as the merged register ships it.
+ * Body Configuration Authorization Test
  *
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Settings
@@ -15,67 +15,100 @@
 
 // SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>.
 // SPDX-License-Identifier: EUPL-1.2
-
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
-use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The configuration decides how agenda items and written rounds work for everyone, so a plain member
- * may read it but never create, change or delete it. OpenRegister's evaluator is not loaded in this
- * suite; the live 403 for a member and 200 for the chair is the Newman request of the same story.
+ * The merged register keeps a body's governance configuration away from ordinary signed-in users:
+ * only the staff and the body's chair and secretary change it, and only the staff and the body's members read it.
+ *
+ * @spec openspec/changes/body-configuration-authorization/specs/generic-body-configuration/spec.md#requirement-only-the-chair-the-secretary-or-an-administrator-changes-a-bodys-configuration
  */
-#[CoversNothing]
 class BodyConfigurationAuthorizationTest extends TestCase {
 
+	private const STAFF = ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'];
+
 	/**
-	 * The three write actions.
+	 * The configuration's authorization block, as OpenRegister imports it.
 	 *
-	 * @return array<string, array{0: string}>
+	 * @return array<string, array<int, mixed>>
 	 */
-	public static function writeActions(): array {
-		return ['create' => ['create'], 'update' => ['update'], 'delete' => ['delete']];
-
-	}//end writeActions()
+	private static function authorization(): array {
+		return (array)(MergedRegisterSchema::forSlug(slug: 'body-governance-configuration')['authorization'] ?? []);
+	}//end authorization()
 
 	/**
-	 * Every write admits the administrators, the secretariat and the chair or secretary of the body, and no other member.
-	 *
-	 * @param string $action The write action.
+	 * Create, update and delete admit the staff and the chair and secretary of the named body, and nobody else.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('writeActions')]
-	public function testOnlyTheChairTheSecretaryAndStaffMayWrite(string $action): void {
-		$rules = MergedRegisterSchema::forSlug(slug: 'body-governance-configuration')['authorization'][$action];
+	public function testOnlyTheStaffAndTheBodysChairAndSecretaryChangeIt(): void {
+		$authorization = self::authorization();
 
-		self::assertSame(expected: ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'], actual: array_slice($rules, 0, 3));
-		self::assertCount(expectedCount: 4, haystack: $rules);
-		$memberRule = $rules[3];
-		self::assertSame(expected: 'authenticated', actual: $memberRule['group']);
-		$participant = $memberRule['match']['governanceBody']['$memberOf'];
-		self::assertSame(expected: 'participant', actual: $participant['schema']);
-		self::assertSame(expected: ['$in' => ['chair', 'secretary']], actual: $participant['where']['role']);
+		foreach (['create', 'update', 'delete'] as $action) {
+			$rules = ($authorization[$action] ?? []);
+			self::assertSame(expected: self::STAFF, actual: array_slice($rules, 0, 3), message: $action);
+			self::assertCount(expectedCount: 5, haystack: $rules, message: $action);
+			self::assertNotContains(needle: 'authenticated', haystack: $rules, message: $action);
 
-	}//end testOnlyTheChairTheSecretaryAndStaffMayWrite()
+			$participant = $rules[3]['match']['governanceBody']['$memberOf'];
+			self::assertSame(expected: 'authenticated', actual: $rules[3]['group']);
+			self::assertSame(expected: 'participant', actual: $participant['schema']);
+			self::assertSame(expected: 'nextcloudUserId', actual: $participant['match']);
+			self::assertSame(expected: ['role' => ['$in' => ['chair', 'secretary']]], actual: $participant['where']);
+
+			$membership = $rules[4]['match']['governanceBody']['$memberOf'];
+			self::assertSame(expected: 'membership', actual: $membership['schema']);
+			self::assertSame(expected: ['from' => 'startDate', 'until' => 'endDate'], actual: $membership['current']);
+			self::assertSame(expected: ['role' => ['$in' => ['chair', 'secretary']]], actual: $membership['where']);
+		}
+	}//end testOnlyTheStaffAndTheBodysChairAndSecretaryChangeIt()
 
 	/**
-	 * Every member of the body still reads the configuration, with no role condition.
+	 * Changing the configuration uses the same body-role match as creating an agenda item.
 	 *
 	 * @return void
 	 */
-	public function testAMemberOfTheBodyStillReadsIt(): void {
-		$rules = MergedRegisterSchema::forSlug(slug: 'body-governance-configuration')['authorization']['read'];
-		$participant = $rules[3]['match']['governanceBody']['$memberOf'];
+	public function testTheRoleMatchIsTheAgendaItemCreateRule(): void {
+		$agendaItemCreate = MergedRegisterSchema::forSlug(slug: 'agenda-item')['authorization']['create'];
 
-		self::assertSame(expected: ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'], actual: array_slice($rules, 0, 3));
-		self::assertArrayNotHasKey(key: 'where', array: $participant);
+		self::assertSame(expected: $agendaItemCreate, actual: self::authorization()['update']);
+	}//end testTheRoleMatchIsTheAgendaItemCreateRule()
 
-	}//end testAMemberOfTheBodyStillReadsIt()
+	/**
+	 * Read and list admit the staff and any member of the body, whatever their role, and no other signed-in user.
+	 *
+	 * @return void
+	 */
+	public function testTheBodysMembersStillReadIt(): void {
+		$authorization = self::authorization();
 
+		foreach (['read', 'list'] as $action) {
+			$rules = ($authorization[$action] ?? []);
+			self::assertSame(expected: self::STAFF, actual: array_slice($rules, 0, 3), message: $action);
+			self::assertCount(expectedCount: 5, haystack: $rules, message: $action);
+			self::assertNotContains(needle: 'authenticated', haystack: $rules, message: $action);
+			self::assertNotContains(needle: 'public', haystack: $rules, message: $action);
+
+			self::assertSame(expected: 'participant', actual: $rules[3]['match']['governanceBody']['$memberOf']['schema']);
+			self::assertArrayNotHasKey(key: 'where', array: $rules[3]['match']['governanceBody']['$memberOf']);
+			self::assertSame(expected: 'membership', actual: $rules[4]['match']['governanceBody']['$memberOf']['schema']);
+			self::assertArrayNotHasKey(key: 'where', array: $rules[4]['match']['governanceBody']['$memberOf']);
+		}
+	}//end testTheBodysMembersStillReadIt()
+
+	/**
+	 * The schema version moves past every earlier fragment, so OpenRegister re-imports the rule.
+	 *
+	 * @return void
+	 */
+	public function testTheVersionMovesSoTheRuleIsImported(): void {
+		$version = (string)MergedRegisterSchema::forSlug(slug: 'body-governance-configuration')['version'];
+
+		self::assertTrue(version_compare($version, '0.6.0', '>='), 'version ' . $version);
+	}//end testTheVersionMovesSoTheRuleIsImported()
 }//end class
