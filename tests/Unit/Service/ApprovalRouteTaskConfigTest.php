@@ -23,7 +23,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\ApprovalFlowOrder;
 use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
-use OCA\Decidiq\Service\ApprovalStepTaskConfig;
+use OCA\Decidiq\Service\ApprovalRouteTaskConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -31,27 +31,25 @@ use PHPUnit\Framework\TestCase;
 /**
  * The config of a step's user-task node.
  */
-#[CoversClass(ApprovalStepTaskConfig::class)]
+#[CoversClass(ApprovalRouteTaskConfig::class)]
 #[UsesClass(ApprovalFlowOrder::class)]
 #[UsesClass(ApprovalRouteFlowCompiler::class)]
-class ApprovalStepTaskConfigTest extends TestCase {
+class ApprovalRouteTaskConfigTest extends TestCase {
 	/**
 	 * A first step for a role asks its label, offers its stage type's verb, and has no return form.
 	 *
 	 * @return void
 	 */
 	public function testAFirstRoleStepHasItsTitleOutcomesAndRole(): void {
-		$config = (new ApprovalStepTaskConfig())->forStep(
+		$config = (new ApprovalRouteTaskConfig())->forStep(
 			step: ['label' => ' Legal check ', 'stageType' => 'advisory', 'actorType' => 'role', 'actor' => 'legal'],
-			order: new ApprovalFlowOrder(number: 1, steps: [], next: 'order-2', earlier: []),
-			outcomeKey: 'o1s1'
+			order: new ApprovalFlowOrder(number: 1, steps: [], next: 'order-2', earlier: [])
 		);
 
 		$this->assertSame(
 			expected: [
 				'title'         => 'Legal check',
 				'outcomes'      => ['advised', 'rejected', 'returned'],
-				'outcomeKey'    => 'o1s1',
 				'advance'       => ApprovalRouteFlowCompiler::ADVANCE_IN_REQUEST,
 				'candidateRole' => 'legal',
 			],
@@ -65,7 +63,7 @@ class ApprovalStepTaskConfigTest extends TestCase {
 	 * @return void
 	 */
 	public function testALaterPersonStepWithSubstituteDeadlineAndReturnForm(): void {
-		$config = (new ApprovalStepTaskConfig())->forStep(
+		$config = (new ApprovalRouteTaskConfig())->forStep(
 			step: [
 				'actorType'  => 'person',
 				'actor'      => 'alice',
@@ -73,8 +71,7 @@ class ApprovalStepTaskConfigTest extends TestCase {
 				'dueAt'      => '2027-01-10T12:00:00Z',
 				'onSilence'  => 'approved',
 			],
-			order: new ApprovalFlowOrder(number: 2, steps: [], next: 'route-approved', earlier: [1]),
-			outcomeKey: 'o2s1'
+			order: new ApprovalFlowOrder(number: 2, steps: [], next: 'route-approved', earlier: [1])
 		);
 
 		$this->assertSame(expected: 'Step 2', actual: $config['title']);
@@ -97,10 +94,9 @@ class ApprovalStepTaskConfigTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPersonAloneIsTheAssigneeAndSilenceNeedsADeadline(): void {
-		$config = (new ApprovalStepTaskConfig())->forStep(
+		$config = (new ApprovalRouteTaskConfig())->forStep(
 			step: ['stageType' => 'endorsement', 'actorType' => 'person', 'actor' => 'alice', 'substitute' => 'alice', 'onSilence' => 'approved'],
-			order: new ApprovalFlowOrder(number: 1, steps: [], next: 'route-approved', earlier: []),
-			outcomeKey: 'o1s1'
+			order: new ApprovalFlowOrder(number: 1, steps: [], next: 'route-approved', earlier: [])
 		);
 
 		$this->assertSame(expected: 'alice', actual: $config['assignee']);

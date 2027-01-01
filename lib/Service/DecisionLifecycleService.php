@@ -72,11 +72,11 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	private readonly DecisionOutcomeEffects $effects;
 
 	/**
-	 * Lists a decision's available transitions and reads its body's process-template policy.
+	 * Lists a decision's available transitions and reads its body's process-template policy; built on first use.
 	 *
-	 * @var DecisionTransitionOptions
+	 * @var DecisionTransitionOptions|null
 	 */
-	private readonly DecisionTransitionOptions $options;
+	private ?DecisionTransitionOptions $options = null;
 
 	/**
 	 * Constructor for DecisionLifecycleService.
@@ -93,7 +93,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly DecisionTransitionGuardInterface $transitionGuard,
 		private readonly AuditLogService $auditLogService,
-		ProcessTemplateService $templateService,
+		private readonly ProcessTemplateService $templateService,
 		DecisionIntegrationService $integrationService,
 		IEventDispatcher $eventDispatcher,
 		private readonly ObjectServiceInterface $objectService,
@@ -106,14 +106,24 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 			logger: $logger,
 			contextResolver: $this->contextResolver
 		);
-		$this->options         = new DecisionTransitionOptions(
-			transitionGuard: $transitionGuard,
-			contextResolver: $this->contextResolver,
-			objectService: $objectService,
-			templateService: $templateService
-		);
 
 	}//end __construct()
+
+	/**
+	 * The transition options of this service's decisions, built on first use.
+	 *
+	 * @return DecisionTransitionOptions The options.
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 */
+	private function options(): DecisionTransitionOptions {
+		return $this->options ??= new DecisionTransitionOptions(
+			transitionGuard: $this->transitionGuard,
+			contextResolver: $this->contextResolver,
+			objectService: $this->objectService,
+			templateService: $this->templateService
+		);
+	}//end options()
 
 	/**
 	 * Return the current lifecycle state and the allowed next transitions
@@ -135,16 +145,16 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		try {
 			$decision = $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);
 			if ($decision === null) {
-				return $this->options->none(message: "Decision '$decisionId' not found.");
+				return $this->options()->none(message: "Decision '$decisionId' not found.");
 			}
 
-			return $this->options->forDecision(decision: $decision);
+			return $this->options()->forDecision(decision: $decision);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to resolve available decision transitions',
 				['id' => $decisionId, 'exception' => $e->getMessage()]
 			);
-			return $this->options->none(message: 'Failed to resolve available transitions.');
+			return $this->options()->none(message: 'Failed to resolve available transitions.');
 		}//end try
 
 	}//end getAvailableTransitions()
@@ -348,7 +358,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		return $run->within(
 			meeting: $meeting,
 			domain: $this->contextResolver->resolveDomain(objectService: $this->objectService, decision: $decision, meeting: $meeting),
-			policyOverride: $this->options->policyOverride(decision: $decision, meeting: $meeting)
+			policyOverride: $this->options()->policyOverride(decision: $decision, meeting: $meeting)
 		);
 	}//end inContext()
 
@@ -428,7 +438,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				decision: $decision,
 				meeting: $meeting
 			),
-			policyOverride: $this->options->policyOverride(decision: $decision, meeting: $meeting)
+			policyOverride: $this->options()->policyOverride(decision: $decision, meeting: $meeting)
 		);
 
 		return $this->resolveChairRejection(run: $run);

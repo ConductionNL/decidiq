@@ -119,13 +119,13 @@ class ApprovalRouteFlowCompiler {
 	 * @param ApprovalRouteFlowCapabilities $capabilities What the installed OpenRegister offers.
 	 * @param ApprovalIntakeStep            $intake       Shapes and wires intake steps.
 	 * @param ApprovalCommitteeStep         $committee    Shapes committee steps into the committee-step node.
-	 * @param ApprovalStepTaskConfig        $taskConfig   Builds each step's user-task config.
+	 * @param ApprovalRouteTaskConfig       $taskConfig   Builds each step's user-task config.
 	 */
 	public function __construct(
 		private readonly ApprovalRouteFlowCapabilities $capabilities,
 		private readonly ApprovalIntakeStep $intake=new ApprovalIntakeStep(),
 		private readonly ApprovalCommitteeStep $committee=new ApprovalCommitteeStep(),
-		private readonly ApprovalStepTaskConfig $taskConfig=new ApprovalStepTaskConfig(),
+		private readonly ApprovalRouteTaskConfig $taskConfig=new ApprovalRouteTaskConfig(),
 	) {
 	}//end __construct()
 
@@ -384,7 +384,7 @@ class ApprovalRouteFlowCompiler {
 			'id'     => self::stepNode(order: $order->number, slot: $slot),
 			'type'   => self::TYPE_TASK,
 			'label'  => $this->taskConfig->titleOf(step: $step, order: $order->number),
-			'config' => $this->taskConfig->forStep(step: $step, order: $order, outcomeKey: $key),
+			'config' => array_merge(['outcomeKey' => $key], $this->taskConfig->forStep(step: $step, order: $order)),
 			'exits'  => self::exitsOf(key: $key, earlier: $order->earlier),
 		];
 	}//end taskNode()

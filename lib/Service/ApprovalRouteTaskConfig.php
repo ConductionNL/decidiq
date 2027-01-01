@@ -27,43 +27,53 @@ namespace OCA\Decidiq\Service;
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
  */
-final class ApprovalStepTaskConfig {
+final class ApprovalRouteTaskConfig {
 	/**
-	 * The config of one step's user-task node.
+	 * The config of one step's user-task node, without the outcome key the compiler assigns.
 	 *
-	 * @param array<string, mixed> $step       The route step.
-	 * @param ApprovalFlowOrder    $order      The order it belongs to.
-	 * @param string               $outcomeKey The key the step's outcome is stored under.
+	 * @param array<string, mixed> $step  The route step.
+	 * @param ApprovalFlowOrder    $order The order it belongs to.
 	 *
 	 * @return array<string, mixed> The node config.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-003-each-step-is-a-task-and-its-outcome-moves-the-route
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-005-a-steps-silence-has-the-outcome-the-route-declared-applied-once
 	 */
-	public function forStep(array $step, ApprovalFlowOrder $order, string $outcomeKey): array {
-		$config = array_merge(
+	public function forStep(array $step, ApprovalFlowOrder $order): array {
+		return array_merge(
 			[
-				'title'      => $this->titleOf(step: $step, order: $order->number),
-				'outcomes'   => self::outcomesOf(step: $step),
-				'outcomeKey' => $outcomeKey,
-				'advance'    => ApprovalRouteFlowCompiler::ADVANCE_IN_REQUEST,
+				'title'    => $this->titleOf(step: $step, order: $order->number),
+				'outcomes' => self::outcomesOf(step: $step),
+				'advance'  => ApprovalRouteFlowCompiler::ADVANCE_IN_REQUEST,
 			],
-			self::performerOf(step: $step)
+			self::performerOf(step: $step),
+			self::deadlineOf(step: $step),
+			self::returnFormOf(earlier: $order->earlier)
 		);
+	}//end forStep()
 
+	/**
+	 * A step's deadline and, when the route declared one, the outcome its silence has once the deadline passes.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return array<string, string> The deadline keys of the task node; empty without a deadline.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-005-a-steps-silence-has-the-outcome-the-route-declared-applied-once
+	 */
+	private static function deadlineOf(array $step): array {
 		$dueAt = trim((string)($step['dueAt'] ?? ''));
-		if ($dueAt !== '') {
-			$config['dueAt'] = $dueAt;
+		if ($dueAt === '') {
+			return [];
 		}
 
 		$onSilence = trim((string)($step['onSilence'] ?? ''));
-		if ($onSilence !== '' && $dueAt !== '') {
-			$config['expiresAt'] = $dueAt;
-			$config['onTimeout'] = $onSilence;
+		if ($onSilence === '') {
+			return ['dueAt' => $dueAt];
 		}
 
-		return array_merge($config, self::returnFormOf(earlier: $order->earlier));
-	}//end forStep()
+		return ['dueAt' => $dueAt, 'expiresAt' => $dueAt, 'onTimeout' => $onSilence];
+	}//end deadlineOf()
 
 	/**
 	 * What a step's task asks.

@@ -31,7 +31,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Decidiq\Service\ApprovalRouteFlowStarter::class)]
 #[CoversClass(\OCA\Decidiq\Service\ApprovalFlowRoute::class)]
 #[UsesClass(\OCA\Decidiq\Service\ApprovalRouteFlowCompiler::class)]
-#[UsesClass(\OCA\Decidiq\Service\ApprovalStepTaskConfig::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteTaskConfig::class)]
 #[UsesClass(\OCA\Decidiq\Service\ApprovalRouteFlowCapabilities::class)]
 #[UsesClass(\OCA\Decidiq\Service\ApprovalFlowSubject::class)]
 #[UsesClass(\OCA\Decidiq\Service\ApprovalFlowOrder::class)]
