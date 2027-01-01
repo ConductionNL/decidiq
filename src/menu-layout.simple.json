@@ -3548,6 +3548,9 @@
 					"agenda-phase": {
 						"type": "AgendaItemPhaseTab"
 					},
+					"agenda-links": {
+						"type": "AgendaItemLinksTab"
+					},
 					"agenda-case": {
 						"type": "AgendaItemCaseTab"
 					},
@@ -3602,6 +3605,10 @@
 								{
 									"label": "Agenda item",
 									"widgetId": "agenda-data"
+								},
+								{
+									"label": "Links",
+									"widgetId": "agenda-links"
 								},
 								{
 									"label": "Type-specific fields",
