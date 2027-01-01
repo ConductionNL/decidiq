@@ -2,7 +2,7 @@
 
 ### Requirement: REQ-AIL-001 An agenda item links to places in the same Nextcloud
 
-An AgendaItem SHALL carry zero or more links, each pointing at a place in the same Nextcloud: a Launchpad board or dashboard, a Deck board, a Files folder or file, an app page, an OpenRegister object, or any other page of the instance. Each link SHALL have a label and a target, and MAY ask to open in a new tab. The system SHALL let the editor pick a link with Nextcloud's link picker (the Smart Picker from `@nextcloud/vue`) or paste one. When the editor gives no label, the label SHALL default to the title Nextcloud resolves for the link, and to the link's path when nothing resolves. An item SHALL hold at most 20 links, and a label SHALL be at most 255 characters. The system SHALL store the target as a path relative to the instance's web root, so the link keeps working under every address the instance answers on.
+An AgendaItem SHALL carry zero or more links, each pointing at a place in the same Nextcloud: a Launchpad board or dashboard, a Deck board, a Files folder or file, an app page, an OpenRegister object, or any other page of the instance. Each link SHALL have a label and a target, and MAY ask to open in a new tab. The system SHALL let the editor pick a link with Nextcloud's link picker (the Smart Picker from `@nextcloud/vue`) or paste one. When the editor gives no label, the label SHALL default to the title Nextcloud resolves for the link, and to the link's path when nothing resolves. An item SHALL hold at most 20 links, and a label SHALL be at most 255 characters. The system SHALL store the target as a path relative to the instance's web root, so the link keeps working under every address the instance answers on. A Files address (one copied from the Files address bar, `/apps/files/<view>/<id>`, or one carrying `fileid` or `openfile`) SHALL be stored in the short form `/f/<id>` that Nextcloud's file reference provider recognises, by the client and by the server alike.
 
 #### Scenario: REQ-AIL-001-S1 The secretary picks a dashboard for a standing item
 
@@ -16,6 +16,12 @@ An AgendaItem SHALL carry zero or more links, each pointing at a place in the sa
 - GIVEN the agenda item "Project hours"
 - WHEN the secretary pastes the address of a Deck board and types the label "Hours board"
 - THEN the item has a link labelled "Hours board" to that board
+
+#### Scenario: REQ-AIL-001-S4 A link copied from the Files address bar is stored in its short form
+
+- GIVEN the secretary copies the address of a folder from the Files address bar, `/apps/files/files/28781?dir=/MT`
+- WHEN the secretary pastes it without a label and saves
+- THEN the stored target is `/f/28781` and the label is the folder's name as Nextcloud resolves it
 
 #### Scenario: REQ-AIL-001-S3 The limit on links
 
@@ -86,7 +92,7 @@ The system SHALL show an item's links on the meeting's agenda, on the live meeti
 
 ### Requirement: REQ-AIL-005 A link grants no access to its target
 
-A link SHALL NOT grant, share or widen access to its target. The system SHALL resolve each link as the viewer, through Nextcloud's reference resolution and the target's own access checks, and SHALL NOT resolve it in system context or as the editor who added it. When the viewer cannot open the target, the system SHALL show the link's label with the mark "No access" and no preview. When the system cannot tell whether the viewer may open the target, it SHALL show the plain link and leave the decision to the target.
+A link SHALL NOT grant, share or widen access to its target. The system SHALL resolve each link as the viewer, through Nextcloud's reference resolution and the target's own access checks, and SHALL NOT resolve it in system context or as the editor who added it. A resolution SHALL NOT be reused from the browser's cache for another user, and the links of a page SHALL be resolved in one request, not one per link. When the viewer cannot open the target, the system SHALL show the link's label with the mark "No access" and no preview. When the system cannot tell whether the viewer may open the target, it SHALL show the plain link and leave the decision to the target.
 
 #### Scenario: REQ-AIL-005-S1 A member without access sees the label only
 
@@ -94,6 +100,12 @@ A link SHALL NOT grant, share or widen access to its target. The system SHALL re
 - WHEN a member outside that group opens the meeting agenda
 - THEN the link shows as "Finance dashboard" marked "No access", without a preview
 - AND nothing about the dashboard is shared with that member
+
+#### Scenario: REQ-AIL-005-S3 Another user in the same browser gets their own answer
+
+- GIVEN the secretary viewed an item linking to a folder only she can read, and signs out
+- WHEN a member signs in in the same browser and opens the item
+- THEN the link shows "No access" for the member, never the folder's name the secretary saw
 
 #### Scenario: REQ-AIL-005-S2 Adding a link shares nothing
 
@@ -148,6 +160,12 @@ The system SHALL let exactly those users add, change and remove an item's links 
 - GIVEN a member who is neither the item's submitter nor chair or secretary
 - WHEN they try to add or remove a link on the item
 - THEN the server answers 403 and the links are unchanged
+
+#### Scenario: REQ-AIL-008-S4 A reader sees the links without editing controls
+
+- GIVEN a member who may not edit the agenda item
+- WHEN they open the item's page
+- THEN the links are listed without the add, rename and remove controls
 
 #### Scenario: REQ-AIL-008-S3 The chair adds a link during the meeting
 

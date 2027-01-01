@@ -243,4 +243,54 @@ final class AgendaItemLinksTest extends TestCase {
 		$this->expectException(AgendaItemLinksRefusedException::class);
 		$this->links()->normalise(links: ['path' => '/f/1']);
 	}//end testNoLinksAndAMalformedValue()
+
+	/**
+	 * REQ-AIL-001 and REQ-AIL-002: an address copied from the Files app is stored
+	 * in the short form Nextcloud's file reference provider recognises, through
+	 * a relative path, an absolute own address and a web root alike.
+	 *
+	 * @param string $submitted The submitted address
+	 * @param string $webRoot   The web root
+	 * @param string $expected  The stored path
+	 *
+	 * @return void
+	 */
+	#[DataProvider('filesAddresses')]
+	public function testAFilesAddressIsStoredInItsShortForm(string $submitted, string $webRoot, string $expected): void {
+		$stored = $this->links(webRoot: $webRoot)->normalise(links: [['label' => 'MT folder', 'path' => $submitted]]);
+
+		self::assertSame([['label' => 'MT folder', 'path' => $expected, 'newTab' => false]], $stored);
+	}//end testAFilesAddressIsStoredInItsShortForm()
+
+	/**
+	 * Files addresses and the path each is stored as.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function filesAddresses(): array {
+		return [
+			'address bar'             => ['/apps/files/files/28781?dir=/MT', '', '/f/28781'],
+			'address bar, openfile'   => ['/apps/files/files/28781?dir=/MT&openfile=true', '', '/f/28781'],
+			'absolute, index.php'     => ['https://cloud.example.org/index.php/apps/files/files/28781?dir=/MT', '', '/f/28781'],
+			'fileid query'            => ['/apps/files/?dir=/&fileid=42', '', '/f/42'],
+			'openfile query'          => ['/index.php/apps/files/?dir=/&openfile=42', '', '/f/42'],
+			'other view'              => ['/apps/files/recent/9?dir=/', '', '/f/9'],
+			'index.php short form'    => ['/index.php/f/28781', '', '/f/28781'],
+			'under a web root'        => ['https://cloud.example.org/nc/apps/files/files/5?dir=/', '/nc', '/f/5'],
+			'a folder without an id'  => ['/apps/files/?dir=/MT', '', '/apps/files/?dir=/MT'],
+			'not a number'            => ['/apps/files/files/abc', '', '/apps/files/files/abc'],
+			'another app'             => ['/apps/deck/board/3', '', '/apps/deck/board/3'],
+		];
+	}//end filesAddresses()
+
+	/**
+	 * REQ-AIL-001: a Files link saved without a label is labelled with its short path.
+	 *
+	 * @return void
+	 */
+	public function testAFilesLinkWithoutALabelIsLabelledWithItsShortPath(): void {
+		$stored = $this->links()->normalise(links: [['label' => '', 'path' => '/apps/files/files/7?dir=/']]);
+
+		self::assertSame('/f/7', $stored[0]['label']);
+	}//end testAFilesLinkWithoutALabelIsLabelledWithItsShortPath()
 }//end class

@@ -229,6 +229,8 @@
 					class="decidiq-tab__item-links"
 					:data-testid="`agenda-item-links-${row.id}`"
 					:modelValue="rowLinks(row)"
+					:references="linkReferences"
+					:previews="false"
 					:resolveReferences="false" />
 			</template>
 			<template #row-actions="{ row }">
@@ -299,6 +301,7 @@ import {
 	CnNoteCard,
 	CnPlaceLinks,
 	CnRowActions,
+	resolvePlaceReferences,
 } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
@@ -453,6 +456,9 @@ export default {
 			loading: false,
 			error: '',
 			rawRows: [],
+			// Stored link path → its reference as the viewer resolves it, for
+			// every row at once (agenda-item-links REQ-AIL-005).
+			linkReferences: {},
 			// Agenda item id → annotations the caller may see on its papers
 			// (document-annotations, REQ-ANN-005), one request per meeting.
 			annotationCounts: {},
@@ -699,6 +705,7 @@ export default {
 				)
 				// Not awaited: the badges are a hint, the agenda is the page.
 				this.loadAnnotationCounts()
+				this.loadLinkReferences()
 				await this.loadMeeting()
 			} catch (e) {
 				this.error =
@@ -813,6 +820,23 @@ export default {
 		 */
 		rowLinks(row) {
 			return Array.isArray(row?.links) ? row.links : []
+		},
+
+		/**
+		 * Resolve the links of every row in one request, as the viewer, so a
+		 * link the viewer may not open is marked "No access" and a link without
+		 * a label shows its title.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-005-a-link-grants-no-access-to-its-target
+		 */
+		async loadLinkReferences() {
+			const paths = this.rawRows.flatMap((row) =>
+				this.rowLinks(row).map((link) => link.path),
+			)
+			this.linkReferences = paths.length > 0
+				? await resolvePlaceReferences(paths)
+				: {}
 		},
 
 		/**

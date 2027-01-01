@@ -7,7 +7,8 @@
  shows each link as a reference preview or a plain link, marks one the viewer
  cannot open, and edits the list. This widget saves the new list on the item;
  the server refuses a link to another site and an editor it does not allow,
- and the refusal is shown here with the links left unchanged.
+ and the refusal is shown here with the links left unchanged. Only a viewer who
+ may edit the item gets the add, rename and remove controls (REQ-AIL-008).
 
  @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
 -->
@@ -24,7 +25,7 @@
 			</CnNoteCard>
 			<CnPlaceLinks
 				:modelValue="links"
-				:editable="!saving"
+				:editable="mayEdit && !saving"
 				:max="maxLinks"
 				@update:modelValue="save" />
 		</template>
@@ -37,7 +38,11 @@
 
 <script>
 import { CnNoteCard, CnPlaceLinks } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
+import axios from '@nextcloud/axios'
+import { generateUrl } from '@nextcloud/router'
 import { NcLoadingIcon } from '@nextcloud/vue'
+import { canEditAgendaItemLinks } from '../../utils/agendaItemLinks.js'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
 import { objectIdLoader } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
@@ -60,6 +65,8 @@ export default {
 			saving: false,
 			error: '',
 			item: null,
+			// Whether the viewer may edit the item; false until the server answered.
+			mayEdit: false,
 			maxLinks: MAX_AGENDA_ITEM_LINKS,
 		}
 	},
@@ -80,11 +87,38 @@ export default {
 			try {
 				const store = ensureRelationType(TYPE)
 				this.item = (await store.fetchObject(TYPE, this.objectId)) || null
+				this.mayEdit = await this.loadMayEdit(this.item)
 			} catch (e) {
 				this.error =
 					e?.message || this.t('decidiq', 'Could not load the links')
 			} finally {
 				this.loading = false
+			}
+		},
+
+		/**
+		 * Whether the viewer may edit the item's links: the roles the server
+		 * gives on its meeting, and for the member who added it the meeting's
+		 * lifecycle. Any failure answers false, so a reader sees no controls.
+		 *
+		 * @param {object|null} item The agenda item
+		 * @return {Promise<boolean>} True when the viewer may edit the links
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-008-whoever-may-edit-the-item-may-change-its-links
+		 */
+		async loadMayEdit(item) {
+			const meetingId = typeof item?.meeting === 'object' ? item?.meeting?.id : item?.meeting
+			if (!meetingId) return false
+			const userId = getCurrentUser()?.uid || ''
+			try {
+				const { data: roles } = await axios.get(
+					generateUrl(`/apps/decidiq/api/meetings/${meetingId}/my-roles`),
+				)
+				const meeting = item.submitter && item.submitter === userId
+					? await ensureRelationType('meeting').fetchObject('meeting', meetingId)
+					: null
+				return canEditAgendaItemLinks({ roles, item, meeting, userId })
+			} catch {
+				return false
 			}
 		},
 

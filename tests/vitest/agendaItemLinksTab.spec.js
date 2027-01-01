@@ -8,8 +8,10 @@
  * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
  */
 
+import { readFileSync } from 'node:fs'
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
+import * as agendaItemLinks from '../../src/utils/agendaItemLinks.js'
 import * as saveOrThrow from '../../src/utils/saveOrThrow.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
@@ -30,10 +32,21 @@ const ITEM = {
 	],
 }
 
-function widget(store) {
+function widget(store, { roles = null, uid = 'marleen', rolesFail = false } = {}) {
 	const component = loadSfcScript(FILE, {
 		'@conduction/nextcloud-vue': { CnNoteCard: {}, CnPlaceLinks: {} },
+		'@nextcloud/auth': { getCurrentUser: () => ({ uid }) },
+		'@nextcloud/axios': {
+			default: {
+				get: async (url) => {
+					if (rolesFail) throw new Error('down')
+					return { data: roles, url }
+				},
+			},
+		},
+		'@nextcloud/router': { generateUrl: (url) => url },
 		'@nextcloud/vue': { NcLoadingIcon: {} },
+		'../../utils/agendaItemLinks.js': agendaItemLinks,
 		'../../utils/saveOrThrow.js': saveOrThrow,
 		'./useRelationStore.js': { ensureRelationType: () => store },
 	})
@@ -132,5 +145,71 @@ describe('AgendaItemLinksTab', () => {
 	it('offers at most 20 links', () => {
 		const { vm } = widget({})
 		expect(vm.maxLinks).toBe(20)
+	})
+
+	it('gives a member who may only read the item no editing controls (REQ-AIL-008)', async () => {
+		const { vm } = widget(
+			{ fetchObject: async () => ({ ...ITEM, meeting: 'm1', submitter: 'remco' }) },
+			{ roles: { chair: false, secretary: false, admin: false } },
+		)
+		await vm.load()
+		expect(vm.mayEdit).toBe(false)
+	})
+
+	it('gives the chair the editing controls', async () => {
+		const { vm } = widget(
+			{ fetchObject: async () => ({ ...ITEM, meeting: 'm1' }) },
+			{ roles: { chair: true, secretary: false, admin: false } },
+		)
+		await vm.load()
+		expect(vm.mayEdit).toBe(true)
+	})
+
+	it('gives the member who added the item the controls until the meeting opens', async () => {
+		const meetings = { m1: { id: 'm1', lifecycle: 'scheduled' }, m2: { id: 'm2', lifecycle: 'opened' } }
+		const store = {
+			fetchObject: async (type, id) => (type === 'meeting' ? meetings[id] : null),
+		}
+		const member = { roles: { chair: false, secretary: false, admin: false } }
+		const { vm } = widget(store, member)
+		expect(await vm.loadMayEdit({ ...ITEM, meeting: 'm1', submitter: 'marleen' })).toBe(true)
+		expect(await vm.loadMayEdit({ ...ITEM, meeting: 'm2', submitter: 'marleen' })).toBe(false)
+	})
+
+	it('shows no controls when the roles cannot be read or the item has no meeting', async () => {
+		const { vm } = widget({}, { rolesFail: true })
+		expect(await vm.loadMayEdit({ ...ITEM, meeting: 'm1' })).toBe(false)
+		expect(await vm.loadMayEdit({ ...ITEM })).toBe(false)
+	})
+
+	it('binds the controls to the edit right', () => {
+		const source = readFileSync(FILE, 'utf8')
+		expect(source).toMatch(/:editable="mayEdit && !saving"/)
+	})
+})
+
+describe('canEditAgendaItemLinks', () => {
+	const { canEditAgendaItemLinks } = agendaItemLinks
+	const none = { chair: false, secretary: false, admin: false }
+
+	it('lets the chair, the secretary and an administrator edit', () => {
+		for (const role of ['chair', 'secretary', 'admin']) {
+			expect(canEditAgendaItemLinks({ roles: { ...none, [role]: true }, item: {}, meeting: null, userId: 'x' })).toBe(true)
+		}
+	})
+
+	it('lets the submitter edit in a draft or scheduled meeting only', () => {
+		const item = { submitter: 'marleen' }
+		const may = (lifecycle) => canEditAgendaItemLinks({ roles: none, item, meeting: { lifecycle }, userId: 'marleen' })
+		expect(may('draft')).toBe(true)
+		expect(may('scheduled')).toBe(true)
+		expect(may('opened')).toBe(false)
+		expect(may('closed')).toBe(false)
+	})
+
+	it('refuses another member, an unknown viewer and unknown roles', () => {
+		expect(canEditAgendaItemLinks({ roles: none, item: { submitter: 'remco' }, meeting: { lifecycle: 'draft' }, userId: 'marleen' })).toBe(false)
+		expect(canEditAgendaItemLinks({ roles: null, item: { submitter: '' }, meeting: { lifecycle: 'draft' }, userId: '' })).toBe(false)
+		expect(canEditAgendaItemLinks({ roles: null, item: { submitter: 'marleen' }, meeting: null, userId: 'marleen' })).toBe(false)
 	})
 })
