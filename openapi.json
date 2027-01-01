@@ -709,6 +709,146 @@
                 }
             }
         },
+        "/agendas/{meetingId}/items": {
+            "post": {
+                "operationId": "agenda-item-submission-create",
+                "summary": "Add an item to a meeting that has not opened",
+                "description": "An active member of the meeting's body adds an item while the meeting is draft or scheduled. With the body's agendaSubmission direct the item joins the agenda after the last item; with proposal, or unset, it is stored with status proposed for the chair. The submitter is the signed-in user, never a request field. Refused with 403 once the meeting has opened (\"The meeting has started; ask the chair to add the item\") and for a user without an active membership of the body. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "title"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "itemType": {
+                                        "type": "string",
+                                        "enum": [
+                                            "informational",
+                                            "discussion",
+                                            "decision"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The stored agenda item.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/agendas/{meetingId}/items/{itemId}": {
+            "delete": {
+                "operationId": "agenda-item-submission-destroy",
+                "summary": "Withdraw your own item before the meeting opens",
+                "description": "The member who added the item removes it while the meeting is draft or scheduled; the remaining agenda items are renumbered. Refused with 403 for someone else's item and once the meeting has opened. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the AgendaItem.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The item was withdrawn.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "withdrawn": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/agendas/{meetingId}/items/{itemId}/formality": {
             "put": {
                 "operationId": "agenda-formality",
