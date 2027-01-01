@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Motivo do encaminhamento",
         "Forward": "Encaminhar",
         "The motion could not be forwarded.": "Não foi possível encaminhar a moção.",
-        "Forwarding": "Encaminhamento"
+        "Forwarding": "Encaminhamento",
+        "Remove item?": "Remover o item?",
+        "Agenda item {n}": "Item de agenda {n}",
+        "The other items are renumbered.": "Os restantes itens são renumerados."
     },
     "nplurals=2; plural=(n != 1);"
 )

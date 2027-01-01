@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Perdavimo priežastis",
         "Forward": "Perduoti",
         "The motion could not be forwarded.": "Pasiūlymo perduoti nepavyko.",
-        "Forwarding": "Perdavimas"
+        "Forwarding": "Perdavimas",
+        "Remove item?": "Pašalinti punktą?",
+        "Agenda item {n}": "Darbotvarkės punktas {n}",
+        "The other items are renumbered.": "Kiti punktai pernumeruojami."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

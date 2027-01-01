@@ -5598,7 +5598,10 @@
         "Reason for forwarding": "Razlog za posredovanje",
         "Forward": "Posreduj",
         "The motion could not be forwarded.": "Predloga ni bilo mogoče posredovati.",
-        "Forwarding": "Posredovanje"
+        "Forwarding": "Posredovanje",
+        "Remove item?": "Odstranim točko?",
+        "Agenda item {n}": "Točka dnevnega reda {n}",
+        "The other items are renumbered.": "Ostale točke se preštevilčijo."
     },
     "plurals": null
 }
