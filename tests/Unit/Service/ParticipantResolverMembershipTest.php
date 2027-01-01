@@ -119,6 +119,22 @@ class ParticipantResolverMembershipTest extends TestCase {
 	}//end testAnExistingParticipantRowWinsOverTheMembership()
 
 	/**
+	 * A guest row without an account does not hide the membership of the person who added it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
+	 */
+	public function testAGuestRowWithoutAnAccountDoesNotHideItsOwnersMembership(): void {
+		$guest    = ['id' => 'participant-guest', 'owner' => 'ann', 'role' => 'guest', 'relations' => [['schema' => 'governance-body', 'id' => 'body-1']]];
+		$resolver = $this->resolver(participants: [$guest], members: [self::member('ms-ann', 'ann')]);
+
+		$rows = $resolver->resolveMeetingParticipants(meetingId: 'meeting-1');
+
+		$this->assertSame(['participant-guest', 'ms-ann'], array_column($rows, 'id'));
+	}//end testAGuestRowWithoutAnAccountDoesNotHideItsOwnersMembership()
+
+	/**
 	 * Without the membership reader only the participant rows count, as before.
 	 *
 	 * @return void
