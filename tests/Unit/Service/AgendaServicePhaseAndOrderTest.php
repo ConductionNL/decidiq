@@ -213,4 +213,31 @@ class AgendaServicePhaseAndOrderTest extends TestCase {
 		self::assertSame([true, true], $seen);
 		self::assertFalse($this->service->isSuppressingItemNotices());
 	}//end testReorderSuppressesItemNoticesWhileItWrites()
+
+	/**
+	 * A reorder writes each item with the app's authority, so a non-admin
+	 * chair who passed the guard can move items other people created.
+	 *
+	 * @return void
+	 */
+	public function testReorderWritesEachItemPastTheSchemaRights(): void {
+		$this->objects->method('findAll')->willReturn([['id' => 'ai-1'], ['id' => 'ai-2']]);
+		$writes = [];
+		$this->objects->method('patchObject')->willReturnCallback(
+			function (object $patch, bool $_rbac=true, bool $_multitenancy=true) use (&$writes): ObjectEntity {
+				$writes[] = [$patch->objectId, $patch->data, $_rbac, $_multitenancy];
+				return $this->createMock(ObjectEntity::class);
+			}
+		);
+
+		$this->service->reorderItems('m-1', ['ai-2', 'ai-1']);
+
+		self::assertSame(
+			[
+				['ai-2', ['orderNumber' => 1], false, false],
+				['ai-1', ['orderNumber' => 2], false, false],
+			],
+			$writes
+		);
+	}//end testReorderWritesEachItemPastTheSchemaRights()
 }//end class

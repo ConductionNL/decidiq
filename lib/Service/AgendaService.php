@@ -301,6 +301,27 @@ class AgendaService implements AgendaServiceInterface {
 	}//end patchItem()
 
 	/**
+	 * Patch fields of one agenda item with the app's authority.
+	 *
+	 * Only for writes whose route has already passed AgendaAuthorizationGuard:
+	 * the chair or secretary of the meeting may change items other people
+	 * created, which the AgendaItem schema's own rights do not allow
+	 * (live-agenda-chair-rights).
+	 *
+	 * @param string               $itemId UUID of the agenda item
+	 * @param array<string, mixed> $data   The fields to set
+	 *
+	 * @return void
+	 */
+	private function patchItemAfterGuard(string $itemId, array $data): void {
+		$this->objectService->patchObject(
+			(new RegisterOptions())->patch(schema: 'agenda-item', objectId: $itemId, data: $data),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end patchItemAfterGuard()
+
+	/**
 	 * Adopt the formalities (hamerstukken) of a meeting together.
 	 *
 	 * Every agenda item marked `isFormality` (or still carrying the older
@@ -443,7 +464,10 @@ class AgendaService implements AgendaServiceInterface {
 	 * Atomically reorder agenda items for a meeting.
 	 *
 	 * Accepts an ordered array of AgendaItem UUIDs and assigns sequential
-	 * orderNumber values 1..n, preventing gaps and duplicates.
+	 * orderNumber values 1..n, preventing gaps and duplicates. The items are
+	 * written with the app's authority, so the caller must have passed
+	 * AgendaAuthorizationGuard for the meeting first: a non-admin chair may
+	 * reorder items other people created.
 	 *
 	 * @param string $meetingId UUID of the Meeting (used for validation)
 	 * @param string[] $orderedIds Ordered array of AgendaItem UUIDs
@@ -485,7 +509,7 @@ class AgendaService implements AgendaServiceInterface {
 				continue;
 			}
 
-			$this->patchItem(itemId: (string)$itemId, data: ['orderNumber' => $orderNumber]);
+			$this->patchItemAfterGuard(itemId: (string)$itemId, data: ['orderNumber' => $orderNumber]);
 			$orderNumber++;
 		}
 
