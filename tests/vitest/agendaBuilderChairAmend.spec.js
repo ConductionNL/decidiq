@@ -36,7 +36,6 @@ const component = loadSfcScript(
 		'../dialogs/AddSubItemDialog.vue': { default: {} },
 		'../dialogs/ProposeAgendaItemDialog.vue': { default: {} },
 		'../dialogs/RejectProposalDialog.vue': { default: {} },
-		'../dialogs/RejectProposalDialog.vue': { default: {} },
 		'../dialogs/RecurringItemsDialog.vue': { default: {} },
 		'../dialogs/SpokespersonDialog.vue': { default: {} },
 		'../services/agendaRules.js': {
