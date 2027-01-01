@@ -47,6 +47,8 @@ use Throwable;
  *   true unconditionally and are NOT wrapped in catch(\Throwable).
  * - isAdmin() uses IGroupManager::isAdmin() (NC system admin) as the admin gate.
  *
+ * @psalm-api Reached through McpMeetingTools and McpActionItemTools, which DecidiqToolProvider dispatches to by tool id.
+ *
  * @spec openspec/specs/mcp-tools/spec.md
  */
 class McpMeetingGate {

@@ -42,6 +42,8 @@ use Override;
  * catalogue.
  *
  * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+ *
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class RegisterApprovalChainLeafListener extends AbstractRenderLeafListener {
 

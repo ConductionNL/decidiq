@@ -58,6 +58,7 @@ final class MeetingSeriesWriter {
 		'quorumRequired',
 		'chair',
 		'isPublic',
+		'timezone',
 	];
 
 	/**

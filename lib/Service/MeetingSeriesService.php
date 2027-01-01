@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 
 use DateInterval;
 use DateTimeImmutable;
+use DateTimeZone;
 use Generator;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\MeetingSeriesServiceInterface;
@@ -91,9 +92,10 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 * than rolled over. Capped at MAX_INSTANCES with a logged warning.
 	 *
 	 * @param string $startDate Template start datetime (ISO-8601)
-	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions)
+	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions) and
+	 *   the optional IANA `timezone` the series keeps its local start time in
 	 *
-	 * @throws InvalidArgumentException When the pattern or start date is invalid
+	 * @throws InvalidArgumentException When the pattern, start date or timezone is invalid
 	 *
 	 * @spec openspec/specs/meeting-management/spec.md
 	 *
@@ -105,7 +107,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		$untilRaw = (string)($pattern['until'] ?? '');
 		$this->assertPatternValid(frequency: $frequency, interval: $interval, untilRaw: $untilRaw);
 
-		$start = $this->parseStart(startDate: $startDate);
+		$start = $this->parseStart(startDate: $startDate, timezone: (string)($pattern['timezone'] ?? ''));
 		$until = $this->parseUntil(untilRaw: $untilRaw, start: $start);
 
 		$occurrences = $this->steppedOccurrences(
@@ -165,21 +167,47 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 * Parse the template start datetime.
 	 *
 	 * @param string $startDate Template start datetime (ISO-8601)
+	 * @param string $timezone IANA timezone to read the start in, or empty for its own offset
 	 *
-	 * @throws InvalidArgumentException When the start date is unparsable
+	 * @throws InvalidArgumentException When the start date or the timezone is unparsable
 	 *
 	 * @spec openspec/specs/meeting-management/spec.md
 	 *
 	 * @return DateTimeImmutable Parsed start datetime
 	 */
-	private function parseStart(string $startDate): DateTimeImmutable {
+	private function parseStart(string $startDate, string $timezone=''): DateTimeImmutable {
 		try {
-			return new DateTimeImmutable($startDate);
+			$start = new DateTimeImmutable($startDate);
 		} catch (Throwable) {
 			throw new InvalidArgumentException('Invalid start date: ' . $startDate);
 		}
 
+		return $this->inZone(start: $start, timezone: $timezone);
+
 	}//end parseStart()
+
+	/**
+	 * The start read in the series timezone, so adding days keeps its local time across a clock change.
+	 *
+	 * @param DateTimeImmutable $start Parsed start
+	 * @param string $timezone IANA timezone, or empty to keep the start's own offset
+	 *
+	 * @throws InvalidArgumentException When the timezone is unknown
+	 *
+	 * @return DateTimeImmutable The start
+	 */
+	private function inZone(DateTimeImmutable $start, string $timezone): DateTimeImmutable {
+		if ($timezone === '') {
+			return $start;
+		}
+
+		try {
+			return $start->setTimezone(new DateTimeZone($timezone));
+		} catch (Throwable) {
+			throw new InvalidArgumentException('Invalid timezone: ' . $timezone);
+		}
+
+	}//end inZone()
 
 	/**
 	 * Parse the inclusive `until` bound in the template's timezone.
@@ -359,6 +387,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	public function generateSeries(string $meetingId, array $pattern, string $actor): array {
 		$run = $this->loadTemplate(meetingId: $meetingId);
 		if (isset($run['failure']) === false) {
+			$run = (new SeriesTimezoneSettler($this->container, $this->logger))->settle(run: $run, actor: $actor);
 			$run = $this->planSeries(run: $run, pattern: $pattern);
 		}
 
@@ -438,7 +467,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		}
 
 		try {
-			$expansion = $this->expandPattern(startDate: $scheduledDate, pattern: $pattern);
+			$expansion = $this->expandPattern(startDate: $scheduledDate, pattern: ($pattern + ['timezone' => ($run['template']['timezone'] ?? '')]));
 		} catch (InvalidArgumentException $e) {
 			return ['failure' => $this->failure(message: $e->getMessage())];
 		}

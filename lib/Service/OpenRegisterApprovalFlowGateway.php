@@ -97,11 +97,9 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 		}
 
 		$stored = $flows->save(data: $document);
-		$class  = $this->optionsClass(name: self::PUBLISH_OPTIONS);
-		$this->service(name: self::VERSION_SERVICE)->publish(
-			flow: $stored,
-			options: new $class(publishedBy: $this->userSession->getUser()?->getUID())
-		);
+		$class     = $this->optionsClass(name: self::PUBLISH_OPTIONS);
+		$publisher = $this->userSession->getUser()?->getUID();
+		$this->service(name: self::VERSION_SERVICE)->publish(flow: $stored, options: new $class(publishedBy: $publisher));
 
 		return (string)$stored->getUuid();
 	}//end publishedFlowFor()
@@ -133,12 +131,13 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 */
 	#[Override]
 	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $home=new ApprovalFlowSubject()): string {
-		$class = $this->optionsClass(name: self::QUEUE_OPTIONS);
+		$class   = $this->optionsClass(name: self::QUEUE_OPTIONS);
+		$starter = $this->userSession->getUser()?->getUID();
 		$options = new $class(
 			subject: ['uuid' => $subject, 'register' => $home->register, 'schema' => $home->schema],
 			trigger: 'manual',
 			context: ['source' => 'decidiq-approval-route'],
-			user: $this->userSession->getUser()?->getUID()
+			user: $starter
 		);
 
 		$run = $this->service(name: self::RUN_SERVICE)->queueRun(flowId: $flowId, options: $options);
