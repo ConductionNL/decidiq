@@ -5,8 +5,9 @@
  The opener's block of personal answer links on a written decision (REQ-WRS-008).
 
  Lists every member's Nextcloud link and portal link with a copy button and
- the member's answer so far. The server only gives the list to the chair,
- vice-chair or secretary of the body; for anyone else it shows nothing.
+ the member's answer so far. The server only gives the list to the member
+ who opened the round and to the chair, vice-chair or secretary of the body;
+ for anyone else it shows nothing.
 -->
 <template>
 	<section
