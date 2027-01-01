@@ -109,16 +109,15 @@ class MembershipAccountListenerTest extends TestCase {
 	}//end testACorrectMembershipOrOtherSchemaIsLeftAlone()
 
 	/**
-	 * A saved person passes their account, or none, on to their memberships.
+	 * A saved person is passed on to their memberships; a membership save is not.
 	 *
 	 * @return void
 	 */
 	public function testASavedPersonPassesTheirAccountOn(): void {
 		$calls = [];
 		$this->accounts->method('syncPerson')->willReturnCallback(
-			function (string $personId, ?string $account) use (&$calls): int {
-				$calls[] = [$personId, $account];
-				return 1;
+			function (string $personId, array $person) use (&$calls): void {
+				$calls[] = [$personId, ($person['nextcloudUserId'] ?? null)];
 			}
 		);
 
@@ -126,7 +125,7 @@ class MembershipAccountListenerTest extends TestCase {
 		$this->listener->handle(new ObjectCreatedEvent($this->entity(uuid: 'p-new', payload: ['schema' => 'person'])));
 		$this->listener->handle(new ObjectCreatedEvent($this->entity(uuid: 'ms-1', payload: ['schema' => 'membership'])));
 
-		self::assertSame([['p-remco', 'remco'], ['p-new', null]], $calls);
+		self::assertSame([['p-remco', ' remco '], ['p-new', null]], $calls);
 	}//end testASavedPersonPassesTheirAccountOn()
 
 	/**

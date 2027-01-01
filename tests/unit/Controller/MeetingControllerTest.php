@@ -644,8 +644,10 @@ class MeetingControllerTest extends TestCase {
 	private function controllerWithParticipants(array $participants, bool $isAdmin=false, ?IUserSession $session=null): MeetingController {
 		$resolver = $this->getMockBuilder(className: ParticipantResolver::class)
 			->disableOriginalConstructor()
-			->onlyMethods(methods: ['resolveMeetingParticipants'])
+			->onlyMethods(methods: ['resolveMeetingParticipants', 'resolveGovernanceBodyId'])
 			->getMock();
+		// Roles come from these participant rows only; the body's memberships are covered by ParticipantResolverMembershipRolesTest.
+		$resolver->method('resolveGovernanceBodyId')->willReturn(null);
 		$resolver->method('resolveMeetingParticipants')->willReturn($participants);
 
 		$groupManager = $this->createMock(type: IGroupManager::class);

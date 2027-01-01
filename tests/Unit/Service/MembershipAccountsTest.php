@@ -85,7 +85,7 @@ class MembershipAccountsTest extends TestCase {
 			)
 		);
 
-		self::assertSame(2, $accounts->syncPerson(personId: 'p-remco', account: 'remco'));
+		$accounts->syncPerson(personId: 'p-remco', person: ['nextcloudUserId' => 'remco']);
 		self::assertSame(['ms-1' => ['nextcloudUserId' => 'remco'], 'ms-3' => ['nextcloudUserId' => 'remco']], $this->patches);
 		self::assertSame('p-remco', $this->reads[0]['person']);
 	}//end testSyncPersonPatchesOnlyTheMembershipsThatDiffer()

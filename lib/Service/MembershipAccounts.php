@@ -125,23 +125,21 @@ class MembershipAccounts {
 	/**
 	 * Give every membership of the person the person's account.
 	 *
-	 * @param string      $personId Person UUID
-	 * @param string|null $account  The person's account, or null when it has none.
+	 * @param string               $personId Person UUID
+	 * @param array<string, mixed> $person   The person as saved.
 	 *
-	 * @return int The number of memberships changed.
+	 * @return void
 	 *
 	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
 	 */
-	public function syncPerson(string $personId, ?string $account): int {
-		$changed = 0;
+	public function syncPerson(string $personId, array $person): void {
+		$account = self::accountIn(row: $person);
 		foreach ($this->memberships(filters: ['person' => $personId]) as $membership) {
 			if (self::accountIn(row: $membership) !== $account) {
 				$this->patch(membership: $membership, account: $account);
-				$changed++;
 			}
 		}
 
-		return $changed;
 	}//end syncPerson()
 
 	/**
@@ -221,10 +219,8 @@ class MembershipAccounts {
 	 * @param array<string, mixed> $row A person or membership.
 	 *
 	 * @return string|null
-	 *
-	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
 	 */
-	public static function accountIn(array $row): ?string {
+	private static function accountIn(array $row): ?string {
 		$account = trim((string)($row[self::FIELD] ?? ''));
 		if ($account === '') {
 			return null;

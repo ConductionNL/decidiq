@@ -104,7 +104,7 @@
   },
   "src/components/tabs/MeetingAgendaTab.vue": {
     "jsdoc/require-param-type": {
-      "count": 2
+      "count": 1
     },
     "no-console": {
       "count": 1

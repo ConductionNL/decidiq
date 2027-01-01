@@ -71,7 +71,7 @@ const CALLERS = [
 	['src/components/tabs/GovernanceBodyMembersTab.vue', 1],
 	['src/components/tabs/GovernanceBodyTemplateTab.vue', 1],
 	['src/components/tabs/GoverningDocumentCitationsTab.vue', 1],
-	['src/components/tabs/MeetingAgendaTab.vue', 3],
+	['src/components/tabs/MeetingAgendaTab.vue', 2],
 	['src/components/tabs/MeetingDecisionsTab.vue', 1],
 	['src/components/tabs/MeetingMinutesTab.vue', 1],
 	['src/components/tabs/MeetingParticipantsTab.vue', 1],

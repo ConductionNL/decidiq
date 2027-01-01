@@ -171,7 +171,7 @@ class MembershipAccountListener implements IEventListener {
 
 		$personId = (string)($entity->getUuid() ?? '');
 		if ($personId !== '') {
-			$this->accounts->syncPerson(personId: $personId, account: MembershipAccounts::accountIn(row: $row));
+			$this->accounts->syncPerson(personId: $personId, person: $row);
 		}
 	}//end afterPersonSave()
 }//end class
