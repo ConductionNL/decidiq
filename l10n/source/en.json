@@ -5571,6 +5571,7 @@
         "Choose the Nextcloud account of {name}.": "Choose the Nextcloud account of {name}.",
         "The account could not be linked.": "The account could not be linked.",
         "This account already belongs to {name}.": "This account already belongs to {name}.",
+        "{name} already has the account {account}.": "{name} already has the account {account}.",
         "The meeting has started; ask the chair to add the item": "The meeting has started; ask the chair to add the item",
         "The agenda item could not be added.": "The agenda item could not be added.",
         "An agenda item needs a title.": "An agenda item needs a title.",
