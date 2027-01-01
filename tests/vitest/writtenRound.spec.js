@@ -186,17 +186,27 @@ describe('openingBodyIds', () => {
 	const memberships = [
 		{ role: 'member', governanceBody: 'club', startDate: '2026-01-01' },
 		{ role: 'chair', governanceBody: 'board', startDate: '2026-01-01' },
-		{ role: 'member', governanceBody: 'old', startDate: '2020-01-01', endDate: '2021-01-01' },
+		{
+			role: 'member',
+			governanceBody: 'old',
+			startDate: '2020-01-01',
+			endDate: '2021-01-01',
+		},
 	]
 
 	it('keeps a member out of a body that lets only the presiding open', () => {
-		expect(openingBodyIds(memberships, '2026-03-09', { club: 'presiding' })).toEqual(['board'])
+		expect(
+			openingBodyIds(memberships, '2026-03-09', { club: 'presiding' }),
+		).toEqual(['board'])
 		expect(openingBodyIds(memberships, '2026-03-09', {})).toEqual(['board'])
 	})
 
 	it('lets an active member open where the body says members', () => {
 		expect(
-			openingBodyIds(memberships, '2026-03-09', { club: 'members', old: 'members' }).sort(),
+			openingBodyIds(memberships, '2026-03-09', {
+				club: 'members',
+				old: 'members',
+			}).sort(),
 		).toEqual(['board', 'club'])
 	})
 })

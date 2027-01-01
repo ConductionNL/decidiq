@@ -192,7 +192,9 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
 		rows() {
-			return this.round ? recordRows(this.round, this.votes || [], this.names) : []
+			return this.round
+				? recordRows(this.round, this.votes || [], this.names)
+				: []
 		},
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page */
