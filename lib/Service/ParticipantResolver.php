@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Resolves participants for a meeting through the canonical schema path.
@@ -51,15 +52,32 @@ use Psr\Log\LoggerInterface;
  */
 class ParticipantResolver implements ParticipantResolverInterface {
 	/**
+	 * Every role a membership can carry; any of them makes its holder take part in the body's meetings.
+	 *
+	 * @var array<int, string>
+	 */
+	private const MEMBERSHIP_ROLES = ['chair', 'vice-chair', 'secretary', 'treasurer', 'member', 'observer', 'guest'];
+
+	/**
+	 * Reads the active memberships of a body.
+	 *
+	 * @var BodyRosterReader
+	 */
+	private readonly BodyRosterReader $roster;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface $logger PSR-3 logger
+	 * @param LoggerInterface        $logger        PSR-3 logger
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param BodyRosterReader|null  $roster        Reads a body's memberships; built over the object service when not given
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		?BodyRosterReader $roster=null,
 	) {
+		$this->roster = ($roster ?? new BodyRosterReader(objectService: $objectService));
 	}//end __construct()
 
 	/**
@@ -279,10 +297,11 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	}//end schemaMatches()
 
 	/**
-	 * Check whether a Nextcloud UID is a participant in a meeting.
+	 * Check whether a Nextcloud UID takes part in a meeting: an active membership of
+	 * the meeting's body, or a participant row of that body (a guest, or a row the
+	 * repair step could not move to a membership).
 	 *
-	 * Uses nextcloudUserId field on participant (canonical, set by PR #323).
-	 * Falls back to legacy `owner` field for pre-migration records.
+	 * A participant row matches on its nextcloudUserId, or on its `owner` when it has none.
 	 *
 	 * @param string $meetingId Meeting UUID
 	 * @param string $nextcloudUid Nextcloud user ID to check
@@ -290,9 +309,14 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 * @return bool True when the user is a participant in this meeting
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
 	 */
 	#[Override]
 	public function isParticipant(string $meetingId, string $nextcloudUid): bool {
+		if (in_array($nextcloudUid, $this->membershipHolders(meetingId: $meetingId, roles: self::MEMBERSHIP_ROLES), true) === true) {
+			return true;
+		}
+
 		foreach ($this->resolveMeetingParticipants(meetingId: $meetingId) as $p) {
 			if (self::isParticipantRowOf(participant: $p, nextcloudUid: $nextcloudUid) === true) {
 				return true;
@@ -323,8 +347,9 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	/**
 	 * Check whether a Nextcloud UID holds one of the given roles in a meeting.
 	 *
-	 * Useful for access-control checks that require chair, secretary, or other
-	 * role membership (e.g. requireChairOrAdmin in controllers).
+	 * The roles come from the active memberships of the meeting's body (REQ-GBD-014).
+	 * A participant row of the body still counts, for a guest and for a row the
+	 * repair step could not move to a membership.
 	 *
 	 * @param string $meetingId Meeting UUID
 	 * @param string $nextcloudUid Nextcloud user ID to check
@@ -333,9 +358,14 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 * @return bool True when the user holds at least one of the given roles
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
 	 */
 	#[Override]
 	public function hasRole(string $meetingId, string $nextcloudUid, array $roles): bool {
+		if (in_array($nextcloudUid, $this->membershipHolders(meetingId: $meetingId, roles: $roles), true) === true) {
+			return true;
+		}
+
 		foreach ($this->resolveMeetingParticipants(meetingId: $meetingId) as $p) {
 			$role = $p['role'] ?? null;
 			if (self::isCaller(participant: $p, nextcloudUid: $nextcloudUid) === true && in_array(needle: $role, haystack: $roles, strict: true) === true) {
@@ -362,4 +392,46 @@ class ParticipantResolver implements ParticipantResolverInterface {
 
 		return ($participant['owner'] ?? null) === $nextcloudUid;
 	}//end isCaller()
+
+	/**
+	 * The accounts holding one of the roles on an active membership of the meeting's body.
+	 *
+	 * Only memberships whose person has an account are listed. A roster that cannot be
+	 * read yields nobody here; the participant rows are still asked.
+	 *
+	 * @param string             $meetingId Meeting UUID
+	 * @param array<int, string> $roles     Accepted roles; the legacy `chairman` and `vice-chairman` count as chair and vice-chair
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
+	 */
+	private function membershipHolders(string $meetingId, array $roles): array {
+		try {
+			$bodyId = $this->resolveGovernanceBodyId(meetingId: $meetingId);
+			if ($bodyId === null) {
+				return [];
+			}
+
+			return array_column($this->roster->memberRoles(bodyId: $bodyId, roles: self::canonicalRoles(roles: $roles)), 'uid');
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq ParticipantResolver: could not read the body\'s memberships',
+				['meetingId' => $meetingId, 'exception' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end membershipHolders()
+
+	/**
+	 * The roles by their current names, each once.
+	 *
+	 * @param array<int, string> $roles The roles, possibly by a legacy name.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function canonicalRoles(array $roles): array {
+		$names = new MembershipRole();
+		return array_values(array_unique(array_map(static fn (string $role): string => $names->canonical(role: $role), $roles)));
+	}//end canonicalRoles()
 }//end class

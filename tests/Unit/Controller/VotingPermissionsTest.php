@@ -117,8 +117,10 @@ class VotingPermissionsTest extends TestCase {
 		];
 		$resolver = $this->getMockBuilder(ParticipantResolver::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['resolveMeetingParticipants'])
+			->onlyMethods(['resolveMeetingParticipants', 'resolveGovernanceBodyId'])
 			->getMock();
+		// Roles come from these participant rows only; the body's memberships are covered by ParticipantResolverMembershipRolesTest.
+		$resolver->method('resolveGovernanceBodyId')->willReturn(null);
 		$resolver->method('resolveMeetingParticipants')->willReturnCallback(
 			fn (string $meetingId): array => ($participants[$meetingId] ?? [])
 		);
