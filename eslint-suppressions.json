@@ -8,9 +8,6 @@
     },
     "no-console": {
       "count": 10
-    },
-    "vue/custom-event-name-casing": {
-      "count": 6
     }
   },
   "src/components/AmendmentDiffView.vue": {
