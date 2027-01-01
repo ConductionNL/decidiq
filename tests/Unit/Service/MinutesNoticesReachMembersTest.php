@@ -60,6 +60,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\OpenRegisterNotificationPreferenceSync::class)]
 #[CoversClass(InAppNoticeSender::class)]
 #[UsesClass(\OCA\Decidiq\Service\DelegationWindow::class)]
+#[UsesClass(\OCA\Decidiq\Service\BodyRosterReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\MembershipRole::class)]
 class MinutesNoticesReachMembersTest extends TestCase {
 
 	/**

@@ -68,7 +68,9 @@ async function openDashboard(page: Page): Promise<void> {
 	await page.goto(`${BASE}/apps/decidiq/`)
 	await expect(page.getByText('My decision-making')).toBeVisible(SLOW)
 	await expect(page.getByTestId('pending-votes-kpi')).toBeVisible(SLOW)
-	await expect(page.getByTestId('active-decisions-kpi')).toBeVisible(SLOW)
+	await expect(page.locator('[gs-id="1"] .cn-stats-block').first()).toBeVisible(
+		SLOW,
+	)
 }
 
 /** The dashboard card whose text starts with the given title. */

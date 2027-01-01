@@ -207,14 +207,14 @@
 						"type": "stats-block",
 						"title": "Decisions",
 						"_note": "meeting-kpis-on-engine: the count is section 0 (active-decisions) of the meeting-kpis report template, rendered by the OpenRegister report engine. The three engine-backed cards send the same request, so the widget fetches the template once for the row.",
-						"content": { "entries": [{ "title": "Decisions", "icon": "Gavel", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "0.groups.0.value", "route": { "name": "Decisions" } }] }
+						"content": { "entries": [{ "title": "Decisions", "icon": "Gavel", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "0.groups.0.value", "route": { "name": "Decisions" } }] }
 					},
 					{
 						"id": "upcoming-meetings-kpi",
 						"type": "stats-block",
 						"title": "Upcoming meetings",
 						"_note": "meeting-kpis-on-engine: section 1 (upcoming-meetings) of the meeting-kpis report template.",
-						"content": { "entries": [{ "title": "Upcoming meetings", "icon": "CalendarClock", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "1.groups.0.value", "route": { "name": "Meetings" } }] }
+						"content": { "entries": [{ "title": "Upcoming meetings", "icon": "CalendarClock", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "1.groups.0.value", "route": { "name": "Meetings" } }] }
 					},
 					{
 						"id": "pending-votes-kpi",
@@ -226,7 +226,7 @@
 						"type": "stats-block",
 						"title": "Open action items",
 						"_note": "meeting-kpis-on-engine: section 2 (overdue-actions) of the meeting-kpis report template. An action item with no taskStatus is not counted; the change's design names that difference.",
-						"content": { "entries": [{ "title": "Overdue action items", "icon": "AlertOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "2.groups.0.value", "route": { "name": "ActionItems" } }] }
+						"content": { "entries": [{ "title": "Overdue action items", "icon": "AlertOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "2.groups.0.value", "route": { "name": "ActionItems" } }] }
 					},
 					{
 						"id": "awaiting-ratification-kpi",
@@ -345,7 +345,7 @@
 						"id": "overdue-reviews-kpi",
 						"type": "stats-block",
 						"title": "Other positions without a current review",
-						"content": { "entries": [{ "title": "Other positions without a current review", "icon": "AccountClockOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "3.groups.0.value", "route": { "name": "AncillaryPositions", "query": { "lifecycle": ["reported", "public", "internal"], "reviewedAt[lt]": "@today-365d" } } }] }
+						"content": { "entries": [{ "title": "Other positions without a current review", "icon": "AccountClockOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "3.groups.0.value", "route": { "name": "AncillaryPositions", "query": { "lifecycle": ["reported", "public", "internal"], "reviewedAt[lt]": "@today-365d" } } }] }
 					},
 					{
 						"_note": "member-onboarding Task 4 (REQ-MOB-011). The overdue-steps cut needs an array predicate over steps[].dueDate against now, which the widget filter DSL does not have; per the task's documented fallback this KPI counts the records that are not finished (started or in-execution) and routes to the index pre-filtered to the same set, where each record shows its overdue steps. It never claims to count overdue steps.",

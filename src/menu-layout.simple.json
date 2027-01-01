@@ -1184,6 +1184,10 @@
 						"content": {
 							"sections": [
 								{
+									"label": "Written round",
+									"widgetId": "decision-answer-prompt"
+								},
+								{
 									"label": "Urgency",
 									"widgetId": "decision-urgency"
 								},
@@ -1279,6 +1283,12 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "decision-answer-prompt",
+						"type": "WrittenRoundAnswerPrompt",
+						"title": "Written round",
+						"icon": "VoteOutline"
 					},
 					{
 						"id": "decision-steps",

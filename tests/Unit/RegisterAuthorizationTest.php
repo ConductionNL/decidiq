@@ -602,7 +602,20 @@ class RegisterAuthorizationTest extends TestCase {
 			// secretariat on purpose (live-agenda-chair-rights, task 4).
 			if ($name === 'AgendaItem') {
 				$chairOrSecretary = ['group' => 'authenticated', 'match' => ['governanceBody' => ['$memberOf' => ['schema' => 'participant', 'register' => 'decidiq', 'property' => 'governanceBody', 'match' => 'nextcloudUserId', 'where' => ['role' => ['$in' => ['chair', 'secretary']]]]]]];
-				$this->assertSame(['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $chairOrSecretary], $block['create'] ?? null, $where.' keeps `create` to staff and the chair and secretary of the body.');
+				$membership = [
+					'schema' => 'membership',
+					'register' => 'decidiq',
+					'property' => 'governanceBody',
+					'match' => 'nextcloudUserId',
+					'current' => ['from' => 'startDate', 'until' => 'endDate'],
+					'where' => ['role' => ['$in' => ['chair', 'secretary']]],
+				];
+				$chairOrSecretaryMember = ['group' => 'authenticated', 'match' => ['governanceBody' => ['$memberOf' => $membership]]];
+				$this->assertSame(
+					['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $chairOrSecretary, $chairOrSecretaryMember],
+					$block['create'] ?? null,
+					$where.' keeps `create` to staff and the chair and secretary of the body, by participant row or active membership.'
+				);
 				foreach (['update', 'delete'] as $action) {
 					$this->assertSame([...$baseline[$action], 'decidiq-secretariat'], $block[$action] ?? null, sprintf('%s must restate `%s` as the register row grants it, plus the secretariat.', $where, $action));
 				}
