@@ -5481,7 +5481,10 @@ OC.L10N.register(
         "Reason for forwarding": "Прычына перадачы",
         "Forward": "Перадаць",
         "The motion could not be forwarded.": "Не ўдалося перадаць прапанову.",
-        "Forwarding": "Перадача"
+        "Forwarding": "Перадача",
+        "Remove item?": "Выдаліць пункт?",
+        "Agenda item {n}": "Пункт парадку дня {n}",
+        "The other items are renumbered.": "Астатнія пункты будуць перанумараваны."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

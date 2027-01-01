@@ -78,6 +78,22 @@ describe('agenda-live-management: the chair amends the agenda', () => {
 		}
 	})
 
+	it("scenario: the remove dialog names the item's place on the agenda", () => {
+		const vm = builder({ isChair: true, lifecycle: 'opened' })
+		vm.t = (_app, text, vars = {}) =>
+			text.replace(/{(\w+)}/g, (_m, key) => vars[key])
+		const eyebrow = (target) => {
+			vm.removeTarget = target
+			return component.computed.removeEyebrow.call(vm)
+		}
+
+		expect(eyebrow({ id: 'item-4', title: 'Rondvraag', orderNumber: 4 })).toBe(
+			'Agenda item 4',
+		)
+		expect(eyebrow({ id: 'item-4', title: 'Rondvraag' })).toBe('')
+		expect(eyebrow(null)).toBe('')
+	})
+
 	it('scenario: the chair removes an item with confirmation, through the guarded route', async () => {
 		deletes.length = 0
 		axiosAnswer.error = null

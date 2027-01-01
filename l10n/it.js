@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Motivo dell'inoltro",
         "Forward": "Inoltra",
         "The motion could not be forwarded.": "Non è stato possibile inoltrare la mozione.",
-        "Forwarding": "Inoltro"
+        "Forwarding": "Inoltro",
+        "Remove item?": "Rimuovere il punto?",
+        "Agenda item {n}": "Punto all'ordine del giorno {n}",
+        "The other items are renumbered.": "Gli altri punti vengono rinumerati."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5481,7 +5481,10 @@ OC.L10N.register(
         "Reason for forwarding": "Razlog prosljeđivanja",
         "Forward": "Proslijedi",
         "The motion could not be forwarded.": "Prijedlog nije bilo moguće proslijediti.",
-        "Forwarding": "Prosljeđivanje"
+        "Forwarding": "Prosljeđivanje",
+        "Remove item?": "Ukloniti tačku?",
+        "Agenda item {n}": "Tačka dnevnog reda {n}",
+        "The other items are renumbered.": "Ostale tačke se prenumerišu."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
