@@ -5512,7 +5512,9 @@ OC.L10N.register(
         "Does not repeat": "Ne se répète pas",
         "The meeting could not be saved.": "La réunion n’a pas pu être enregistrée.",
         "Save standing agenda": "Enregistrer l'ordre du jour permanent",
-        "The standing agenda was not saved.": "L'ordre du jour permanent n'a pas été enregistré."
+        "The standing agenda was not saved.": "L'ordre du jour permanent n'a pas été enregistré.",
+        "Could not load the template": "Impossible de charger le modèle",
+        "This template has no agenda items yet.": "Ce modèle n'a pas encore de points à l'ordre du jour."
     },
     "nplurals=2; plural=(n > 1);"
 )

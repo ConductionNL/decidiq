@@ -10105,7 +10105,9 @@ OC.L10N.register(
         "Does not repeat": "Herhaalt niet",
         "The meeting could not be saved.": "De vergadering kon niet worden opgeslagen.",
         "Save standing agenda": "Vaste agenda opslaan",
-        "The standing agenda was not saved.": "De vaste agenda is niet opgeslagen."
+        "The standing agenda was not saved.": "De vaste agenda is niet opgeslagen.",
+        "Could not load the template": "Kon het sjabloon niet laden",
+        "This template has no agenda items yet.": "Dit sjabloon heeft nog geen agendapunten."
     },
     "nplurals=2; plural=(n != 1);"
 )
