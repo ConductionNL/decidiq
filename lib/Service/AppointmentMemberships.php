@@ -109,6 +109,15 @@ class AppointmentMemberships {
 			return;
 		}
 
+		// A membership always has a body, so an appointment without one cannot be stored.
+		if ($this->contextResolver->resolveRelationId(value: ($decision['targetBody'] ?? null)) === null) {
+			$this->logger->error(
+				'Decidiq: decision enacted with candidates but no target body; no memberships were stored',
+				['id' => $decisionId]
+			);
+			return;
+		}
+
 		try {
 			$membershipIds = $this->appointAll(decision: $decision, decisionId: $decisionId, candidates: $candidates);
 

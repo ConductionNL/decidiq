@@ -48,6 +48,21 @@ class MembershipBodyRequiredRegisterTest extends TestCase {
 	}//end testAMembershipWithoutABodyIsRefused()
 
 	/**
+	 * Requiring the body keeps the base schema's required role: the fragment's
+	 * `required` list is merged with the base list, not put in its place.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-015-a-membership-always-has-a-body
+	 */
+	public function testAMembershipWithABodyStillNeedsItsRole(): void {
+		self::assertSame(
+			['missing required property role'],
+			MergedRegisterSchema::violations(slug: 'membership', payload: ['governanceBody' => '00000000-0000-4000-8000-000000000001'])
+		);
+	}//end testAMembershipWithABodyStillNeedsItsRole()
+
+	/**
 	 * A guest of a meeting without a governing body stays a valid participant.
 	 *
 	 * @return void
