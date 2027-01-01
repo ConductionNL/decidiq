@@ -5563,6 +5563,7 @@
         "The meeting has started; ask the chair to add the item": "The meeting has started; ask the chair to add the item",
         "The agenda item could not be added.": "The agenda item could not be added.",
         "An agenda item needs a title.": "An agenda item needs a title.",
+        "Choose informational, discussion or decision as the item type.": "Choose informational, discussion or decision as the item type.",
         "Only a member of this body can add items to its meetings.": "Only a member of this body can add items to its meetings.",
         "Only the member who added the item can withdraw it.": "Only the member who added the item can withdraw it."
     },

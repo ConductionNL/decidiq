@@ -73,6 +73,11 @@ class AgendaItemSubmissions {
 	public const STARTED_MESSAGE = 'The meeting has started; ask the chair to add the item';
 
 	/**
+	 * The item types a member may choose, as the AgendaItem schema lists them.
+	 */
+	public const ITEM_TYPES = ['informational', 'discussion', 'decision'];
+
+	/**
 	 * Construct the service.
 	 *
 	 * @param ObjectServiceInterface $objectService       Reads and writes OpenRegister objects.
@@ -106,6 +111,12 @@ class AgendaItemSubmissions {
 			return self::refusal(status: Http::STATUS_BAD_REQUEST, message: $this->translate(text: 'An agenda item needs a title.'));
 		}
 
+		$itemType = self::itemTypeOf(input: $input);
+		if ($itemType === null) {
+			$message = $this->translate(text: 'Choose informational, discussion or decision as the item type.');
+			return self::refusal(status: Http::STATUS_BAD_REQUEST, message: $message);
+		}
+
 		$refused = $this->refuseUnlessOpenToMember(meetingId: $meetingId, userId: $userId, today: $today);
 		if ($refused !== null) {
 			return $refused;
@@ -114,15 +125,10 @@ class AgendaItemSubmissions {
 		$item = [
 			'title' => $title,
 			'description' => trim((string)($input['description'] ?? '')),
-			'itemType' => 'discussion',
+			'itemType' => $itemType,
 			'meeting' => $meetingId,
 			'submitter' => $userId,
 		];
-
-		$itemType = trim((string)($input['itemType'] ?? ''));
-		if ($itemType !== '') {
-			$item['itemType'] = $itemType;
-		}
 
 		if ($this->submissionOf(meetingId: $meetingId) === 'direct') {
 			$item['orderNumber'] = ($this->lastOrderNumber(meetingId: $meetingId) + 1);
@@ -133,6 +139,26 @@ class AgendaItemSubmissions {
 
 		return ['status' => Http::STATUS_CREATED, 'body' => $this->save(item: $item)];
 	}//end add()
+
+	/**
+	 * The item type a request asks for: `discussion` when it names none, null when it names one the schema does not list.
+	 *
+	 * @param array<string, mixed> $input The request.
+	 *
+	 * @return string|null The item type, or null when it is not allowed.
+	 */
+	private static function itemTypeOf(array $input): ?string {
+		$itemType = trim((string)($input['itemType'] ?? ''));
+		if ($itemType === '') {
+			return 'discussion';
+		}
+
+		if (in_array($itemType, self::ITEM_TYPES, true) === false) {
+			return null;
+		}
+
+		return $itemType;
+	}//end itemTypeOf()
 
 	/**
 	 * Withdraw the caller's own item from a meeting that has not opened, and renumber the rest.

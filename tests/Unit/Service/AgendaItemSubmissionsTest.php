@@ -127,6 +127,23 @@ class AgendaItemSubmissionsTest extends TestCase {
 	}//end testABodyThatReviewsProposalsKeepsTheReview()
 
 	/**
+	 * An item type the schema lists is kept; any other is refused with 400 before anything is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+	 */
+	public function testOnlyAListedItemTypeIsAccepted(): void {
+		$result = $this->service()->add(meetingId: 'meeting-1', userId: 'anna', input: ['title' => 'Budget', 'itemType' => 'decision'], today: $this->today);
+		self::assertSame(Http::STATUS_CREATED, $result['status']);
+		self::assertSame('decision', $this->saved[0]['itemType']);
+
+		$refused = $this->service()->add(meetingId: 'meeting-1', userId: 'anna', input: ['title' => 'Budget', 'itemType' => 'anything'], today: $this->today);
+		self::assertSame(Http::STATUS_BAD_REQUEST, $refused['status']);
+		self::assertCount(1, $this->saved);
+	}//end testOnlyAListedItemTypeIsAccepted()
+
+	/**
 	 * Once the chair opened the meeting, adding is refused with the cut-off message and nothing is stored.
 	 *
 	 * @return void
