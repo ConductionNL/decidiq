@@ -79,3 +79,11 @@ Decision 3 stores `plannedPeriodEnd` through an OpenRegister materialised calcul
 ### Overdue planned agenda stays on the client in this change (30 Dec 2026)
 
 Decision taken: this change ships the named difference, not a new calculation operator. The overdue planned agenda card keeps `OverduePlannedAgendaKpiWidget` and its client-side period rule, the same way pending votes does under decision 4. Both cards move to the template in a follow-up once OpenRegister can express them: a period-end (or substring) calculation operator for this card, and ConductionNL/openregister#22077 for pending votes. The other four cards read the template, and their components are removed.
+
+### Pending votes moves to the template (1 Jan 2027)
+
+OpenRegister's report conditions now know the reader (`ME`, openregister#23591) and the absence of a related object (`NOT EXISTS`, openregister#23615), so decision 4 can be met. The section `pending-votes` counts voting rounds with `openedAt IS NOT NULL AND closedAt IS NULL AND NOT EXISTS vote(votingRound = id AND participant.nextcloudUserId = ME)`. Three deliberate differences from `PendingVotesKpiWidget`, pinned by the parity test:
+
+- A reader without a participant record counts every open round; the widget showed 0 for them. The engine treats "no participant" as "voted in no round".
+- A round that only carries an older `lifecycle: open` and no `openedAt` is not counted.
+- The dashboard's date window on `votingDeadline` is not applied by the section.

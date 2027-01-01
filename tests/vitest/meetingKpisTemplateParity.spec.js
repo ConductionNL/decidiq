@@ -18,7 +18,9 @@ import { describe, expect, it } from 'vitest'
 import { isReviewOverdue, OPEN_STATES } from '../../src/utils/integrityCompliance.js'
 import {
 	activeDecisionCount,
+	isOpenVotingRound,
 	overdueActions,
+	pendingVotingRounds,
 	upcomingMeetings,
 } from '../../src/views/dashboard/widgets/widgetLogic.js'
 
@@ -168,5 +170,54 @@ describe('the meeting-kpis template', () => {
 
 		expect(counted).toEqual(positions.filter((p) => isReviewOverdue(p, now)).map((p) => p.id))
 		expect(counted).toEqual(['p1', 'p3', 'p5'])
+	})
+	it('counts the reader\'s pending votes as the old helper does, by the section\'s condition', () => {
+		const section = template.sections.find((candidate) => candidate.key === 'pending-votes')
+		expect(section).toMatchObject({ type: 'metric', schema: 'voting-round' })
+		expect(section.condition).toBe(
+			'openedAt IS NOT NULL AND closedAt IS NULL AND NOT EXISTS vote(votingRound = id AND participant.nextcloudUserId = ME)',
+		)
+
+		const participants = [
+			{ id: 'pa-marleen', nextcloudUserId: 'marleen' },
+			{ id: 'pa-ruben', nextcloudUserId: 'ruben' },
+		]
+		const rounds = [
+			{ id: 'r1', openedAt: '2026-12-20T10:00:00Z', closedAt: null },
+			{ id: 'r2', openedAt: '2026-12-21T10:00:00Z' },
+			{ id: 'r3', openedAt: '2026-12-22T10:00:00Z', closedAt: '2026-12-23T10:00:00Z' },
+			{ id: 'r4', openedAt: null },
+			{ id: 'r5', openedAt: '2026-12-24T10:00:00Z' },
+		]
+		const votes = [
+			{ id: 'v1', votingRound: 'r1', participant: 'pa-marleen' },
+			{ id: 'v2', votingRound: 'r2', participant: 'pa-ruben' },
+			{ id: 'v3', votingRound: 'r3', participant: 'pa-marleen' },
+		]
+
+		// The condition above, read as the engine reads it for the reader ME.
+		const participantOf = (id) => participants.find((p) => p.id === id)
+		const counted = (reader) => rounds
+			.filter((r) => !isEmpty(r.openedAt) && isEmpty(r.closedAt))
+			.filter((r) => !votes.some((v) => v.votingRound === r.id && participantOf(v.participant)?.nextcloudUserId === reader))
+			.map((r) => r.id)
+		const old = (reader) => {
+			const participant = participants.find((p) => p.nextcloudUserId === reader)
+			return pendingVotingRounds(rounds.filter(isOpenVotingRound), votes, participant ? participant.id : null).map((r) => r.id)
+		}
+
+		expect(counted('marleen')).toEqual(old('marleen'))
+		expect(counted('marleen')).toEqual(['r2', 'r5'])
+		expect(counted('ruben')).toEqual(old('ruben'))
+		expect(counted('ruben')).toEqual(['r1', 'r5'])
+	})
+
+	it('counts every open round for a reader without a participant, a deliberate difference', () => {
+		const rounds = [{ id: 'r1', openedAt: '2026-12-20T10:00:00Z' }, { id: 'r2', openedAt: '2026-12-21T10:00:00Z' }]
+
+		// The engine: a reader with no participant has voted in no round.
+		expect(rounds.filter((r) => !isEmpty(r.openedAt) && isEmpty(r.closedAt))).toHaveLength(2)
+		// The widget: no participant record is no voting member, so nothing is pending.
+		expect(pendingVotingRounds(rounds.filter(isOpenVotingRound), [], null)).toHaveLength(0)
 	})
 })
