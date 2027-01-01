@@ -95,6 +95,15 @@
 			{{ error }}
 		</CnNoteCard>
 
+		<CnNoteCard v-if="!loading && membersWithoutAccount > 0" type="info">
+			{{
+				t(
+					'decidiq',
+					'Members without a Nextcloud account do not count in written rounds until their account is linked.',
+				)
+			}}
+		</CnNoteCard>
+
 		<CnDataTable
 			:columns="columns"
 			:rows="rows"
@@ -110,6 +119,12 @@
 				</router-link>
 				<span v-else>{{ value }}</span>
 			</template>
+			<template #column-nextcloudUserId="{ value }">
+				<span v-if="value">{{ value }}</span>
+				<span v-else class="decidiq-tab__no-account">
+					{{ t('decidiq', 'No account') }}
+				</span>
+			</template>
 			<template #row-actions="{ row }">
 				<CnRowActions :row="row" :actions="rowActions" />
 			</template>
@@ -121,6 +136,11 @@
 			@linked="refresh"
 			@close="addDialogOpen = false" />
 
+		<MemberAccountDialog
+			v-if="accountTarget"
+			:member="accountTarget"
+			@saved="refresh"
+			@close="accountTarget = null" />
 		<MemberRoleDialog
 			v-if="roleTarget"
 			:member="roleTarget"
@@ -191,6 +211,7 @@ import {
 } from '@nextcloud/vue'
 import AccountEdit from 'vue-material-design-icons/AccountEdit.vue'
 import AccountGroup from 'vue-material-design-icons/AccountGroup.vue'
+import AccountKeyOutline from 'vue-material-design-icons/AccountKeyOutline.vue'
 import AccountMultiplePlus from 'vue-material-design-icons/AccountMultiplePlus.vue'
 import AccountSwitch from 'vue-material-design-icons/AccountSwitch.vue'
 import CalendarRange from 'vue-material-design-icons/CalendarRange.vue'
@@ -200,6 +221,7 @@ import LinkOff from 'vue-material-design-icons/LinkOff.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import MemberTurnoverDialog from '../../dialogs/MemberTurnoverDialog.vue'
 import ContactDetailsDialog from '../../modals/ContactDetailsDialog.vue'
+import MemberAccountDialog from '../../modals/MemberAccountDialog.vue'
 import MemberAddDialog from '../../modals/MemberAddDialog.vue'
 import MemberCsvImportDialog from '../../modals/MemberCsvImportDialog.vue'
 import MemberGroupImportDialog from '../../modals/MemberGroupImportDialog.vue'
@@ -226,6 +248,7 @@ export default {
 		CnRowActions,
 		ContactDetailsDialog,
 		FileDelimited,
+		MemberAccountDialog,
 		MemberAddDialog,
 		MemberCsvImportDialog,
 		MemberGroupImportDialog,
@@ -256,6 +279,8 @@ export default {
 			csvImportOpen: false,
 			turnoverOpen: false,
 			roleTarget: null,
+			// one-place-for-body-members: the member whose person gets an account.
+			accountTarget: null,
 			// bodies-term-of-office-and-step-down: the member whose term is edited.
 			termTarget: null,
 			removeTarget: null,
@@ -268,6 +293,16 @@ export default {
 
 	computed: {
 		/**
+		 * How many listed members have a person without a Nextcloud account.
+		 *
+		 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+		 */
+		membersWithoutAccount() {
+			return this.rows.filter((row) => row.person && !row.nextcloudUserId)
+				.length
+		},
+
+		/**
 		 * @spec openspec/specs/admin-settings/spec.md
 		 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-005-ended-memberships-show-as-former-members-without-a-write
 		 */
@@ -278,6 +313,10 @@ export default {
 				{ key: 'factionName', label: this.t('decidiq', 'Faction') },
 				{ key: 'party', label: this.t('decidiq', 'Party') },
 				{ key: 'email', label: this.t('decidiq', 'Email') },
+				{
+					key: 'nextcloudUserId',
+					label: this.t('decidiq', 'Nextcloud account'),
+				},
 				{ key: 'phone', label: this.t('decidiq', 'Phone') },
 				{ key: 'fromLabel', label: this.t('decidiq', 'From') },
 				// A current member's term may end on a set day
@@ -287,7 +326,10 @@ export default {
 			return columns
 		},
 
-		/** @spec openspec/specs/admin-settings/spec.md */
+		/**
+		 * @spec openspec/specs/admin-settings/spec.md
+		 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+		 */
 		rowActions() {
 			return [
 				{
@@ -295,6 +337,14 @@ export default {
 					icon: AccountEdit,
 					handler: (row) => {
 						this.roleTarget = { ...row }
+					},
+				},
+				{
+					label: this.t('decidiq', 'Link account'),
+					icon: AccountKeyOutline,
+					visible: (row) => Boolean(row.person) && !row.nextcloudUserId,
+					handler: (row) => {
+						this.accountTarget = { ...row }
 					},
 				},
 				{
@@ -534,6 +584,10 @@ export default {
 </script>
 
 <style scoped>
+.decidiq-tab__no-account {
+	color: var(--color-text-maxcontrast);
+}
+
 .decidiq-tab {
 	display: flex;
 	flex-direction: column;

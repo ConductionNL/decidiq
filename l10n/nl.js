@@ -9886,6 +9886,10 @@ OC.L10N.register(
         "The motion could not be forwarded.": "De motie kon niet worden doorgestuurd.",
         "Forwarding": "Doorzending",
         "File type not allowed": "Bestandstype niet toegestaan",
+        "Pick the person's account so they can chair, sign and answer written rounds.": "Kies het account van de persoon, zodat die kan voorzitten, ondertekenen en schriftelijke rondes kan beantwoorden.",
+        "Link account": "Account koppelen",
+        "Choose the Nextcloud account of {name}.": "Kies het Nextcloud-account van {name}.",
+        "The account could not be linked.": "Het account kon niet worden gekoppeld.",
         "Answer links": "Antwoordlinks",
         "Each member was sent their own links by notification and mail.": "Elk lid heeft zijn eigen links per melding en per mail gekregen.",
         "The round is closed: the links show the result and take no answer.": "De ronde is gesloten: de links tonen de uitkomst en nemen geen antwoord meer aan.",
@@ -9894,7 +9898,9 @@ OC.L10N.register(
         "Copy": "Kopiëren",
         "Copy the Nextcloud link of {name}": "Kopieer de Nextcloud-link van {name}",
         "Copy the portal link of {name}": "Kopieer de portaallink van {name}",
-        "The link could not be copied. Select it and copy it yourself.": "De link kon niet worden gekopieerd. Selecteer hem en kopieer hem zelf."
+        "The link could not be copied. Select it and copy it yourself.": "De link kon niet worden gekopieerd. Selecteer hem en kopieer hem zelf.",
+        "No account": "Geen account",
+        "Members without a Nextcloud account do not count in written rounds until their account is linked.": "Leden zonder Nextcloud-account tellen niet mee in schriftelijke rondes tot hun account is gekoppeld."
     },
     "nplurals=2; plural=(n != 1);"
 )
