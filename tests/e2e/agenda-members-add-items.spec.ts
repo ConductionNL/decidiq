@@ -5,7 +5,8 @@
  * Playwright e2e: a member of the body who is NOT an administrator adds an
  * item to a scheduled meeting from the meeting page's agenda tab, with the
  * member dialog of board DcMeeting, through the guarded route; a proposal
- * shows as "Proposed, waiting for the chair" without a number; and adding
+ * shows as "Proposed, waiting for the chair" with its place in the list,
+ * never 999; and adding
  * closes once the meeting opened (REQ-BLD-008, members-add-agenda-items).
  * The bug this guards was non-admin only: the tab opened the generic object
  * form and OpenRegister refused the member with a 403.
@@ -220,7 +221,7 @@ test('a member who is not an admin adds an item from the meeting page and it joi
 // @e2e agenda-builder::req-bld-008-s2-a-body-that-reviews-proposals-keeps-the-review
 // @e2e agenda-builder::req-bld-008-s7-a-member-sees-where-their-item-stands-on-the-meeting-page
 // @e2e agenda-builder::participant-submits-a-proposal
-test('a proposal shows as waiting for the chair, without a number', async ({
+test('a proposal shows as waiting for the chair with its place in the list, never 999', async ({
 	browser,
 	page: adminPage,
 }) => {
@@ -239,9 +240,10 @@ test('a proposal shows as waiting for the chair, without a number', async ({
 	await expect(page.getByTestId(`agenda-proposed-${objId(item)}`)).toHaveText(
 		'Proposed, waiting for the chair',
 	)
-	await expect(page.getByTestId(`agenda-drag-${objId(item)}`)).not.toContainText(
-		'999',
-	)
+	const number = page.getByTestId(`agenda-drag-${objId(item)}`)
+	await expect(number).not.toContainText('999')
+	// After the opening item, the proposal takes the next place: number 2.
+	await expect(number).toHaveText('2')
 	await page.context().close()
 })
 

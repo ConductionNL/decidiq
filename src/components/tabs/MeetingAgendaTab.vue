@@ -8,7 +8,8 @@
  member dialog through the guarded POST /api/agendas/{id}/items until the
  meeting opens, sees "Agenda closed" after that, withdraws their own item
  before the opening, and sees a proposal as "Proposed, waiting for the
- chair" without a number (REQ-BLD-008, board DcMeeting).
+ chair" numbered by its place after the agenda, never as 999
+ (REQ-BLD-008, board DcMeeting).
 
  Posture: full CRUD. Meetings own their agenda items; this tab lists
  them by `meeting === parent.id` in tree order (sub-items nested under
@@ -1357,7 +1358,7 @@ export default {
 
 		/**
 		 * @param {?object} row An agenda row.
-		 * @return {number|string} The number it shows: none for a proposal.
+		 * @return {number|string} The number it shows: a proposal's place in the list, never its stored 999.
 		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
 		 */
 		shownOrderNumber(row) {

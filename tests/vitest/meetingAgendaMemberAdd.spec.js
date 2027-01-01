@@ -5,7 +5,7 @@
  * A member adds an item from the meeting's agenda tab (REQ-BLD-008, board
  * DcMeeting): the member dialog posts to the guarded route instead of the
  * object form, adding closes once the meeting opened, a proposal shows
- * without a number, and a member gets Withdraw on their own item but no
+ * with its place in the list (never 999), and a member gets Withdraw on their own item but no
  * Edit or Delete.
  *
  * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
@@ -233,7 +233,7 @@ describe('REQ-BLD-008: a member adds items from the agenda tab', () => {
 })
 
 describe('REQ-BLD-008: where a member item stands', () => {
-	it('lists proposals after the agenda without a number and leaves rejected items out', () => {
+	it('lists proposals after the agenda, numbered by their place, and leaves rejected items out', () => {
 		const items = [
 			{ id: 'p', status: 'proposed', orderNumber: 999 },
 			{ id: 'a', orderNumber: 1 },
@@ -246,6 +246,13 @@ describe('REQ-BLD-008: where a member item stands', () => {
 		expect(agendaProposals.onAgenda(items).map((i) => i.id)).toEqual([
 			'a',
 			'b',
+		])
+		const listed = agendaProposals.withProposalsLast([
+			...items,
+			{ id: 'q', status: 'proposed', orderNumber: 999 },
+		])
+		expect(listed.map((i) => agendaProposals.shownOrderNumber(i))).toEqual([
+			1, 2, 3, 4,
 		])
 		expect(agendaProposals.shownOrderNumber(items[0])).toBe('')
 		expect(agendaProposals.shownOrderNumber(items[3])).toBe(2)

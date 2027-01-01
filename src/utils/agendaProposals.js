@@ -46,29 +46,38 @@ export function onAgenda(items) {
 }
 
 /**
- * The agenda as a member reads it: the items on the agenda, then the
- * proposals, and never a rejected item.
+ * The agenda as a member reads it (board DcMeeting): the items on the
+ * agenda, then the proposals, each proposal numbered by its place in that
+ * list, and never a rejected item.
  *
  * @param {?Array<object>} items The meeting's agenda items.
- * @return {Array<object>}
+ * @return {Array<object>} The items; a proposal carries `positionNumber`.
  * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
  */
 export function withProposalsLast(items) {
 	const list = items || []
-	return [...onAgenda(list), ...list.filter(isProposed)]
+	const agenda = onAgenda(list)
+	const last = agenda.reduce(
+		(max, item) => Math.max(max, Number(item.orderNumber) || 0),
+		0,
+	)
+	const proposals = list
+		.filter(isProposed)
+		.map((item, index) => ({ ...item, positionNumber: last + index + 1 }))
+	return [...agenda, ...proposals]
 }
 
 /**
- * The number shown in an agenda row: none for a proposal, whose stored
- * order number only keeps it off the agenda.
+ * The number shown in an agenda row: for a proposal its place in the list,
+ * never the stored order number that only keeps it off the agenda.
  *
  * @param {?object} item The agenda item.
- * @return {number|string} The order number, or '' for a proposal.
+ * @return {number|string} The number, or '' for a proposal without a place.
  * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
  */
 export function shownOrderNumber(item) {
 	if (isProposed(item)) {
-		return ''
+		return item.positionNumber ?? ''
 	}
 	return item?.orderNumber ?? ''
 }
