@@ -89,6 +89,11 @@ class LiveAgendaItemEditor {
 			throw new InvalidArgumentException('An agenda item needs a title.');
 		}
 
+		// The schema requires an item type; a chair's quick add is a discussion item, as a member's proposal is.
+		if (trim((string)($new['itemType'] ?? '')) === '') {
+			$new['itemType'] = 'discussion';
+		}
+
 		$new['meeting']     = $meetingId;
 		$new['orderNumber'] = (count($this->remainingInOrder(meetingId: $meetingId, removedId: '')) + 1);
 

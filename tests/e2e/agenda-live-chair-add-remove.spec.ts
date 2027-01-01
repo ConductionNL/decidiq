@@ -149,7 +149,7 @@ async function storedOrder(page: Page): Promise<Record<string, number>> {
 	const stored = await page
 		.context()
 		.request.get(
-			`${BASE}/index.php/apps/openregister/api/objects?_limit=50&meeting=${meetingId}`,
+			`${BASE}/index.php/apps/openregister/api/objects/decidiq/agenda-item?_limit=50&meeting=${meetingId}`,
 			{ headers: { requesttoken: token, Accept: 'application/json' } },
 		)
 	expect(stored.ok(), await stored.text()).toBe(true)

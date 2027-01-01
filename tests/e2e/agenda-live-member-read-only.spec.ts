@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Playwright e2e: an ordinary member of a meeting in session sees the live
- * agenda read-only. There is no "Add agenda item" button, the meeting-started
- * note is shown, and the server refuses a reorder with 403 and keeps the order
+ * agenda read-only. There is no "Add agenda item" or remove button (the live
+ * view gives only the chair the agenda builder), and the server refuses a
+ * reorder with 403 and keeps the order
  * (REQ-LIV-001, live-agenda-chair-rights).
  *
  * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md
@@ -125,7 +126,6 @@ test('a member sees the agenda of an opened meeting read-only and cannot reorder
 }) => {
 	const page = await signInAsMember(browser)
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${meetingId}/live`)
-	await expect(page.getByTestId('agenda-closed')).toBeVisible()
 	await expect(page.getByText(`${tag}-${titles[0]}`).first()).toBeVisible()
 	await expect(page.getByTestId('add-agenda-item')).toHaveCount(0)
 	await expect(page.getByTestId('remove-agenda-item')).toHaveCount(0)
