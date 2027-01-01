@@ -10054,7 +10054,8 @@ OC.L10N.register(
         "The links could not be saved.": "De links konden niet worden opgeslagen.",
         "Change your answer": "Wijzig je antwoord",
         "This decision is being decided in writing and waits for your answer.": "Over dit besluit wordt schriftelijk besloten en het wacht op je antwoord.",
-        "You answered this written round. You can change your answer until it closes.": "Je hebt deze schriftelijke ronde beantwoord. Je kunt je antwoord wijzigen tot de ronde sluit."
+        "You answered this written round. You can change your answer until it closes.": "Je hebt deze schriftelijke ronde beantwoord. Je kunt je antwoord wijzigen tot de ronde sluit.",
+        "Written round": "Schriftelijke ronde"
     },
     "nplurals=2; plural=(n != 1);"
 )

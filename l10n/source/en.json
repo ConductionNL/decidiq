@@ -5607,7 +5607,8 @@
         "Answer the written round": "Answer the written round",
         "Change your answer": "Change your answer",
         "This decision is being decided in writing and waits for your answer.": "This decision is being decided in writing and waits for your answer.",
-        "You answered this written round. You can change your answer until it closes.": "You answered this written round. You can change your answer until it closes."
+        "You answered this written round. You can change your answer until it closes.": "You answered this written round. You can change your answer until it closes.",
+        "Written round": "Written round"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

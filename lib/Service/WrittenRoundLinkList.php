@@ -95,7 +95,9 @@ class WrittenRoundLinkList {
 	 * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
 	 */
 	private function assertMaySee(array $round, string $userId): void {
-		if (self::openedBy(round: $round, userId: $userId) === true) {
+		// OpenRegister records the user who saved the round, its opener, as the owner.
+		$owner = (string)($round['@self']['owner'] ?? ($round['owner'] ?? ''));
+		if ($userId !== '' && $owner === $userId) {
 			return;
 		}
 
@@ -104,18 +106,4 @@ class WrittenRoundLinkList {
 			throw new AccessDeniedException(message: 'Neither the opener of the round nor a signatory of its body.');
 		}
 	}//end assertMaySee()
-
-	/**
-	 * Whether the user saved the round: OpenRegister records the saving user as its owner.
-	 *
-	 * @param array<string, mixed> $round  The round.
-	 * @param string               $userId The Nextcloud user asking.
-	 *
-	 * @return bool
-	 */
-	private static function openedBy(array $round, string $userId): bool {
-		$owner = (string)($round['@self']['owner'] ?? ($round['owner'] ?? ''));
-
-		return $userId !== '' && $owner === $userId;
-	}//end openedBy()
 }//end class
