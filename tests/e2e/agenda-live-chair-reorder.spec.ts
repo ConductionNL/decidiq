@@ -119,6 +119,7 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e agenda-live-management::req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+// @e2e agenda-live-management::chair-reorders-the-live-agenda
 test('a chair who is not an admin reorders the agenda of an opened meeting', async ({
 	browser,
 }) => {
