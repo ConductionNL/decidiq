@@ -290,7 +290,10 @@ test('the chair sees the split while the round is open, a member only the count'
 	const m3 = await as(playwright, users.member3)
 	const rounds = await (
 		await (
-			await playwright.request.newContext({ extraHTTPHeaders: adminHeaders() })
+			await playwright.request.newContext({
+				extraHTTPHeaders: adminHeaders(),
+				storageState: { cookies: [], origins: [] },
+			})
 		).get(
 			`${BASE}/index.php/apps/openregister/api/objects/decidiq/voting-round?_relations_contains=${ids.cast}&_limit=10`,
 		)

@@ -81,7 +81,7 @@ describe('agenda-builder: the chair decides a proposal through the guarded route
 		vi.stubGlobal('fetch', fetchMock)
 		const { vm, emits } = recorded()
 
-		await vm.approveProposal({ id: 'ai-9', status: 'voorstel' })
+		await vm.approveProposal({ id: 'ai-9', status: 'proposed' })
 
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 		const [url, init] = fetchMock.mock.calls[0]
@@ -91,7 +91,7 @@ describe('agenda-builder: the chair decides a proposal through the guarded route
 		expect(init.method).toBe('PUT')
 		expect(init.headers.requesttoken).toBe('rt')
 		expect(JSON.parse(init.body)).toEqual({ decision: 'accept', reason: '' })
-		expect(emits).toEqual([['item-updated', 'ai-9']])
+		expect(emits).toEqual([['itemUpdated', 'ai-9']])
 		expect(saves).toEqual([])
 	})
 
@@ -101,11 +101,11 @@ describe('agenda-builder: the chair decides a proposal through the guarded route
 		vi.spyOn(console, 'error').mockImplementation(() => {})
 		const { vm, emits } = recorded()
 
-		await vm.rejectProposal({ id: 'ai-9', status: 'voorstel' }, 'Te laat')
+		await vm.rejectProposal({ id: 'ai-9', status: 'proposed' }, 'Too late')
 
 		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
 			decision: 'reject',
-			reason: 'Te laat',
+			reason: 'Too late',
 		})
 		expect(emits).toEqual([])
 		expect(saves).toEqual([])

@@ -105,7 +105,7 @@ class AgendaProposalDecisionTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function proposalOnMeeting(string $status='voorstel'): void {
+	private function proposalOnMeeting(string $status='proposed'): void {
 		$proposal = $this->entity(['id' => 'ai-9', 'meeting' => 'm-1', 'title' => 'Speeltuin', 'status' => $status], 'fenna');
 		$this->objects->method('find')->willReturn($proposal);
 		$this->objects->method('findAll')->willReturn([

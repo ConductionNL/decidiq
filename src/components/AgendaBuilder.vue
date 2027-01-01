@@ -39,7 +39,7 @@
 					{{ t('decidiq', 'Add recurring items') }}
 				</NcButton>
 				<NcButton
-					v-if="canAddItem"
+					v-if="canAddItem || canChairAmend"
 					data-testid="add-agenda-item"
 					@click="showProposeDialog = true">
 					{{ t('decidiq', 'Add agenda item') }}
@@ -249,6 +249,20 @@
 						{{ t('decidiq', 'Add sub-item') }}
 					</NcButton>
 
+					<!-- Remove (chair/secretary, meeting in session) -->
+					<NcButton
+						v-if="canChairAmend"
+						size="small"
+						data-testid="remove-agenda-item"
+						:aria-label="
+							t('decidiq', 'Remove {title}', {
+								title: node.item.title,
+							})
+						"
+						@click="removeTarget = node.item">
+						{{ t('decidiq', 'Remove') }}
+					</NcButton>
+
 					<!-- Move buttons (keyboard accessible) -->
 					<NcButton
 						v-if="isChair"
@@ -348,6 +362,18 @@
 						</NcButton>
 
 						<NcButton
+							v-if="canChairAmend"
+							size="small"
+							data-testid="remove-agenda-item"
+							:aria-label="
+								t('decidiq', 'Remove {title}', {
+									title: child.title,
+								})
+							"
+							@click="removeTarget = child">
+							{{ t('decidiq', 'Remove') }}
+						</NcButton>
+						<NcButton
 							v-if="isChair"
 							size="small"
 							:disabled="childIndex === 0"
@@ -386,8 +412,19 @@
 		<!-- Propose item dialog -->
 		<ProposeAgendaItemDialog
 			v-if="showProposeDialog"
+			:direct="canChairAmend"
 			@submit="submitProposal"
 			@close="showProposeDialog = false" />
+
+		<!-- The chair removes an item of the meeting in session, after confirming -->
+		<CnDeleteDialog
+			v-if="removeTarget"
+			ref="removeDialog"
+			:item="removeTarget"
+			nameField="title"
+			:dialogTitle="t('decidiq', 'Remove agenda item')"
+			@confirm="confirmRemove"
+			@close="removeTarget = null" />
 
 		<!-- Spokesperson selector dialog -->
 		<SpokespersonDialog
@@ -410,7 +447,7 @@
 </template>
 
 <script>
-import { CnStatusBadge } from '@conduction/nextcloud-vue'
+import { CnDeleteDialog, CnStatusBadge } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcUserBubble } from '@nextcloud/vue'
 import AddSubItemDialog from '../dialogs/AddSubItemDialog.vue'
@@ -445,6 +482,7 @@ export default {
 
 	components: {
 		AddSubItemDialog,
+		CnDeleteDialog,
 		CnStatusBadge,
 		NcButton,
 		NcNoteCard,
@@ -474,7 +512,7 @@ export default {
 		participants: { type: Array, default: () => [] },
 	},
 
-	emits: ['reordered', 'item-updated'],
+	emits: ['reordered', 'itemUpdated'],
 
 	/** @spec exclude setup() only wires the shared object store ref; no domain logic */
 	setup() {
@@ -490,6 +528,7 @@ export default {
 			dragIndex: null,
 			showRecurringDialog: false,
 			showProposeDialog: false,
+			removeTarget: null,
 			submitError: '',
 			recurringItems: [],
 			spokespersonDialog: { open: false, item: null },
@@ -533,6 +572,15 @@ export default {
 		 */
 		canAddItem() {
 			return ['draft', 'scheduled'].includes(this.lifecycle)
+		},
+
+		/**
+		 * The chair adds and removes items of a meeting in session; the server checks the role too.
+		 *
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		canChairAmend() {
+			return this.isChair && this.lifecycle === 'opened'
 		},
 
 		/** @spec openspec/specs/agenda-management/spec.md */
@@ -720,7 +768,7 @@ export default {
 					orderNumber: maxOrder + 1,
 					...this.meetingFields(),
 				})
-				this.$emit('item-updated', null)
+				this.$emit('itemUpdated', null)
 			} catch (e) {
 				console.error('Failed to create sub-item:', e)
 			} finally {
@@ -762,7 +810,7 @@ export default {
 						spokesperson: [{ id: participant.id }],
 					},
 				})
-				this.$emit('item-updated', item.id)
+				this.$emit('itemUpdated', item.id)
 			} catch (e) {
 				console.error('Failed to assign spokesperson:', e)
 			} finally {
@@ -782,7 +830,7 @@ export default {
 					...item,
 					relations,
 				})
-				this.$emit('item-updated', item.id)
+				this.$emit('itemUpdated', item.id)
 			} catch (e) {
 				console.error('Failed to remove spokesperson:', e)
 			} finally {
@@ -868,7 +916,7 @@ export default {
 			}
 
 			this.showRecurringDialog = false
-			this.$emit('item-updated', null)
+			this.$emit('itemUpdated', null)
 		},
 
 		// -----------------------------------------------------------------------
@@ -927,7 +975,7 @@ export default {
 					console.error('Failed to decide the proposal:', response.status)
 					return
 				}
-				this.$emit('item-updated', item.id)
+				this.$emit('itemUpdated', item.id)
 			} catch (e) {
 				console.error('Failed to decide the proposal:', e)
 			}
@@ -974,7 +1022,7 @@ export default {
 					),
 					{ title: payload.title, description: payload.description },
 				)
-				this.$emit('item-updated', null)
+				this.$emit('itemUpdated', null)
 			} catch (e) {
 				console.error('Failed to add agenda item:', e)
 				this.submitError = this.refusalOf(e)
@@ -983,15 +1031,52 @@ export default {
 		},
 
 		/**
+		 * The guarded route of one item of this meeting.
+		 *
+		 * @param {object} item The agenda item
+		 * @return {string}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		itemUrl(item) {
+			return OC.generateUrl(
+				`/apps/decidiq/api/agendas/${this.meetingId}/items/${item.id}`,
+			)
+		},
+
+		/**
+		 * Remove the confirmed item through the guarded route, which renumbers the rest.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		async confirmRemove() {
+			const item = this.removeTarget
+			try {
+				await axios.delete(this.itemUrl(item))
+				this.$refs.removeDialog?.setResult({ success: true })
+				this.$emit('itemUpdated', item.id)
+			} catch (e) {
+				this.$refs.removeDialog?.setResult({
+					error: this.refusalOf(
+						e,
+						this.t('decidiq', 'The agenda item could not be removed.'),
+					),
+				})
+			}
+		},
+
+		/**
 		 * The message the route refused with, or a generic one when it gave none.
 		 *
 		 * @param {Error} error The failed request.
+		 * @param {string} fallback The message when the route gave none; the add message by default.
 		 * @return {string}
 		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
 		 */
-		refusalOf(error) {
+		refusalOf(error, fallback = '') {
 			return (
 				error?.response?.data?.message
+				|| fallback
 				|| this.t('decidiq', 'The agenda item could not be added.')
 			)
 		},
