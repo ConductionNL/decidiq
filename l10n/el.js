@@ -5490,7 +5490,11 @@ OC.L10N.register(
         "Forwarding": "Διαβίβαση",
         "Remove item?": "Αφαίρεση θέματος;",
         "Agenda item {n}": "Θέμα ημερήσιας διάταξης {n}",
-        "The other items are renumbered.": "Τα υπόλοιπα θέματα αριθμούνται ξανά."
+        "The other items are renumbered.": "Τα υπόλοιπα θέματα αριθμούνται ξανά.",
+        "Add": "Προσθήκη",
+        "Duration (minutes)": "Διάρκεια (λεπτά)",
+        "Explanation (optional)": "Επεξήγηση (προαιρετικά)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Το θέμα μπαίνει στο τέλος ως αριθμός {n} και μπορεί να συζητηθεί αμέσως."
     },
     "nplurals=2; plural=(n != 1);"
 )

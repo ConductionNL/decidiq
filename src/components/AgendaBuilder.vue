@@ -413,6 +413,7 @@
 		<ProposeAgendaItemDialog
 			v-if="showProposeDialog"
 			:direct="canChairAmend"
+			:nextNumber="agendaTree.length + 1"
 			@submit="submitProposal"
 			@close="showProposeDialog = false" />
 
@@ -1057,7 +1058,14 @@ export default {
 					OC.generateUrl(
 						`/apps/decidiq/api/agendas/${this.meetingId}/items`,
 					),
-					{ title: payload.title, description: payload.description },
+					{
+						title: payload.title,
+						description: payload.description,
+						...(payload.itemType ? { itemType: payload.itemType } : {}),
+						...(payload.estimatedDuration
+							? { estimatedDuration: payload.estimatedDuration }
+							: {}),
+					},
 				)
 				this.$emit('itemUpdated', null)
 			} catch (e) {

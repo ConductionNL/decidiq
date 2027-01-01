@@ -5490,7 +5490,11 @@ OC.L10N.register(
         "Forwarding": "Transmitere",
         "Remove item?": "Eliminați punctul?",
         "Agenda item {n}": "Punctul {n} de pe agendă",
-        "The other items are renumbered.": "Celelalte puncte sunt renumerotate."
+        "The other items are renumbered.": "Celelalte puncte sunt renumerotate.",
+        "Add": "Adaugă",
+        "Duration (minutes)": "Durată (minute)",
+        "Explanation (optional)": "Explicație (opțional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punctul este adăugat la final cu numărul {n} și poate fi discutat imediat."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

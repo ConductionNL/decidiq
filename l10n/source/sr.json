@@ -5575,7 +5575,11 @@
         "Forwarding": "Прослеђивање",
         "Remove item?": "Уклонити тачку?",
         "Agenda item {n}": "Тачка дневног реда {n}",
-        "The other items are renumbered.": "Остале тачке се пренумеришу."
+        "The other items are renumbered.": "Остале тачке се пренумеришу.",
+        "Add": "Додај",
+        "Duration (minutes)": "Трајање (минути)",
+        "Explanation (optional)": "Објашњење (није обавезно)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Тачка се додаје на дно као број {n} и одмах може да се разматра."
     },
     "plurals": null
 }

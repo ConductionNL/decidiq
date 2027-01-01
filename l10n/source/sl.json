@@ -5601,7 +5601,11 @@
         "Forwarding": "Posredovanje",
         "Remove item?": "Odstranim točko?",
         "Agenda item {n}": "Točka dnevnega reda {n}",
-        "The other items are renumbered.": "Ostale točke se preštevilčijo."
+        "The other items are renumbered.": "Ostale točke se preštevilčijo.",
+        "Add": "Dodaj",
+        "Duration (minutes)": "Trajanje (minute)",
+        "Explanation (optional)": "Pojasnilo (neobvezno)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Točka se doda na konec kot številka {n} in jo je mogoče takoj obravnavati."
     },
     "plurals": null
 }

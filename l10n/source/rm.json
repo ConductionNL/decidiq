@@ -5447,7 +5447,11 @@
         "Forwarding": "Transmissiun",
         "Remove item?": "Allontanar la tractanda?",
         "Agenda item {n}": "Tractanda {n}",
-        "The other items are renumbered.": "Las autras tractandas vegnan numeradas da nov."
+        "The other items are renumbered.": "Las autras tractandas vegnan numeradas da nov.",
+        "Add": "Agiuntar",
+        "Duration (minutes)": "Durada (minutas)",
+        "Explanation (optional)": "Explicaziun (facultativ)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "La tractanda vegn agiuntada a la fin sco numer {n} e po vegnir tractada immediatamain."
     },
     "plurals": null
 }

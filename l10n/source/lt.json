@@ -5581,7 +5581,11 @@
         "Forwarding": "Perdavimas",
         "Remove item?": "Pašalinti punktą?",
         "Agenda item {n}": "Darbotvarkės punktas {n}",
-        "The other items are renumbered.": "Kiti punktai pernumeruojami."
+        "The other items are renumbered.": "Kiti punktai pernumeruojami.",
+        "Add": "Pridėti",
+        "Duration (minutes)": "Trukmė (minutės)",
+        "Explanation (optional)": "Paaiškinimas (neprivaloma)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punktas pridedamas pabaigoje numeriu {n} ir gali būti iš karto svarstomas."
     },
     "plurals": null
 }

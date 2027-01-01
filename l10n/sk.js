@@ -5484,7 +5484,11 @@ OC.L10N.register(
         "Forwarding": "Postúpenie",
         "Remove item?": "Odstrániť bod?",
         "Agenda item {n}": "Bod programu {n}",
-        "The other items are renumbered.": "Ostatné body sa prečíslujú."
+        "The other items are renumbered.": "Ostatné body sa prečíslujú.",
+        "Add": "Pridať",
+        "Duration (minutes)": "Trvanie (minúty)",
+        "Explanation (optional)": "Vysvetlenie (nepovinné)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Bod sa pridá na koniec ako číslo {n} a dá sa hneď prerokovať."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

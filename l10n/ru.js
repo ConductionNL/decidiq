@@ -5490,7 +5490,11 @@ OC.L10N.register(
         "Forwarding": "Передача",
         "Remove item?": "Удалить пункт?",
         "Agenda item {n}": "Пункт повестки {n}",
-        "The other items are renumbered.": "Остальные пункты будут перенумерованы."
+        "The other items are renumbered.": "Остальные пункты будут перенумерованы.",
+        "Add": "Добавить",
+        "Duration (minutes)": "Продолжительность (минуты)",
+        "Explanation (optional)": "Пояснение (необязательно)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Пункт добавляется в конец под номером {n}, и его можно сразу рассмотреть."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

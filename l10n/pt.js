@@ -5490,7 +5490,11 @@ OC.L10N.register(
         "Forwarding": "Encaminhamento",
         "Remove item?": "Remover o item?",
         "Agenda item {n}": "Item de agenda {n}",
-        "The other items are renumbered.": "Os restantes itens são renumerados."
+        "The other items are renumbered.": "Os restantes itens são renumerados.",
+        "Add": "Adicionar",
+        "Duration (minutes)": "Duração (minutos)",
+        "Explanation (optional)": "Explicação (opcional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "O item fica no fim como número {n} e pode ser tratado de imediato."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5490,7 +5490,11 @@ OC.L10N.register(
         "Forwarding": "Bgħit",
         "Remove item?": "Tneħħi l-punt?",
         "Agenda item {n}": "Punt tal-aġenda {n}",
-        "The other items are renumbered.": "Il-punti l-oħra jiġu nnumerati mill-ġdid."
+        "The other items are renumbered.": "Il-punti l-oħra jiġu nnumerati mill-ġdid.",
+        "Add": "Żid",
+        "Duration (minutes)": "Tul (minuti)",
+        "Explanation (optional)": "Spjegazzjoni (mhux obbligatorja)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Il-punt jiżdied fl-aħħar bħala numru {n} u jista’ jiġi diskuss mill-ewwel."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

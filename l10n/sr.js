@@ -5484,7 +5484,11 @@ OC.L10N.register(
         "Forwarding": "Прослеђивање",
         "Remove item?": "Уклонити тачку?",
         "Agenda item {n}": "Тачка дневног реда {n}",
-        "The other items are renumbered.": "Остале тачке се пренумеришу."
+        "The other items are renumbered.": "Остале тачке се пренумеришу.",
+        "Add": "Додај",
+        "Duration (minutes)": "Трајање (минути)",
+        "Explanation (optional)": "Објашњење (није обавезно)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Тачка се додаје на дно као број {n} и одмах може да се разматра."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

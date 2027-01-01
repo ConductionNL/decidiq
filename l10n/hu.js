@@ -5490,7 +5490,11 @@ OC.L10N.register(
         "Forwarding": "Továbbítás",
         "Remove item?": "Eltávolítja a pontot?",
         "Agenda item {n}": "{n}. napirendi pont",
-        "The other items are renumbered.": "A többi pont új sorszámot kap."
+        "The other items are renumbered.": "A többi pont új sorszámot kap.",
+        "Add": "Hozzáadás",
+        "Duration (minutes)": "Időtartam (perc)",
+        "Explanation (optional)": "Magyarázat (nem kötelező)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "A pont a lista végére kerül {n}. sorszámmal, és azonnal tárgyalható."
     },
     "nplurals=2; plural=(n != 1);"
 )

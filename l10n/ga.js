@@ -5490,7 +5490,11 @@ OC.L10N.register(
         "Forwarding": "Cur ar aghaidh",
         "Remove item?": "An mír a bhaint?",
         "Agenda item {n}": "Mír chlár oibre {n}",
-        "The other items are renumbered.": "Athuimhreofar na míreanna eile."
+        "The other items are renumbered.": "Athuimhreofar na míreanna eile.",
+        "Add": "Cuir leis",
+        "Duration (minutes)": "Fad (nóiméid)",
+        "Explanation (optional)": "Míniú (roghnach)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Cuirtear an mhír ag an mbun mar uimhir {n} agus is féidir í a phlé láithreach."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

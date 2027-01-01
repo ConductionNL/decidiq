@@ -5490,7 +5490,11 @@ OC.L10N.register(
         "Forwarding": "Videresendelse",
         "Remove item?": "Fjern punktet?",
         "Agenda item {n}": "Dagsordenspunkt {n}",
-        "The other items are renumbered.": "De øvrige punkter nummereres igen."
+        "The other items are renumbered.": "De øvrige punkter nummereres igen.",
+        "Add": "Tilføj",
+        "Duration (minutes)": "Varighed (minutter)",
+        "Explanation (optional)": "Forklaring (valgfri)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punktet kommer nederst som nummer {n} og kan tages op med det samme."
     },
     "nplurals=2; plural=(n != 1);"
 )
