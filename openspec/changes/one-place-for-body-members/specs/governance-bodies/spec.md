@@ -21,6 +21,7 @@ A meeting's voting electorate SHALL be the body's active memberships of members 
 
 #### Scenario: Counts and minutes use the same members
 
+<!-- @e2e exclude covered by tests/Unit/Service/ParticipantResolverMembershipTest.php::testAMembershipsOnlyBodyHasItsMembersAsElectorate (phpunit) — the counts (VotingRoundResults), the minutes attendance (MinutesService) and the reminders (MeetingReminderService, VotingReminderAudience) all read ParticipantResolver::resolveMeetingParticipants, so they name the members the test asserts; a live round is still to be run in Newman once openregister#23546 lets the sandbox stack list objects on SQLite -->
 - GIVEN that round has closed
 - THEN the counts, the attendance in the minutes and the reminders name the same members
 
