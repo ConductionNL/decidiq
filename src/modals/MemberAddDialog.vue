@@ -12,6 +12,9 @@
  mirroring the crosswalk resolver's own match-or-create step
  (design.md Decision 1).
 
+ The Nextcloud account picker links the person to their account, so the
+ member is in the written-round electorate and, as chair, vice-chair or
+ secretary, in the body's role scopes (one-place-for-body-members).
  A shared body also asks on behalf of which participating organisation
  the member sits (bodies-shared-body-participations, bod-13).
 
@@ -22,6 +25,7 @@
  @spec openspec/specs/admin-settings/spec.md
  @spec openspec/specs/shared-governance-bodies/spec.md#requirement-req-sgbp-001-the-secretary-keeps-the-participations-of-a-shared-body
  @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
+ @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
 -->
 <template>
 	<CnDialog
@@ -31,6 +35,23 @@
 		@closing="$emit('close')">
 		<template #default>
 			<div class="member-add__form">
+				<NcSelect
+					v-model="selectedAccount"
+					:inputLabel="t('decidiq', 'Nextcloud account')"
+					:options="accountOptions"
+					label="label"
+					:loading="searchingAccounts"
+					:filterable="false"
+					data-testid="member-add-account"
+					@search="onAccountSearch" />
+				<p class="member-add__hint">
+					{{
+						t(
+							'decidiq',
+							"Pick the person's account so they can chair, sign and answer written rounds.",
+						)
+					}}
+				</p>
 				<NcTextField
 					v-model="name"
 					data-testid="member-add-name"
@@ -124,6 +145,7 @@ import {
 	ensureRelationType,
 	resolveOrCreatePerson,
 } from '../components/tabs/useRelationStore.js'
+import { searchDelegateUsers } from '../components/userSettings/userPreferences.js'
 import { factionsOf, startOfDay } from '../utils/bodyMembership.js'
 import {
 	isSharedBody,
@@ -134,6 +156,49 @@ import {
 import { DEFAULT_ROLE, MEMBER_ROLES } from '../utils/memberImport.js'
 import { saveOrThrow } from '../utils/saveOrThrow.js'
 import { defaultTermStart, membershipTerm } from '../utils/stepDownSchedule.js'
+
+/**
+ * The identity the member is entered with, and their role and faction.
+ *
+ * @return {object} The initial data fields
+ */
+function personFields() {
+	return {
+		name: '',
+		email: '',
+		party: '',
+		selectedRole: null,
+		factionOptions: [],
+		selectedFaction: null,
+		onBehalfOfOptions: [],
+		selectedOnBehalfOf: null,
+	}
+}
+
+/**
+ * The member's Nextcloud account ({ id, label }) and its search state.
+ *
+ * @return {object} The initial data fields
+ */
+function accountFields() {
+	return {
+		selectedAccount: null,
+		accountOptions: [],
+		searchingAccounts: false,
+		accountSearchTimer: null,
+	}
+}
+
+/**
+ * The term: it starts at the body's current term start (set once the body
+ * loads), today until then or when the body has none, and ends empty unless
+ * the clerk enters the end of the term.
+ *
+ * @return {object} The initial data fields
+ */
+function termFields() {
+	return { startDate: new Date(), endDate: null }
+}
 
 export default {
 	name: 'MemberAddDialog',
@@ -153,19 +218,9 @@ export default {
 	emits: ['close', 'linked'],
 	data() {
 		return {
-			name: '',
-			email: '',
-			party: '',
-			selectedRole: null,
-			// Term start: the body's current term start (set once the body
-			// loads), today until then or when the body has none.
-			startDate: new Date(),
-			// Term end: empty unless the clerk enters the end of the term.
-			endDate: null,
-			factionOptions: [],
-			selectedFaction: null,
-			onBehalfOfOptions: [],
-			selectedOnBehalfOf: null,
+			...personFields(),
+			...accountFields(),
+			...termFields(),
 			linking: false,
 			error: '',
 		}
@@ -190,6 +245,13 @@ export default {
 		},
 	},
 
+	watch: {
+		/** @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role */
+		selectedAccount(account) {
+			this.onAccountChosen(account)
+		},
+	},
+
 	/** @spec openspec/specs/governance-bodies/spec.md#requirement-req-bmt-003-members-belong-to-a-faction-with-its-own-workspace */
 	async created() {
 		this.selectedRole =
@@ -211,7 +273,44 @@ export default {
 		await this.loadOnBehalfOf(body)
 	},
 
+	beforeUnmount() {
+		clearTimeout(this.accountSearchTimer)
+	},
+
 	methods: {
+		/**
+		 * Debounced search for Nextcloud accounts as the clerk types.
+		 *
+		 * @param {string} search The typed search term.
+		 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+		 */
+		onAccountSearch(search) {
+			clearTimeout(this.accountSearchTimer)
+			if (!search || search.length < 2) {
+				return
+			}
+			this.accountSearchTimer = setTimeout(async () => {
+				this.searchingAccounts = true
+				try {
+					this.accountOptions = await searchDelegateUsers(search)
+				} finally {
+					this.searchingAccounts = false
+				}
+			}, 300)
+		},
+
+		/**
+		 * A chosen account fills the name when it is still empty.
+		 *
+		 * @param {{id: string, label: string}|null} account The chosen account.
+		 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+		 */
+		onAccountChosen(account) {
+			if (account && !this.name.trim()) {
+				this.name = account.label || account.id
+			}
+		},
+
 		/**
 		 * The body the member is added to; null when it cannot be read.
 		 *
@@ -284,10 +383,27 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
 		 */
 		async link() {
-			const trimmedName = this.name.trim()
-			if (!trimmedName) {
+			const term = this.name.trim() ? this.enteredTerm() : null
+			if (!term) {
 				return
 			}
+			this.linking = true
+			this.error = await this.addMembership(term)
+			this.linking = false
+			if (!this.error) {
+				this.$emit('linked')
+				this.$emit('close')
+			}
+		},
+
+		/**
+		 * The term the clerk entered, or null (with the error set) when it
+		 * ends before it begins.
+		 *
+		 * @return {object|null} The term from membershipTerm(), or null
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		enteredTerm() {
 			const term = membershipTerm(
 				startOfDay(this.startDate),
 				startOfDay(this.endDate),
@@ -297,44 +413,72 @@ export default {
 					'decidiq',
 					'The term cannot end before it begins.',
 				)
-				return
+				return null
 			}
-			this.linking = true
-			this.error = ''
+			return term
+		},
+
+		/**
+		 * Create the Membership of the resolved Person for the entered term.
+		 *
+		 * @param {object} term The valid term from membershipTerm()
+		 * @return {Promise<string>} The error message, or '' when it was added
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		async addMembership(term) {
 			try {
-				const personStore = ensureRelationType('person')
-				const membershipStore = ensureRelationType('membership')
-				const person = await resolveOrCreatePerson(personStore, {
-					name: trimmedName,
-					email: this.email.trim(),
-				})
-				const personId = person?.id
-				if (!personId) {
-					throw new Error(
-						this.t('decidiq', 'Could not create or match a person.'),
-					)
-				}
+				const personId = await this.resolvePersonId()
 				await saveOrThrow(
-					membershipStore,
+					ensureRelationType('membership'),
 					'membership',
-					buildMembershipPayload({
-						personId,
-						governanceBodyId: this.bodyId,
-						role: this.selectedRole?.id || DEFAULT_ROLE,
-						party: this.party.trim(),
-						startDate: term.startDate,
-						endDate: term.endDate,
-						faction: this.selectedFaction?.id || '',
-						onBehalfOf: this.selectedOnBehalfOf?.id || '',
-					}),
+					this.membershipPayload(personId, term),
 				)
-				this.$emit('linked')
-				this.$emit('close')
+				return ''
 			} catch (e) {
-				this.error = e?.message || this.t('decidiq', 'Failed to add member.')
-			} finally {
-				this.linking = false
+				return e?.message || this.t('decidiq', 'Failed to add member.')
 			}
+		},
+
+		/**
+		 * The id of the Person matched or created for the entered identity.
+		 *
+		 * @return {Promise<string>} The Person id
+		 * @throws {Error} When no person could be created or matched.
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		async resolvePersonId() {
+			const person = await resolveOrCreatePerson(ensureRelationType('person'), {
+				name: this.name.trim(),
+				email: this.email.trim(),
+				nextcloudUserId: this.selectedAccount?.id || '',
+			})
+			if (!person?.id) {
+				throw new Error(
+					this.t('decidiq', 'Could not create or match a person.'),
+				)
+			}
+			return person.id
+		},
+
+		/**
+		 * The Membership payload of the entered fields.
+		 *
+		 * @param {string} personId The Person id
+		 * @param {object} term The valid term from membershipTerm()
+		 * @return {object} The payload for buildMembershipPayload()
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		membershipPayload(personId, term) {
+			return buildMembershipPayload({
+				personId,
+				governanceBodyId: this.bodyId,
+				role: this.selectedRole?.id || DEFAULT_ROLE,
+				party: this.party.trim(),
+				startDate: term.startDate,
+				endDate: term.endDate,
+				faction: this.selectedFaction?.id || '',
+				onBehalfOf: this.selectedOnBehalfOf?.id || '',
+			})
 		},
 	},
 }

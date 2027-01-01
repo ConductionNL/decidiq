@@ -5566,6 +5566,11 @@
         "The motion could not be forwarded.": "The motion could not be forwarded.",
         "Forwarding": "Forwarding",
         "File type not allowed": "File type not allowed",
+        "Pick the person's account so they can chair, sign and answer written rounds.": "Pick the person's account so they can chair, sign and answer written rounds.",
+        "Link account": "Link account",
+        "Choose the Nextcloud account of {name}.": "Choose the Nextcloud account of {name}.",
+        "The account could not be linked.": "The account could not be linked.",
+        "This account already belongs to {name}.": "This account already belongs to {name}.",
         "The meeting has started; ask the chair to add the item": "The meeting has started; ask the chair to add the item",
         "The agenda item could not be added.": "The agenda item could not be added.",
         "An agenda item needs a title.": "An agenda item needs a title.",
@@ -5581,7 +5586,9 @@
         "Copy": "Copy",
         "Copy the Nextcloud link of {name}": "Copy the Nextcloud link of {name}",
         "Copy the portal link of {name}": "Copy the portal link of {name}",
-        "The link could not be copied. Select it and copy it yourself.": "The link could not be copied. Select it and copy it yourself."
+        "The link could not be copied. Select it and copy it yourself.": "The link could not be copied. Select it and copy it yourself.",
+        "No account": "No account",
+        "Members without a Nextcloud account do not count in written rounds until their account is linked.": "Members without a Nextcloud account do not count in written rounds until their account is linked."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
