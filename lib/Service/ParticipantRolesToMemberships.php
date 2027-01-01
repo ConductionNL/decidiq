@@ -80,37 +80,55 @@ class ParticipantRolesToMemberships {
 	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
 	 */
 	public function run(): array {
-		$counts  = ['updated' => 0, 'created' => 0, 'unmatched' => 0, 'ambiguous' => 0, 'bodyless' => 0];
-		$persons = $this->findEvery(schema: 'person', filters: []);
-
+		$persons  = $this->findEvery(schema: 'person', filters: []);
+		$outcomes = [];
 		foreach ($this->strongestRoles(persons: $persons) as $wanted) {
-			if ($wanted['person'] === null) {
-				$counts['unmatched']++;
-				continue;
-			}
-
-			if ($wanted['person'] === self::AMBIGUOUS) {
-				$counts['ambiguous']++;
-				continue;
-			}
-
-			$outcome = $this->apply(wanted: $wanted);
-			if ($outcome === 'created') {
-				$counts['created']++;
-			} else if ($outcome === 'updated') {
-				$counts['updated']++;
-			}
+			$outcomes[] = $this->outcomeOf(wanted: $wanted);
 		}
 
-		$counts['bodyless'] = count(
-			array_filter(
-				$this->findEvery(schema: 'membership', filters: []),
-				static fn (array $row): bool => self::idOf(value: ($row['governanceBody'] ?? null)) === null
-			)
+		$tally = array_count_values(array_filter($outcomes));
+		return [
+			'updated'   => ($tally['updated'] ?? 0),
+			'created'   => ($tally['created'] ?? 0),
+			'unmatched' => ($tally['unmatched'] ?? 0),
+			'ambiguous' => ($tally['ambiguous'] ?? 0),
+			'bodyless'  => $this->bodylessCount(),
+		];
+	}//end run()
+
+	/**
+	 * What moving one wanted role did: 'created', 'updated', 'unmatched' (no
+	 * person), 'ambiguous' (more than one person), or null when nothing changed.
+	 *
+	 * @param array{person: string|null, body: string, role: string} $wanted The wanted role
+	 *
+	 * @return string|null The outcome
+	 */
+	private function outcomeOf(array $wanted): ?string {
+		if ($wanted['person'] === null) {
+			return 'unmatched';
+		}
+
+		if ($wanted['person'] === self::AMBIGUOUS) {
+			return 'ambiguous';
+		}
+
+		return $this->apply(wanted: $wanted);
+	}//end outcomeOf()
+
+	/**
+	 * How many memberships have no body.
+	 *
+	 * @return int
+	 */
+	private function bodylessCount(): int {
+		$bodyless = array_filter(
+			$this->findEvery(schema: 'membership', filters: []),
+			static fn (array $row): bool => self::idOf(value: ($row['governanceBody'] ?? null)) === null
 		);
 
-		return $counts;
-	}//end run()
+		return count($bodyless);
+	}//end bodylessCount()
 
 	/**
 	 * The strongest role per person and body across the participants; a
@@ -265,29 +283,41 @@ class ParticipantRolesToMemberships {
 	 */
 	private static function personOf(array $participant, array $persons): ?string {
 		foreach (['nextcloudUserId', 'email'] as $field) {
-			$value = mb_strtolower(trim((string)($participant[$field] ?? '')));
-			if ($value === '') {
-				continue;
-			}
-
-			$matches = [];
-			foreach ($persons as $person) {
-				if (mb_strtolower(trim((string)($person[$field] ?? ''))) === $value) {
-					$matches[(string)self::uuidOf(row: $person)] = true;
-				}
-			}
-
+			$wanted  = mb_strtolower(trim((string)($participant[$field] ?? '')));
+			$matches = (self::personsBy(field: $field, persons: $persons)[$wanted] ?? []);
 			if (count($matches) > 1) {
 				return self::AMBIGUOUS;
 			}
 
 			if ($matches !== []) {
-				return array_key_first($matches);
+				return $matches[0];
 			}
 		}
 
 		return null;
 	}//end personOf()
+
+	/**
+	 * The persons by their value of one field, case and surrounding spaces
+	 * ignored, each value with the distinct ids that hold it. An empty value
+	 * is left out, so it never matches.
+	 *
+	 * @param string                           $field   The field
+	 * @param array<int, array<string, mixed>> $persons Every person
+	 *
+	 * @return array<string, list<string>> Person UUIDs by value
+	 */
+	private static function personsBy(string $field, array $persons): array {
+		$index = [];
+		foreach ($persons as $person) {
+			$value = mb_strtolower(trim((string)($person[$field] ?? '')));
+			if ($value !== '') {
+				$index[$value][] = (string)self::uuidOf(row: $person);
+			}
+		}
+
+		return array_map(static fn (array $ids): array => array_values(array_unique($ids)), $index);
+	}//end personsBy()
 
 	/**
 	 * Whether a role ranks above another.
