@@ -65,6 +65,31 @@ export function presidingBodyIds(memberships, today) {
 	return [...new Set(ids)]
 }
 
+/** The body setting value that lets any member open a written round. */
+export const OPENERS_MEMBERS = 'members'
+
+/**
+ * The bodies a person may put a decision to in writing today: the bodies they
+ * preside over, plus every body they are an active member of whose setting
+ * `writtenRoundOpeners` is `members`. The server decides; this only shows the button.
+ *
+ * @param {Array<object>} memberships The person's memberships.
+ * @param {string} today The day, YYYY-MM-DD.
+ * @param {Object<string,string>} openers The `writtenRoundOpeners` value per body id; a missing body reads as `presiding`.
+ * @return {Array<string>} The body ids, each once.
+ * @spec openspec/changes/members-open-written-rounds/tasks.md
+ */
+export function openingBodyIds(memberships, today, openers) {
+	const ids = new Set(presidingBodyIds(memberships, today))
+	for (const m of memberships || []) {
+		const id = refId(m?.governanceBody)
+		if (id !== '' && isActiveOn(m, today) && openers?.[id] === OPENERS_MEMBERS) {
+			ids.add(id)
+		}
+	}
+	return [...ids]
+}
+
 /**
  * Whether a decision can be put in writing: no meeting, proposed or deliberating.
  *
