@@ -132,7 +132,7 @@ class WrittenRoundAnswerLinksTest extends TestCase {
 		$this->assertSame($all[2], $mark);
 		$this->assertSame('https://cloud.example/apps/decidiq/decisions/d-auditor?answer=1', $mark['inAppLink']);
 		$this->assertSame(
-			'https://cloud.example/apps/portaliq/written-answer/' . $links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark'),
+			'https://cloud.example/apps/portaliq/written-answer/r-1/' . $links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark'),
 			$mark['portalLink']
 		);
 		$this->assertNotSame($all[0]['portalLink'], $mark['portalLink']);
@@ -175,6 +175,7 @@ class WrittenRoundAnswerLinksTest extends TestCase {
 
 		$this->assertNotNull($open->memberForToken(round: $round, token: $token));
 		$this->assertNull($this->links(now: '2026-03-13T16:00:00Z')->memberForToken(round: $round, token: $token));
+		$this->assertSame('m-mark', $this->links(now: '2026-03-13T16:00:00Z')->memberForReading(round: $round, token: $token)['membership']);
 		$round['votingDeadline'] = 'not a date';
 		$this->assertNull($open->memberForToken(round: $round, token: $token));
 	}//end testATokenDiesAtTheDeadline()
