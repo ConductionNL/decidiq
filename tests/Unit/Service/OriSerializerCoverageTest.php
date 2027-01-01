@@ -77,4 +77,28 @@ class OriSerializerCoverageTest extends TestCase {
 		self::assertArrayNotHasKey(key: 'progress', array: $serialized);
 		self::assertSame(expected: '2027-01-01', actual: $serialized['deadline']);
 	}//end testACommitmentWithoutProgressHasNoProgressKey()
+	/**
+	 * The open data feed never carries an agenda item's links, label or address.
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 *
+	 * @return void
+	 */
+	public function testAPublishedMeetingLeavesTheLinksOfItsAgendaItemsOut(): void {
+		$serialized = (new OriSerializer())->serializePayload(
+			object: [
+				'uuid'      => 'p-1',
+				'oriType'   => 'Vergadering',
+				'agendaItems' => [
+					['title' => 'Budget follow-up', 'links' => [['label' => 'Finance dashboard', 'path' => '/apps/dashboard/', 'newTab' => false]]],
+					'stray text',
+				],
+			],
+			fallbackType: 'Vergadering'
+		);
+
+		self::assertSame(expected: [['title' => 'Budget follow-up'], 'stray text'], actual: $serialized['agenda_items']);
+		self::assertStringNotContainsString(needle: 'Finance dashboard', haystack: (string)json_encode($serialized));
+		self::assertStringNotContainsString(needle: '/apps/dashboard/', haystack: (string)json_encode($serialized));
+	}//end testAPublishedMeetingLeavesTheLinksOfItsAgendaItemsOut()
 }//end class
