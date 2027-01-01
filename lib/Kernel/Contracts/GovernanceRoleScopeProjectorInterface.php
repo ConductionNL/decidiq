@@ -58,6 +58,18 @@ interface GovernanceRoleScopeProjectorInterface {
 	public function reconcileFromMemberRow(array $row): void;
 
 	/**
+	 * Reconcile every body the person is a member of, after the person (for
+	 * example their Nextcloud account) changed.
+	 *
+	 * @param string $personId Person UUID
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md
+	 */
+	public function reconcileForPerson(string $personId): void;
+
+	/**
 	 * Remove both scope groups of a body that no longer exists.
 	 *
 	 * A deleted body has no roster, so it has no scope; its groups would

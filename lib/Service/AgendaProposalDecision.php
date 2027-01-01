@@ -43,7 +43,7 @@ class AgendaProposalDecision {
 	/**
 	 * The status a proposal has while it waits for the chair.
 	 */
-	public const PROPOSED = 'voorstel';
+	public const PROPOSED = 'proposed';
 
 	/**
 	 * The status of an accepted proposal.

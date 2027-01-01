@@ -153,4 +153,27 @@ class AppointmentMembershipsTest extends TestCase {
 		$memberships = new AppointmentMemberships(objectService: $objects, logger: $logger, contextResolver: new DecisionContextResolver(logger: $logger));
 		$memberships->materialize(decision: ['candidates' => []], decisionId: 'dec-1');
 	}//end testADecisionWithoutCandidatesWritesNothing()
+
+	/**
+	 * A decision with candidates but no target body stores nothing and says why.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-015-a-membership-always-has-a-body
+	 */
+	public function testADecisionWithoutATargetBodyStoresNothingAndLogsWhy(): void {
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('saveObject');
+		$logger = $this->createMock(type: LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Decidiq: decision enacted with candidates but no target body; no memberships were stored',
+			['id' => 'dec-1']
+		);
+
+		$memberships = new AppointmentMemberships(objectService: $objects, logger: $logger, contextResolver: new DecisionContextResolver(logger: $logger));
+		$memberships->materialize(
+			decision: ['candidates' => [['person' => 'p-1']], 'targetRole' => 'wethouder', 'enactedAt' => '2026-12-01'],
+			decisionId: 'dec-1'
+		);
+	}//end testADecisionWithoutATargetBodyStoresNothingAndLogsWhy()
 }//end class
