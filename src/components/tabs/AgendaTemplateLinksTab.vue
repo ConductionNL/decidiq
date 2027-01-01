@@ -89,15 +89,36 @@ export default {
 		async load() {
 			if (!this.objectId) return
 			this.loading = true
+			await this.run(async () => {
+				this.template = (await this.store().fetchObject(TYPE, this.objectId)) || null
+			}, this.t('decidiq', 'Could not load the template'))
+			this.loading = false
+		},
+
+		/**
+		 * The relation store of the template type.
+		 *
+		 * @return {object} The store
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 */
+		store() {
+			return ensureRelationType(TYPE)
+		},
+
+		/**
+		 * Run a store call and keep its failure as the message shown.
+		 *
+		 * @param {() => Promise<void>} call The store call
+		 * @param {string} fallback The message when the failure has none
+		 * @return {Promise<void>} Settles when the call ends
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 */
+		async run(call, fallback) {
 			this.error = ''
 			try {
-				const store = ensureRelationType(TYPE)
-				this.template = (await store.fetchObject(TYPE, this.objectId)) || null
+				await call()
 			} catch (e) {
-				this.error =
-					e?.message || this.t('decidiq', 'Could not load the template')
-			} finally {
-				this.loading = false
+				this.error = e?.response?.data?.message || e?.message || fallback
 			}
 		},
 
@@ -122,25 +143,17 @@ export default {
 		 */
 		async save(index, links) {
 			if (!this.template || !this.templateItems()[index]) return
-			this.error = ''
 			this.saving = true
 			const items = this.templateItems().map((item, at) =>
 				at === index ? { ...item, links } : item,
 			)
-			try {
-				const store = ensureRelationType(TYPE)
-				this.template = await saveOrThrow(store, TYPE, {
+			await this.run(async () => {
+				this.template = await saveOrThrow(this.store(), TYPE, {
 					...this.template,
 					items,
 				})
-			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| e?.message
-					|| this.t('decidiq', 'The links were not saved.')
-			} finally {
-				this.saving = false
-			}
+			}, this.t('decidiq', 'The links were not saved.'))
+			this.saving = false
 		},
 	},
 }
