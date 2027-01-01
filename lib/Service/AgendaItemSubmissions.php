@@ -130,15 +130,26 @@ class AgendaItemSubmissions {
 			'submitter' => $userId,
 		];
 
-		if ($this->submissionOf(meetingId: $meetingId) === 'direct') {
-			$item['orderNumber'] = ($this->lastOrderNumber(meetingId: $meetingId) + 1);
-		} else {
-			$item['status']      = 'proposed';
-			$item['orderNumber'] = self::OFF_AGENDA_ORDER;
-		}
+		$item = array_merge($item, $this->placementOf(meetingId: $meetingId));
 
 		return ['status' => Http::STATUS_CREATED, 'body' => $this->save(item: $item)];
 	}//end add()
+
+	/**
+	 * Where a member's item goes: after the last item when the body takes items directly, otherwise
+	 * proposed and off the agenda until the chair accepts it.
+	 *
+	 * @param string $meetingId The meeting.
+	 *
+	 * @return array<string, mixed> The item's `orderNumber`, and `status` for a proposal.
+	 */
+	private function placementOf(string $meetingId): array {
+		if ($this->submissionOf(meetingId: $meetingId) === 'direct') {
+			return ['orderNumber' => ($this->lastOrderNumber(meetingId: $meetingId) + 1)];
+		}
+
+		return ['status' => 'proposed', 'orderNumber' => self::OFF_AGENDA_ORDER];
+	}//end placementOf()
 
 	/**
 	 * The item type a request asks for: `discussion` when it names none, null when it names one the schema does not list.
