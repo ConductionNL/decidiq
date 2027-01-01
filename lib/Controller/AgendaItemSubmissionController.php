@@ -85,8 +85,9 @@ class AgendaItemSubmissionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(string $meetingId): JSONResponse {
-		if ($this->live !== null && $this->inSession(meetingId: $meetingId) === true) {
-			return $this->live->create(meetingId: $meetingId);
+		$chairAnswer = $this->chairAnswer(meetingId: $meetingId, route: fn (): JSONResponse => $this->live->create(meetingId: $meetingId));
+		if ($chairAnswer !== null) {
+			return $chairAnswer;
 		}
 
 		$input = $this->request->getParams();
@@ -108,8 +109,12 @@ class AgendaItemSubmissionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $meetingId, string $itemId): JSONResponse {
-		if ($this->live !== null && $this->inSession(meetingId: $meetingId) === true) {
-			return $this->live->destroy(meetingId: $meetingId, itemId: $itemId);
+		$chairAnswer = $this->chairAnswer(
+			meetingId: $meetingId,
+			route: fn (): JSONResponse => $this->live->destroy(meetingId: $meetingId, itemId: $itemId)
+		);
+		if ($chairAnswer !== null) {
+			return $chairAnswer;
 		}
 
 		return $this->respond(
@@ -117,6 +122,28 @@ class AgendaItemSubmissionController extends Controller {
 			action: fn (AgendaSubmissionRequest $request): array => $this->submissions->withdraw(request: $request, itemId: $itemId)
 		);
 	}//end destroy()
+
+	/**
+	 * The chair's route answer for a meeting in session; null when the meeting is not in session, or the caller is
+	 * refused there (403), so a member gets the member route's refusal and its wording instead.
+	 *
+	 * @param string   $meetingId The meeting.
+	 * @param callable $route     The chair's route, answering a JSONResponse.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function chairAnswer(string $meetingId, callable $route): ?JSONResponse {
+		if ($this->live === null || $this->inSession(meetingId: $meetingId) === false) {
+			return null;
+		}
+
+		$answer = $route();
+		if ($answer->getStatus() === Http::STATUS_FORBIDDEN) {
+			return null;
+		}
+
+		return $answer;
+	}//end chairAnswer()
 
 	/**
 	 * Whether the meeting is in session. One url serves both routes (Nextcloud matches the first route), so a
