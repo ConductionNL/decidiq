@@ -51,6 +51,10 @@ const AgendaItemConflictsTab = lazyComponent(
 	() => import('./components/tabs/AgendaItemConflictsTab.vue'),
 	'AgendaItemConflictsTab',
 )
+const AgendaItemLinksTab = lazyComponent(
+	() => import('./components/tabs/AgendaItemLinksTab.vue'),
+	'AgendaItemLinksTab',
+)
 const AgendaItemPhaseTab = lazyComponent(
 	() => import('./components/tabs/AgendaItemPhaseTab.vue'),
 	'AgendaItemPhaseTab',
@@ -755,6 +759,7 @@ export default {
 	// toezeggingen-ingekomen-stukken Task 7: publish, withdraw, settle a commitment.
 	CommitmentPublicationTab: page(CommitmentPublicationTab),
 	AgendaItemConflictsTab: page(AgendaItemConflictsTab),
+	AgendaItemLinksTab: page(AgendaItemLinksTab),
 	AgendaItemPhaseTab: page(AgendaItemPhaseTab),
 	// Public speakers (inspreekrecht-plenair REQ-INS-007): approved slots and
 	// pending requests on the agenda item, and the meeting-level ones.

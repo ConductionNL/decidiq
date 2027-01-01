@@ -1,0 +1,116 @@
+<!-- SPDX-License-Identifier: EUPL-1.2 -->
+<!-- Copyright (C) 2026 Conduction B.V. -->
+
+<!--
+ Detail widget: the links of an agenda item to places in this Nextcloud, such
+ as a dashboard, a Deck board or a folder (agenda-item-links). CnPlaceLinks
+ shows each link as a reference preview or a plain link, marks one the viewer
+ cannot open, and edits the list. This widget saves the new list on the item;
+ the server refuses a link to another site and an editor it does not allow,
+ and the refusal is shown here with the links left unchanged.
+
+ @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+-->
+<template>
+	<div class="decidiq-tab decidiq-tab--links" data-testid="agenda-item-links-tab">
+		<NcLoadingIcon v-if="loading" :size="32" />
+
+		<template v-else-if="item">
+			<CnNoteCard v-if="error" type="error" data-testid="agenda-item-links-error">
+				{{ error }}
+			</CnNoteCard>
+			<CnPlaceLinks
+				:model-value="links"
+				:editable="!saving"
+				:max="maxLinks"
+				@update:modelValue="save" />
+		</template>
+
+		<CnNoteCard v-else-if="error" type="error">
+			{{ error }}
+		</CnNoteCard>
+	</div>
+</template>
+
+<script>
+import { CnNoteCard, CnPlaceLinks } from '@conduction/nextcloud-vue'
+import { NcLoadingIcon } from '@nextcloud/vue'
+import { objectIdLoader } from './objectIdLoader.js'
+import { ensureRelationType } from './useRelationStore.js'
+
+const TYPE = 'agenda-item'
+
+/** The most links an agenda item keeps (REQ-AIL-001-S3); the server enforces it too. */
+export const MAX_AGENDA_ITEM_LINKS = 20
+
+export default {
+	name: 'AgendaItemLinksTab',
+	components: { CnNoteCard, CnPlaceLinks, NcLoadingIcon },
+
+	/** @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md */
+	mixins: [objectIdLoader],
+
+	data() {
+		return {
+			loading: false,
+			saving: false,
+			error: '',
+			item: null,
+			maxLinks: MAX_AGENDA_ITEM_LINKS,
+		}
+	},
+
+	computed: {
+		/** @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md */
+		links() {
+			return Array.isArray(this.item?.links) ? this.item.links : []
+		},
+	},
+
+	methods: {
+		/** @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md */
+		async load() {
+			if (!this.objectId) return
+			this.loading = true
+			this.error = ''
+			try {
+				const store = ensureRelationType(TYPE)
+				this.item = (await store.fetchObject(TYPE, this.objectId)) || null
+			} catch (e) {
+				this.error = e?.message || this.t('decidiq', 'Could not load the links')
+			} finally {
+				this.loading = false
+			}
+		},
+
+		/**
+		 * Save the item with its new links. A refusal (another site, too many
+		 * links, no right to edit) keeps the links the item had.
+		 *
+		 * @param {Array<{label: string, path: string, newTab: boolean}>} links The new list
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 */
+		async save(links) {
+			if (!this.item) return
+			this.error = ''
+			this.saving = true
+			try {
+				const store = ensureRelationType(TYPE)
+				const saved = await store.saveObject(TYPE, { ...this.item, links })
+				if (!saved) {
+					this.error = store.errors?.[TYPE]?.message
+						|| this.t('decidiq', 'The links were not saved.')
+					return
+				}
+				this.item = saved
+			} catch (e) {
+				this.error = e?.response?.data?.message
+					|| e?.message
+					|| this.t('decidiq', 'The links were not saved.')
+			} finally {
+				this.saving = false
+			}
+		},
+	},
+}
+</script>
