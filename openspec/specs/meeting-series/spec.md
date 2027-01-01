@@ -82,6 +82,40 @@ The system SHALL allow users to delete an entire series or a single instance. De
 - **THEN** the 6 draft/scheduled instances are set to lifecycle "cancelled"
 - **AND** the 3 closed instances are preserved
 
+### Requirement: REQ-MSR-006 — A series starts every meeting with its standing agenda
+
+The series template meeting MAY name a standing agenda (`standingAgenda`, an agenda template). Every meeting generated for the series SHALL start with that template's items, in the template's order, each flagged `isRecurring`. One-off items on the first meeting SHALL NOT be copied. A series that names no standing agenda copies the first meeting's agenda as before.
+
+#### Scenario: REQ-MSR-006-S1 — A new series names its standing agenda
+- **GIVEN** agenda template "Weekly" lists Opening, Action list, Decisions by mail since last meeting, Any other business
+- **WHEN** the secretary creates a weekly series on Monday 11:00 for the body and picks "Weekly" as its standing agenda
+- **THEN** every generated meeting has those four items, in that order, as its first agenda items
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaTest.php::testEveryMeetingStartsWithTheStandingItemsAndNotTheOneOffItem (phpunit); the create form that picks the agenda is proven by tests/e2e/meeting-create-recurrence.spec.ts (the New meeting dialog makes a weekly series with its standing agenda)
+
+#### Scenario: REQ-MSR-006-S2 — One-off items on the first meeting do not recur
+- **GIVEN** the first meeting of the series also has the one-off item "Budget 2027"
+- **WHEN** the series is generated
+- **THEN** the other meetings have the four standing items and not "Budget 2027"
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaTest.php::testEveryMeetingStartsWithTheStandingItemsAndNotTheOneOffItem (phpunit)
+
+#### Scenario: REQ-MSR-006-S3 — Copied standing items keep their recurring flag
+- **GIVEN** the standing agenda's items are marked recurring
+- **WHEN** a meeting of the series gets them
+- **THEN** each copied item still has `isRecurring` set, as REQ-BLD-005 requires
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaTest.php::testCopiedStandingItemsAreFlaggedRecurring (phpunit)
+
+#### Scenario: REQ-MSR-006-S4 — Meetings added later get the standing agenda too
+- **GIVEN** the series runs without an end date and the maintenance job adds the next meetings
+- **WHEN** a new meeting is added to the series
+- **THEN** it has the standing items
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaTest.php::testEveryMeetingStartsWithTheStandingItemsAndNotTheOneOffItem (phpunit); a pattern change generates through the same writer
+
+#### Scenario: REQ-MSR-006-S5 — A changed standing agenda reaches the meetings that have not started
+- **GIVEN** the secretary adds "HR update" to the agenda template that is the series' standing agenda
+- **WHEN** the secretary saves the series' standing agenda again on the series tab
+- **THEN** every draft or scheduled meeting of the series gets "HR update" once, and opened, closed and adjourned meetings are unchanged
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaChangeTest.php::testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted and ::testSavingTheSameStandingAgendaTwiceAddsNothingTwice (phpunit); the series tab sends it with its Save standing agenda button
+
 ### Requirement: REQ-MSR-007 — A series keeps its local start time all year
 
 The system SHALL generate every meeting of a series, at creation and when the maintenance job adds more, at the same wall-clock time in the series' timezone, so a Monday 11:00 meeting stays at 11:00 local after the clocks change. The series' timezone is stored on its template meeting as an IANA name. When the template has none, a new series takes its governance body's `timezone`, else the creator's Nextcloud timezone; a name that is not a known IANA timezone is skipped. An unknown timezone in the recurrence pattern SHALL be refused.

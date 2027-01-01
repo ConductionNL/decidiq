@@ -49,6 +49,9 @@ describe('index page titles', () => {
 		const clashes = [...byTitle.entries()]
 			.filter(([, ids]) => ids.length > 1)
 			.map(([title, ids]) => `"${title}": ${ids.join(', ')}`)
-		expect(clashes, `Index pages sharing a title:\n  ${clashes.join('\n  ')}`).toEqual([])
+		expect(
+			clashes,
+			`Index pages sharing a title:\n  ${clashes.join('\n  ')}`,
+		).toEqual([])
 	})
 })

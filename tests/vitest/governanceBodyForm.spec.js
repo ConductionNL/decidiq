@@ -24,7 +24,15 @@ const page = manifest.pages.find((p) => p.id === 'GovernanceBodies')
 
 describe('governance body create form (governance-body-crud)', () => {
 	it('has a field for every property the create dialog names', () => {
-		for (const field of ['name', 'bodyType', 'domain', 'votingDefault', 'quorumRule', 'termStart', 'termEnd']) {
+		for (const field of [
+			'name',
+			'bodyType',
+			'domain',
+			'votingDefault',
+			'quorumRule',
+			'termStart',
+			'termEnd',
+		]) {
 			expect(schema.properties, field).toHaveProperty(field)
 		}
 	})

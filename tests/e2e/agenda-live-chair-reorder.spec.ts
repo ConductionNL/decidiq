@@ -157,10 +157,7 @@ test('a chair who is not an admin reorders the agenda of an opened meeting', asy
 	await page.reload()
 	const tops: number[] = []
 	for (const title of [...titles].reverse()) {
-		const box = await page
-			.getByText(`${tag}-${title}`)
-			.first()
-			.boundingBox()
+		const box = await page.getByText(`${tag}-${title}`).first().boundingBox()
 		expect(box, `${title} is shown on the live agenda`).not.toBeNull()
 		tops.push(box!.y)
 	}

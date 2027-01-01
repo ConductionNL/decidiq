@@ -157,10 +157,7 @@ test.describe('Citizen participation — consultations', () => {
 		await expect(items.first()).toBeVisible({ timeout: 15_000 })
 
 		// Approve the first pending reaction.
-		await items
-			.first()
-			.getByRole('button', { name: 'Approve' })
-			.click()
+		await items.first().getByRole('button', { name: 'Approve' }).click()
 		await expect(
 			page.locator('[data-testid="reaction-approve-modal"]'),
 		).toBeVisible()
@@ -171,10 +168,7 @@ test.describe('Citizen participation — consultations', () => {
 		await gotoModerationQueue(page)
 		const remaining = page.getByTestId('cn-object-row')
 		if ((await remaining.count()) > 0) {
-			await remaining
-				.first()
-				.getByRole('button', { name: 'Reject' })
-				.click()
+			await remaining.first().getByRole('button', { name: 'Reject' }).click()
 			await expect(
 				page.locator('[data-testid="reaction-reject-modal"]'),
 			).toBeVisible()
