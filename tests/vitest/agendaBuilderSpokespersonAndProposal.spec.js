@@ -58,6 +58,9 @@ const component = loadSfcScript(
 	},
 )
 
+// What the builders emitted, in order; LiveMeeting listens with @itemUpdated.
+const emitted = []
+
 /**
  * The builder of one meeting.
  *
@@ -65,7 +68,7 @@ const component = loadSfcScript(
  */
 function builder() {
 	const vm = instanceOf(component, { meetingId: 'meeting-7' })
-	vm.$emit = () => {}
+	vm.$emit = (name, payload) => emitted.push([name, payload])
 	return vm
 }
 
@@ -78,7 +81,9 @@ describe('agenda-builder: spokesperson and proposals', () => {
 			relations: { meeting: [{ id: 'meeting-7' }] },
 		}
 
+		emitted.length = 0
 		await builder().assignSpokesperson(item, { id: 'participant-anna' })
+		expect(emitted).toEqual([['itemUpdated', 'item-3']])
 
 		expect(saves).toHaveLength(1)
 		expect(saves[0].schema).toBe('agenda-item')
@@ -103,7 +108,9 @@ describe('agenda-builder: spokesperson and proposals', () => {
 			},
 		}
 
+		emitted.length = 0
 		await builder().removeSpokesperson(item)
+		expect(emitted).toEqual([['itemUpdated', 'item-3']])
 
 		expect(saves[0].object.relations).toEqual({
 			meeting: [{ id: 'meeting-7' }],
@@ -120,10 +127,12 @@ describe('agenda-builder: spokesperson and proposals', () => {
 			requestToken: 'token',
 		}
 
+		emitted.length = 0
 		await builder().submitProposal({
 			title: 'Parkeren Oude Haven',
 			description: 'Graag bespreken',
 		})
+		expect(emitted).toEqual([['itemUpdated', null]])
 
 		expect(saves).toHaveLength(0)
 		expect(posts).toHaveLength(1)
