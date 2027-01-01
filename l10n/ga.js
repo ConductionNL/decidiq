@@ -5494,7 +5494,9 @@ OC.L10N.register(
         "Add": "Cuir leis",
         "Duration (minutes)": "Fad (nóiméid)",
         "Explanation (optional)": "Míniú (roghnach)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Cuirtear an mhír ag an mbun mar uimhir {n} agus is féidir í a phlé láithreach."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Cuirtear an mhír ag an mbun mar uimhir {n} agus is féidir í a phlé láithreach.",
+        "by {name}": "ó {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Chuir {name} an mhír isteach. Athuimhreofar na míreanna eile."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

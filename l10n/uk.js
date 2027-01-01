@@ -5488,7 +5488,9 @@ OC.L10N.register(
         "Add": "Додати",
         "Duration (minutes)": "Тривалість (хвилини)",
         "Explanation (optional)": "Пояснення (необовʼязково)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Пункт додається в кінець під номером {n}, і його можна одразу розглянути."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Пункт додається в кінець під номером {n}, і його можна одразу розглянути.",
+        "by {name}": "від {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Пункт подав(ла) {name}. Решту пунктів буде перенумеровано."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

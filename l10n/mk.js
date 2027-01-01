@@ -5488,7 +5488,9 @@ OC.L10N.register(
         "Add": "Додај",
         "Duration (minutes)": "Траење (минути)",
         "Explanation (optional)": "Објаснување (незадолжително)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Точката се додава на дното како број {n} и веднаш може да се разгледа."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Точката се додава на дното како број {n} и веднаш може да се разгледа.",
+        "by {name}": "од {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Точката ја поднесе {name}. Другите точки се пренумерираат."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

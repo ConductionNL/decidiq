@@ -5494,7 +5494,9 @@ OC.L10N.register(
         "Add": "Hozzáadás",
         "Duration (minutes)": "Időtartam (perc)",
         "Explanation (optional)": "Magyarázat (nem kötelező)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "A pont a lista végére kerül {n}. sorszámmal, és azonnal tárgyalható."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "A pont a lista végére kerül {n}. sorszámmal, és azonnal tárgyalható.",
+        "by {name}": "beküldő: {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "A pontot {name} nyújtotta be. A többi pont új sorszámot kap."
     },
     "nplurals=2; plural=(n != 1);"
 )

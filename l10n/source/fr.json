@@ -5559,7 +5559,9 @@
         "Add": "Ajouter",
         "Duration (minutes)": "Durée (minutes)",
         "Explanation (optional)": "Explication (facultatif)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Le point est placé en dernier sous le numéro {n} et peut être traité aussitôt."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Le point est placé en dernier sous le numéro {n} et peut être traité aussitôt.",
+        "by {name}": "par {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Le point a été proposé par {name}. Les autres points sont renumérotés."
     },
     "plurals": null
 }

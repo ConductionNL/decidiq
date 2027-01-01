@@ -5488,7 +5488,9 @@ OC.L10N.register(
         "Add": "Pridať",
         "Duration (minutes)": "Trvanie (minúty)",
         "Explanation (optional)": "Vysvetlenie (nepovinné)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Bod sa pridá na koniec ako číslo {n} a dá sa hneď prerokovať."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Bod sa pridá na koniec ako číslo {n} a dá sa hneď prerokovať.",
+        "by {name}": "od {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Bod podal(a) {name}. Ostatné body sa prečíslujú."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

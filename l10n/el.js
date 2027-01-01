@@ -5494,7 +5494,9 @@ OC.L10N.register(
         "Add": "Προσθήκη",
         "Duration (minutes)": "Διάρκεια (λεπτά)",
         "Explanation (optional)": "Επεξήγηση (προαιρετικά)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Το θέμα μπαίνει στο τέλος ως αριθμός {n} και μπορεί να συζητηθεί αμέσως."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Το θέμα μπαίνει στο τέλος ως αριθμός {n} και μπορεί να συζητηθεί αμέσως.",
+        "by {name}": "από {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Το θέμα υποβλήθηκε από {name}. Τα υπόλοιπα θέματα αριθμούνται ξανά."
     },
     "nplurals=2; plural=(n != 1);"
 )

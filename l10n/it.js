@@ -5494,7 +5494,9 @@ OC.L10N.register(
         "Add": "Aggiungi",
         "Duration (minutes)": "Durata (minuti)",
         "Explanation (optional)": "Spiegazione (facoltativa)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Il punto viene aggiunto in fondo come numero {n} e può essere trattato subito."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Il punto viene aggiunto in fondo come numero {n} e può essere trattato subito.",
+        "by {name}": "di {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Il punto è stato proposto da {name}. Gli altri punti vengono rinumerati."
     },
     "nplurals=2; plural=(n != 1);"
 )

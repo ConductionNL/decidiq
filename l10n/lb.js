@@ -5488,7 +5488,9 @@ OC.L10N.register(
         "Add": "Derbäisetzen",
         "Duration (minutes)": "Dauer (Minutten)",
         "Explanation (optional)": "Erklärung (fakultativ)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "De Punkt kënnt als Nummer {n} ganz no ënnen a kann direkt behandelt ginn."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "De Punkt kënnt als Nummer {n} ganz no ënnen a kann direkt behandelt ginn.",
+        "by {name}": "vum {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "De Punkt gouf vum {name} agereecht. Déi aner Punkte ginn nei nummeréiert."
     },
     "nplurals=2; plural=(n != 1);"
 )

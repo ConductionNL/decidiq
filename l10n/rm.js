@@ -5464,7 +5464,9 @@ OC.L10N.register(
         "Add": "Agiuntar",
         "Duration (minutes)": "Durada (minutas)",
         "Explanation (optional)": "Explicaziun (facultativ)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "La tractanda vegn agiuntada a la fin sco numer {n} e po vegnir tractada immediatamain."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "La tractanda vegn agiuntada a la fin sco numer {n} e po vegnir tractada immediatamain.",
+        "by {name}": "da {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "La tractanda è vegnida inoltrada da {name}. Las autras tractandas vegnan numeradas da nov."
     },
     "nplurals=1; plural=0;"
 )

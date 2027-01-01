@@ -5494,7 +5494,9 @@ OC.L10N.register(
         "Add": "Bæta við",
         "Duration (minutes)": "Lengd (mínútur)",
         "Explanation (optional)": "Skýring (valkvætt)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Liðurinn fer neðst sem númer {n} og má taka hann fyrir strax."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Liðurinn fer neðst sem númer {n} og má taka hann fyrir strax.",
+        "by {name}": "frá {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "{name} lagði liðinn fram. Hinir liðirnir eru endurnúmeraðir."
     },
     "nplurals=2; plural=(n != 1);"
 )

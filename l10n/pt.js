@@ -5494,7 +5494,9 @@ OC.L10N.register(
         "Add": "Adicionar",
         "Duration (minutes)": "Duração (minutos)",
         "Explanation (optional)": "Explicação (opcional)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "O item fica no fim como número {n} e pode ser tratado de imediato."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "O item fica no fim como número {n} e pode ser tratado de imediato.",
+        "by {name}": "de {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "O item foi submetido por {name}. Os restantes itens são renumerados."
     },
     "nplurals=2; plural=(n != 1);"
 )

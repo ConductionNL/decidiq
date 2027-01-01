@@ -5605,7 +5605,9 @@
         "Add": "Dodaj",
         "Duration (minutes)": "Trajanje (minute)",
         "Explanation (optional)": "Pojasnilo (neobvezno)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Točka se doda na konec kot številka {n} in jo je mogoče takoj obravnavati."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Točka se doda na konec kot številka {n} in jo je mogoče takoj obravnavati.",
+        "by {name}": "od {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Točko je vložil(a) {name}. Ostale točke se preštevilčijo."
     },
     "plurals": null
 }

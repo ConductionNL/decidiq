@@ -5579,7 +5579,9 @@
         "Add": "Дадаць",
         "Duration (minutes)": "Працягласць (хвіліны)",
         "Explanation (optional)": "Тлумачэнне (неабавязкова)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Пункт дадаецца ўнізе пад нумарам {n}, і яго можна адразу разгледзець."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Пункт дадаецца ўнізе пад нумарам {n}, і яго можна адразу разгледзець.",
+        "by {name}": "ад {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Пункт падаў(-ла) {name}. Астатнія пункты будуць перанумараваны."
     },
     "plurals": null
 }

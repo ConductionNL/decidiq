@@ -168,6 +168,17 @@
 					}}</span>
 
 					<span
+						v-if="submitterOf(node.item)"
+						class="agenda-builder__item-submitter"
+						data-testid="agenda-item-submitter">
+						{{
+							t('decidiq', 'by {name}', {
+								name: submitterOf(node.item),
+							})
+						}}
+					</span>
+
+					<span
 						v-if="node.item.estimatedDuration"
 						class="agenda-builder__item-duration">
 						{{ node.item.estimatedDuration }} {{ t('decidiq', 'min') }}
@@ -432,7 +443,7 @@
 			nameField="title"
 			:dialogTitle="t('decidiq', 'Remove item?')"
 			:eyebrow="removeEyebrow"
-			:description="t('decidiq', 'The other items are renumbered.')"
+			:description="removeDescription"
 			:confirmLabel="t('decidiq', 'Remove')"
 			@confirm="confirmRemove"
 			@close="removeTarget = null" />
@@ -557,6 +568,23 @@ export default {
 		 * @return {string} "Agenda item 4", or empty when the item has no order number.
 		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
 		 */
+		/**
+		 * The note of the remove dialog: who submitted the item, when that is a participant, and that the rest is renumbered.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		removeDescription() {
+			const name = this.submitterOf(this.removeTarget)
+			return name
+				? this.t(
+						'decidiq',
+						'The item was submitted by {name}. The other items are renumbered.',
+						{ name },
+					)
+				: this.t('decidiq', 'The other items are renumbered.')
+		},
+
 		removeEyebrow() {
 			const n = this.removeTarget?.orderNumber
 			return n ? this.t('decidiq', 'Agenda item {n}', { n }) : ''
@@ -804,6 +832,24 @@ export default {
 		// -----------------------------------------------------------------------
 		// Spokesperson
 		// -----------------------------------------------------------------------
+
+		/**
+		 * The display name of the participant who submitted an item, as on board DcLiveMeeting ("Decision · Marleen").
+		 *
+		 * @param {object|null} item The agenda item.
+		 * @return {string} The name, or empty when the owner is not a participant of the body.
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		submitterOf(item) {
+			const owner = item?.['@self']?.owner ?? item?.owner
+			if (!owner) {
+				return ''
+			}
+			const participant = this.participants.find(
+				(p) => p?.nextcloudUserId === owner,
+			)
+			return participant?.displayName ?? ''
+		},
 
 		/**
 		 * @param item
@@ -1233,6 +1279,11 @@ export default {
 }
 
 .agenda-builder__item-duration {
+	color: var(--color-text-maxcontrast);
+	font-size: calc(var(--default-font-size) * 0.875);
+}
+
+.agenda-builder__item-submitter {
 	color: var(--color-text-maxcontrast);
 	font-size: calc(var(--default-font-size) * 0.875);
 }

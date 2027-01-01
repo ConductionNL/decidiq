@@ -5494,7 +5494,9 @@ OC.L10N.register(
         "Add": "Tilføj",
         "Duration (minutes)": "Varighed (minutter)",
         "Explanation (optional)": "Forklaring (valgfri)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Punktet kommer nederst som nummer {n} og kan tages op med det samme."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punktet kommer nederst som nummer {n} og kan tages op med det samme.",
+        "by {name}": "af {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Punktet er indsendt af {name}. De øvrige punkter nummereres igen."
     },
     "nplurals=2; plural=(n != 1);"
 )

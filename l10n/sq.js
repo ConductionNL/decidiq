@@ -5494,7 +5494,9 @@ OC.L10N.register(
         "Add": "Shto",
         "Duration (minutes)": "Kohëzgjatja (minuta)",
         "Explanation (optional)": "Shpjegim (opsional)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Pika shtohet në fund si numri {n} dhe mund të shqyrtohet menjëherë."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Pika shtohet në fund si numri {n} dhe mund të shqyrtohet menjëherë.",
+        "by {name}": "nga {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Pikën e paraqiti {name}. Pikat e tjera rinumërohen."
     },
     "nplurals=2; plural=(n != 1);"
 )

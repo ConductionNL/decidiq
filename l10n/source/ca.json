@@ -5553,7 +5553,9 @@
         "Add": "Afegeix",
         "Duration (minutes)": "Durada (minuts)",
         "Explanation (optional)": "Explicació (opcional)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "El punt es col·loca al final com a número {n} i es pot tractar de seguida."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "El punt es col·loca al final com a número {n} i es pot tractar de seguida.",
+        "by {name}": "de {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "El punt l'ha presentat {name}. Els altres punts es tornen a numerar."
     },
     "plurals": null
 }

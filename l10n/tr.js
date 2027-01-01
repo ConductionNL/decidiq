@@ -5494,7 +5494,9 @@ OC.L10N.register(
         "Add": "Ekle",
         "Duration (minutes)": "Süre (dakika)",
         "Explanation (optional)": "Açıklama (isteğe bağlı)",
-        "The item goes to the bottom as number {n} and can be taken up at once.": "Madde {n} numarasıyla en sona eklenir ve hemen görüşülebilir."
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Madde {n} numarasıyla en sona eklenir ve hemen görüşülebilir.",
+        "by {name}": "{name} tarafından",
+        "The item was submitted by {name}. The other items are renumbered.": "Maddeyi {name} sundu. Diğer maddeler yeniden numaralandırılır."
     },
     "nplurals=1; plural=0;"
 )
