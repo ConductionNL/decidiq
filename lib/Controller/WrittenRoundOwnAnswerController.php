@@ -74,6 +74,6 @@ class WrittenRoundOwnAnswerController extends Controller {
 			return $auth;
 		}
 
-		return new JSONResponse($this->ownAnswer->of(decisionId: $id, userId: (string)$this->userSession->getUser()?->getUID()));
+		return new JSONResponse($this->ownAnswer->stateFor(decisionId: $id, userId: (string)$this->userSession->getUser()?->getUID()));
 	}//end show()
 }//end class

@@ -58,7 +58,7 @@ class WrittenRoundOpenersTest extends TestCase {
 	public function testMembersWhenTheConfigurationSaysSo(): void {
 		$this->assertSame(
 			expected: WrittenRoundOpeners::MEMBERS,
-			actual: $this->openers(configurations: [['governanceBody' => 'b-1', 'writtenRoundOpeners' => 'members']])->of(bodyId: 'b-1')
+			actual: $this->openers(configurations: [['governanceBody' => 'b-1', 'writtenRoundOpeners' => 'members']])->forBody(bodyId: 'b-1')
 		);
 	}//end testMembersWhenTheConfigurationSaysSo()
 
@@ -70,17 +70,17 @@ class WrittenRoundOpenersTest extends TestCase {
 	public function testPresidingByDefault(): void {
 		$this->assertSame(
 			expected: WrittenRoundOpeners::PRESIDING,
-			actual: $this->openers(configurations: [])->of(bodyId: 'b-1'));
+			actual: $this->openers(configurations: [])->forBody(bodyId: 'b-1'));
 		$this->assertSame(
 			expected: WrittenRoundOpeners::PRESIDING,
-			actual: $this->openers(configurations: [['governanceBody' => 'b-1']])->of(bodyId: 'b-1'));
+			actual: $this->openers(configurations: [['governanceBody' => 'b-1']])->forBody(bodyId: 'b-1'));
 		$this->assertSame(
 			expected: WrittenRoundOpeners::PRESIDING,
-			actual: $this->openers(configurations: [['writtenRoundOpeners' => 'everyone']])->of(bodyId: 'b-1')
+			actual: $this->openers(configurations: [['writtenRoundOpeners' => 'everyone']])->forBody(bodyId: 'b-1')
 		);
 		$this->assertSame(
 			expected: WrittenRoundOpeners::PRESIDING,
-			actual: $this->openers(configurations: [['writtenRoundOpeners' => 'presiding']])->of(bodyId: 'b-1')
+			actual: $this->openers(configurations: [['writtenRoundOpeners' => 'presiding']])->forBody(bodyId: 'b-1')
 		);
 	}//end testPresidingByDefault()
 
@@ -95,6 +95,6 @@ class WrittenRoundOpenersTest extends TestCase {
 
 		$this->assertSame(
 			expected: WrittenRoundOpeners::PRESIDING,
-			actual: (new WrittenRoundOpeners(store: $store))->of(bodyId: 'b-1'));
+			actual: (new WrittenRoundOpeners(store: $store))->forBody(bodyId: 'b-1'));
 	}//end testPresidingWhenTheConfigurationCannotBeRead()
 }//end class

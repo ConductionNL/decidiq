@@ -72,21 +72,19 @@ class WrittenRoundOpener {
 	 *
 	 * @param WrittenRoundStore         $store      Reads the decision and stage, saves the round.
 	 * @param WrittenElectorateResolver $electorate Takes the electorate snapshot.
-	 * @param GovernanceScopeGuard      $scopes     The body's signatory scope.
+	 * @param WrittenRoundOpenerGuard   $guard      Who may open a round on the body: its presiding roles, or every member where the body allows it.
 	 * @param ITimeFactory              $time       The clock.
 	 * @param VotingOpenedNotifier      $notifier   Tells the electorate the round opened.
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
-	 * @param WrittenRoundOpeners|null $openers Reads the body's writtenRoundOpeners setting; null keeps the presiding roles only
 	 * @param WrittenRoundAnswerLinks|null $answerLinks Stores each member's answer-link hash; null stores none
 	 */
 	public function __construct(
 		private readonly WrittenRoundStore $store,
 		private readonly WrittenElectorateResolver $electorate,
-		private readonly GovernanceScopeGuard $scopes,
+		private readonly WrittenRoundOpenerGuard $guard,
 		private readonly ITimeFactory $time,
 		private readonly VotingOpenedNotifier $notifier,
 		private readonly ?IL10N $l10n=null,
-		private readonly ?WrittenRoundOpeners $openers=null,
 		private readonly ?WrittenRoundAnswerLinks $answerLinks=null,
 	) {
 	}//end __construct()
@@ -99,7 +97,7 @@ class WrittenRoundOpener {
 	 *
 	 * @return array<string, mixed> The stored round.
 	 *
-	 * @throws AccessDeniedException When the user is not in the body's signatory scope.
+	 * @throws AccessDeniedException When the user may not open a round on the body.
 	 * @throws InvalidArgumentException When the request, the decision or the electorate does not allow the round.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
@@ -108,17 +106,11 @@ class WrittenRoundOpener {
 		$now     = $this->now();
 		$request = $this->request(params: $params, now: $now);
 
-		$presiding = $this->scopes->isInBodyScope(userId: $userId, bodyId: $request['body'], scope: 'signatory');
-		$members   = ($this->openers?->of(bodyId: $request['body']) === WrittenRoundOpeners::MEMBERS);
-		if ($presiding === false && $members === false) {
-			$this->refuseOpener();
-		}
+		$presides = $this->guard->presides(userId: $userId, bodyId: $request['body']);
 
 		$decision = $this->decision(decisionId: $request['decision'], userId: $userId);
 		$snapshot = $this->reachableElectorate(bodyId: $request['body'], day: $now);
-		if ($presiding === false && in_array($userId, array_column($snapshot['electorate'], 'userId'), true) === false) {
-			$this->refuseOpener();
-		}
+		$this->guard->assertInElectorate(userId: $userId, presides: $presides, electorateUserIds: array_column($snapshot['electorate'], 'userId'));
 
 		$round = [
 			'procedure' => 'written',
@@ -146,9 +138,11 @@ class WrittenRoundOpener {
 			$marked['proposer']  = $this->proposerOf(decision: $decision, electorate: $snapshot['electorate'], userId: $userId);
 		}
 
+		// The round first: a failed round save leaves the decision unmarked.
+		$stored = $this->store->save(schema: 'voting-round', object: $round);
 		$this->store->save(schema: 'decision', object: $marked);
 
-		$saved = $this->withAnswerLinks(saved: $this->store->save(schema: 'voting-round', object: $round));
+		$saved = $this->withAnswerLinks(saved: $stored);
 		$this->notifier->announceWritten(round: $saved, decisionId: (string)$decision['id'], decisionTitle: (string)($decision['title'] ?? ''));
 
 		return $saved;
@@ -202,20 +196,6 @@ class WrittenRoundOpener {
 		return $this->store->save(schema: 'voting-round', object: $saved);
 	}//end withAnswerLinks()
 
-	/**
-	 * Refuse a user the body does not let open a written round (REQ-WRS-001, REQ-WRS-007).
-	 *
-	 * @return never
-	 *
-	 * @throws AccessDeniedException Always.
-	 *
-	 * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md
-	 */
-	private function refuseOpener(): never {
-		throw new AccessDeniedException(
-			message: $this->translate(text: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.')
-		);
-	}//end refuseOpener()
 
 	/**
 	 * The body's electorate on a day, refusing one with unreachable members or none at all.

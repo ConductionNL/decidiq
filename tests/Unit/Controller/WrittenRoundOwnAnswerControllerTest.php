@@ -59,7 +59,7 @@ class WrittenRoundOwnAnswerControllerTest extends TestCase {
 	public function testTheMemberReadsTheirOwnAnswerState(): void {
 		$state     = ['open' => true, 'inElectorate' => true, 'answered' => false, 'answer' => null, 'deadline' => '2026-03-13T16:00:00+00:00'];
 		$ownAnswer = $this->createMock(WrittenRoundOwnAnswer::class);
-		$ownAnswer->expects($this->once())->method('of')->with('d-lease', 'mark')->willReturn($state);
+		$ownAnswer->expects($this->once())->method('stateFor')->with('d-lease', 'mark')->willReturn($state);
 
 		$response = $this->controller(ownAnswer: $ownAnswer)->show(id: 'd-lease');
 
@@ -69,7 +69,7 @@ class WrittenRoundOwnAnswerControllerTest extends TestCase {
 
 	public function testSignedOutIsUnauthorised(): void {
 		$ownAnswer = $this->createMock(WrittenRoundOwnAnswer::class);
-		$ownAnswer->expects($this->never())->method('of');
+		$ownAnswer->expects($this->never())->method('stateFor');
 
 		$this->assertSame(401, $this->controller(ownAnswer: $ownAnswer, userId: null)->show(id: 'd-lease')->getStatus());
 	}//end testSignedOutIsUnauthorised()

@@ -63,7 +63,7 @@ class WrittenRoundOpeners {
 	 *
 	 * @spec openspec/changes/members-open-written-rounds/specs/generic-body-configuration/spec.md
 	 */
-	public function of(string $bodyId): string {
+	public function forBody(string $bodyId): string {
 		try {
 			$configurations = $this->store->findAll(schema: 'body-governance-configuration', filters: ['governanceBody' => $bodyId]);
 		} catch (Throwable) {
@@ -77,5 +77,5 @@ class WrittenRoundOpeners {
 		}
 
 		return self::PRESIDING;
-	}//end of()
+	}//end forBody()
 }//end class

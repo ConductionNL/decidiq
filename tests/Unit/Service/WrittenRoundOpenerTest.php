@@ -31,6 +31,7 @@ use OCA\Decidiq\Service\VotingOpenedNotifier;
 use OCA\Decidiq\Service\WrittenElectorateResolver;
 use OCA\Decidiq\Service\WrittenRoundAnswerLinks;
 use OCA\Decidiq\Service\WrittenRoundOpener;
+use OCA\Decidiq\Service\WrittenRoundOpenerGuard;
 use OCA\Decidiq\Service\WrittenRoundOpeners;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
@@ -51,6 +52,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Decidiq\Service\WrittenRoundStore::class)]
 #[UsesClass(\OCA\Decidiq\Service\WrittenElectorateResolver::class)]
 #[UsesClass(\OCA\Decidiq\Service\GovernanceScopeGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundOpenerGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundOpeners::class)]
 #[UsesClass(\OCA\Decidiq\Service\VotingOpenedNotifier::class)]
 #[UsesClass(\OCA\Decidiq\Service\WrittenRoundAnswerLinks::class)]
 class WrittenRoundOpenerTest extends TestCase {
@@ -131,10 +134,12 @@ class WrittenRoundOpenerTest extends TestCase {
 		return new WrittenRoundOpener(
 			store: $store,
 			electorate: new WrittenElectorateResolver(store: $store),
-			scopes: new GovernanceScopeGuard(groupManager: $groups, logger: new NullLogger(), objectService: $objects),
+			guard: new WrittenRoundOpenerGuard(
+				scopes: new GovernanceScopeGuard(groupManager: $groups, logger: new NullLogger(), objectService: $objects),
+				openers: new WrittenRoundOpeners(store: $store),
+			),
 			time: $time,
 			notifier: new VotingOpenedNotifier(container: $container, logger: new NullLogger(), participantResolver: $this->createMock(ParticipantResolver::class)),
-			openers: new WrittenRoundOpeners(store: $store),
 			answerLinks: $answerLinks,
 		);
 	}//end opener()

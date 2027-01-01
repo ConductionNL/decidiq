@@ -57,7 +57,7 @@ class WrittenRoundOwnAnswer {
 	 *
 	 * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#scenario-req-wrs-007-s5-the-page-tells-the-member-what-to-do-during-a-round
 	 */
-	public function of(string $decisionId, string $userId): array {
+	public function stateFor(string $decisionId, string $userId): array {
 		$state = ['open' => false, 'inElectorate' => false, 'answered' => false, 'answer' => null, 'answerLabel' => null, 'deadline' => null];
 		$round = $this->openRound(decisionId: $decisionId);
 		if ($round === null) {
@@ -77,7 +77,7 @@ class WrittenRoundOwnAnswer {
 		$state['answerLabel']  = $this->labelOf(answer: $state['answer']);
 
 		return $state;
-	}//end of()
+	}//end stateFor()
 
 	/**
 	 * The answer as the member reads it: For, Against or Abstain, translated.
