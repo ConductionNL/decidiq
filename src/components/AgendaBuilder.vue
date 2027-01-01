@@ -459,8 +459,8 @@ import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcUserBubble } from '@nextcloud/vue'
 import AddSubItemDialog from '../dialogs/AddSubItemDialog.vue'
 import ProposeAgendaItemDialog from '../dialogs/ProposeAgendaItemDialog.vue'
-import RejectProposalDialog from '../dialogs/RejectProposalDialog.vue'
 import RecurringItemsDialog from '../dialogs/RecurringItemsDialog.vue'
+import RejectProposalDialog from '../dialogs/RejectProposalDialog.vue'
 import SpokespersonDialog from '../dialogs/SpokespersonDialog.vue'
 import {
 	buildAgendaTree,
