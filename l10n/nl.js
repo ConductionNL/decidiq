@@ -10089,7 +10089,23 @@ OC.L10N.register(
         "Whether the decision is being decided in writing: open while a written round runs, closed once it has closed. Empty when no written round was opened.": "Of over het besluit schriftelijk wordt besloten: open zolang een schriftelijke ronde loopt, gesloten zodra die is gesloten. Leeg als er geen schriftelijke ronde is geopend.",
         "Whether the link opens in a new tab for everyone. Off by default: a link opens in the same tab.": "Of de link voor iedereen in een nieuw tabblad opent. Standaard uit: een link opent in hetzelfde tabblad.",
         "Who may put a decision to the body in writing between meetings: presiding (the chair, vice-chair and secretary) or members (every active member who can answer). A body without this setting behaves as presiding.": "Wie een besluit tussen vergaderingen schriftelijk aan het orgaan mag voorleggen: presiding (de voorzitter, vicevoorzitter en secretaris) of members (elk actief lid dat kan antwoorden). Een orgaan zonder deze instelling gedraagt zich als presiding.",
-        "Written round deadline": "Deadline schriftelijke ronde"
+        "Written round deadline": "Deadline schriftelijke ronde",
+        "Standing agenda": "Vaste agenda",
+        "No standing agenda": "Geen vaste agenda",
+        "Regular": "Regulier",
+        "Extraordinary": "Buitengewoon",
+        "Information session": "Informatiebijeenkomst",
+        "In person": "Fysiek",
+        "Digital": "Digitaal",
+        "Hybrid": "Hybride",
+        "Daily": "Dagelijks",
+        "Weekly": "Wekelijks",
+        "Monthly": "Maandelijks",
+        "Recurrence": "Herhaling",
+        "Does not repeat": "Herhaalt niet",
+        "The meeting could not be saved.": "De vergadering kon niet worden opgeslagen.",
+        "Save standing agenda": "Vaste agenda opslaan",
+        "The standing agenda was not saved.": "De vaste agenda is niet opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

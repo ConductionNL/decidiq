@@ -5561,7 +5561,23 @@
         "Explanation (optional)": "Erläuterung (optional)",
         "The item goes to the bottom as number {n} and can be taken up at once.": "Der Punkt kommt als Nummer {n} ans Ende und kann sofort behandelt werden.",
         "by {name}": "von {name}",
-        "The item was submitted by {name}. The other items are renumbered.": "Der Punkt wurde von {name} eingereicht. Die übrigen Punkte werden neu nummeriert."
+        "The item was submitted by {name}. The other items are renumbered.": "Der Punkt wurde von {name} eingereicht. Die übrigen Punkte werden neu nummeriert.",
+        "Standing agenda": "Feste Tagesordnung",
+        "No standing agenda": "Keine feste Tagesordnung",
+        "Regular": "Regulär",
+        "Extraordinary": "Außerordentlich",
+        "Information session": "Informationsveranstaltung",
+        "In person": "Vor Ort",
+        "Digital": "Digital",
+        "Hybrid": "Hybrid",
+        "Daily": "Täglich",
+        "Weekly": "Wöchentlich",
+        "Monthly": "Monatlich",
+        "Recurrence": "Wiederholung",
+        "Does not repeat": "Wiederholt sich nicht",
+        "The meeting could not be saved.": "Die Sitzung konnte nicht gespeichert werden.",
+        "Save standing agenda": "Feste Tagesordnung speichern",
+        "The standing agenda was not saved.": "Die feste Tagesordnung wurde nicht gespeichert."
     },
     "plurals": null
 }

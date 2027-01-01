@@ -458,6 +458,10 @@ const DecisionFormDialog = lazyComponent(
 	() => import('./dialogs/DecisionFormDialog.vue'),
 	'DecisionFormDialog',
 )
+const MeetingCreateDialog = lazyComponent(
+	() => import('./dialogs/MeetingCreateDialog.vue'),
+	'MeetingCreateDialog',
+)
 const SpeakingRequestApproveDialog = lazyComponent(
 	() => import('./dialogs/SpeakingRequestApproveDialog.vue'),
 	'SpeakingRequestApproveDialog',
@@ -771,6 +775,8 @@ export default {
 	MeetingSpeakersTab: page(MeetingSpeakersTab),
 	// Moderation of a pending speaking request from the overview row
 	// (inspreekrecht-plenair REQ-INS-005), opened by `open-modal` row actions.
+	// New meeting with its Recurrence panel (REQ-RMS-001), opened by the Meetings page's `createModal`.
+	MeetingCreateDialog: modal(MeetingCreateDialog),
 	SpeakingRequestApproveDialog: modal(SpeakingRequestApproveDialog),
 	SpeakingRequestRejectDialog: modal(SpeakingRequestRejectDialog),
 	// embargo-geheimhouding REQ-EMB-001, 003, 004: impose, ratify and lift a confidentiality restriction.
