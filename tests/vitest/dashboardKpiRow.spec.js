@@ -24,7 +24,7 @@ const registry = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
 const KPI_ROW = [
 	['active-decisions', 'stats-block', 0],
 	['upcoming-meetings-kpi', 'stats-block', 3],
-	['pending-votes-kpi', 'custom', 6],
+	['pending-votes-kpi', 'stats-block', 6],
 	['overdue-actions-kpi', 'stats-block', 9],
 ]
 
@@ -61,11 +61,14 @@ describe("the dashboard's first row is four KPI cards", () => {
 		},
 	)
 
-	it('draws the pending votes card with PendingVotesKpiWidget', () => {
-		expect(dashboard.slots['widget-pending-votes-kpi']).toBe(
-			'PendingVotesKpiWidget',
+	it('reads the pending votes from section 4 and has no component of its own', () => {
+		const widget = dashboard.config.widgets.find(
+			(candidate) => candidate.id === 'pending-votes-kpi',
 		)
-		expect(registry).toMatch(/const PendingVotesKpiWidget = lazyComponent/)
+
+		expect(widget.content.entries[0].valueField).toBe('4.groups.0.value')
+		expect(dashboard.slots['widget-pending-votes-kpi']).toBeUndefined()
+		expect(registry).not.toMatch(/PendingVotesKpiWidget/)
 	})
 
 	it('puts the four cards side by side and fills the twelve columns', () => {

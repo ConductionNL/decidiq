@@ -510,10 +510,6 @@ const OverduePlannedAgendaKpiWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/OverduePlannedAgendaKpiWidget.vue'),
 	'OverduePlannedAgendaKpiWidget',
 )
-const PendingVotesKpiWidget = lazyComponent(
-	() => import('./views/dashboard/widgets/PendingVotesKpiWidget.vue'),
-	'PendingVotesKpiWidget',
-)
 const PendingVotesListWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/PendingVotesListWidget.vue'),
 	'PendingVotesListWidget',
@@ -822,14 +818,8 @@ export default {
 	// via src/services/dashboardData.js + dashboardRefreshMixin, so propsSchema
 	// is empty. KPI cards are small (3×2); list/chart widgets and the empty
 	// state span wider.
-	PendingVotesKpiWidget: widget(PendingVotesKpiWidget, {
-		defaultSize: { w: 3, h: 2 },
-		minSize: { w: 2, h: 2 },
-		maxSize: { w: 4, h: 3 },
-		allowedSlots: ['dashboard', 'kpi'],
-	}),
-	// OverduePlannedAgendaKpiWidget: same geometry as PendingVotesKpiWidget above,
-	// the same kind of card. The other four cards read the meeting-kpis report template.
+	// OverduePlannedAgendaKpiWidget: a 3x2 KPI card, the one card left on the
+	// client. The other five cards read the meeting-kpis report template.
 	OverduePlannedAgendaKpiWidget: widget(OverduePlannedAgendaKpiWidget, {
 		defaultSize: { w: 3, h: 2 },
 		minSize: { w: 2, h: 2 },

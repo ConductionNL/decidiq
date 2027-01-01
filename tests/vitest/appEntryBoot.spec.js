@@ -426,15 +426,7 @@ describe('the other entries', () => {
 			kind: 'page',
 			component: expect.any(Object),
 		})
-		expect(registry.PendingVotesKpiWidget).toEqual({
-			kind: 'widget',
-			component: expect.any(Object),
-			defaultSize: { w: 3, h: 2 },
-			minSize: { w: 2, h: 2 },
-			maxSize: { w: 4, h: 3 },
-			allowedSlots: ['dashboard', 'kpi'],
-			propsSchema: {},
-		})
+		expect(registry.PendingVotesKpiWidget).toBeUndefined()
 		// A modal (an `open-modal` action's target) carries the props it takes.
 		expect(registry.SpeakingRequestRejectDialog).toEqual({
 			kind: 'modal',

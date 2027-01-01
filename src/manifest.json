@@ -218,8 +218,10 @@
 					},
 					{
 						"id": "pending-votes-kpi",
-						"type": "custom",
-						"title": "Pending votes"
+						"type": "stats-block",
+						"title": "Pending votes",
+						"_note": "meeting-kpis-on-engine: section 4 (pending-votes) of the meeting-kpis report template: open voting rounds with no vote whose participant is the reader. The change's design names the three differences from the old widget.",
+						"content": { "entries": [{ "title": "Pending votes", "icon": "VoteOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "4.groups.0.value" }] }
 					},
 					{
 						"id": "overdue-actions-kpi",
@@ -746,7 +748,6 @@
 				"widget-upcoming-meetings-list": "UpcomingMeetingsListWidget",
 				"widget-recent-decisions": "RecentDecisionsWidget",
 				"widget-governance-health": "GovernanceHealthWidget",
-				"widget-pending-votes-kpi": "PendingVotesKpiWidget",
 				"widget-pending-votes-list": "PendingVotesListWidget",
 				"widget-running-processes": "RunningProcessesWidget",
 				"widget-running-processes-actions": "StartProcessAction",

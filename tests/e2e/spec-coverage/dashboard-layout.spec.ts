@@ -29,7 +29,7 @@ async function gotoDashboard(page) {
  * dashboard grid cell with this layout id (manifest dashboard layout).
  *
  * @param page The Playwright page.
- * @param layoutId The layout item id: 1 active decisions, 2 upcoming meetings, 4 overdue actions.
+ * @param layoutId The layout item id: 1 active decisions, 2 upcoming meetings, 3 pending votes, 4 overdue actions.
  * @return The stats-block locator inside that grid cell.
  */
 function engineKpi(page, layoutId: string) {
@@ -44,7 +44,7 @@ test('v2 grid renders the KPI row, list widgets and governance-health chart', as
 	// Row 1 — four KPI cards (gridY=0, each gridWidth=3).
 	await expect(engineKpi(page, '1')).toBeVisible()
 	await expect(engineKpi(page, '2')).toBeVisible()
-	await expect(page.locator('[data-testid="pending-votes-kpi"]')).toBeVisible()
+	await expect(engineKpi(page, '3')).toBeVisible()
 	await expect(engineKpi(page, '4')).toBeVisible()
 
 	// Rows 2–4 — list / process widgets.
@@ -100,7 +100,7 @@ test('upcoming-meetings KPI widget renders at gridX=3', async ({ page }) => {
 
 test('pending-votes KPI widget renders at gridX=6', async ({ page }) => {
 	await gotoDashboard(page)
-	await expect(page.locator('[data-testid="pending-votes-kpi"]')).toBeVisible()
+	await expect(engineKpi(page, '3')).toBeVisible()
 })
 
 test('overdue-actions KPI widget renders at gridX=9', async ({ page }) => {
