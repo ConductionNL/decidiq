@@ -118,7 +118,7 @@
 								})
 							"
 							variant="error"
-							@click="rejectProposal(proposal)">
+							@click="rejectTarget = proposal">
 							{{ t('decidiq', 'Reject') }}
 						</NcButton>
 					</div>
@@ -274,6 +274,21 @@
 						@click="moveTopLevel(index, 1)">
 						↓
 					</NcButton>
+
+					<!-- Remove (chair/secretary, while the meeting is in session) -->
+					<NcButton
+						v-if="isChair"
+						size="small"
+						variant="error"
+						data-testid="agenda-remove-item"
+						:aria-label="
+							t('decidiq', 'Remove agenda item {title}', {
+								title: node.item.title,
+							})
+						"
+						@click="removeTarget = node.item">
+						{{ t('decidiq', 'Remove') }}
+					</NcButton>
 				</div>
 
 				<!-- Nested sub-items -->
@@ -398,6 +413,21 @@
 			@remove="removeSpokesperson(spokespersonDialog.item)"
 			@close="spokespersonDialog.open = false" />
 
+		<!-- Reject proposal dialog (asks for a reason) -->
+		<RejectProposalDialog
+			v-if="rejectTarget"
+			:proposal="rejectTarget"
+			@submit="confirmReject"
+			@close="rejectTarget = null" />
+
+		<!-- Remove agenda item dialog (confirmation) -->
+		<AgendaItemRemoveDialog
+			v-if="removeTarget"
+			ref="removeDialog"
+			:item="removeTarget"
+			@confirm="confirmRemove"
+			@close="removeTarget = null" />
+
 		<!-- Add sub-item dialog -->
 		<AddSubItemDialog
 			v-if="addSubItemDialog.open"
@@ -414,8 +444,10 @@ import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcUserBubble } from '@nextcloud/vue'
 import AddSubItemDialog from '../dialogs/AddSubItemDialog.vue'
+import AgendaItemRemoveDialog from '../dialogs/AgendaItemRemoveDialog.vue'
 import ProposeAgendaItemDialog from '../dialogs/ProposeAgendaItemDialog.vue'
 import RecurringItemsDialog from '../dialogs/RecurringItemsDialog.vue'
+import RejectProposalDialog from '../dialogs/RejectProposalDialog.vue'
 import SpokespersonDialog from '../dialogs/SpokespersonDialog.vue'
 import {
 	buildAgendaTree,
@@ -445,12 +477,14 @@ export default {
 
 	components: {
 		AddSubItemDialog,
+		AgendaItemRemoveDialog,
 		CnStatusBadge,
 		NcButton,
 		NcNoteCard,
 		NcUserBubble,
 		ProposeAgendaItemDialog,
 		RecurringItemsDialog,
+		RejectProposalDialog,
 		SpokespersonDialog,
 	},
 
@@ -491,6 +525,9 @@ export default {
 			showRecurringDialog: false,
 			showProposeDialog: false,
 			submitError: '',
+			// The proposal the chair is rejecting, and the item the chair is removing.
+			rejectTarget: null,
+			removeTarget: null,
 			recurringItems: [],
 			spokespersonDialog: { open: false, item: null },
 			addSubItemDialog: { open: false, parent: null },
@@ -896,6 +933,48 @@ export default {
 		 */
 		async rejectProposal(item, reason = '') {
 			await this.decideProposal(item, 'reject', reason)
+		},
+
+		/**
+		 * Reject the proposal the chair picked, with the reason typed in the dialog.
+		 *
+		 * @param {string} reason Why it is rejected
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-005-the-chairs-agenda-rights-come-from-the-body-role-not-from-ownership-or-admin
+		 */
+		async confirmReject(reason) {
+			const proposal = this.rejectTarget
+			this.rejectTarget = null
+			if (proposal) {
+				await this.rejectProposal(proposal, reason)
+			}
+		},
+
+		/**
+		 * Remove the confirmed item through the chair's guarded route, which checks
+		 * the chair and that the meeting is in session, and numbers the rest again.
+		 * A refusal shows in the dialog and the item stays.
+		 *
+		 * @param {object} item The agenda item to remove
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		async confirmRemove(item) {
+			try {
+				await axios.delete(
+					OC.generateUrl(
+						`/apps/decidiq/api/agendas/${this.meetingId}/items/${item.id}`,
+					),
+				)
+				this.$refs.removeDialog?.setResult({ success: true })
+				this.$emit('item-updated', item.id)
+			} catch (e) {
+				this.$refs.removeDialog?.setResult({
+					error:
+						e?.response?.data?.message
+						|| this.t('decidiq', 'The agenda item could not be removed.'),
+				})
+			}
 		},
 
 		/**

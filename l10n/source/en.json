@@ -5575,7 +5575,14 @@
         "Copy": "Copy",
         "Copy the Nextcloud link of {name}": "Copy the Nextcloud link of {name}",
         "Copy the portal link of {name}": "Copy the portal link of {name}",
-        "The link could not be copied. Select it and copy it yourself.": "The link could not be copied. Select it and copy it yourself."
+        "The link could not be copied. Select it and copy it yourself.": "The link could not be copied. Select it and copy it yourself.",
+        "Remove agenda item": "Remove agenda item",
+        "Remove agenda item {title}": "Remove agenda item {title}",
+        "Remove": "Remove",
+        "The agenda item could not be removed.": "The agenda item could not be removed.",
+        "Reject proposal": "Reject proposal",
+        "Reject \"{title}\" and tell the proposer why.": "Reject \"{title}\" and tell the proposer why.",
+        "Reason": "Reason"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

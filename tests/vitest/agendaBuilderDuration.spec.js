@@ -22,8 +22,10 @@ const component = loadSfcScript(
 		'@nextcloud/axios': { default: { post: async () => ({ data: {} }) } },
 		'@nextcloud/vue': { NcButton: {}, NcNoteCard: {}, NcUserBubble: {} },
 		'../dialogs/AddSubItemDialog.vue': { default: {} },
+		'../dialogs/AgendaItemRemoveDialog.vue': { default: {} },
 		'../dialogs/ProposeAgendaItemDialog.vue': { default: {} },
 		'../dialogs/RecurringItemsDialog.vue': { default: {} },
+		'../dialogs/RejectProposalDialog.vue': { default: {} },
 		'../dialogs/SpokespersonDialog.vue': { default: {} },
 		'../services/agendaRules.js': {
 			buildAgendaTree: (items) => items,

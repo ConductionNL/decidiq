@@ -9901,7 +9901,12 @@ OC.L10N.register(
         "Copy": "Kopiëren",
         "Copy the Nextcloud link of {name}": "Kopieer de Nextcloud-link van {name}",
         "Copy the portal link of {name}": "Kopieer de portaallink van {name}",
-        "The link could not be copied. Select it and copy it yourself.": "De link kon niet worden gekopieerd. Selecteer hem en kopieer hem zelf."
+        "The link could not be copied. Select it and copy it yourself.": "De link kon niet worden gekopieerd. Selecteer hem en kopieer hem zelf.",
+        "Remove agenda item": "Agendapunt verwijderen",
+        "Remove agenda item {title}": "Agendapunt {title} verwijderen",
+        "The agenda item could not be removed.": "Het agendapunt kon niet worden verwijderd.",
+        "Reject proposal": "Voorstel afwijzen",
+        "Reject \"{title}\" and tell the proposer why.": "Wijs \"{title}\" af en laat de indiener weten waarom."
     },
     "nplurals=2; plural=(n != 1);"
 )
