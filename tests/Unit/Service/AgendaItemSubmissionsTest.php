@@ -29,6 +29,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCP\AppFramework\Http;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
  */
 #[CoversClass(AgendaItemSubmissions::class)]
+#[CoversClass(AgendaSubmissionRequest::class)]
+#[UsesClass(WrittenRoundStore::class)]
 class AgendaItemSubmissionsTest extends TestCase {
 
 	/**

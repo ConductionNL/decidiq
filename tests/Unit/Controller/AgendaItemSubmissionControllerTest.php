@@ -27,6 +27,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,6 +38,7 @@ use RuntimeException;
  * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
  */
 #[CoversClass(AgendaItemSubmissionController::class)]
+#[UsesClass(AgendaSubmissionRequest::class)]
 class AgendaItemSubmissionControllerTest extends TestCase {
 
 	/**
