@@ -59,6 +59,7 @@ import { NcButton, NcSelect } from '@nextcloud/vue'
 import {
 	ensureRelationType,
 	linkAccount,
+	otherAccountHolder,
 } from '../components/tabs/useRelationStore.js'
 import { searchDelegateUsers } from '../components/userSettings/userPreferences.js'
 
@@ -130,11 +131,20 @@ export default {
 					'person',
 					String(this.member.person),
 				)
-				const stored = await linkAccount(
-					personStore,
-					person,
-					this.selectedAccount?.id || '',
-				)
+				const account = this.selectedAccount?.id || ''
+				const holder = await otherAccountHolder(personStore, person, account)
+				if (holder) {
+					throw new Error(
+						this.t(
+							'decidiq',
+							'This account already belongs to {name}.',
+							{
+								name: holder.name || account,
+							},
+						),
+					)
+				}
+				const stored = await linkAccount(personStore, person, account)
 				if (!stored?.nextcloudUserId) {
 					throw new Error(
 						this.t('decidiq', 'The account could not be linked.'),

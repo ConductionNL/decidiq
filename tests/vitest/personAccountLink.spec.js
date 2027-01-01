@@ -18,6 +18,7 @@ vi.mock('../../src/store/store.js', () => ({
 
 import {
 	linkAccount,
+	otherAccountHolder,
 	resolveOrCreatePerson,
 } from '../../src/components/tabs/useRelationStore.js'
 
@@ -95,5 +96,42 @@ describe('linkAccount', () => {
 			id: 'p5',
 		})
 		expect(saveObject).not.toHaveBeenCalled()
+	})
+})
+
+describe('otherAccountHolder', () => {
+	it('names another person who already holds the account', async () => {
+		const other = { id: 'p7', name: 'Roos', nextcloudUserId: 'roos' }
+		const fetchCollection = vi.fn().mockResolvedValue([other])
+
+		expect(
+			await otherAccountHolder({ fetchCollection }, { id: 'p6' }, 'roos'),
+		).toBe(other)
+		expect(fetchCollection).toHaveBeenCalledWith('person', {
+			nextcloudUserId: 'roos',
+			_limit: 1,
+		})
+	})
+
+	it('is null when nobody or the person itself holds the account', async () => {
+		const self = { id: 'p6', nextcloudUserId: 'roos' }
+
+		expect(
+			await otherAccountHolder(
+				{ fetchCollection: vi.fn().mockResolvedValue([]) },
+				{ id: 'p6' },
+				'roos',
+			),
+		).toBeNull()
+		expect(
+			await otherAccountHolder(
+				{ fetchCollection: vi.fn().mockResolvedValue([self]) },
+				{ id: 'p6' },
+				'roos',
+			),
+		).toBeNull()
+		expect(
+			await otherAccountHolder({ fetchCollection: vi.fn() }, { id: 'p6' }, ''),
+		).toBeNull()
 	})
 })

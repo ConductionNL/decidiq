@@ -9890,6 +9890,7 @@ OC.L10N.register(
         "Link account": "Account koppelen",
         "Choose the Nextcloud account of {name}.": "Kies het Nextcloud-account van {name}.",
         "The account could not be linked.": "Het account kon niet worden gekoppeld.",
+        "This account already belongs to {name}.": "Dit account is al gekoppeld aan {name}.",
         "Answer links": "Antwoordlinks",
         "Each member was sent their own links by notification and mail.": "Elk lid heeft zijn eigen links per melding en per mail gekregen.",
         "The round is closed: the links show the result and take no answer.": "De ronde is gesloten: de links tonen de uitkomst en nemen geen antwoord meer aan.",

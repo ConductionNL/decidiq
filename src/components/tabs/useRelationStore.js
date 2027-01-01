@@ -367,3 +367,30 @@ export async function linkAccount(personStore, person, account) {
 	}
 	return personStore.saveObject('person', { ...person, nextcloudUserId: account })
 }
+
+/**
+ * The person other than the given one who already holds a Nextcloud account,
+ * or null. Linking an account that someone else holds would give two persons
+ * the same account, which the role scopes and the written-round electorate
+ * cannot tell apart.
+ *
+ * @param {object} personStore Registered object-store instance for type 'person'
+ * @param {object} person The person about to get the account
+ * @param {string} account The Nextcloud user id
+ * @return {Promise<object|null>} The other holder, or null when there is none
+ * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+ */
+export async function otherAccountHolder(personStore, person, account) {
+	if (!account) {
+		return null
+	}
+	const holders = await personStore.fetchCollection('person', {
+		nextcloudUserId: account,
+		_limit: 1,
+	})
+	const holder = (holders || [])[0] || null
+	if (!holder || String(holder.id) === String(person?.id ?? '')) {
+		return null
+	}
+	return holder
+}
