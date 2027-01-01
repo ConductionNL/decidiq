@@ -35,6 +35,10 @@ const UrgencyBanner = lazyComponent(
 	() => import('./components/decision/UrgencyBanner.vue'),
 	'UrgencyBanner',
 )
+const WrittenRoundAnswerPrompt = lazyComponent(
+	() => import('./components/decision/WrittenRoundAnswerPrompt.vue'),
+	'WrittenRoundAnswerPrompt',
+)
 const MyDeclarationsPanel = lazyComponent(
 	() => import('./components/MyDeclarationsPanel.vue'),
 	'MyDeclarationsPanel',
@@ -924,6 +928,7 @@ export default {
 	DecisionApprovalTab: page(DecisionApprovalTab),
 	DecisionRouteTab: page(DecisionRouteTab),
 	UrgencyBanner: page(UrgencyBanner),
+	WrittenRoundAnswerPrompt: page(WrittenRoundAnswerPrompt),
 	DecisionVotingTab: page(DecisionVotingTab),
 	WrittenResolutionTab: page(WrittenResolutionTab),
 	RelatedDecisionsTab: page(RelatedDecisionsTab),
