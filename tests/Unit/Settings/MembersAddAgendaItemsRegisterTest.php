@@ -70,6 +70,11 @@ class MembersAddAgendaItemsRegisterTest extends TestCase {
 
 		self::assertSame(expected: ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'], actual: array_slice($create, 0, 3));
 		self::assertSame(expected: ['role' => ['$in' => ['chair', 'secretary']]], actual: $create[3]['match']['governanceBody']['$memberOf']['where']);
-		self::assertCount(expectedCount: 4, haystack: $create);
+		// The chair and secretary of the body, also through an active membership (REQ-GBD-014).
+		$membership = $create[4]['match']['governanceBody']['$memberOf'];
+		self::assertSame(expected: 'membership', actual: $membership['schema']);
+		self::assertSame(expected: ['role' => ['$in' => ['chair', 'secretary']]], actual: $membership['where']);
+		self::assertSame(expected: ['from' => 'startDate', 'until' => 'endDate'], actual: $membership['current']);
+		self::assertCount(expectedCount: 5, haystack: $create);
 	}//end testTheObjectApiCannotBypassTheCutOff()
 }//end class

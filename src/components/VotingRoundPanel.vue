@@ -223,7 +223,13 @@
 		<template v-else>
 			<!-- The chair shows the round on the public projector page (REQ-LVP-005) -->
 			<NcButton
-				v-if="isRoundOpen && roundId && permissions.canClose && !projectionShown && currentRound.projectionPublished !== true"
+				v-if="
+					isRoundOpen
+					&& roundId
+					&& permissions.canClose
+					&& !projectionShown
+					&& currentRound.projectionPublished !== true
+				"
 				variant="tertiary"
 				data-testid="show-on-projector"
 				@click="showOnProjector">
@@ -1248,14 +1254,24 @@ export default {
 		 */
 		async showOnProjector() {
 			try {
-				const resp = await fetch(this.roundEndpoint('projection'), jsonRequest('POST'))
+				const resp = await fetch(
+					this.roundEndpoint('projection'),
+					jsonRequest('POST'),
+				)
 				if (!resp.ok) {
 					throw new Error('refused')
 				}
 				this.projectionShown = true
-				showSuccess(t('decidiq', 'The vote is now shown on the projector page'))
+				showSuccess(
+					t('decidiq', 'The vote is now shown on the projector page'),
+				)
 			} catch {
-				showError(t('decidiq', 'The vote could not be shown on the projector page'))
+				showError(
+					t(
+						'decidiq',
+						'The vote could not be shown on the projector page',
+					),
+				)
 			}
 		},
 
@@ -1265,7 +1281,8 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async copyProjectionLink() {
-			const url = window.location.origin
+			const url =
+				window.location.origin
 				+ generateUrl('/apps/decidiq/projection/{id}', { id: this.roundId })
 			try {
 				await navigator.clipboard.writeText(url)

@@ -13,7 +13,10 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../../src/views/dashboard/widgets')
+const dir = resolve(
+	dirname(fileURLToPath(import.meta.url)),
+	'../../../src/views/dashboard/widgets',
+)
 const widgets = readdirSync(dir)
 	.filter((name) => name.endsWith('.vue'))
 	.map((name) => ({ name, source: readFileSync(resolve(dir, name), 'utf8') }))
@@ -26,27 +29,38 @@ function bareTemplate(source) {
 
 /** Every English source string passed to t('decidiq', ...) in a file. */
 function sourceStrings(source) {
-	return [...source.matchAll(/\bt\(\s*'decidiq'\s*,\s*'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1])
+	return [...source.matchAll(/\bt\(\s*'decidiq'\s*,\s*'((?:[^'\\]|\\.)*)'/g)].map(
+		(m) => m[1],
+	)
 }
 
-const DUTCH = /\b(het|een|niet|geen|voor|naar|vergadering|vergaderingen|besluit|besluiten|stemmen|aanmaken|nieuwe)\b/i
+const DUTCH =
+	/\b(het|een|niet|geen|voor|naar|vergadering|vergaderingen|besluit|besluiten|stemmen|aanmaken|nieuwe)\b/i
 
 describe('dashboard widget i18n', () => {
 	it('finds the dashboard widgets', () => {
 		expect(widgets.length).toBeGreaterThan(10)
 	})
 
-	it.each(widgets.map((w) => [w.name, w.source]))('%s has no raw text in its template', (name, source) => {
-		const rawText = [...bareTemplate(source).matchAll(/>([^<>]+)</g)]
-			.map((m) => m[1].trim())
-			.filter((text) => /[A-Za-z]{2}/.test(text))
-		expect(rawText).toEqual([])
-	})
+	it.each(widgets.map((w) => [w.name, w.source]))(
+		'%s has no raw text in its template',
+		(name, source) => {
+			const rawText = [...bareTemplate(source).matchAll(/>([^<>]+)</g)]
+				.map((m) => m[1].trim())
+				.filter((text) => /[A-Za-z]{2}/.test(text))
+			expect(rawText).toEqual([])
+		},
+	)
 
-	it.each(widgets.map((w) => [w.name, w.source]))('%s wraps no string for another app id', (name, source) => {
-		const foreign = [...source.matchAll(/\bt\(\s*'([^']+)'/g)].map((m) => m[1]).filter((app) => app !== 'decidiq')
-		expect(foreign).toEqual([])
-	})
+	it.each(widgets.map((w) => [w.name, w.source]))(
+		'%s wraps no string for another app id',
+		(name, source) => {
+			const foreign = [...source.matchAll(/\bt\(\s*'([^']+)'/g)]
+				.map((m) => m[1])
+				.filter((app) => app !== 'decidiq')
+			expect(foreign).toEqual([])
+		},
+	)
 
 	it('uses English source strings, none of them Dutch', () => {
 		const strings = widgets.flatMap((w) => sourceStrings(w.source))

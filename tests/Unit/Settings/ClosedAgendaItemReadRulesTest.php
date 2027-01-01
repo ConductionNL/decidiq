@@ -70,6 +70,28 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	}//end memberRules()
 
 	/**
+	 * The rule that admits the members of the row's body through an active membership (REQ-GBD-014),
+	 * with the extra conditions given.
+	 *
+	 * @param array<string, mixed> $extra Conditions added to the rule.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function membershipRule(array $extra): array {
+		$memberOf = [
+			'$memberOf' => [
+				'schema' => 'membership',
+				'register' => 'decidiq',
+				'property' => 'governanceBody',
+				'match' => 'nextcloudUserId',
+				'current' => ['from' => 'startDate', 'until' => 'endDate'],
+			],
+		];
+		return ['group' => 'authenticated', 'match' => ['governanceBody' => $memberOf] + $extra];
+
+	}//end membershipRule()
+
+	/**
 	 * An agenda item admits the secretariat, the administrators, public rows of the caller's organisation,
 	 * the members of its body and the accounts it names.
 	 *
@@ -80,7 +102,7 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	public function testAnItemAdmitsOnlyItsAuthorisedReaders(): void {
 		$authorization = MergedRegisterSchema::forSlug(slug: 'agenda-item')['authorization'];
 
-		self::assertSame(expected: self::memberRules(extra: []), actual: $authorization['read']);
+		self::assertSame(expected: [...self::memberRules(extra: []), self::membershipRule(extra: [])], actual: $authorization['read']);
 		self::assertSame(expected: $authorization['read'], actual: $authorization['list']);
 
 	}//end testAnItemAdmitsOnlyItsAuthorisedReaders()
@@ -105,6 +127,8 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 				[
 					['group' => 'authenticated', 'match' => ['public' => ['$ne' => false], '_organisation' => '$organisation'] + $audience],
 					['group' => 'authenticated', 'match' => ['governanceBody' => $memberOf] + $audience],
+					self::membershipRule(extra: ['embargoActive' => ['$ne' => true]]),
+					self::membershipRule(extra: $audience),
 				]
 			),
 			actual: $authorization['read']
@@ -179,7 +203,7 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	public function testTheFragmentVersionsWin(): void {
 		// A later fragment may raise the version again; it must never fall below this one.
 		self::assertTrue(version_compare(MergedRegisterSchema::forSlug(slug: 'agenda-item')['version'], '1.9.0', '>='));
-		self::assertSame(expected: '0.6.0', actual: MergedRegisterSchema::forSlug(slug: 'digital-document')['version']);
+		self::assertTrue(version_compare(MergedRegisterSchema::forSlug(slug: 'digital-document')['version'], '0.6.0', '>='));
 
 	}//end testTheFragmentVersionsWin()
 }//end class

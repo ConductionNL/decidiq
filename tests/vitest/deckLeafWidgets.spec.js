@@ -18,11 +18,11 @@ const manifest = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
 )
 const page = (id) => manifest.pages.find((candidate) => candidate.id === id)
-function widget (pageId, widgetId) {
-  return page(pageId).config.widgets.find((candidate) => candidate.id === widgetId)
+function widget(pageId, widgetId) {
+	return page(pageId).config.widgets.find((candidate) => candidate.id === widgetId)
 }
-function placed (pageId, widgetId) {
-  return page(pageId).config.layout.some((cell) => cell.widgetId === widgetId)
+function placed(pageId, widgetId) {
+	return page(pageId).config.layout.some((cell) => cell.widgetId === widgetId)
 }
 
 describe('the Deck board is the registry leaf on a meeting and a decision', () => {
@@ -49,17 +49,22 @@ describe('the decision page keeps an action item surface of its own', () => {
 })
 
 describe('the action item lists read the action-item schema', () => {
-	it('lists the user\'s open action items from the action-item schema', () => {
+	it("lists the user's open action items from the action-item schema", () => {
 		const list = widget('MyActions', 'my-action-items')
 
 		expect(list.content.register).toBe('decidiq')
 		expect(list.content.schema).toBe('action-item')
 		expect(list.content.filter.assignee).toBe('@me')
-		expect(list.content.filter.taskStatus).toEqual(['open', 'in-progress', 'overdue'])
+		expect(list.content.filter.taskStatus).toEqual([
+			'open',
+			'in-progress',
+			'overdue',
+		])
 	})
 
-	it('counts a meeting\'s action items from the action-item schema', () => {
-		const entry = widget('MeetingDetail', 'meeting-stats-action-items').content.entries[0]
+	it("counts a meeting's action items from the action-item schema", () => {
+		const entry = widget('MeetingDetail', 'meeting-stats-action-items').content
+			.entries[0]
 
 		expect(entry.schema).toBe('action-item')
 		expect(entry.metric).toBe('count')

@@ -404,7 +404,10 @@ describe('manifest wiring', () => {
 		expect(entry.valueField).toBe('3.groups.0.value')
 		expect(entry.route).toEqual({
 			name: 'AncillaryPositions',
-			query: { lifecycle: [...compliance.OPEN_STATES], 'reviewedAt[lt]': '@today-365d' },
+			query: {
+				lifecycle: [...compliance.OPEN_STATES],
+				'reviewedAt[lt]': '@today-365d',
+			},
 		})
 		expect(
 			dashboard.config.layout.some(

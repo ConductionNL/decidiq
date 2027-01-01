@@ -43,7 +43,7 @@ test.afterAll(async ({ browser }) => {
  */
 async function activeKpi(page: Page): Promise<Locator> {
 	await page.goto(`${APP}/`)
-	const kpi = page.getByTestId('active-decisions-kpi')
+	const kpi = page.locator('[gs-id="1"] .cn-stats-block').first()
 	await expect(kpi).toBeVisible({ timeout: 30_000 })
 	return kpi
 }
@@ -54,13 +54,18 @@ async function activeKpi(page: Page): Promise<Locator> {
  *
  * @param kpi The counter.
  * @param count The expected count.
+ * @param timeout How long to wait for the value, in milliseconds.
  * @return Nothing.
  */
-async function expectShown(kpi: Locator, count: number): Promise<void> {
+async function expectShown(
+	kpi: Locator,
+	count: number,
+	timeout = 30_000,
+): Promise<void> {
 	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText(
 		String(count),
 		{
-			timeout: 30_000,
+			timeout,
 		},
 	)
 }
@@ -89,13 +94,13 @@ test('the active decisions counter counts the decisions without an outcome and l
 		outcome: 'adopted',
 	})
 
-	const kpi = await activeKpi(page)
-	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText(
-		String(open + 2),
-		{
-			timeout: 30_000,
-		},
-	)
+	// The report engine caches a json render for 60 seconds per reader, so the
+	// dashboard is reloaded until the new decisions are counted.
+	test.setTimeout(150_000)
+	await expect(async () => {
+		const kpi = await activeKpi(page)
+		await expectShown(kpi, open + 2, 5_000)
+	}).toPass({ timeout: 100_000, intervals: [10_000] })
 })
 
 // @e2e dashboard::navigate-to-decisions-view-on-click

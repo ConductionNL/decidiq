@@ -33,7 +33,10 @@ async function gotoDashboard(page) {
  * @return The stats-block locator inside that grid cell.
  */
 function engineKpi(page, layoutId: string) {
-	return page.locator(`[gs-id="${layoutId}"]`).locator('[data-testid^="cn-stats-block"]').first()
+	return page
+		.locator(`[gs-id="${layoutId}"]`)
+		.locator('[data-testid^="cn-stats-block"]')
+		.first()
 }
 
 test('v2 grid renders the KPI row, list widgets and governance-health chart', async ({
