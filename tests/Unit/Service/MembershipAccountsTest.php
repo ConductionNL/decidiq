@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,7 +37,7 @@ use RuntimeException;
  * A membership carries its person's account, so OpenRegister rules can match members on it (REQ-GBD-014).
  */
 #[CoversClass(MembershipAccounts::class)]
-#[CoversClass(CopyPersonAccountsToMemberships::class)]
+#[UsesClass(CopyPersonAccountsToMemberships::class)]
 class MembershipAccountsTest extends TestCase {
 
 	/**
