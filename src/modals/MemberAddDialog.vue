@@ -246,6 +246,7 @@ export default {
 	},
 
 	watch: {
+		/** @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role */
 		selectedAccount(account) {
 			this.onAccountChosen(account)
 		},
@@ -400,6 +401,7 @@ export default {
 		 * ends before it begins.
 		 *
 		 * @return {object|null} The term from membershipTerm(), or null
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		enteredTerm() {
 			const term = membershipTerm(
@@ -421,6 +423,7 @@ export default {
 		 *
 		 * @param {object} term The valid term from membershipTerm()
 		 * @return {Promise<string>} The error message, or '' when it was added
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		async addMembership(term) {
 			try {
@@ -441,6 +444,7 @@ export default {
 		 *
 		 * @return {Promise<string>} The Person id
 		 * @throws {Error} When no person could be created or matched.
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		async resolvePersonId() {
 			const person = await resolveOrCreatePerson(ensureRelationType('person'), {
@@ -462,6 +466,7 @@ export default {
 		 * @param {string} personId The Person id
 		 * @param {object} term The valid term from membershipTerm()
 		 * @return {object} The payload for buildMembershipPayload()
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		membershipPayload(personId, term) {
 			return buildMembershipPayload({

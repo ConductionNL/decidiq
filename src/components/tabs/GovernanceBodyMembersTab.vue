@@ -359,6 +359,7 @@ export default {
 		 * The name, role, faction, party and account columns.
 		 *
 		 * @return {Array<object>} The column definitions
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		identityColumns() {
 			return [
@@ -379,6 +380,7 @@ export default {
 		 * day (bodies-term-of-office-and-step-down), so To shows for both lists.
 		 *
 		 * @return {Array<object>} The column definitions
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		termColumns() {
 			return [
@@ -393,6 +395,7 @@ export default {
 		 *
 		 * @param {object} action The action: label, icon, the `target` data key the clicked row is stored under, and any other row-action field
 		 * @return {object} The row action
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		targetAction(action) {
 			const { target, ...rowAction } = action
@@ -430,6 +433,7 @@ export default {
 		 * The term and contact-details actions of a member row.
 		 *
 		 * @return {Array<object>} The row actions
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		termActions() {
 			return [

@@ -153,6 +153,23 @@ export default {
 				String(this.member.person),
 			)
 			const link = { person, account: this.selectedAccount?.id || '' }
+			await this.refuseOtherHolder(personStore, link)
+			const stored = await linkAccount(personStore, link)
+			if (!stored?.nextcloudUserId) {
+				throw new Error(this.t('decidiq', 'The account could not be linked.'))
+			}
+		},
+
+		/**
+		 * Refuse an account that another person already holds.
+		 *
+		 * @param {object} personStore The registered person store
+		 * @param {{person: object|null, account: string}} link The person and the account to link
+		 * @return {Promise<void>}
+		 * @throws {Error} Naming the person who holds the account.
+		 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+		 */
+		async refuseOtherHolder(personStore, link) {
 			const holder = await otherAccountHolder(personStore, link)
 			if (holder) {
 				throw new Error(
@@ -160,10 +177,6 @@ export default {
 						name: holder.name || link.account,
 					}),
 				)
-			}
-			const stored = await linkAccount(personStore, link)
-			if (!stored?.nextcloudUserId) {
-				throw new Error(this.t('decidiq', 'The account could not be linked.'))
 			}
 		},
 	},
