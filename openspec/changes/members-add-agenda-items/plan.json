@@ -1,0 +1,17 @@
+{
+  "change": "members-add-agenda-items",
+  "project": "decidiq",
+  "repo": "ConductionNL/decidiq",
+  "base_branch": "main",
+  "tracking_issue": 3646,
+  "feature_branch": "feature/3646/members-add-agenda-items",
+  "created": "2026-12-31",
+  "tasks": [
+    {"id": 1, "title": "1. Amend board DcMeeting with the member's add-item action and the agenda closed state", "status": "pending"},
+    {"id": 2, "title": "2. Register: status on AgendaItem and agendaSubmission on the body configuration", "status": "pending"},
+    {"id": 3, "title": "3. POST and DELETE /api/agendas/{meetingId}/items with the membership and lifecycle guard", "status": "pending"},
+    {"id": 4, "title": "4. Tighten AgendaItem create authorization", "status": "pending"},
+    {"id": 5, "title": "5. Frontend: add-item action, agenda closed state, Open meeting hidden for non-chairs", "status": "pending"},
+    {"id": 6, "title": "6. PHPUnit, Newman and Playwright for REQ-BLD-008", "status": "pending"}
+  ]
+}
