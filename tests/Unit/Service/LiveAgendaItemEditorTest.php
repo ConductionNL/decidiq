@@ -171,7 +171,7 @@ class LiveAgendaItemEditorTest extends TestCase {
 		$saved->method('getObject')->willReturn(['id' => 'ai-3', 'title' => 'Urgent', 'meeting' => 'm-1', 'orderNumber' => 3]);
 		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
 			function (array $object, object $options, bool $_rbac=true, bool $_multitenancy=true) use ($saved): ObjectEntity {
-				self::assertSame(['title' => 'Urgent', 'meeting' => 'm-1', 'orderNumber' => 3], $object);
+				self::assertSame(['title' => 'Urgent', 'itemType' => 'discussion', 'meeting' => 'm-1', 'orderNumber' => 3], $object);
 				self::assertFalse($_rbac);
 				self::assertFalse($_multitenancy);
 				return $saved;
@@ -182,6 +182,27 @@ class LiveAgendaItemEditorTest extends TestCase {
 
 		self::assertSame('ai-3', $stored['id']);
 	}//end testAnAddedItemGoesAfterTheLastOne()
+
+	/**
+	 * An item type the chair picks is kept; only a missing one becomes a discussion item.
+	 *
+	 * @return void
+	 */
+	public function testAnAddedItemKeepsTheChosenItemType(): void {
+		$this->itemOn(meetingId: 'm-1');
+		$this->objects->method('findAll')->willReturn([]);
+		$saved = $this->createMock(ObjectEntity::class);
+		$saved->method('getObject')->willReturn(['id' => 'ai-1']);
+		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object) use ($saved): ObjectEntity {
+				self::assertSame('informational', $object['itemType']);
+				self::assertSame(1, $object['orderNumber']);
+				return $saved;
+			}
+		);
+
+		$this->editor->add('m-1', ['title' => 'Notice', 'itemType' => 'informational']);
+	}//end testAnAddedItemKeepsTheChosenItemType()
 
 	/**
 	 * An item is not added while the meeting is not in session.

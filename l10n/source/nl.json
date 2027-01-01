@@ -5891,6 +5891,7 @@
         "Choose the Nextcloud account of {name}.": "Kies het Nextcloud-account van {name}.",
         "The account could not be linked.": "Het account kon niet worden gekoppeld.",
         "This account already belongs to {name}.": "Dit account is al gekoppeld aan {name}.",
+        "{name} already has the account {account}.": "{name} heeft al het account {account}.",
         "The meeting has started; ask the chair to add the item": "De vergadering is begonnen; vraag de voorzitter het punt toe te voegen",
         "The agenda item could not be added.": "Het agendapunt kon niet worden toegevoegd.",
         "An agenda item needs a title.": "Een agendapunt heeft een titel nodig.",

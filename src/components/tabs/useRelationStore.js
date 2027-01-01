@@ -18,6 +18,7 @@
 // not the lib's default 'conduction-objects' store. initializeStores()
 // in src/store/store.js registers all object types on this instance,
 // so the relation tabs share state with the rest of the app.
+import { translate as t } from '@nextcloud/l10n'
 import { useObjectStore, useSettingsStore } from '../../store/store.js'
 
 /**
@@ -326,18 +327,43 @@ async function firstPersonWhere(personStore, filter) {
 }
 
 /**
+ * Refuse a person found by email who already holds an account other than the
+ * one picked, so they are never linked silently to it
+ * (one-place-for-body-members, REQ-PMB-014).
+ *
+ * @param {object} person The person found by email
+ * @param {{email: string, account: string}} lookup The email and the account, '' for none
+ * @throws {Error} When the person holds a different account than the given one
+ */
+function refuseOtherAccount(person, { email, account }) {
+	const held = person.nextcloudUserId
+	if (!account || !held || held === account) {
+		return
+	}
+	throw new Error(
+		t('decidiq', '{name} already has the account {account}.', {
+			name: person.name || email,
+			account: held,
+		}),
+	)
+}
+
+/**
  * The person found by the exact email, linked to the given account when they
- * have none yet; null when no person has that email.
+ * have none yet; null when no person has that email. A person who already
+ * holds a different account is refused (see refuseOtherAccount).
  *
  * @param {object} personStore Registered object-store instance for type 'person'
  * @param {{email: string, account: string}} lookup The email and the account, '' for none
  * @return {Promise<object|null>} The person, or null
+ * @throws {Error} When the person holds a different account than the given one
  */
 async function personByEmail(personStore, { email, account }) {
 	const match = email ? await firstPersonWhere(personStore, { email }) : null
 	if (!match) {
 		return null
 	}
+	refuseOtherAccount(match, { email, account })
 	return account ? linkAccount(personStore, { person: match, account }) : match
 }
 

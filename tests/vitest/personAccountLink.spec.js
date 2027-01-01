@@ -68,6 +68,63 @@ describe('resolveOrCreatePerson with a Nextcloud account', () => {
 		expect(person.nextcloudUserId).toBe('jan')
 	})
 
+	it('refuses a person found by email who holds a different account', async () => {
+		const fetchCollection = vi
+			.fn()
+			.mockResolvedValueOnce([])
+			.mockResolvedValueOnce([
+				{
+					id: 'p8',
+					name: 'Anna',
+					email: 'anna@example.org',
+					nextcloudUserId: 'anna.old',
+				},
+			])
+		const saveObject = vi.fn()
+
+		await expect(
+			resolveOrCreatePerson(
+				{ fetchCollection, saveObject },
+				{ name: 'Anna', email: 'anna@example.org', nextcloudUserId: 'anna' },
+			),
+		).rejects.toThrow('Anna already has the account anna.old.')
+		expect(saveObject).not.toHaveBeenCalled()
+	})
+
+	it('reuses a person found by email who holds the same account', async () => {
+		const anna = {
+			id: 'p9',
+			name: 'Anna',
+			email: 'anna@example.org',
+			nextcloudUserId: 'anna',
+		}
+		const fetchCollection = vi
+			.fn()
+			.mockResolvedValueOnce([])
+			.mockResolvedValueOnce([anna])
+		const saveObject = vi.fn()
+
+		const person = await resolveOrCreatePerson(
+			{ fetchCollection, saveObject },
+			{ name: 'Anna', email: 'anna@example.org', nextcloudUserId: 'anna' },
+		)
+
+		expect(person).toBe(anna)
+		expect(saveObject).not.toHaveBeenCalled()
+	})
+
+	it('still reuses a person found by email with an account when none was picked', async () => {
+		const anna = { id: 'p10', email: 'anna@example.org', nextcloudUserId: 'anna.old' }
+		const fetchCollection = vi.fn().mockResolvedValue([anna])
+
+		const person = await resolveOrCreatePerson(
+			{ fetchCollection, saveObject: vi.fn() },
+			{ name: 'Anna', email: 'anna@example.org' },
+		)
+
+		expect(person).toBe(anna)
+	})
+
 	it('creates a new person with the account when nobody matches', async () => {
 		const fetchCollection = vi.fn().mockResolvedValue([])
 		const saveObject = vi.fn().mockResolvedValue({ id: 'p3' })
