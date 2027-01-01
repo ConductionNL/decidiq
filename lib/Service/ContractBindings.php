@@ -29,6 +29,7 @@ use OCA\Decidiq\Kernel\Contracts\AgendaServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ALVMinutesServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalActionStateRepairInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalConclusionAnnouncerInterface;
+use OCA\Decidiq\Kernel\Contracts\SeriesTimezoneRepairInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ArchivalDossierServiceInterface;
@@ -196,6 +197,7 @@ final class ContractBindings {
 		AgendaAuthorizationGuardInterface::class => AgendaAuthorizationGuard::class,
 		AgendaServiceInterface::class => AgendaService::class,
 		ApprovalActionStateRepairInterface::class => ApprovalActionStateRepair::class,
+		SeriesTimezoneRepairInterface::class => SeriesTimezoneRepair::class,
 		ApprovalRouteCommandServiceInterface::class => ApprovalRouteCommandService::class,
 		ApprovalConclusionAnnouncerInterface::class => ApprovalRouteConclusionAnnouncer::class,
 		ApprovalRouteServiceInterface::class => ApprovalRouteService::class,
