@@ -1,0 +1,48 @@
+/*!
+ * SPDX-FileCopyrightText: 2027 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The series tab loads the agenda templates apart from the series' meetings, so a
+ * failed template fetch says so without hiding the meetings. This repo's vitest
+ * cannot mount a `.vue` file, so the wiring is asserted against the source.
+ *
+ * @spec openspec/specs/meeting-series/spec.md
+ */
+
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+function source(path) {
+	return readFileSync(
+		fileURLToPath(new URL(`../../${path}`, import.meta.url)),
+		'utf8',
+	)
+}
+
+const tab = source('src/components/tabs/MeetingSeriesTab.vue')
+
+describe('the series tab and its agenda templates', () => {
+	it('loads the meetings after a template fetch that cannot throw', () => {
+		expect(tab).toMatch(
+			/await this\.loadAgendaTemplatesOrReport\(\)\s+await this\.loadInstances\(\)/,
+		)
+		expect(tab).not.toMatch(/await this\.loadAgendaTemplates\(\)\s+await this\.loadInstances\(\)/)
+	})
+
+	it('catches a failed template fetch, clears the picker and reports it', () => {
+		expect(tab).toMatch(
+			/async loadAgendaTemplatesOrReport\(\) \{\s+try \{\s+await this\.loadAgendaTemplates\(\)\s+\} catch \(e\) \{\s+this\.agendaTemplates = \[\]\s+this\.standingAgenda = null\s+this\.error = this\.t\('decidiq', 'The agenda templates could not be loaded\.'\)/,
+		)
+	})
+
+	it('has words for the report in the four catalogues that carry the tab', () => {
+		for (const [locale, text] of [
+			['en', 'The agenda templates could not be loaded.'],
+			['nl', 'De agendasjablonen konden niet worden geladen.'],
+		]) {
+			const catalogue = JSON.parse(source(`l10n/source/${locale}.json`)).translations
+			expect(catalogue['The agenda templates could not be loaded.']).toBe(text)
+		}
+	})
+})

@@ -247,7 +247,7 @@ export default {
 			try {
 				const store = ensureRelationType('meeting')
 				this.meeting = await store.fetchObject('meeting', this.objectId)
-				await this.loadAgendaTemplates()
+				await this.loadAgendaTemplatesOrReport()
 				await this.loadInstances()
 			} catch (e) {
 				this.error = e?.message || this.t('decidiq', 'Failed to load the meeting.')
@@ -267,6 +267,21 @@ export default {
 			if (!typeId) return ''
 			const type = await ensureRelationType('meeting-type').fetchObject('meeting-type', typeId)
 			return idOf(type?.defaultAgendaTemplate)
+		},
+
+		/**
+		 * Load the agenda templates without letting a failure hide the series' meetings.
+		 *
+		 * @spec openspec/specs/meeting-series/spec.md
+		 */
+		async loadAgendaTemplatesOrReport() {
+			try {
+				await this.loadAgendaTemplates()
+			} catch {
+				this.agendaTemplates = []
+				this.standingAgenda = null
+				this.error = this.t('decidiq', 'The agenda templates could not be loaded.')
+			}
 		},
 
 		/** @spec openspec/specs/meeting-series/spec.md */
