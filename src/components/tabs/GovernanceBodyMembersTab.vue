@@ -236,6 +236,28 @@ import { profilePath } from '../../utils/memberProfile.js'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
 import { buildMembershipPayload, ensureRelationType } from './useRelationStore.js'
 
+/**
+ * The dialogs' open state and the member each one works on.
+ *
+ * @return {object} The initial data fields
+ */
+function dialogState() {
+	return {
+		addDialogOpen: false,
+		groupImportOpen: false,
+		csvImportOpen: false,
+		turnoverOpen: false,
+		bodyContactOpen: false,
+		roleTarget: null,
+		// one-place-for-body-members: the member whose person gets an account.
+		accountTarget: null,
+		// bodies-term-of-office-and-step-down: the member whose term is edited.
+		termTarget: null,
+		removeTarget: null,
+		contactTarget: null,
+	}
+}
+
 export default {
 	name: 'GovernanceBodyMembersTab',
 	components: {
@@ -274,20 +296,9 @@ export default {
 			loading: false,
 			error: '',
 			rows: [],
-			addDialogOpen: false,
-			groupImportOpen: false,
-			csvImportOpen: false,
-			turnoverOpen: false,
-			roleTarget: null,
-			// one-place-for-body-members: the member whose person gets an account.
-			accountTarget: null,
-			// bodies-term-of-office-and-step-down: the member whose term is edited.
-			termTarget: null,
-			removeTarget: null,
 			// bodies-membership-terms-contacts-and-factions
 			showPast: false,
-			contactTarget: null,
-			bodyContactOpen: false,
+			...dialogState(),
 		}
 	},
 
@@ -307,23 +318,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-005-ended-memberships-show-as-former-members-without-a-write
 		 */
 		columns() {
-			const columns = [
-				{ key: 'displayName', label: this.t('decidiq', 'Name') },
-				{ key: 'role', label: this.t('decidiq', 'Role') },
-				{ key: 'factionName', label: this.t('decidiq', 'Faction') },
-				{ key: 'party', label: this.t('decidiq', 'Party') },
-				{ key: 'email', label: this.t('decidiq', 'Email') },
-				{
-					key: 'nextcloudUserId',
-					label: this.t('decidiq', 'Nextcloud account'),
-				},
-				{ key: 'phone', label: this.t('decidiq', 'Phone') },
-				{ key: 'fromLabel', label: this.t('decidiq', 'From') },
-				// A current member's term may end on a set day
-				// (bodies-term-of-office-and-step-down), so To shows for both lists.
-				{ key: 'toLabel', label: this.t('decidiq', 'To') },
-			]
-			return columns
+			return [...this.identityColumns(), ...this.termColumns()]
 		},
 
 		/**
@@ -332,43 +327,14 @@ export default {
 		 */
 		rowActions() {
 			return [
-				{
-					label: this.t('decidiq', 'Change role'),
-					icon: AccountEdit,
-					handler: (row) => {
-						this.roleTarget = { ...row }
-					},
-				},
-				{
-					label: this.t('decidiq', 'Link account'),
-					icon: AccountKeyOutline,
-					visible: (row) => Boolean(row.person) && !row.nextcloudUserId,
-					handler: (row) => {
-						this.accountTarget = { ...row }
-					},
-				},
-				{
-					label: this.t('decidiq', 'Change term'),
-					icon: CalendarRange,
-					handler: (row) => {
-						this.termTarget = { ...row }
-					},
-				},
-				{
-					label: this.t('decidiq', 'Contact details'),
-					icon: CardAccountDetailsOutline,
-					handler: (row) => {
-						this.contactTarget = { ...row }
-					},
-				},
-				{
+				...this.roleActions(),
+				...this.termActions(),
+				this.targetAction({
 					label: this.t('decidiq', 'Remove from body'),
 					icon: LinkOff,
+					target: 'removeTarget',
 					destructive: true,
-					handler: (row) => {
-						this.removeTarget = { ...row }
-					},
-				},
+				}),
 			]
 		},
 	},
@@ -389,6 +355,97 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The name, role, faction, party and account columns.
+		 *
+		 * @return {Array<object>} The column definitions
+		 */
+		identityColumns() {
+			return [
+				{ key: 'displayName', label: this.t('decidiq', 'Name') },
+				{ key: 'role', label: this.t('decidiq', 'Role') },
+				{ key: 'factionName', label: this.t('decidiq', 'Faction') },
+				{ key: 'party', label: this.t('decidiq', 'Party') },
+				{ key: 'email', label: this.t('decidiq', 'Email') },
+				{
+					key: 'nextcloudUserId',
+					label: this.t('decidiq', 'Nextcloud account'),
+				},
+			]
+		},
+
+		/**
+		 * The phone and term columns. A current member's term may end on a set
+		 * day (bodies-term-of-office-and-step-down), so To shows for both lists.
+		 *
+		 * @return {Array<object>} The column definitions
+		 */
+		termColumns() {
+			return [
+				{ key: 'phone', label: this.t('decidiq', 'Phone') },
+				{ key: 'fromLabel', label: this.t('decidiq', 'From') },
+				{ key: 'toLabel', label: this.t('decidiq', 'To') },
+			]
+		},
+
+		/**
+		 * A row action that opens the dialog held by one of the tab's targets.
+		 *
+		 * @param {object} action The action: label, icon, the `target` data key the clicked row is stored under, and any other row-action field
+		 * @return {object} The row action
+		 */
+		targetAction(action) {
+			const { target, ...rowAction } = action
+			return {
+				...rowAction,
+				handler: (row) => {
+					this[target] = { ...row }
+				},
+			}
+		},
+
+		/**
+		 * The role and account actions of a member row.
+		 *
+		 * @return {Array<object>} The row actions
+		 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+		 */
+		roleActions() {
+			return [
+				this.targetAction({
+					label: this.t('decidiq', 'Change role'),
+					icon: AccountEdit,
+					target: 'roleTarget',
+				}),
+				this.targetAction({
+					label: this.t('decidiq', 'Link account'),
+					icon: AccountKeyOutline,
+					target: 'accountTarget',
+					visible: (row) => Boolean(row.person) && !row.nextcloudUserId,
+				}),
+			]
+		},
+
+		/**
+		 * The term and contact-details actions of a member row.
+		 *
+		 * @return {Array<object>} The row actions
+		 */
+		termActions() {
+			return [
+				this.targetAction({
+					label: this.t('decidiq', 'Change term'),
+					icon: CalendarRange,
+					target: 'termTarget',
+				}),
+				this.targetAction({
+					label: this.t('decidiq', 'Contact details'),
+					icon: CardAccountDetailsOutline,
+					target: 'contactTarget',
+				}),
+			]
+		},
+
 		/**
 		 * The profile route of a member (REQ-MPR-003).
 		 *
