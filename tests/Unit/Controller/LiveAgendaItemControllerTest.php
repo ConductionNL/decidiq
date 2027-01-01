@@ -27,6 +27,7 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\Decidiq\Controller\LiveAgendaItemController;
 use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
+use OCA\Decidiq\Service\AgendaProposalDecision;
 use OCA\Decidiq\Service\LiveAgendaItemEditor;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -54,6 +55,13 @@ class LiveAgendaItemControllerTest extends TestCase {
 	private LiveAgendaItemEditor&MockObject $editor;
 
 	/**
+	 * The proposal decision double.
+	 *
+	 * @var AgendaProposalDecision&MockObject
+	 */
+	private AgendaProposalDecision&MockObject $proposals;
+
+	/**
 	 * The guard double.
 	 *
 	 * @var AgendaAuthorizationGuardInterface&MockObject
@@ -75,10 +83,12 @@ class LiveAgendaItemControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->request    = $this->createMock(IRequest::class);
 		$this->editor     = $this->createMock(LiveAgendaItemEditor::class);
+		$this->proposals  = $this->createMock(AgendaProposalDecision::class);
 		$this->guard      = $this->createMock(AgendaAuthorizationGuardInterface::class);
 		$this->controller = new LiveAgendaItemController(
 			request: $this->request,
 			editor: $this->editor,
+			proposals: $this->proposals,
 			guard: $this->guard,
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -179,4 +189,35 @@ class LiveAgendaItemControllerTest extends TestCase {
 		self::assertSame(500, $response->getStatus());
 		self::assertSame(['message' => 'An internal error occurred.'], $response->getData());
 	}//end testAFailureAnswersAGeneric500()
+
+	/**
+	 * A chair's decision on a proposal is passed on with its reason and answered with what was written.
+	 *
+	 * @return void
+	 */
+	public function testAChairRejectsAProposalWithAReason(): void {
+		$this->guard->method('requireChairOrAdmin')->with('m-1')->willReturn(null);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default=null) => (['decision' => 'reject', 'reason' => 'Te laat'][$key] ?? $default)
+		);
+		$this->proposals->expects($this->once())->method('decide')->with('m-1', 'ai-9', 'reject', 'Te laat')->willReturn(['status' => 'rejected']);
+
+		$response = $this->controller->proposal('m-1', 'ai-9');
+
+		self::assertSame(200, $response->getStatus());
+		self::assertSame(['success' => true, 'item' => ['status' => 'rejected']], $response->getData());
+	}//end testAChairRejectsAProposalWithAReason()
+
+	/**
+	 * A member may not decide a proposal, and a refused decision answers 400.
+	 *
+	 * @return void
+	 */
+	public function testAMemberMayNotDecideAProposalAndABadDecisionIs400(): void {
+		$this->guard->method('requireChairOrAdmin')->willReturnOnConsecutiveCalls(new JSONResponse([], 403), null);
+		$this->proposals->expects($this->once())->method('decide')->willThrowException(new InvalidArgumentException('The decision is accept or reject.'));
+
+		self::assertSame(403, $this->controller->proposal('m-1', 'ai-9')->getStatus());
+		self::assertSame(400, $this->controller->proposal('m-1', 'ai-9')->getStatus());
+	}//end testAMemberMayNotDecideAProposalAndABadDecisionIs400()
 }//end class

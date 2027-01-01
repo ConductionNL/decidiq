@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Controller;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
+use OCA\Decidiq\Service\AgendaProposalDecision;
 use OCA\Decidiq\Service\LiveAgendaItemEditor;
 use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
@@ -60,14 +61,16 @@ class LiveAgendaItemController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                          $request The request
-	 * @param LiveAgendaItemEditor              $editor  Writes the item after the guard
-	 * @param AgendaAuthorizationGuardInterface $guard   Checks the chair or secretary of the meeting
-	 * @param LoggerInterface                   $logger  Logger
-	 * @param IL10N|null                        $l10n    Translations
+	 * @param LiveAgendaItemEditor              $editor    Writes the item after the guard
+	 * @param AgendaProposalDecision            $proposals Accepts or rejects a proposal after the guard
+	 * @param AgendaAuthorizationGuardInterface $guard     Checks the chair or secretary of the meeting
+	 * @param LoggerInterface                   $logger    Logger
+	 * @param IL10N|null                        $l10n      Translations
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly LiveAgendaItemEditor $editor,
+		private readonly AgendaProposalDecision $proposals,
 		private readonly AgendaAuthorizationGuardInterface $guard,
 		private readonly LoggerInterface $logger,
 		private readonly ?IL10N $l10n=null,
@@ -154,6 +157,40 @@ class LiveAgendaItemController extends Controller {
 			return $this->failed(action: 'remove', meetingId: $meetingId, e: $e);
 		}
 	}//end destroy()
+
+	/**
+	 * Accept or reject a proposed agenda item of the meeting.
+	 *
+	 * Reads `decision` ('accept' or 'reject') and, for a rejection, `reason`.
+	 *
+	 * @param string $meetingId UUID of the Meeting
+	 * @param string $itemId    UUID of the proposed agenda item
+	 *
+	 * @return JSONResponse 200 with the written status, 400, 401, 403 or 500.
+	 *
+	 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-005-the-chairs-agenda-rights-come-from-the-body-role-not-from-ownership-or-admin
+	 */
+	#[NoAdminRequired]
+	public function proposal(string $meetingId, string $itemId): JSONResponse {
+		$denied = $this->denyUnlessChairOrAdmin(meetingId: $meetingId);
+		if ($denied !== null) {
+			return $denied;
+		}
+
+		try {
+			$written = $this->proposals->decide(
+				meetingId: $meetingId,
+				itemId: $itemId,
+				decision: (string)$this->request->getParam('decision', ''),
+				reason: (string)$this->request->getParam('reason', '')
+			);
+			return new JSONResponse(['success' => true, 'item' => $written]);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
+		} catch (Throwable $e) {
+			return $this->failed(action: 'proposal', meetingId: $meetingId, e: $e);
+		}
+	}//end proposal()
 
 	/**
 	 * Authenticate the caller and authorise them as chair, secretary or admin of the meeting.
