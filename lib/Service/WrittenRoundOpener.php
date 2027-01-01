@@ -140,7 +140,7 @@ class WrittenRoundOpener {
 			$round['decisionStage'] = $stageId;
 		}
 
-		$marked = [...$decision, 'writtenRoundState' => 'open'];
+		$marked = [...$decision, 'writtenRoundState' => 'open', 'writtenRoundDeadline' => $request['deadline']];
 		if ((string)($decision['lifecycle'] ?? '') === self::DRAFT) {
 			$marked['lifecycle'] = 'proposed';
 		}

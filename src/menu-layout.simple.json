@@ -776,7 +776,10 @@
 							"stages": {
 								"proposed": {
 									"title": "What now? It is being decided in writing",
-									"after": "Then: the round closes at its deadline",
+									"after": [
+										"Then: the round closes on {writtenRoundDeadline|datetime}",
+										"Then: the round closes at its deadline"
+									],
 									"checklist": [
 										{
 											"label": "Answer the written round",

@@ -274,10 +274,11 @@ class WrittenRoundOpenerTest extends TestCase {
 	public function testAnOpenRoundMarksTheDecisionAsDecidedInWriting(): void {
 		$this->world->put('decision', ['id' => 'd-lease', 'title' => 'Sign the office lease', 'lifecycle' => 'proposed']);
 
-		$this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'jan');
+		$round = $this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'jan');
 
 		$saved = $this->world->savesOf('decision')[0];
 		$this->assertSame('open', $saved['writtenRoundState']);
+		$this->assertSame($round['votingDeadline'], $saved['writtenRoundDeadline']);
 		$this->assertSame('proposed', $saved['lifecycle']);
 	}//end testAnOpenRoundMarksTheDecisionAsDecidedInWriting()
 

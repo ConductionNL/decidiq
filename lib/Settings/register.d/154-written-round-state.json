@@ -1,5 +1,5 @@
 {
-  "_note": "members-open-written-rounds (decidiq#3649): a decision carries whether it is being decided in writing, so its page can say so instead of 'Bring it to a meeting'. WrittenRoundOpener sets it to open when a round opens; WrittenRoundCloser sets it to closed when the round closes.",
+  "_note": "members-open-written-rounds (decidiq#3649): a decision carries whether it is being decided in writing, so its page can say so instead of 'Bring it to a meeting'. WrittenRoundOpener sets it to open when a round opens; WrittenRoundCloser sets it to closed when the round closes. WrittenRoundOpener also copies the round's deadline to writtenRoundDeadline, so the next-step text can name it.",
   "_spec": "openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md",
   "components": {
     "schemas": {
@@ -13,6 +13,12 @@
               "open",
               "closed"
             ]
+          },
+          "writtenRoundDeadline": {
+            "title": "Written round deadline",
+            "type": "string",
+            "format": "date-time",
+            "description": "When the written round on this decision closes, copied from the round when it opens. Empty when no written round was opened."
           }
         }
       }

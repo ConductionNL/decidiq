@@ -7860,6 +7860,7 @@ OC.L10N.register(
         "Then: record the decision": "Daarna: het besluit vastleggen",
         "Then: the debate": "Daarna: het debat",
         "Then: the round closes at its deadline": "Daarna: de ronde sluit op de einddatum",
+        "Then: the round closes on {writtenRoundDeadline|datetime}": "Daarna: de ronde sluit op {writtenRoundDeadline|datetime}",
         "Then: the vote": "Daarna: de stemming",
         "Answer the written round": "Beantwoord de schriftelijke ronde",
         "Every member answers for, against or abstain": "Elk lid antwoordt voor, tegen of onthouding",
