@@ -29,6 +29,7 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\VotingOpenedNotifier;
 use OCA\Decidiq\Service\WrittenElectorateResolver;
 use OCA\Decidiq\Service\WrittenRoundOpener;
+use OCA\Decidiq\Service\WrittenRoundOpeners;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -127,6 +128,7 @@ class WrittenRoundOpenerTest extends TestCase {
 			scopes: new GovernanceScopeGuard(groupManager: $groups, logger: new NullLogger(), objectService: $objects),
 			time: $time,
 			notifier: new VotingOpenedNotifier(container: $container, logger: new NullLogger(), participantResolver: $this->createMock(ParticipantResolver::class)),
+			openers: new WrittenRoundOpeners(store: $store),
 		);
 	}//end opener()
 
@@ -187,6 +189,35 @@ class WrittenRoundOpenerTest extends TestCase {
 		$this->assertSame([], $this->world->saves);
 		$this->assertSame([], $this->notified);
 	}//end testAMemberOutsideTheSignatoryScopeIsRefused()
+
+	/**
+	 * Where the body lets its members open a round, an ordinary member does, and
+	 * is listed and notified like everyone else: opening is no answer (REQ-WRS-007-S1, S3).
+	 *
+	 * @return void
+	 */
+	public function testAMemberOpensWhereTheBodyAllowsIt(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+
+		$round = $this->opener()->open(params: self::request(), userId: 'mark');
+
+		$this->assertSame(['janneke', 'jan', 'mark'], $round['electorateUserIds']);
+		$this->assertCount(1, $this->world->savesOf('voting-round'));
+		$this->assertContains('mark', array_column($this->notified, 0));
+		$this->assertCount(3, $this->notified);
+	}//end testAMemberOpensWhereTheBodyAllowsIt()
+
+	/**
+	 * With `members`, someone outside the round's electorate is still refused.
+	 *
+	 * @return void
+	 */
+	public function testANonMemberIsRefusedEvenWhereMembersMayOpen(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+
+		$this->expectException(AccessDeniedException::class);
+		$this->opener()->open(params: self::request(), userId: 'stranger');
+	}//end testANonMemberIsRefusedEvenWhereMembersMayOpen()
 
 	/**
 	 * A member without a Nextcloud account blocks the open and is named (third scenario).
