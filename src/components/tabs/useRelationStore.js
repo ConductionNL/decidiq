@@ -327,10 +327,31 @@ async function firstPersonWhere(personStore, filter) {
 }
 
 /**
+ * Refuse a person found by email who already holds an account other than the
+ * one picked, so they are never linked silently to it
+ * (one-place-for-body-members, REQ-PMB-014).
+ *
+ * @param {object} person The person found by email
+ * @param {{email: string, account: string}} lookup The email and the account, '' for none
+ * @throws {Error} When the person holds a different account than the given one
+ */
+function refuseOtherAccount(person, { email, account }) {
+	const held = person.nextcloudUserId
+	if (!account || !held || held === account) {
+		return
+	}
+	throw new Error(
+		t('decidiq', '{name} already has the account {account}.', {
+			name: person.name || email,
+			account: held,
+		}),
+	)
+}
+
+/**
  * The person found by the exact email, linked to the given account when they
  * have none yet; null when no person has that email. A person who already
- * holds a different account is refused, never linked silently to the one
- * picked (one-place-for-body-members, REQ-PMB-014).
+ * holds a different account is refused (see refuseOtherAccount).
  *
  * @param {object} personStore Registered object-store instance for type 'person'
  * @param {{email: string, account: string}} lookup The email and the account, '' for none
@@ -342,14 +363,7 @@ async function personByEmail(personStore, { email, account }) {
 	if (!match) {
 		return null
 	}
-	if (account && match.nextcloudUserId && match.nextcloudUserId !== account) {
-		throw new Error(
-			t('decidiq', '{name} already has the account {account}.', {
-				name: match.name || email,
-				account: match.nextcloudUserId,
-			}),
-		)
-	}
+	refuseOtherAccount(match, { email, account })
 	return account ? linkAccount(personStore, { person: match, account }) : match
 }
 
