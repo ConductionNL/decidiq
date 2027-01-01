@@ -160,6 +160,60 @@ class LiveAgendaItemEditorTest extends TestCase {
 	}//end testARemovalOutsideTheMeetingIsRefused()
 
 	/**
+	 * A chair's new item is stored after the last one, past the schema rights.
+	 *
+	 * @return void
+	 */
+	public function testAnAddedItemGoesAfterTheLastOne(): void {
+		$this->itemOn(meetingId: 'm-1');
+		$this->objects->method('findAll')->willReturn([['id' => 'ai-1', 'orderNumber' => 1], ['id' => 'ai-2', 'orderNumber' => 2]]);
+		$saved = $this->createMock(ObjectEntity::class);
+		$saved->method('getObject')->willReturn(['id' => 'ai-3', 'title' => 'Urgent', 'meeting' => 'm-1', 'orderNumber' => 3]);
+		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object, object $options, bool $_rbac=true, bool $_multitenancy=true) use ($saved): ObjectEntity {
+				self::assertSame(['title' => 'Urgent', 'meeting' => 'm-1', 'orderNumber' => 3], $object);
+				self::assertFalse($_rbac);
+				self::assertFalse($_multitenancy);
+				return $saved;
+			}
+		);
+
+		$stored = $this->editor->add('m-1', ['title' => 'Urgent', 'orderNumber' => 1, 'lifecycle' => 'x']);
+
+		self::assertSame('ai-3', $stored['id']);
+	}//end testAnAddedItemGoesAfterTheLastOne()
+
+	/**
+	 * An item is not added while the meeting is not in session.
+	 *
+	 * @return void
+	 */
+	public function testAnItemIsNotAddedOutsideTheMeeting(): void {
+		$this->itemOn(meetingId: 'm-1', lifecycle: 'closed');
+		$this->objects->expects($this->never())->method('saveObject');
+
+		try {
+			$this->editor->add('m-1', ['title' => 'Late']);
+			self::fail('A closed meeting must refuse the item');
+		} catch (InvalidArgumentException $refusal) {
+			self::assertSame('Agenda items can only be added while the meeting is in session.', $refusal->getMessage());
+		}
+	}//end testAnItemIsNotAddedOutsideTheMeeting()
+
+	/**
+	 * An item without a title is refused in an open meeting.
+	 *
+	 * @return void
+	 */
+	public function testAnItemWithoutATitleIsRefused(): void {
+		$this->itemOn(meetingId: 'm-1');
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$this->expectExceptionMessage('An agenda item needs a title.');
+		$this->editor->add('m-1', ['title' => '  ']);
+	}//end testAnItemWithoutATitleIsRefused()
+
+	/**
 	 * A removal deletes past the schema rights and numbers the rest in their order.
 	 *
 	 * @return void

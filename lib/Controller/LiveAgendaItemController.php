@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * PATCH and DELETE /api/agendas/{meetingId}/items/{itemId}.
+ * POST /api/agendas/{meetingId}/items, and PATCH and DELETE /api/agendas/{meetingId}/items/{itemId}.
  *
  * Each route passes AgendaAuthorizationGuard for the meeting before it reads
  * or writes anything: an ordinary member gets 403 and nothing is stored.
@@ -49,6 +49,8 @@ use Throwable;
  */
 class LiveAgendaItemController extends Controller {
 	use TranslatesText;
+
+	private const STATUS_CREATED = 201;
 
 	private const STATUS_BAD_REQUEST = 400;
 
@@ -72,6 +74,32 @@ class LiveAgendaItemController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * Add an item to the agenda of the meeting in session.
+	 *
+	 * @param string $meetingId UUID of the Meeting
+	 *
+	 * @return JSONResponse 201 with the stored item, 400, 401, 403 or 500.
+	 *
+	 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+	 */
+	#[NoAdminRequired]
+	public function create(string $meetingId): JSONResponse {
+		$denied = $this->denyUnlessChairOrAdmin(meetingId: $meetingId);
+		if ($denied !== null) {
+			return $denied;
+		}
+
+		try {
+			$stored = $this->editor->add(meetingId: $meetingId, item: $this->request->getParams());
+			return new JSONResponse(['success' => true, 'item' => $stored], self::STATUS_CREATED);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
+		} catch (Throwable $e) {
+			return $this->failed(action: 'add', meetingId: $meetingId, e: $e);
+		}
+	}//end create()
 
 	/**
 	 * Change an agenda item of the meeting.

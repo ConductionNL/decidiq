@@ -101,15 +101,33 @@ class LiveAgendaItemControllerTest extends TestCase {
 	}//end testAChairEditsAnItem()
 
 	/**
-	 * A member gets the guard's 403 and nothing is edited or removed.
+	 * A chair's new item answers 201 with the stored item.
+	 *
+	 * @return void
+	 */
+	public function testAChairAddsAnItem(): void {
+		$this->guard->method('requireChairOrAdmin')->willReturn(null);
+		$this->request->method('getParams')->willReturn(['title' => 'Urgent']);
+		$this->editor->expects($this->once())->method('add')->with('m-1', ['title' => 'Urgent'])->willReturn(['id' => 'ai-3', 'title' => 'Urgent']);
+
+		$response = $this->controller->create('m-1');
+
+		self::assertSame(201, $response->getStatus());
+		self::assertSame(['success' => true, 'item' => ['id' => 'ai-3', 'title' => 'Urgent']], $response->getData());
+	}//end testAChairAddsAnItem()
+
+	/**
+	 * A member gets the guard's 403 and nothing is added, edited or removed.
 	 *
 	 * @return void
 	 */
 	public function testAMemberIsRefusedAndNothingIsWritten(): void {
 		$this->guard->method('requireChairOrAdmin')->willReturn(new JSONResponse(['message' => 'Forbidden'], 403));
+		$this->editor->expects($this->never())->method('add');
 		$this->editor->expects($this->never())->method('update');
 		$this->editor->expects($this->never())->method('remove');
 
+		self::assertSame(403, $this->controller->create('m-1')->getStatus());
 		self::assertSame(403, $this->controller->update('m-1', 'ai-2')->getStatus());
 		self::assertSame(403, $this->controller->destroy('m-1', 'ai-2')->getStatus());
 	}//end testAMemberIsRefusedAndNothingIsWritten()

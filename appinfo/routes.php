@@ -282,7 +282,8 @@ $extra = [
         ['name' => 'agenda#reorder',             'url' => '/api/agendas/{meetingId}/reorder',      'verb' => 'PUT'],
         // Mark an agenda item as a formality (agenda-formalities-hamerstukken, age-07).
         ['name' => 'agenda#formality',           'url' => '/api/agendas/{meetingId}/items/{itemId}/formality', 'verb' => 'PUT'],
-        // The chair or secretary edits or removes any item of the meeting (live-agenda-chair-rights, REQ-LIV-005).
+        // The chair or secretary adds, edits or removes any item of the meeting (live-agenda-chair-rights, REQ-LIV-005).
+        ['name' => 'liveAgendaItem#create',  'url' => '/api/agendas/{meetingId}/items', 'verb' => 'POST'],
         ['name' => 'liveAgendaItem#update',  'url' => '/api/agendas/{meetingId}/items/{itemId}', 'verb' => 'PATCH'],
         ['name' => 'liveAgendaItem#destroy', 'url' => '/api/agendas/{meetingId}/items/{itemId}', 'verb' => 'DELETE'],
         // The chair's current agenda item on the live meeting (live-meeting-shared-current-item, liv-01).

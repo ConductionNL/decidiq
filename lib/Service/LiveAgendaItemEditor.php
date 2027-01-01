@@ -33,6 +33,7 @@ use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The chair's edits of one live agenda item.
@@ -67,6 +68,39 @@ class LiveAgendaItemEditor {
 		private readonly AgendaServiceInterface $agenda,
 	) {
 	}//end __construct()
+
+	/**
+	 * Add an item to the meeting's agenda, after the last one.
+	 *
+	 * @param string               $meetingId UUID of the Meeting, which must be in session
+	 * @param array<string, mixed> $item      The new item; only the editable properties are kept, and a title is required
+	 *
+	 * @return array<string, mixed> The item as stored.
+	 *
+	 * @throws InvalidArgumentException When the meeting is not in session, or the item has no title.
+	 *
+	 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+	 */
+	public function add(string $meetingId, array $item): array {
+		$this->requireInSession(meetingId: $meetingId, action: 'added');
+
+		$new = array_intersect_key($item, array_flip(self::EDITABLE));
+		if (trim((string)($new['title'] ?? '')) === '') {
+			throw new InvalidArgumentException('An agenda item needs a title.');
+		}
+
+		$new['meeting']     = $meetingId;
+		$new['orderNumber'] = (count($this->remainingInOrder(meetingId: $meetingId, removedId: '')) + 1);
+
+		$saved = $this->objectService->saveObject(
+			object: $new,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'agenda-item')),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return (new EntityPayloadReader())->payloadOf(entity: $saved);
+	}//end add()
 
 	/**
 	 * Change the editable properties of an item of the meeting.
@@ -111,7 +145,7 @@ class LiveAgendaItemEditor {
 	 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
 	 */
 	public function remove(string $meetingId, string $itemId): void {
-		$this->requireInSession(meetingId: $meetingId);
+		$this->requireInSession(meetingId: $meetingId, action: 'removed');
 		$this->requireOnMeeting(meetingId: $meetingId, itemId: $itemId);
 
 		$this->objectService->deleteObject(
@@ -127,12 +161,13 @@ class LiveAgendaItemEditor {
 	 * Refuse unless the meeting is in session ('opened'): the chair removes items during the meeting.
 	 *
 	 * @param string $meetingId UUID of the Meeting
+	 * @param string $action    What the chair does to the item: added or removed
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the meeting is missing or not in session.
 	 */
-	private function requireInSession(string $meetingId): void {
+	private function requireInSession(string $meetingId, string $action): void {
 		$entity  = $this->objectService->find(id: $meetingId, options: (new RegisterOptions())->find(schema: 'meeting'));
 		$meeting = [];
 		if ($entity !== null) {
@@ -140,7 +175,7 @@ class LiveAgendaItemEditor {
 		}
 
 		if (($meeting['lifecycle'] ?? null) !== 'opened') {
-			throw new InvalidArgumentException('Agenda items can only be removed while the meeting is in session.');
+			throw new InvalidArgumentException('Agenda items can only be ' . $action . ' while the meeting is in session.');
 		}
 	}//end requireInSession()
 
