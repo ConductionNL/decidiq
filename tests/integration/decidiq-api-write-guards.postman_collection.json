@@ -20451,6 +20451,457 @@
 					]
 				},
 				{
+					"name": "POST /api/agendas/{meetingId}/items (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agendas/newman-missing-meetingid/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agendas",
+								"newman-missing-meetingid",
+								"items"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman item\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/agendas/{meetingId}/items (anonymous) answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test('anonymous is refused (401 or 403) and gets no data', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { b = null; }",
+									"    if (b && typeof b === 'object' && !Array.isArray(b)) { pm.expect(b).to.not.have.property('results'); }",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/agendas/{meetingId}/items (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agendas/newman-missing-meetingid/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agendas",
+								"newman-missing-meetingid",
+								"items"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman item\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/agendas/{meetingId}/items (user) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});",
+									"pm.test('a made-up meeting takes the not-found path, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/agendas/{meetingId}/items (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agendas/newman-missing-meetingid/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agendas",
+								"newman-missing-meetingid",
+								"items"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman item\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/agendas/{meetingId}/items (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});",
+									"pm.test('a made-up meeting takes the not-found path, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE /api/agendas/{meetingId}/items/{itemId} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agendas/newman-missing-meetingid/items/newman-missing-itemid",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agendas",
+								"newman-missing-meetingid",
+								"items",
+								"newman-missing-itemid"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"DELETE /api/agendas/{meetingId}/items/{itemId} (anonymous) answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test('anonymous is refused (401 or 403) and gets no data', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { b = null; }",
+									"    if (b && typeof b === 'object' && !Array.isArray(b)) { pm.expect(b).to.not.have.property('results'); }",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE /api/agendas/{meetingId}/items/{itemId} (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agendas/newman-missing-meetingid/items/newman-missing-itemid",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agendas",
+								"newman-missing-meetingid",
+								"items",
+								"newman-missing-itemid"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"DELETE /api/agendas/{meetingId}/items/{itemId} (user) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});",
+									"pm.test('a made-up item takes the not-found path, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE /api/agendas/{meetingId}/items/{itemId} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agendas/newman-missing-meetingid/items/newman-missing-itemid",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agendas",
+								"newman-missing-meetingid",
+								"items",
+								"newman-missing-itemid"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"DELETE /api/agendas/{meetingId}/items/{itemId} (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});",
+									"pm.test('a made-up item takes the not-found path, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "PUT /api/agendas/{meetingId}/items/{itemId}/formality (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -36624,6 +37075,136 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "writtenRoundPortal",
+			"description": "answerWrittenRound as portaliq forwards it (REQ-DKPORT-007). Without a valid X-Portal-Subject assertion the call is refused with 401, even when the body names a Nextcloud user.",
+			"item": [
+				{
+					"name": "POST /api/portal/written-rounds/answer (no assertion)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/portal/written-rounds/answer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"portal",
+								"written-rounds",
+								"answer"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"roundId\":\"00000000-0000-4000-8000-000000000000\",\"token\":\"not-a-token\",\"value\":\"for\",\"nextcloudUser\":\"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/portal/written-rounds/answer (no assertion) answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test('the body names no vote, so nothing was stored', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"vote\"');",
+									"});",
+									"pm.test('a client-sent nextcloudUser is not taken as the account', function () {",
+									"    pm.expect(pm.response.json()).to.eql({ error: 'unauthorized' });",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/portal/written-rounds/answer (forged assertion)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-Portal-Subject",
+								"value": "eyJhbGciOiJIUzI1NiJ9.eyJuZXh0Y2xvdWRVc2VyIjoiYWRtaW4ifQ.forged"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/portal/written-rounds/answer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"portal",
+								"written-rounds",
+								"answer"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"roundId\":\"00000000-0000-4000-8000-000000000000\",\"token\":\"not-a-token\",\"value\":\"for\",\"nextcloudUser\":\"{{admin_user}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/portal/written-rounds/answer (forged assertion) answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test('the body names no vote, so nothing was stored', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"vote\"');",
+									"});",
+									"pm.test('a client-sent nextcloudUser is not taken as the account', function () {",
+									"    pm.expect(pm.response.json()).to.eql({ error: 'unauthorized' });",
 									"});"
 								]
 							}

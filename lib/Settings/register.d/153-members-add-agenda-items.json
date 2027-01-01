@@ -1,0 +1,44 @@
+{
+  "_comment": "ADR-037 register fragment, change members-add-agenda-items (REQ-BLD-008, REQ-BLD-006). AgendaItem declares status (proposed, accepted, rejected; no status is an ordinary agenda item) so OpenRegister keeps a proposal, and submitter, the member who added the item. BodyGovernanceConfiguration declares agendaSubmission: direct puts a member's item on the agenda at once, proposal (the default, also when unset) holds it for the chair.",
+  "components": {
+    "schemas": {
+      "AgendaItem": {
+        "slug": "agenda-item",
+        "properties": {
+          "status": {
+            "title": "Proposal status",
+            "type": "string",
+            "enum": [
+              "proposed",
+              "accepted",
+              "rejected"
+            ],
+            "facetable": true,
+            "description": "Where a member's proposal stands: proposed (waiting for the chair, off the agenda), accepted or rejected. An item without a status is an ordinary agenda item."
+          },
+          "submitter": {
+            "title": "Submitter",
+            "type": "string",
+            "description": "The Nextcloud user id of the member who added the item. Set by the server from the signed-in user, never from the request."
+          }
+        }
+      },
+      "BodyGovernanceConfiguration": {
+        "slug": "body-governance-configuration",
+        "version": "0.2.0",
+        "properties": {
+          "agendaSubmission": {
+            "title": "Agenda submission",
+            "type": "string",
+            "enum": [
+              "direct",
+              "proposal"
+            ],
+            "default": "proposal",
+            "description": "How an item a member adds before the meeting opens is handled: direct puts it on the agenda at once, proposal holds it for the chair to accept. Unset reads as proposal."
+          }
+        }
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@
     "schemas": {
       "AgendaItem": {
         "slug": "agenda-item",
-        "version": "1.7.0",
+        "version": "1.8.0",
         "properties": {
           "governanceBody": {
             "title": "Governance body",
