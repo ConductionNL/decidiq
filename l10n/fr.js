@@ -5496,7 +5496,23 @@ OC.L10N.register(
         "Explanation (optional)": "Explication (facultatif)",
         "The item goes to the bottom as number {n} and can be taken up at once.": "Le point est placé en dernier sous le numéro {n} et peut être traité aussitôt.",
         "by {name}": "par {name}",
-        "The item was submitted by {name}. The other items are renumbered.": "Le point a été proposé par {name}. Les autres points sont renumérotés."
+        "The item was submitted by {name}. The other items are renumbered.": "Le point a été proposé par {name}. Les autres points sont renumérotés.",
+        "Standing agenda": "Ordre du jour permanent",
+        "No standing agenda": "Aucun ordre du jour permanent",
+        "Regular": "Ordinaire",
+        "Extraordinary": "Extraordinaire",
+        "Information session": "Séance d’information",
+        "In person": "Sur place",
+        "Digital": "Numérique",
+        "Hybrid": "Hybride",
+        "Daily": "Tous les jours",
+        "Weekly": "Toutes les semaines",
+        "Monthly": "Tous les mois",
+        "Recurrence": "Récurrence",
+        "Does not repeat": "Ne se répète pas",
+        "The meeting could not be saved.": "La réunion n’a pas pu être enregistrée.",
+        "Save standing agenda": "Enregistrer l'ordre du jour permanent",
+        "The standing agenda was not saved.": "L'ordre du jour permanent n'a pas été enregistré."
     },
     "nplurals=2; plural=(n > 1);"
 )

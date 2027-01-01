@@ -5639,7 +5639,23 @@
         "Whether the link opens in a new tab for everyone. Off by default: a link opens in the same tab.": "Whether the link opens in a new tab for everyone. Off by default: a link opens in the same tab.",
         "Who may put a decision to the body in writing between meetings: presiding (the chair, vice-chair and secretary) or members (every active member who can answer). A body without this setting behaves as presiding.": "Who may put a decision to the body in writing between meetings: presiding (the chair, vice-chair and secretary) or members (every active member who can answer). A body without this setting behaves as presiding.",
         "Written round": "Written round",
-        "Written round deadline": "Written round deadline"
+        "Written round deadline": "Written round deadline",
+        "Standing agenda": "Standing agenda",
+        "No standing agenda": "No standing agenda",
+        "Regular": "Regular",
+        "Extraordinary": "Extraordinary",
+        "Information session": "Information session",
+        "In person": "In person",
+        "Digital": "Digital",
+        "Hybrid": "Hybrid",
+        "Daily": "Daily",
+        "Weekly": "Weekly",
+        "Monthly": "Monthly",
+        "Recurrence": "Recurrence",
+        "Does not repeat": "Does not repeat",
+        "The meeting could not be saved.": "The meeting could not be saved.",
+        "Save standing agenda": "Save standing agenda",
+        "The standing agenda was not saved.": "The standing agenda was not saved."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

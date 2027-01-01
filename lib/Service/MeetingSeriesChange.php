@@ -39,11 +39,13 @@ final class MeetingSeriesChange {
 	 * @param string               $meetingId The template meeting (the one carrying `seriesPattern`).
 	 * @param array<string, mixed> $pattern   The new pattern.
 	 * @param string               $actor     The user making the change.
+	 * @param string               $standingAgenda The agenda template a standing-agenda change names, or ''.
 	 */
 	public function __construct(
 		public readonly string $meetingId,
 		public readonly array $pattern,
 		public readonly string $actor,
+		public readonly string $standingAgenda = '',
 	) {
 	}//end __construct()
 }//end class
