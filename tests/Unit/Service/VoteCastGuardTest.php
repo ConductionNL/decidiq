@@ -274,6 +274,8 @@ class VoteCastGuardTest extends TestCase {
 				['id' => 'membership-bob', 'nextcloudUserId' => 'bob', 'membership' => 'membership-bob'],
 			]
 		);
+		$accounts = new ParticipantResolver(logger: $this->logger, objectService: $this->objects);
+		$this->participants->method('accountOf')->willReturnCallback(fn (array $row): string => $accounts->accountOf(row: $row));
 		$guard = $this->guard();
 
 		$this->assertSame('participant-ann', $guard->casterIn(round: ['meeting' => 'm-1'], nextcloudUid: 'ann'));

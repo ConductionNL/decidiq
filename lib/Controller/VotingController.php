@@ -165,7 +165,7 @@ class VotingController extends Controller {
 		}
 
 		// The caller's row in the round's meeting: a participant row or an active membership.
-		$participantId = $this->votingService->resolveCasterUuid(roundId: $id, nextcloudUid: $nextcloudUid);
+		$participantId = $this->votingService->resolveParticipantUuid(nextcloudUid: $nextcloudUid, roundId: $id);
 		if ($participantId === null) {
 			return $this->errors->noParticipant();
 		}

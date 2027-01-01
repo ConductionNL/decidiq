@@ -101,35 +101,29 @@ class VotingService implements VotingServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Resolve the OpenRegister participant UUID for a given Nextcloud user ID.
+	 * Resolve the id a Nextcloud user takes part under. With a round, that is
+	 * their row in the round's meeting (a participant row or the row an active
+	 * membership gives); without one, or without such a row, their first
+	 * participant object as before.
 	 *
-	 * @param string $nextcloudUid The Nextcloud user login name (UID)
+	 * @param string      $nextcloudUid The Nextcloud user login name (UID)
+	 * @param string|null $roundId      The voting round the user casts in, if any
 	 *
-	 * @return string|null The participant object UUID, or null if not found
+	 * @return string|null The id, or null if not found
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
-	 */
-	#[Override]
-	public function resolveParticipantUuid(string $nextcloudUid): ?string {
-		return $this->participants->forNextcloudUser(nextcloudUid: $nextcloudUid);
-	}//end resolveParticipantUuid()
-
-	/**
-	 * The id the signed-in user votes under in a round: their row in the round's
-	 * meeting (a participant row or an active membership), else their first
-	 * participant row as before.
-	 *
-	 * @param string $roundId      The voting round.
-	 * @param string $nextcloudUid The signed-in user.
-	 *
-	 * @return string|null
-	 *
 	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
 	 */
 	#[Override]
-	public function resolveCasterUuid(string $roundId, string $nextcloudUid): ?string {
-		return ($this->caster->casterOf(roundId: $roundId, nextcloudUid: $nextcloudUid) ?? $this->resolveParticipantUuid(nextcloudUid: $nextcloudUid));
-	}//end resolveCasterUuid()
+	public function resolveParticipantUuid(string $nextcloudUid, ?string $roundId=null): ?string {
+		$inMeeting = null;
+		if ($roundId !== null) {
+			$inMeeting = $this->caster->casterOf(roundId: $roundId, nextcloudUid: $nextcloudUid);
+		}
+
+		return ($inMeeting ?? $this->participants->forNextcloudUser(nextcloudUid: $nextcloudUid));
+	}//end resolveParticipantUuid()
+
 
 	/**
 	 * Check whether quorum is met for a given meeting.

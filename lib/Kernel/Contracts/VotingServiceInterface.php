@@ -121,28 +121,17 @@ interface VotingServiceInterface {
 	public function getPublicState(string $votingRoundId): ?array;
 
 	/**
-	 * Resolve the OpenRegister participant UUID for a given Nextcloud user ID.
+	 * Resolve the id a Nextcloud user takes part under: with a round, their row in
+	 * the round's meeting; otherwise, or without such a row, their first participant object.
 	 *
-	 * @param string $nextcloudUid The Nextcloud user login name (UID)
+	 * @param string      $nextcloudUid The Nextcloud user login name (UID)
+	 * @param string|null $roundId      The voting round the user casts in, if any
 	 *
-	 * @return string|null The participant object UUID, or null if not found
+	 * @return string|null The id, or null if not found
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
-	public function resolveParticipantUuid(string $nextcloudUid): ?string;
-
-	/**
-	 * The id the signed-in user votes under in a round: their row in the round's
-	 * meeting, else their first participant row.
-	 *
-	 * @param string $roundId      The voting round.
-	 * @param string $nextcloudUid The signed-in user.
-	 *
-	 * @return string|null The id, or null when the user has none
-	 *
-	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
-	 */
-	public function resolveCasterUuid(string $roundId, string $nextcloudUid): ?string;
+	public function resolveParticipantUuid(string $nextcloudUid, ?string $roundId=null): ?string;
 
 	/**
 	 * Record a show-of-hands tally for an open VotingRound.

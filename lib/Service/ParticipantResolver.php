@@ -239,7 +239,7 @@ class ParticipantResolver implements ParticipantResolverInterface {
 			return [];
 		}
 
-		$known = array_fill_keys(array_map(static fn (array $row): string => self::accountOf(row: $row), $participants), true);
+		$known = array_fill_keys(array_map(fn (array $row): string => $this->accountOf(row: $row), $participants), true);
 		$rows  = [];
 		foreach ($this->memberships->resolve(bodyId: $bodyId, day: new DateTimeImmutable('today'))['electorate'] as $member) {
 			if (isset($known[$member['userId']]) === false) {
@@ -260,7 +260,7 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 *
 	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
 	 */
-	public static function accountOf(array $row): string {
+	public function accountOf(array $row): string {
 		$uid = trim((string)($row['nextcloudUserId'] ?? ''));
 		if ($uid === '') {
 			$uid = (string)($row['owner'] ?? '');

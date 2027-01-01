@@ -194,7 +194,7 @@ class VoteCastGuard {
 
 		$rows = array_filter(
 			$this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId),
-			static fn (array $row): bool => ParticipantResolver::accountOf(row: $row) === $nextcloudUid
+			fn (array $row): bool => $this->participantResolver->accountOf(row: $row) === $nextcloudUid
 		);
 		$ids  = array_values(array_filter(array_map(static fn (array $row): string => (string)($row['id'] ?? ''), $rows)));
 

@@ -67,8 +67,8 @@ class VotingServiceCasterTest extends TestCase {
 	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
 	 */
 	public function testTheRowInTheRoundsMeetingWins(): void {
-		$this->assertSame('membership-bob', $this->service(inMeeting: 'membership-bob', participant: null)->resolveCasterUuid(roundId: 'r-1', nextcloudUid: 'bob'));
-		$this->assertSame('participant-ann-body-2', $this->service(inMeeting: 'participant-ann-body-2', participant: 'participant-ann-body-1')->resolveCasterUuid(roundId: 'r-1', nextcloudUid: 'ann'));
+		$this->assertSame('membership-bob', $this->service(inMeeting: 'membership-bob', participant: null)->resolveParticipantUuid(nextcloudUid: 'bob', roundId: 'r-1'));
+		$this->assertSame('participant-ann-body-2', $this->service(inMeeting: 'participant-ann-body-2', participant: 'participant-ann-body-1')->resolveParticipantUuid(nextcloudUid: 'ann', roundId: 'r-1'));
 	}//end testTheRowInTheRoundsMeetingWins()
 
 	/**
@@ -77,8 +77,17 @@ class VotingServiceCasterTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutARowInTheMeetingTheParticipantLookupAnswers(): void {
-		$this->assertSame('participant-ann', $this->service(inMeeting: null, participant: 'participant-ann')->resolveCasterUuid(roundId: 'r-1', nextcloudUid: 'ann'));
-		$this->assertNull($this->service(inMeeting: null, participant: null)->resolveCasterUuid(roundId: 'r-1', nextcloudUid: 'carol'));
+		$this->assertSame('participant-ann', $this->service(inMeeting: null, participant: 'participant-ann')->resolveParticipantUuid(nextcloudUid: 'ann', roundId: 'r-1'));
+		$this->assertNull($this->service(inMeeting: null, participant: null)->resolveParticipantUuid(nextcloudUid: 'carol', roundId: 'r-1'));
 	}//end testWithoutARowInTheMeetingTheParticipantLookupAnswers()
+
+	/**
+	 * Without a round only the participant lookup answers, as it did before.
+	 *
+	 * @return void
+	 */
+	public function testWithoutARoundOnlyTheParticipantLookupAnswers(): void {
+		$this->assertSame('participant-ann', $this->service(inMeeting: 'membership-ann', participant: 'participant-ann')->resolveParticipantUuid(nextcloudUid: 'ann'));
+	}//end testWithoutARoundOnlyTheParticipantLookupAnswers()
 
 }//end class

@@ -164,7 +164,7 @@ class VotingWrittenRoundTest extends TestCase {
 	 */
 	public function testAnAnswerToAWrittenRound(): void {
 		$this->written->method('writtenRound')->willReturn(['id' => 'r-1', 'procedure' => 'written']);
-		$this->voting->expects($this->never())->method('resolveCasterUuid');
+		$this->voting->expects($this->never())->method('resolveParticipantUuid');
 		$this->voting->expects($this->never())->method('castVote');
 		$this->written->method('answer')->willReturnCallback(
 			static function (string $roundId, string $userId, string $value): array {
@@ -193,7 +193,7 @@ class VotingWrittenRoundTest extends TestCase {
 	 */
 	public function testAnObjectionOnAMeetingRoundIsRefused(): void {
 		$this->written->method('writtenRound')->willReturn(null);
-		$this->voting->method('resolveCasterUuid')->willReturn('participant-1');
+		$this->voting->method('resolveParticipantUuid')->willReturn('participant-1');
 		$this->voting->expects($this->never())->method('castVote');
 		$this->written->expects($this->never())->method('answer');
 
