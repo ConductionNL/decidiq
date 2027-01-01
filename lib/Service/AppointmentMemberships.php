@@ -104,35 +104,59 @@ class AppointmentMemberships {
 	 * @return void
 	 */
 	public function materialize(array $decision, string $decisionId): void {
-		$candidates = (array)($decision['candidates'] ?? []);
-		if ($candidates === [] || (array)($decision['appointedMemberships'] ?? []) !== []) {
+		if ($this->needsMemberships(decision: $decision, decisionId: $decisionId) === false) {
 			return;
 		}
 
-		// A membership always has a body, so an appointment without one cannot be stored.
+		try {
+			$decision['appointedMemberships'] = $this->appointAll(decision: $decision, decisionId: $decisionId, candidates: (array)$decision['candidates']);
+			$this->recordAppointed(decision: $decision, decisionId: $decisionId);
+		} catch (Throwable $e) {
+			$message = 'Decidiq: decision enacted but appointment Membership materialization failed';
+			$this->logger->error($message, ['id' => $decisionId, 'exception' => $e->getMessage()]);
+		}//end try
+
+	}//end materialize()
+
+	/**
+	 * Put the appointed memberships back onto the decision they came from.
+	 *
+	 * @param array<string, mixed> $decision   The enacted decision, with its `appointedMemberships`.
+	 * @param string               $decisionId Its UUID.
+	 *
+	 * @return void
+	 */
+	private function recordAppointed(array $decision, string $decisionId): void {
+		$target = new ObjectFindTarget(register: 'decidiq', schema: 'decision');
+		$this->objectService->saveObject(object: $decision, options: new ObjectSaveOptions(target: $target, uuid: $decisionId));
+	}//end recordAppointed()
+
+	/**
+	 * Whether the enacted decision still needs its memberships: it has
+	 * candidates, none were appointed yet, and it names the body they join.
+	 * A decision without a target body is logged, because a membership always
+	 * has a body and none can be stored.
+	 *
+	 * @param array<string, mixed> $decision   The enacted decision.
+	 * @param string               $decisionId Its UUID.
+	 *
+	 * @return bool
+	 */
+	private function needsMemberships(array $decision, string $decisionId): bool {
+		if ((array)($decision['candidates'] ?? []) === [] || (array)($decision['appointedMemberships'] ?? []) !== []) {
+			return false;
+		}
+
 		if ($this->contextResolver->resolveRelationId(value: ($decision['targetBody'] ?? null)) === null) {
 			$this->logger->error(
 				'Decidiq: decision enacted with candidates but no target body; no memberships were stored',
 				['id' => $decisionId]
 			);
-			return;
+			return false;
 		}
 
-		try {
-			$membershipIds = $this->appointAll(decision: $decision, decisionId: $decisionId, candidates: $candidates);
-
-			// The appointed memberships go back onto the decision they came from.
-			$decisionTarget = new ObjectFindTarget(register: 'decidiq', schema: 'decision');
-			$decision['appointedMemberships'] = $membershipIds;
-			$this->objectService->saveObject(object: $decision, options: new ObjectSaveOptions(target: $decisionTarget, uuid: $decisionId));
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Decidiq: decision enacted but appointment Membership materialization failed',
-				['id' => $decisionId, 'exception' => $e->getMessage()]
-			);
-		}//end try
-
-	}//end materialize()
+		return true;
+	}//end needsMemberships()
 
 	/**
 	 * Appoint every candidate, in order, to the position at the same index.

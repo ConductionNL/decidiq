@@ -73,15 +73,11 @@ class BodyRosterReader {
 	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
 	 */
 	public function memberRoles(string $bodyId, array $roles): array {
-		$today       = gmdate('Y-m-d');
 		$memberRoles = [];
 		foreach ($this->bodyMemberships(bodyId: $bodyId) as $membershipEntity) {
 			$membership = $this->rowOf(value: $membershipEntity);
 			$role       = $this->roles->canonical(role: (string)($membership['role'] ?? ''));
-			if (in_array($role, $roles, true) === false
-				|| $this->bodyIdOf(row: $membership) !== $bodyId
-				|| $this->roles->isActiveOn(membership: $membership, day: $today) === false
-			) {
+			if (in_array($role, $roles, true) === false || $this->isActiveMemberOf(membership: $membership, bodyId: $bodyId) === false) {
 				continue;
 			}
 
@@ -92,7 +88,20 @@ class BodyRosterReader {
 		}
 
 		return $memberRoles;
-	}//end bodyMemberRoles()
+	}//end memberRoles()
+
+	/**
+	 * Whether the membership belongs to the body and is active today.
+	 *
+	 * @param array<string, mixed> $membership The membership row
+	 * @param string               $bodyId     GovernanceBody UUID
+	 *
+	 * @return bool
+	 */
+	private function isActiveMemberOf(array $membership, string $bodyId): bool {
+		return $this->bodyIdOf(row: $membership) === $bodyId
+			&& $this->roles->isActiveOn(membership: $membership, day: gmdate('Y-m-d')) === true;
+	}//end isActiveMemberOf()
 
 	/**
 	 * The bodies a person is a member of, each once.

@@ -158,22 +158,34 @@ class GovernanceRoleProjectionListener implements IEventListener {
 			return;
 		}
 
-		$row = $this->extractRow(entity: $entity);
+		$row  = $this->extractRow(entity: $entity);
 		$slug = $this->schemaResolver->schemaSlug(entity: $entity, row: $row);
 		if ($slug === self::SCHEMA_BODY && $event instanceof ObjectDeletedEvent) {
 			$this->projector->removeBody(bodyId: $this->schemaResolver->readValue(entity: $entity, getter: 'getUuid'));
 			return;
 		}
 
+		$this->projectWrite(slug: $slug, entity: $entity);
+	}//end project()
+
+	/**
+	 * Reconcile the scopes for a written roster row or person; anything else is left alone.
+	 *
+	 * @param string $slug   The written object's schema slug
+	 * @param object $entity The written OR object entity
+	 *
+	 * @return void
+	 */
+	private function projectWrite(string $slug, object $entity): void {
 		if (in_array($slug, self::ROSTER_SCHEMAS, true) === true) {
-			$this->projector->reconcileFromMemberRow($row);
+			$this->projector->reconcileFromMemberRow($this->extractRow(entity: $entity));
 			return;
 		}
 
 		if ($slug === self::SCHEMA_PERSON) {
 			$this->projector->reconcileForPerson(personId: $this->schemaResolver->readValue(entity: $entity, getter: 'getUuid'));
 		}
-	}//end project()
+	}//end projectWrite()
 
 	/**
 	 * Extract the serialised payload row from an OR object entity.
