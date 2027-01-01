@@ -4,13 +4,13 @@
       "count": 1
     },
     "jsdoc/require-param-type": {
-      "count": 25
+      "count": 23
     },
     "no-console": {
       "count": 10
     },
     "vue/custom-event-name-casing": {
-      "count": 7
+      "count": 6
     }
   },
   "src/components/AmendmentDiffView.vue": {

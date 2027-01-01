@@ -285,6 +285,10 @@ $extra = [
         ['name' => 'agendaItemSubmission#destroy', 'url' => '/api/agendas/{meetingId}/items/{itemId}', 'verb' => 'DELETE'],
         // Mark an agenda item as a formality (agenda-formalities-hamerstukken, age-07).
         ['name' => 'agenda#formality',           'url' => '/api/agendas/{meetingId}/items/{itemId}/formality', 'verb' => 'PUT'],
+        // The chair or secretary adds, edits or removes any item of the meeting (live-agenda-chair-rights, REQ-LIV-005).
+        // Adding and removing share the member routes above, which hand a meeting in session to liveAgendaItem#create and #destroy.
+        ['name' => 'liveAgendaItem#update',  'url' => '/api/agendas/{meetingId}/items/{itemId}', 'verb' => 'PATCH'],
+        ['name' => 'liveAgendaItem#proposal', 'url' => '/api/agendas/{meetingId}/items/{itemId}/proposal', 'verb' => 'PUT'],
         // The chair's current agenda item on the live meeting (live-meeting-shared-current-item, liv-01).
         ['name' => 'agenda#currentItem',         'url' => '/api/agendas/{meetingId}/current-item', 'verb' => 'PUT'],
         // The clerk adds a progress entry to a commitment (followup-public-progress, fol-06).

@@ -876,37 +876,60 @@ export default {
 		// -----------------------------------------------------------------------
 
 		/**
-		 * @param item
-		 * @spec openspec/specs/agenda-management/spec.md
+		 * Accept a proposal: the guarded route puts it after the last agenda item.
+		 *
+		 * @param {object} item The proposed agenda item
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-005-the-chairs-agenda-rights-come-from-the-body-role-not-from-ownership-or-admin
 		 */
 		async approveProposal(item) {
-			const nextOrder =
-				this.localItems.filter((i) => !isOffAgenda(i)).length + 1
-			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
-					...item,
-					status: 'accepted',
-					orderNumber: nextOrder,
-				})
-				this.$emit('item-updated', item.id)
-			} catch (e) {
-				console.error('Failed to approve proposal:', e)
-			}
+			await this.decideProposal(item, 'accept', '')
 		},
 
 		/**
-		 * @param item
-		 * @spec openspec/specs/agenda-management/spec.md
+		 * Reject a proposal: the guarded route marks it rejected and tells the proposer.
+		 *
+		 * @param {object} item The proposed agenda item
+		 * @param {string} reason Why it is rejected
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-005-the-chairs-agenda-rights-come-from-the-body-role-not-from-ownership-or-admin
 		 */
-		async rejectProposal(item) {
+		async rejectProposal(item, reason = '') {
+			await this.decideProposal(item, 'reject', reason)
+		},
+
+		/**
+		 * Send the chair's decision on a proposal to the guarded route, which checks
+		 * the chair server-side; a refusal leaves the inbox as it was.
+		 *
+		 * @param {object} item The proposed agenda item
+		 * @param {string} decision accept or reject
+		 * @param {string} reason Why it is rejected
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-005-the-chairs-agenda-rights-come-from-the-body-role-not-from-ownership-or-admin
+		 */
+		async decideProposal(item, decision, reason) {
 			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
-					...item,
-					status: 'rejected',
-				})
+				const response = await fetch(
+					OC.generateUrl(
+						`/apps/decidiq/api/agendas/${this.meetingId}/items/${item.id}/proposal`,
+					),
+					{
+						method: 'PUT',
+						headers: {
+							'Content-Type': 'application/json',
+							requesttoken: OC.requestToken,
+						},
+						body: JSON.stringify({ decision, reason }),
+					},
+				)
+				if (!response.ok) {
+					console.error('Failed to decide the proposal:', response.status)
+					return
+				}
 				this.$emit('item-updated', item.id)
 			} catch (e) {
-				console.error('Failed to reject proposal:', e)
+				console.error('Failed to decide the proposal:', e)
 			}
 		},
 
