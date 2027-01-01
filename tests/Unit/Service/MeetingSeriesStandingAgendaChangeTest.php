@@ -224,6 +224,37 @@ class MeetingSeriesStandingAgendaChangeTest extends TestCase {
 	}//end testAMissingStandingItemIsNumberedAfterTheLastItem()
 
 	/**
+	 * Clearing the standing agenda empties it on the template and leaves every meeting's items alone.
+	 *
+	 * @return void
+	 */
+	public function testClearingTheStandingAgendaLeavesTheMeetingsItemsAlone(): void {
+		$maintenance = $this->maintenance();
+		$maintenance->changeStandingAgenda(new MeetingSeriesChange(meetingId: 'm-1', pattern: [], actor: 'secretary', standingAgenda: self::TEMPLATE));
+		$result = $maintenance->clearStandingAgenda(new MeetingSeriesChange(meetingId: 'm-1', pattern: [], actor: 'secretary'));
+
+		$this->assertTrue($result['success']);
+		$this->assertSame('', $this->store['meeting']['m-1']['standingAgenda']);
+		$this->assertSame(['Opening', 'HR update'], $this->titles(meetingId: 'm-3'));
+		$this->assertSame(['series-standing-agenda-changed', 'series-standing-agenda-cleared'], $this->audited);
+
+	}//end testClearingTheStandingAgendaLeavesTheMeetingsItemsAlone()
+
+	/**
+	 * Only the template meeting of a series can clear its standing agenda.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheTemplateMeetingCanClearTheStandingAgenda(): void {
+		$result = $this->maintenance()->clearStandingAgenda(new MeetingSeriesChange(meetingId: 'm-3', pattern: [], actor: 'secretary'));
+
+		$this->assertFalse($result['success']);
+		$this->assertArrayNotHasKey('standingAgenda', $this->store['meeting']['m-3']);
+		$this->assertSame([], $this->audited);
+
+	}//end testOnlyTheTemplateMeetingCanClearTheStandingAgenda()
+
+	/**
 	 * Only the template meeting of a series can change it.
 	 *
 	 * @return void

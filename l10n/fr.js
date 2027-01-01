@@ -5513,6 +5513,7 @@ OC.L10N.register(
         "The meeting could not be saved.": "La réunion n’a pas pu être enregistrée.",
         "Save standing agenda": "Enregistrer l'ordre du jour permanent",
         "The standing agenda was not saved.": "L'ordre du jour permanent n'a pas été enregistré.",
+        "Remove standing agenda": "Supprimer l'ordre du jour permanent",
         "The agenda templates could not be loaded.": "Les modèles d'ordre du jour n'ont pas pu être chargés."
     },
     "nplurals=2; plural=(n > 1);"

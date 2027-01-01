@@ -5661,6 +5661,7 @@
         "The meeting could not be saved.": "The meeting could not be saved.",
         "Save standing agenda": "Save standing agenda",
         "The standing agenda was not saved.": "The standing agenda was not saved.",
+        "Remove standing agenda": "Remove standing agenda",
         "The agenda templates could not be loaded.": "The agenda templates could not be loaded."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"

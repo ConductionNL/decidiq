@@ -32,7 +32,7 @@ describe('the series tab and its agenda templates', () => {
 
 	it('catches a failed template fetch, clears the picker and reports it', () => {
 		expect(tab).toMatch(
-			/async loadAgendaTemplatesOrReport\(\) \{\s+try \{\s+await this\.loadAgendaTemplates\(\)\s+\} catch \(e\) \{\s+this\.agendaTemplates = \[\]\s+this\.standingAgenda = null\s+this\.error = this\.t\('decidiq', 'The agenda templates could not be loaded\.'\)/,
+			/async loadAgendaTemplatesOrReport\(\) \{\s+try \{\s+await this\.loadAgendaTemplates\(\)\s+\} catch \{\s+this.agendaTemplates = \[\]\s+this\.standingAgenda = null\s+this\.error = this\.t\('decidiq', 'The agenda templates could not be loaded\.'\)/,
 		)
 	})
 
@@ -43,6 +43,24 @@ describe('the series tab and its agenda templates', () => {
 		]) {
 			const catalogue = JSON.parse(source(`l10n/source/${locale}.json`)).translations
 			expect(catalogue['The agenda templates could not be loaded.']).toBe(text)
+		}
+	})
+})
+
+describe('the series tab and removing the standing agenda', () => {
+	it('sends clearStandingAgenda when nothing is picked and the series has one saved', () => {
+		expect(tab).toContain("{ clearStandingAgenda: true }")
+		expect(tab).toMatch(/:disabled="savingStandingAgenda \|\| \(!standingAgenda && !meeting\.standingAgenda\)"/)
+		expect(tab).toContain("t('decidiq', 'Remove standing agenda')")
+	})
+
+	it('has words for the button in English and Dutch', () => {
+		for (const [locale, text] of [
+			['en', 'Remove standing agenda'],
+			['nl', 'Vaste agenda verwijderen'],
+		]) {
+			const catalogue = JSON.parse(source(`l10n/source/${locale}.json`)).translations
+			expect(catalogue['Remove standing agenda']).toBe(text)
 		}
 	})
 })

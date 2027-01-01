@@ -116,9 +116,9 @@
 			v-if="meeting && meeting.seriesPattern"
 			variant="secondary"
 			data-testid="series-save-standing-agenda"
-			:disabled="savingStandingAgenda || !standingAgenda"
+			:disabled="savingStandingAgenda || (!standingAgenda && !meeting.standingAgenda)"
 			@click="saveStandingAgenda">
-			{{ t('decidiq', 'Save standing agenda') }}
+			{{ standingAgenda ? t('decidiq', 'Save standing agenda') : t('decidiq', 'Remove standing agenda') }}
 		</NcButton>
 
 		<!-- Existing instances -->
@@ -319,7 +319,9 @@ export default {
 			this.error = ''
 			this.successMessage = ''
 			try {
-				const payload = await this.sendSeries('PUT', { standingAgenda: this.standingAgenda.id })
+				const body = this.standingAgenda ? { standingAgenda: this.standingAgenda.id } : { clearStandingAgenda: true }
+				const payload = await this.sendSeries('PUT', body)
+				this.meeting = { ...this.meeting, standingAgenda: this.standingAgenda ? this.standingAgenda.id : '' }
 				this.successMessage = payload.message
 			} catch (e) {
 				this.error = e?.message || failure

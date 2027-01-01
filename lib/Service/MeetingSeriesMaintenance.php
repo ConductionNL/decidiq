@@ -136,6 +136,30 @@ class MeetingSeriesMaintenance {
 	}//end changeStandingAgenda()
 
 	/**
+	 * Take the standing agenda off the series. Meetings keep the items they already have; meetings
+	 * added later copy the first meeting's agenda again.
+	 *
+	 * @param MeetingSeriesChange $change The template meeting and the actor.
+	 *
+	 * @return array{success: bool, series: string|null, updated: int, added: int, message: string}
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function clearStandingAgenda(MeetingSeriesChange $change): array {
+		$series = $this->templateSeriesOf(meetingId: $change->meetingId);
+		if ($series['failure'] !== null) {
+			return ['success' => false, 'series' => null, 'updated' => 0, 'added' => 0, 'message' => $series['failure']];
+		}
+
+		$template = array_merge($series['template'], ['standingAgenda' => '']);
+		$target = new ObjectFindTarget(register: 'decidiq', schema: 'meeting');
+		$this->objectService->saveObject(object: $template, options: new ObjectSaveOptions(target: $target, uuid: $change->meetingId));
+		$this->audit(what: ['series-standing-agenda-cleared', $change->actor, $change->meetingId, $series['name']], counts: ['updated' => 0, 'added' => 0]);
+
+		return ['success' => true, 'series' => $series['name'], 'updated' => 0, 'added' => 0, 'message' => 'The series no longer has a standing agenda.'];
+	}//end clearStandingAgenda()
+
+	/**
 	 * Whether an agenda template with this id exists, so a mistyped id is refused instead of saved.
 	 *
 	 * @param string $uuid The agenda template's id

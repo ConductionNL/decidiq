@@ -5523,6 +5523,7 @@ OC.L10N.register(
         "The meeting could not be saved.": "Die Sitzung konnte nicht gespeichert werden.",
         "Save standing agenda": "Feste Tagesordnung speichern",
         "The standing agenda was not saved.": "Die feste Tagesordnung wurde nicht gespeichert.",
+        "Remove standing agenda": "Feste Tagesordnung entfernen",
         "The agenda templates could not be loaded.": "Die Tagesordnungsvorlagen konnten nicht geladen werden."
     },
     "nplurals=2; plural=(n != 1);"
