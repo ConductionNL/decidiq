@@ -41,23 +41,24 @@
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcTextArea } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
 
 export default {
 	name: 'RejectProposalDialog',
 
-	components: { CnDialog, NcButton, NcTextArea },
+	components: { NcTextArea, NcButton, CnDialog },
 
 	props: {
 		/** The proposed agenda item (its `title` is shown) */
 		proposal: { type: Object, required: true },
 	},
 
-	emits: ['submit', 'close'],
+	emits: ['close', 'submit'],
 
-	data() {
-		return { reason: '' }
-	},
+	data: () => ({
+		// Why the chair rejects it; the proposer reads this in the notice.
+		reason: '',
+	}),
 }
 </script>
