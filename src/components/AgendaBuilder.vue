@@ -277,7 +277,7 @@
 
 					<!-- Remove (chair/secretary, while the meeting is in session) -->
 					<NcButton
-						v-if="isChair"
+						v-if="canRemoveItem"
 						size="small"
 						variant="error"
 						data-testid="agenda-remove-item"
@@ -570,6 +570,16 @@ export default {
 		 */
 		canAddItem() {
 			return ['draft', 'scheduled'].includes(this.lifecycle)
+		},
+
+		/**
+		 * The chair removes items only while the meeting is in session; before that the
+		 * same url withdraws a member's own item, which the chair's Remove is not.
+		 *
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		canRemoveItem() {
+			return this.isChair && this.lifecycle === 'opened'
 		},
 
 		/** @spec openspec/specs/agenda-management/spec.md */

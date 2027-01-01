@@ -76,6 +76,19 @@ function recorded() {
 }
 
 describe('agenda-builder: the chair removes an item', () => {
+	it('offers Remove to the chair of a meeting in session only', () => {
+		const offered = (props) =>
+			component.computed.canRemoveItem.call(
+				instanceOf(component, { meetingId: 'meeting-7', ...props }),
+			)
+
+		expect(offered({ isChair: true, lifecycle: 'opened' })).toBe(true)
+		expect(offered({ isChair: false, lifecycle: 'opened' })).toBe(false)
+		for (const lifecycle of ['draft', 'scheduled', 'paused', 'closed']) {
+			expect(offered({ isChair: true, lifecycle })).toBe(false)
+		}
+	})
+
 	it('deletes through the chair route, confirms in the dialog and reloads', async () => {
 		const { vm, emits, results } = recorded()
 
