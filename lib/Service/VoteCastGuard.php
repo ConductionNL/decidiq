@@ -192,18 +192,13 @@ class VoteCastGuard {
 			return null;
 		}
 
-		foreach ($this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId) as $row) {
-			$uid = trim((string)($row['nextcloudUserId'] ?? ''));
-			if ($uid === '') {
-				$uid = (string)($row['owner'] ?? '');
-			}
+		$rows = array_filter(
+			$this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId),
+			static fn (array $row): bool => ParticipantResolver::accountOf(row: $row) === $nextcloudUid
+		);
+		$ids  = array_values(array_filter(array_map(static fn (array $row): string => (string)($row['id'] ?? ''), $rows)));
 
-			if ($uid === $nextcloudUid && (string)($row['id'] ?? '') !== '') {
-				return (string)$row['id'];
-			}
-		}
-
-		return null;
+		return ($ids[0] ?? null);
 	}//end casterIn()
 
 	/**

@@ -239,36 +239,57 @@ class ParticipantResolver implements ParticipantResolverInterface {
 			return [];
 		}
 
-		$known = [];
-		foreach ($participants as $participant) {
-			$uid = trim((string)($participant['nextcloudUserId'] ?? ($participant['owner'] ?? '')));
-			if ($uid !== '') {
-				$known[$uid] = true;
-			}
-		}
-
-		$rows = [];
+		$known = array_fill_keys(array_map(static fn (array $row): string => self::accountOf(row: $row), $participants), true);
+		$rows  = [];
 		foreach ($this->memberships->resolve(bodyId: $bodyId, day: new DateTimeImmutable('today'))['electorate'] as $member) {
-			if (isset($known[$member['userId']]) === true) {
-				continue;
+			if (isset($known[$member['userId']]) === false) {
+				$known[$member['userId']] = true;
+				$rows[] = self::membershipRow(member: $member, bodyId: $bodyId);
 			}
-
-			$known[$member['userId']] = true;
-			$rows[] = [
-				'id' => $member['membership'],
-				'uuid' => $member['membership'],
-				'membership' => $member['membership'],
-				'person' => $member['person'],
-				'nextcloudUserId' => $member['userId'],
-				'name' => $member['name'],
-				'role' => 'member',
-				'votingWeight' => $member['votingWeight'],
-				'governanceBody' => $bodyId,
-			];
 		}
 
 		return $rows;
 	}//end membershipRows()
+
+	/**
+	 * The Nextcloud account of a row: its nextcloudUserId, or its owner when it has none.
+	 *
+	 * @param array<string, mixed> $row A participant row.
+	 *
+	 * @return string The account, empty when there is none.
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
+	 */
+	public static function accountOf(array $row): string {
+		$uid = trim((string)($row['nextcloudUserId'] ?? ''));
+		if ($uid === '') {
+			$uid = (string)($row['owner'] ?? '');
+		}
+
+		return $uid;
+	}//end accountOf()
+
+	/**
+	 * A participant-shaped row for one member of the electorate.
+	 *
+	 * @param array<string, mixed> $member An electorate entry (membership, person, userId, name, votingWeight).
+	 * @param string               $bodyId The governance body.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function membershipRow(array $member, string $bodyId): array {
+		return [
+			'id' => $member['membership'],
+			'uuid' => $member['membership'],
+			'membership' => $member['membership'],
+			'person' => $member['person'],
+			'nextcloudUserId' => $member['userId'],
+			'name' => $member['name'],
+			'role' => 'member',
+			'votingWeight' => $member['votingWeight'],
+			'governanceBody' => $bodyId,
+		];
+	}//end membershipRow()
 
 	/**
 	 * Determine whether a serialised object references $targetId via a relation.
