@@ -20,6 +20,7 @@ const component = loadSfcScript(
 	path.resolve(__dirname, '../../src/components/AgendaBuilder.vue'),
 	{
 		'@conduction/nextcloud-vue': { CnStatusBadge: {} },
+		'@nextcloud/axios': { default: { post: async () => ({ data: {} }) } },
 		'@nextcloud/vue': { NcButton: {}, NcNoteCard: {}, NcUserBubble: {} },
 		'../dialogs/AddSubItemDialog.vue': { default: {} },
 		'../dialogs/ProposeAgendaItemDialog.vue': { default: {} },
@@ -84,7 +85,9 @@ describe('agenda-builder: the chair decides a proposal through the guarded route
 
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 		const [url, init] = fetchMock.mock.calls[0]
-		expect(url).toBe('/index.php/apps/decidiq/api/agendas/meeting-7/items/ai-9/proposal')
+		expect(url).toBe(
+			'/index.php/apps/decidiq/api/agendas/meeting-7/items/ai-9/proposal',
+		)
 		expect(init.method).toBe('PUT')
 		expect(init.headers.requesttoken).toBe('rt')
 		expect(JSON.parse(init.body)).toEqual({ decision: 'accept', reason: '' })
@@ -100,7 +103,10 @@ describe('agenda-builder: the chair decides a proposal through the guarded route
 
 		await vm.rejectProposal({ id: 'ai-9', status: 'voorstel' }, 'Te laat')
 
-		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ decision: 'reject', reason: 'Te laat' })
+		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+			decision: 'reject',
+			reason: 'Te laat',
+		})
 		expect(emits).toEqual([])
 		expect(saves).toEqual([])
 	})
