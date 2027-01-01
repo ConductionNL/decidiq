@@ -86,7 +86,7 @@ class ParticipantRolesToMembershipsTest extends TestCase {
 		];
 		$migration = new ParticipantRolesToMemberships(store: $this->store());
 
-		self::assertSame(['updated' => 1, 'created' => 2, 'unmatched' => 1], $migration->run());
+		self::assertSame(['updated' => 1, 'created' => 2, 'unmatched' => 1, 'ambiguous' => 0, 'bodyless' => 0], $migration->run());
 		self::assertSame(
 			[
 				'membership patch m-1 {"role":"chair"}',
@@ -97,7 +97,7 @@ class ParticipantRolesToMembershipsTest extends TestCase {
 		);
 
 		$this->writes = [];
-		self::assertSame(['updated' => 0, 'created' => 0, 'unmatched' => 1], $migration->run());
+		self::assertSame(['updated' => 0, 'created' => 0, 'unmatched' => 1, 'ambiguous' => 0, 'bodyless' => 0], $migration->run());
 		self::assertSame([], $this->writes);
 	}//end testRolesMoveToMembershipsOnce()
 
@@ -113,13 +113,14 @@ class ParticipantRolesToMembershipsTest extends TestCase {
 			'membership' => [['id' => 'm-1', 'person' => 'p-1', 'governanceBody' => 'b-1']],
 		];
 
-		self::assertSame(['updated' => 1, 'created' => 0, 'unmatched' => 0], (new ParticipantRolesToMemberships(store: $this->store()))->run());
+		self::assertSame(['updated' => 1, 'created' => 0, 'unmatched' => 0, 'ambiguous' => 0, 'bodyless' => 0], (new ParticipantRolesToMemberships(store: $this->store()))->run());
 		self::assertSame(['membership patch m-1 {"role":"observer"}'], $this->writes);
 	}//end testAMembershipWithoutARoleGetsOne()
 
 	/**
 	 * With an ended and a current term of one body, the current term gets the
-	 * role; without a current one, the term that started last does.
+	 * role; when every term has ended, a new membership is created, because a
+	 * participant role is a current role.
 	 *
 	 * @return void
 	 */
@@ -138,12 +139,56 @@ class ParticipantRolesToMembershipsTest extends TestCase {
 			],
 		];
 
-		self::assertSame(['updated' => 2, 'created' => 0, 'unmatched' => 0], (new ParticipantRolesToMemberships(store: $this->store()))->run());
+		self::assertSame(['updated' => 1, 'created' => 1, 'unmatched' => 0, 'ambiguous' => 0, 'bodyless' => 0], (new ParticipantRolesToMemberships(store: $this->store()))->run());
 		self::assertSame(
-			['membership patch m-now {"role":"chair"}', 'membership patch f-newer {"role":"chair"}'],
+			['membership patch m-now {"role":"chair"}', 'membership save {"person":"p-2","governanceBody":"b-1","role":"chair"}'],
 			$this->writes
 		);
 	}//end testTheCurrentTermGetsTheRole()
+
+	/**
+	 * A participant that matches two persons is reported and moves nothing,
+	 * and memberships without a body are counted.
+	 *
+	 * @return void
+	 */
+	public function testAmbiguousMatchesAndBodylessMembershipsAreReported(): void {
+		$this->rows = [
+			'person' => [
+				['id' => 'p-1', 'email' => 'same@example.org'],
+				['id' => 'p-2', 'email' => 'Same@Example.org'],
+			],
+			'participant' => [['id' => 'x-1', 'email' => 'same@example.org', 'governanceBody' => 'b-1', 'role' => 'chair']],
+			'membership' => [
+				['id' => 'm-1', 'person' => 'p-1', 'role' => 'member'],
+				['id' => 'm-2', 'person' => 'p-2', 'governanceBody' => 'b-1', 'role' => 'member'],
+			],
+		];
+
+		self::assertSame(['updated' => 0, 'created' => 0, 'unmatched' => 0, 'ambiguous' => 1, 'bodyless' => 1], (new ParticipantRolesToMemberships(store: $this->store()))->run());
+		self::assertSame([], $this->writes);
+	}//end testAmbiguousMatchesAndBodylessMembershipsAreReported()
+
+	/**
+	 * Every page is read: more persons than one page still all match.
+	 *
+	 * @return void
+	 */
+	public function testEveryPageOfPersonsIsRead(): void {
+		$persons = [];
+		for ($index = 0; $index < 1201; $index++) {
+			$persons[] = ['id' => 'p-' . $index, 'nextcloudUserId' => 'user' . $index];
+		}
+
+		$this->rows = [
+			'person' => $persons,
+			'participant' => [['id' => 'x-1', 'nextcloudUserId' => 'user1200', 'governanceBody' => 'b-1', 'role' => 'chair']],
+			'membership' => [],
+		];
+
+		self::assertSame(['updated' => 0, 'created' => 1, 'unmatched' => 0, 'ambiguous' => 0, 'bodyless' => 0], (new ParticipantRolesToMemberships(store: $this->store()))->run());
+		self::assertSame(['membership save {"person":"p-1200","governanceBody":"b-1","role":"chair"}'], $this->writes);
+	}//end testEveryPageOfPersonsIsRead()
 
 	/**
 	 * A store over $this->rows that filters on plain equal fields and records writes.
@@ -154,8 +199,10 @@ class ParticipantRolesToMembershipsTest extends TestCase {
 		$store = $this->createMock(RegisterObjectStore::class);
 		$store->method('findAll')->willReturnCallback(
 			function (string $schema, array $filters): array {
-				unset($filters['_limit']);
-				return array_values(
+				$limit  = (int)$filters['_limit'];
+				$offset = (int)$filters['_offset'];
+				unset($filters['_limit'], $filters['_offset']);
+				$rows = array_values(
 					array_filter(
 						($this->rows[$schema] ?? []),
 						static function (array $row) use ($filters): bool {
@@ -174,6 +221,7 @@ class ParticipantRolesToMembershipsTest extends TestCase {
 						}
 					)
 				);
+				return array_slice($rows, $offset, $limit);
 			}
 		);
 		$store->method('save')->willReturnCallback(
