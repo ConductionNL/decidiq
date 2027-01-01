@@ -13,6 +13,7 @@ Lets chairs and secretaries assemble a meeting agenda from ordered agenda items 
 The app SHALL display AgendaItems within a meeting ordered by `orderNumber` ascending in both the meeting detail view and the standalone agenda builder view.
 
 #### Scenario: User views meeting agenda
+@e2e tests/e2e/agenda-builder-order-and-duration.spec.ts
 - **GIVEN** a Meeting with AgendaItems having orderNumbers 1, 3, 2
 - **WHEN** the user opens the MeetingDetail agenda section
 - **THEN** AgendaItems are displayed in orderNumber sequence: 1, 2, 3
@@ -56,20 +57,19 @@ Each AgendaItem SHALL have an `itemType` of `informational`, `discussion`, or `d
 Each AgendaItem SHALL display its `estimatedDuration` in minutes. The MeetingDetail agenda section SHALL show a total estimated duration summed from all items.
 
 #### Scenario: Duration displayed on item
+@e2e tests/e2e/agenda-builder-order-and-duration.spec.ts
 - **WHEN** an AgendaItem has `estimatedDuration: 45`
 - **THEN** the agenda list row shows "45 min" in the duration column
 
 #### Scenario: Total meeting duration shown
 
-@e2e exclude the sum is a computed value of the builder, proven by tests/vitest/agendaBuilderDuration.spec.js (scenario: total meeting duration shown sums the estimated minutes: 5, 10, 45, 60 and 10 give 130) (vitest); the header text itself reads 'Total duration: {min} min' in the catalogue, not the Dutch 'Totale duur' of this scenario, and its rendering needs the builder on a provisioned instance
-
+@e2e tests/e2e/agenda-builder-order-and-duration.spec.ts
 - **WHEN** a meeting has AgendaItems with estimatedDuration values 5, 10, 45, 60, 10
 - **THEN** the agenda builder header shows "Totale duur: 130 min"
 
 #### Scenario: Item without duration
 
-@e2e exclude the sum is a computed value of the builder, proven by tests/vitest/agendaBuilderDuration.spec.js (scenario: an item without duration is excluded from the total sum) (vitest); the row shows no duration at all rather than a dash, so the dash half of this scenario does not match the code
-
+@e2e tests/e2e/agenda-builder-order-and-duration.spec.ts
 - **WHEN** an AgendaItem has no `estimatedDuration` set
 - **THEN** the row shows "—" in the duration column and the item is excluded from the total sum
 
@@ -79,11 +79,13 @@ Each AgendaItem SHALL display its `estimatedDuration` in minutes. The MeetingDet
 AgendaItems with `isRecurring: true` SHALL be offered as template items when a new meeting is created. The user SHALL be able to copy recurring items to the new meeting's agenda in bulk.
 
 #### Scenario: User creates a new meeting with recurring items
+@e2e tests/e2e/agenda-builder-recurring-items.spec.ts
 - **GIVEN** AgendaItems with `isRecurring: true` exist (e.g., "Opening vergadering", "Rondvraag")
 - **WHEN** the user creates a new meeting and opens the agenda builder
 - **THEN** a "Terugkerende agendapunten toevoegen" button is shown listing the available recurring items
 
 #### Scenario: Recurring items are copied, not referenced
+@e2e tests/e2e/agenda-builder-recurring-items.spec.ts
 - **WHEN** the user clicks "Toevoegen" on a recurring item template
 - **THEN** a new AgendaItem is created for the new meeting with the same `title`, `itemType`, `estimatedDuration`, and `isRecurring: true`
 - **AND** the original template item is not modified
@@ -130,6 +132,7 @@ The app SHALL allow the secretary or chair to assign a Participant as spokespers
 The meeting Agenda widget SHALL offer to add the items of an agenda template in order.
 
 #### Scenario: The secretary uses the standard agenda
+@e2e tests/e2e/agenda-templates-and-copy.spec.ts
 - GIVEN agenda template Raadsvergadering lists opening, minutes, questions and closing
 - WHEN the secretary starts the agenda of a new council meeting from it
 - THEN the agenda holds those four items in that order
@@ -139,6 +142,7 @@ The meeting Agenda widget SHALL offer to add the items of an agenda template in 
 The Agenda widget SHALL copy chosen items, or all items, from an earlier meeting, and a meeting series SHALL copy the agenda to each meeting it creates.
 
 #### Scenario: An item carries over
+@e2e tests/e2e/agenda-templates-and-copy.spec.ts
 - GIVEN item Housing plan was postponed at the meeting of 7 October
 - WHEN the secretary copies it from that meeting into the meeting of 14 October
 - THEN the item appears on the new agenda with its description

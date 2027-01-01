@@ -14,6 +14,7 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Chair declares a college spoedbesluit
 
+@e2e tests/e2e/urgent-decision-procedure.spec.ts
 
 - GIVEN a Decision "Noodopvang statushouders" in lifecycle `proposed` for a body whose `urgencyPolicy.allowedTriggerRoles` includes `chair`
 - WHEN the resolved chair declares it urgent with reason "Acute opvangcrisis; eerstvolgende raadsvergadering is pas over drie weken"
@@ -23,8 +24,7 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Unauthorised actor is rejected
 
-@e2e exclude a refusal of the declaration route with no screen; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnotherUserIsRefusedAndNothingChanges: 403 and nothing saved; testABodyWithoutAPolicyFailsClosed: 422, the urgent procedure is not configured for this body) (phpunit)
-
+@e2e tests/e2e/urgent-decision-procedure.spec.ts
 - GIVEN a Decision for a body whose `urgencyPolicy.allowedTriggerRoles` is `["chair"]`
 - WHEN an authenticated user who is not the resolved chair attempts the urgency declaration
 - THEN the request is rejected with an authorization error
@@ -40,8 +40,7 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Declaration without justification is rejected
 
-@e2e exclude a validation refusal with no screen; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnEmptyReasonIsRefused: 422, urgencyReason is required) (phpunit)
-
+@e2e tests/e2e/urgent-decision-procedure.spec.ts
 - GIVEN an authorised chair on an eligible decision
 - WHEN they submit the urgency declaration with an empty `urgencyReason`
 - THEN the request is rejected with a validation error naming `urgencyReason` as required
@@ -73,6 +72,7 @@ The system SHALL support an expedited written round for an urgent decision by re
 
 #### Scenario: RvB opens an expedited written round
 
+@e2e tests/e2e/urgent-decision-procedure.spec.ts
 - GIVEN an urgent corporate Decision whose body's `urgencyPolicy.responseDeadlineHours` is `{min: 4, max: 72}`
 - WHEN the chair opens a written round with a 24-hour response deadline
 - THEN a VotingRound is created with `votingDeadline` 24 hours from opening, linked to the decision's decisive stage
@@ -80,8 +80,7 @@ The system SHALL support an expedited written round for an urgent decision by re
 
 #### Scenario: Deadline outside the configured bounds is rejected
 
-@e2e exclude a refusal of the expedited round route with no screen; proven by tests/Unit/Service/ExpeditedRoundServiceTest.php (testHoursOutsideTheBoundsAreRefused: 422 naming the bounds 4 and 72, no round saved for a 1-hour deadline) (phpunit)
-
+@e2e tests/e2e/urgent-decision-procedure.spec.ts
 - GIVEN a body whose `urgencyPolicy.responseDeadlineHours` is `{min: 4, max: 72}`
 - WHEN the chair attempts to open an expedited round with a 1-hour deadline
 - THEN the request is rejected naming the configured bounds
@@ -93,6 +92,7 @@ When a decision is declared urgent and the body's `urgencyPolicy.ratificationReq
 
 #### Scenario: Ratifying stage appended to a college spoedbesluit
 
+@e2e tests/e2e/urgent-decision-procedure.spec.ts
 - GIVEN an urgent municipal Decision whose route ends at a `decisive` college stage, with `urgencyPolicy.ratifyingBody` = "Gemeenteraad"
 - WHEN the urgency declaration completes
 - THEN a `stageType=ratifying` DecisionStage assigned to the Gemeenteraad is appended with the next `sequence`
@@ -100,6 +100,7 @@ When a decision is declared urgent and the body's `urgencyPolicy.ratificationReq
 
 #### Scenario: Ratification placed on the next regular meeting
 
+@e2e tests/e2e/urgent-decision-procedure.spec.ts
 - GIVEN the ratifying body has a `regular` meeting scheduled 12 days out
 - WHEN the ratifying stage is appended
 - THEN an AgendaItem linked to the urgent decision is created on that meeting
@@ -142,12 +143,14 @@ The system SHALL derive `awaitingRatification` on `Decision` declaratively (ADR-
 
 #### Scenario: Detail banner while ratification is pending
 
+@e2e tests/e2e/urgent-decision-procedure.spec.ts
 - GIVEN an urgent decision whose ratifying stage is `pending`
 - WHEN a user opens its detail view
 - THEN a prominent "urgent — awaiting ratification" banner is shown naming the ratifying body, and the lifecycle badge remains visible
 
 #### Scenario: Dashboard KPI counts and navigates
 
+@e2e tests/e2e/urgent-decision-procedure.spec.ts
 - GIVEN three decisions with `awaitingRatification=true` and five ratified urgent decisions
 - WHEN the user opens the dashboard
 - THEN the "Awaiting ratification" KPI shows 3
@@ -165,12 +168,14 @@ The system SHALL derive `awaitingRatification` on `Decision` declaratively (ADR-
 When a decision is declared urgent, the system SHALL store the governance body on whose behalf it was declared (`urgencyDeclaredByBody`) and, when the power belongs to a single office, that office (`urgencyDeclaredInOffice`). A declaration without a declaring body SHALL be refused. The urgent decisions list SHALL show the office when set, else the body name, under the decision title.
 
 #### Scenario: The mayor declares an emergency ordinance
+@e2e tests/e2e/urgent-decisions-register.spec.ts
 - GIVEN the mayor holds the urgency power for the municipality
 - WHEN she declares "Noodverordening Havenfestival 2026" urgent in the office Burgemeester
 - THEN the decision stores the municipality's body and the office Burgemeester
 - AND the list shows "Burgemeester" under the title
 
 #### Scenario: The college declares
+@e2e tests/e2e/urgent-decisions-register.spec.ts
 - GIVEN the College van B en W declares "Tijdelijke opvang in sporthal De Linde" urgent
 - WHEN the list loads
 - THEN the line under the title reads "College van B en W"
@@ -180,6 +185,7 @@ When a decision is declared urgent, the system SHALL store the governance body o
 The system SHALL record on an urgent decision the date it was first reported to the ratifying body (`reportedToRatifyingBodyAt`), set by the first of: the action Gemeld aan de raad, placing the ratification agenda item, or saving an agenda item whose kind declares the type field `reportsOnDecision` (a letter from the executive to the body, such as a raadsinformatiebrief) naming the decision. A later step SHALL NOT overwrite or clear it. Only the roles allowed to declare urgency for the body SHALL run the action. The list SHALL add "gemeld aan de raad op <date>" to the line under the title, naming the ratifying body.
 
 #### Scenario: Reported before the ratifying meeting
+@e2e tests/e2e/urgent-decisions-register.spec.ts
 - GIVEN the urgent decision "Noodverordening Havenfestival 2026" without a report date
 - WHEN the griffier runs Gemeld aan de raad on 6 October
 - THEN the decision stores 6 October
@@ -194,6 +200,7 @@ The system SHALL record on an urgent decision the date it was first reported to 
 - THEN the report date stays 6 October
 
 #### Scenario: A letter reports the decision
+@e2e tests/e2e/urgent-decisions-register.spec.ts
 - GIVEN the urgent decision "Noodverordening Havenfestival 2026" without a report date
 - AND the kind Raadsinformatiebrief declares the type field `reportsOnDecision`
 - WHEN the griffie registers a raadsinformatiebrief on 8 October whose `reportsOnDecision` names the decision
@@ -213,16 +220,19 @@ The system SHALL record on an urgent decision the date it was first reported to 
 The urgent decisions page SHALL list decisions with `isUrgent` newest first by `urgencyDeclaredAt`, with the columns Besluit, Spoed verklaard, Wacht op bekrachtiging (a pill reading Ja or Nee), Levenscyclus (a pill) and Acties (Bekijken, opening the decision page). It SHALL offer the quick filters Alle spoedbesluiten, Wacht op bekrachtiging and Bekrachtigd, each with its count, a line "n van m spoedbesluiten · nieuwste eerst", row selection and Downloaden of the selected or all rows.
 
 #### Scenario: Counts on the quick filters
+@e2e tests/e2e/urgent-decisions-register.spec.ts
 - GIVEN five urgent decisions, three awaiting ratification
 - WHEN the page loads
 - THEN the quick filters read Alle spoedbesluiten 5, Wacht op bekrachtiging 3, Bekrachtigd 2
 
 #### Scenario: Filter on waiting
+@e2e tests/e2e/urgent-decisions-register.spec.ts
 - GIVEN the same five decisions
 - WHEN a user picks Wacht op bekrachtiging
 - THEN three rows show, each with the pill Ja, and the line reads "3 van 5 spoedbesluiten · nieuwste eerst"
 
 #### Scenario: Download
+@e2e tests/e2e/urgent-decisions-register.spec.ts
 - GIVEN the list filtered on Bekrachtigd
 - WHEN a user clicks Downloaden
 - THEN a file with the two rows and the board's columns is offered

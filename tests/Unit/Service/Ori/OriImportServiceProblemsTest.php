@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[CoversClass(OriImportService::class)]
 #[UsesClass(OriExportMapper::class)]
 #[UsesClass(OriImportReport::class)]
+#[UsesClass(\OCA\Decidiq\Service\Ori\OriAgendaOrder::class)]
 #[UsesClass(OriRecordRefusal::class)]
 final class OriImportServiceProblemsTest extends TestCase {
 

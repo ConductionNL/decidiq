@@ -13,6 +13,7 @@ Provides the app's landing dashboard, shown at the root route when OpenRegister 
 The system SHALL render the Dashboard page at the root route (`/`) when the app is opened and OpenRegister is available.
 
 #### Scenario: User opens the app with OpenRegister configured
+@e2e tests/e2e/spec-coverage/app-dashboard-open-and-tiles.spec.ts
 - **WHEN** a user navigates to the Decidiq app in Nextcloud
 - **THEN** the Dashboard page is displayed at `/`
 
@@ -26,10 +27,12 @@ The system SHALL render the Dashboard page at the root route (`/`) when the app 
 The Dashboard SHALL display four `CnStatsBlock` KPI cards: (1) upcoming meetings (lifecycle = scheduled), (2) pending motions (lifecycle = submitted or debating), (3) open action items (taskStatus = open or in-progress), (4) recent decisions (outcome = adopted, last 30 days).
 
 #### Scenario: Counts are populated
+@e2e tests/e2e/spec-coverage/app-dashboard-counts-populated.spec.ts
 - **WHEN** the dashboard loads and OpenRegister contains Meeting, Motion, ActionItem, and Decision objects
 - **THEN** each KPI card shows the correct filtered count
 
 #### Scenario: No objects exist yet
+@e2e tests/e2e/spec-coverage/app-dashboard-empty-counts.spec.ts
 - **WHEN** no objects exist in OpenRegister for a given entity type
 - **THEN** the corresponding KPI card displays `0` without error
 
@@ -52,6 +55,7 @@ The Dashboard SHALL display a `CnChartWidget` (donut or bar) showing the distrib
 The Dashboard SHALL display `CnTileWidget` tiles for the primary entity types: Meetings, Motions, Decisions, Participants, and Governance Bodies. Each tile SHALL link to the corresponding list view.
 
 #### Scenario: Tile navigation
+@e2e tests/e2e/spec-coverage/app-dashboard-open-and-tiles.spec.ts
 - **WHEN** a user clicks a tile (e.g. "Vergaderingen")
 - **THEN** the router navigates to the corresponding list route (e.g. `/meetings`)
 

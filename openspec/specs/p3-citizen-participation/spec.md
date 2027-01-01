@@ -59,14 +59,17 @@ The system SHALL let a signed-in resident cast a `CitizenVote` (`schema:VoteActi
 When the griffie closes a motion's advisory vote, decidiq SHALL count the citizen votes on that motion and store the counts on the motion (`citizenAdviceFor`, `citizenAdviceAgainst`, `citizenAdviceAbstain`; `CitizenAdviceService::close`). The statutory VotingRound tally SHALL never count citizen votes; the motion page SHALL show the citizen counts apart from the council's voting round (REQ-CAV-003). Residents read the counts through the portal after closing. Individual voter identities SHALL NOT be part of any result. There is no app-local `/api/citizens/motions/{motionId}/votes/results` route.
 
 #### Scenario: Results returned after voting closes
+@e2e tests/e2e/motion-citizen-advice.spec.ts
 - **WHEN** the advisory vote on a motion is closed
 - **THEN** the motion carries the voor, tegen and onthoud counts of the citizen votes, separate from the VotingRound's own `votesFor`, `votesAgainst` and `votesAbstain`
 
 #### Scenario: Voter identity excluded from results
+@e2e tests/e2e/motion-citizen-advice.spec.ts
 - **WHEN** the counts are read from the motion
 - **THEN** they are three numbers; no `voterId` or other personal field is part of them
 
 #### Scenario: Results unavailable before voting closes
+@e2e tests/e2e/motion-citizen-advice.spec.ts
 - **WHEN** the advisory vote is still open
 - **THEN** the motion carries no citizen counts yet
 
@@ -158,6 +161,7 @@ The system SHALL expose `GET /api/citizens/panels/{panelId}/members` returning a
 `ParticipatoryBudget` and `BudgetProposal` objects SHALL be readable by the public through OpenRegister's object API once staff published them: the schemas' public-group `authorization.read` rule matches `publicationDate <= $now` (citizen-participation, "Result publication via OpenCatalogi and the RBAC published-predicate"). The public read SHALL include the lifecycle status. decidiq SHALL NOT serve app-local `/api/citizens/budgets[...]` read endpoints.
 
 #### Scenario: Anonymous citizen views open budgets
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** an unauthenticated caller lists `participatory-budget` objects through the OpenRegister object API
 - **THEN** HTTP 200 is returned and each published round includes `name`, `totalAmount`, `currency`, `submissionDeadline`, `votingDeadline`, `status`
 
@@ -171,18 +175,19 @@ The system SHALL expose `GET /api/citizens/panels/{panelId}/members` returning a
 The system SHALL allow authenticated citizens to submit `BudgetProposal` objects via `POST /api/participation/budgets/{budgetId}/proposals` during the submission phase (`ParticipatoryBudget.status = "submission"` and `submissionDeadline` not passed). The submitter SHALL be the session's account. The system SHALL validate that `requestedAmount` does not exceed `totalAmount`.
 
 #### Scenario: Citizen submits a valid proposal
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** an authenticated citizen POSTs a valid proposal to `/api/participation/budgets/{budgetId}/proposals`
 - **THEN** HTTP 201 is returned and a BudgetProposal object is created with `status: "submitted"` and the citizen as `submitter`
 
 #### Scenario: Submission rejected after deadline
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** `submissionDeadline` has passed or `ParticipatoryBudget.status != "submission"`
 - **THEN** HTTP 400 is returned with the static message "This budget round is not open for proposal submission" and nothing is created
-@e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testALateProposalIsRefusedAndNothingIsCreated, seen failing with the proposal window check disabled) (phpunit)
 
 #### Scenario: Oversized proposal rejected
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** `requestedAmount` exceeds `ParticipatoryBudget.totalAmount`
 - **THEN** HTTP 422 is returned with a validation error naming `requestedAmount`
-@e2e exclude server-side validation before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAnOversizedProposalNamesRequestedAmountAndCreatesNothing) (phpunit)
 
 ---
 
@@ -190,13 +195,14 @@ The system SHALL allow authenticated citizens to submit `BudgetProposal` objects
 The system SHALL allow authenticated citizens to vote on a validated budget proposal via `POST /api/participation/proposals/{proposalId}/vote` during the voting phase (`ParticipatoryBudget.status = "voting"` and `votingDeadline` not passed). Each citizen MAY vote on multiple proposals within a single budget. Staff validate proposals via `POST /api/participation/proposals/{proposalId}/validate` and move the round via `POST /api/participation/budgets/{budgetId}/transition`.
 
 #### Scenario: Citizen votes on a proposal
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** an authenticated citizen POSTs `{ "value": "voor" }` within the voting phase
 - **THEN** HTTP 201 is returned and `BudgetProposal.votesFor` is incremented
 
 #### Scenario: Vote rejected outside voting phase
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** the budget `status` is not `"voting"` or `votingDeadline` has passed
 - **THEN** HTTP 400 is returned with "Voting is closed for this budget round" and the tally is unchanged
-@e2e exclude server-side refusal that leaves the tally unchanged; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAVoteOutsideTheVotingPhaseLeavesTheTallyUnchanged, seen failing with the voting window check disabled) (phpunit)
 
 ---
 
@@ -246,11 +252,12 @@ The system SHALL allow citizens to submit feedback (a `ConsultationReaction`) on
 - **THEN** HTTP 201 is returned and the reaction enters the moderation queue
 
 #### Scenario: Feedback submission rejected after deadline
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** the `submissionDeadline` has passed
 - **THEN** HTTP 400 is returned with the static message "This consultation is not open for submissions" and nothing is created
-@e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testFeedbackAfterTheDeadlineIsRefusedAndNothingIsCreated, seen failing with the submission window check disabled) (phpunit)
 
 #### Scenario: Published feedback visible after deadline
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** staff approved and published one reaction and approved but did not publish another, and the public lists the consultation's `consultation-reaction` objects through the OpenRegister object API
 - **THEN** HTTP 200 is returned with the published reaction and without the unpublished one
 
@@ -340,10 +347,12 @@ The system SHALL expose `GET /api/citizens/decisions` returning only `Decision` 
 **ORI field mappings:** `title` → `name`, `decisionDate` → `date`, `outcome` → `result`, `legalBasis` → `classification`.
 
 #### Scenario: Anonymous search returns only public decisions
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** an unauthenticated GET is sent to `/api/citizens/decisions?q=windmolens`
 - **THEN** HTTP 200 is returned with only decisions where `isPublished: "public"` matching the search term
 
 #### Scenario: Internal decisions excluded
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** a decision has `isPublished: "internal"` or `isPublished: "confidential"`
 - **THEN** it does NOT appear in the public decisions endpoint response
 
@@ -376,10 +385,12 @@ The system SHALL expose `GET /api/citizens/meetings/calendar` returning only `Me
 The system SHALL expose `GET /api/ori/v1/decisions` per ADR-003 endpoint structure, serializing public Decision objects in ORI-compatible JSON-LD format. The endpoint SHALL be unauthenticated and SHALL only include decisions where `isPublished: "public"`.
 
 #### Scenario: ORI decisions endpoint returns public decisions
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** an unauthenticated GET is sent to `/api/ori/v1/decisions`
 - **THEN** HTTP 200 is returned with decisions serialized in ORI JSON-LD format, each including `@type: "Motion"` and all required ORI fields
 
 #### Scenario: Non-public decisions excluded from ORI endpoint
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** a decision has `isPublished != "public"`
 - **THEN** it is NOT included in the ORI decisions response
 
@@ -461,6 +472,7 @@ The system SHALL provide `POST /api/citizens/submissions/import` allowing staff 
 The system SHALL provide authenticated citizens with endpoints to manage notification preferences: `GET /api/citizens/notifications/preferences` and `PUT /api/citizens/notifications/preferences`. Preferences SHALL control channel (email, inapp) and notification type (vote_opened, panel_invitation, budget_submission_open, consultation_deadline, vote_closing_soon). Preferences SHALL be stored as OpenRegister metadata on the citizen's Notification objects.
 
 #### Scenario: Citizen retrieves preferences
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** an authenticated citizen calls `GET /api/citizens/notifications/preferences`
 - **THEN** HTTP 200 is returned with current channel and type preference settings
 
@@ -553,10 +565,12 @@ The `Motion` entity SHALL support two new optional fields: `citizenVotingAllowed
 The `Motion` schema definition in `decidesk_register.json` SHALL be updated to include both fields. Existing motions without these fields SHALL default to `citizenVotingAllowed: false`.
 
 #### Scenario: Motion enabled for citizen voting
+@e2e tests/e2e/motion-citizen-advice.spec.ts
 - **WHEN** staff sets `citizenVotingAllowed: true` and `citizenVotingMethod: "simple"` on a motion
 - **THEN** the griffie can open its advisory vote, after which it is offered to residents for advice and they can cast CitizenVote objects
 
 #### Scenario: Existing motions unaffected by upgrade
+@e2e tests/e2e/motion-citizen-advice.spec.ts
 - **WHEN** Decidiq is upgraded and existing Motion objects have no `citizenVotingAllowed` field
 - **THEN** those motions behave as `citizenVotingAllowed: false` — citizens cannot vote on them
 
@@ -565,6 +579,7 @@ The `Motion` schema definition in `decidesk_register.json` SHALL be updated to i
 - **THEN** the results endpoint returns both `staffVotes` and `citizenVotes` objects plus a `combined` summary
 
 #### Scenario: citizenVotingMethod defaults to simple
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** `citizenVotingAllowed: true` is set without specifying `citizenVotingMethod`
 - **THEN** the system uses `"simple"` (Voor / Tegen / Onthoud) as the default voting method
 
@@ -590,10 +605,12 @@ The `Decision` schema definition in `decidesk_register.json` SHALL be updated to
 **ORI field mapping:** `isPublished: "public"` → included in ORI output; `internal` / `confidential` → excluded.
 
 #### Scenario: Public decision appears in transparency portal
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** a decision has `isPublished: "public"`
 - **THEN** it appears in `GET /api/citizens/decisions` and `GET /api/ori/v1/decisions`
 
 #### Scenario: Internal decision hidden from citizens
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** a decision has `isPublished: "internal"` (or the field is absent on an existing decision)
 - **THEN** it does NOT appear in any `/api/citizens/` or `/api/ori/v1/` endpoint
 
@@ -606,6 +623,7 @@ The `Decision` schema definition in `decidesk_register.json` SHALL be updated to
 - **THEN** the field value is updated to `"public"` without data loss
 
 #### Scenario: Existing decisions default to internal on upgrade
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - **WHEN** Decidiq is upgraded and an existing Decision has no `isPublished` field
 - **THEN** it behaves as `isPublished: "internal"` — no change in behavior for staff workflows
 
@@ -617,11 +635,13 @@ type. Existing consultations without a value SHALL be treated as `citizen-partic
 Type-specific fields are optional and additive; no shared field is removed.
 
 #### Scenario: Default type for legacy consultations
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - GIVEN a `PublicConsultation` created before this change with no `consultationType`
 - WHEN it is read or listed
 - THEN it is treated as `consultationType = citizen-participation` and renders unchanged.
 
 #### Scenario: Filtering by type returns only that type
+@e2e tests/e2e/p3-citizen-participation/hub.spec.ts
 - GIVEN consultations of several `consultationType` values
 - WHEN the Consultations list is filtered to `tender`
 - THEN only consultations with `consultationType = tender` are returned (server-side filter on the
@@ -636,6 +656,7 @@ top-level peers (Participatory budgets becomes the `participatory-budget` type v
 The "Moderation queue" leaf is retained (see the hub-wide moderation requirement).
 
 #### Scenario: One engagement entry in the menu
+@e2e tests/e2e/p3-citizen-participation/menu.spec.ts
 - GIVEN the app navigation
 - WHEN it renders
 - THEN there is a single "Consultations" entry (id `Consultations`, labelled "Public consultations";
@@ -644,6 +665,7 @@ The "Moderation queue" leaf is retained (see the hub-wide moderation requirement
   in the settings foldout).
 
 #### Scenario: Type tabs live in the action bar
+@e2e tests/e2e/p3-citizen-participation/hub.spec.ts
 - GIVEN the Consultations index
 - WHEN it renders
 - THEN the type quick-filters (including `Participatory budgets`) render inside the action bar (not
@@ -658,6 +680,7 @@ CRM); a tender consultation MAY link back to the procest process that authored i
 pipelinq-sourced responses where present.
 
 #### Scenario: Award is recorded as a decision outcome
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - GIVEN a `tender` consultation in `evaluation`
 - WHEN staff record the winning party
 - THEN `awardedTo` is set and the status advances to `awarded`, treated as a decision outcome.
@@ -678,6 +701,7 @@ queue" view listing all `pending` `ConsultationReaction`s across every consultat
 `ConsultationReactionsTab` moderation component and approve/reject endpoints.
 
 #### Scenario: Cross-consultation pending list
+@e2e tests/e2e/p3-citizen-participation/hub.spec.ts
 - GIVEN pending reactions on several consultations
 - WHEN a staff user opens the Moderation queue
 - THEN all pending reactions across consultations are listed and can be approved/rejected with the
@@ -693,12 +717,14 @@ retained as a transitional surface reachable from the hub; folding existing lega
 supertype is a documented follow-up migration (no hard deletion of legacy data in this change).
 
 #### Scenario: Budget round appears in the hub
+@e2e tests/e2e/p3-citizen-participation/hub.spec.ts
 - GIVEN a participatory-budget consultation
 - WHEN the Consultations hub is filtered to `Participatory budgets`
 - THEN it appears with its `budgetCeiling`/`currency`, and the filter additionally deep-links to the
   retained BudgetRounds view for the legacy budget flow.
 
 #### Scenario: Legacy budget data stays usable during transition
+@e2e tests/e2e/p3-citizen-participation/hub.spec.ts
 - GIVEN budget rounds created under the legacy `ParticipatoryBudget`/`BudgetProposal` model
 - WHEN a user opens the retained BudgetRounds view from the hub
 - THEN the legacy budget data is fully readable/usable and is not hard-deleted; a follow-up migration
@@ -711,12 +737,14 @@ endpoints. A reaction's `moderationStatus` SHALL gate its visibility and its con
 `submissionCount` exactly as today.
 
 #### Scenario: Moderate a reaction from the consultation it belongs to
+@e2e tests/e2e/p3-citizen-participation/hub.spec.ts
 - GIVEN a staff user on a consultation detail with a `pending` reaction
 - WHEN they approve it from the Reactions tab
 - THEN the reaction's `moderationStatus` becomes `approved` and it counts toward results — without
   leaving the consultation detail.
 
 #### Scenario: Reject requires a reason
+@e2e tests/e2e/p3-citizen-participation/hub.spec.ts
 - GIVEN a staff user rejecting a reaction from the Reactions tab
 - WHEN they confirm
 - THEN a rejection reason is required and stored on the reaction, mirroring the prior queue behaviour.
@@ -729,6 +757,7 @@ evaluation → awarded`), idea-box (`draft → open → closed`, reactions vote-
 participatory-budget (`draft → proposals-open → voting → closed → results-published`).
 
 #### Scenario: Tender phase progression
+@e2e tests/e2e/p3-citizen-participation/api.spec.ts
 - GIVEN a `tender` consultation in `published`
 - WHEN staff advance it
 - THEN it moves through `questions → submission → evaluation → awarded`, each a stored status that
@@ -740,6 +769,7 @@ Staff SHALL be able to create a citizen panel as a governance body of type citiz
 
 #### Scenario: Staff create a panel for one year
 
+@e2e tests/e2e/p3-citizen-participation/citizen-panel.spec.ts
 - **WHEN** a staff member creates the body "Climate panel 2027" of type citizen panel with a term from 1 January to 31 December 2027 and adds twelve members
 - **THEN** the panel is stored with that term and those twelve members
 - **AND** the panel's page shows the term and the member list

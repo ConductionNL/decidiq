@@ -83,6 +83,7 @@ The admin settings surface SHALL include a `WorkflowConfigSection.vue` component
 The motion page SHALL show the stage transitions the caller may take, including withdraw for the submitter.
 
 #### Scenario: A member withdraws her motion
+@e2e tests/e2e/motions-stages-and-themes.spec.ts
 - GIVEN Anna submitted motion M-12
 - WHEN she presses Withdraw on the motion page
 - THEN the motion shows withdrawn and the list filter Withdrawn includes it
@@ -92,6 +93,7 @@ The motion page SHALL show the stage transitions the caller may take, including 
 Motions SHALL carry themes from a configurable list, and the motions list SHALL filter on them.
 
 #### Scenario: Filter on a theme
+@e2e tests/e2e/motions-stages-and-themes.spec.ts
 - GIVEN motions are tagged Housing or Climate
 - WHEN a member filters the motions list on Housing
 - THEN only motions tagged Housing are shown

@@ -115,6 +115,7 @@ The voting round panel SHALL show the open, close, full tally, tie-break and pub
 
 #### Scenario: A chair who is not an admin closes a vote
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 - GIVEN user `chair1` is a participant with role `chair` in meeting "Raad 12 maart" and is not a Nextcloud admin
 - AND motion "Groen dak op het stadhuis" has an open voting round in that meeting
 - WHEN `chair1` opens the motion page `/motions/{id}` and looks at the "Voting round" widget
@@ -123,6 +124,7 @@ The voting round panel SHALL show the open, close, full tally, tie-break and pub
 
 #### Scenario: A member sees neither the open nor the close control
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 - GIVEN user `member1` is a participant with role `member` in the same meeting
 - WHEN `member1` opens a motion in lifecycle `deliberating` with no round
 - THEN no "Open voting round" button is shown
@@ -130,6 +132,7 @@ The voting round panel SHALL show the open, close, full tally, tie-break and pub
 
 #### Scenario: An admin keeps the controls when the round has no meeting
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 - GIVEN a Nextcloud admin and a voting round whose meeting cannot be resolved
 - WHEN the admin opens the widget
 - THEN the close control is shown, because the server's global fallback accepts the admin
@@ -140,6 +143,7 @@ The system SHALL expose `GET /api/meetings/{meetingId}/voting-permissions` to an
 
 #### Scenario: The answer matches the endpoints
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 - GIVEN `chair1` is the chair and `member1` a member of meeting M
 - WHEN each calls `GET /api/meetings/M/voting-permissions`
 - THEN `chair1` receives `canClose: true` and `canCastChairVote: true`
@@ -148,11 +152,11 @@ The system SHALL expose `GET /api/meetings/{meetingId}/voting-permissions` to an
 
 #### Scenario: A secretary may close but may not cast the chair's vote
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 
 - GIVEN user `griffier1` is the secretary of meeting M
 - WHEN `griffier1` calls the permissions endpoint
 - THEN `canClose` and `canEnterTally` are `true` and `canCastChairVote` is `false`
-@e2e exclude server-side permission answer; proven by tests/Unit/Controller/VotingPermissionsTest.php (testSecretaryMayCloseButNotCast, seen failing with canCastChairVote forced to true) (phpunit)
 
 ### Requirement: REQ-VCR-003 Tally entry and publication check the role in the round's own meeting
 
@@ -160,6 +164,7 @@ The system SHALL expose `GET /api/meetings/{meetingId}/voting-permissions` to an
 
 #### Scenario: A meeting secretary enters a show-of-hands result
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 - GIVEN `griffier1` is the secretary of meeting M and not a Nextcloud admin
 - AND a show-of-hands round is open on a motion in M
 - WHEN `griffier1` saves 14 for, 9 against and 2 abstentions in the widget
@@ -167,11 +172,11 @@ The system SHALL expose `GET /api/meetings/{meetingId}/voting-permissions` to an
 
 #### Scenario: The secretary of another meeting is refused
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 
 - GIVEN `griffier2` is the secretary of meeting N and has no role in meeting M
 - WHEN `griffier2` posts a tally to a round in M
 - THEN the endpoint returns 403 and the round's totals are unchanged
-@e2e exclude server-side role check on the endpoint; proven by tests/Unit/Controller/VotingPermissionsTest.php (testSecretaryOfAnotherMeetingIsRefused, seen failing with the tally check no longer scoped to the round's meeting) (phpunit)
 
 ### Requirement: REQ-VCR-004 A chair opens and closes a vote on an amendment from the amendment page
 
@@ -179,6 +184,7 @@ The amendment detail page `/amendments/:id` SHALL show a "Voting round" widget t
 
 #### Scenario: The chair votes on an amendment
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 - GIVEN motion "Groen dak op het stadhuis" in meeting M with amendment A1 (`votingOrder` 1) in lifecycle `deliberating`
 - WHEN `chair1` opens `/amendments/A1`, clicks "Open voting round" and confirms
 - THEN a voting round is created that relates to A1 under schema `amendment`
@@ -187,6 +193,7 @@ The amendment detail page `/amendments/:id` SHALL show a "Voting round" widget t
 
 #### Scenario: An amendment out of order is refused on the page
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 - GIVEN the same motion with amendment A1 (`votingOrder` 1) and A2 (`votingOrder` 2), both undecided
 - WHEN `chair1` tries to open a round on A2 from `/amendments/A2`
 - THEN no round is created
@@ -194,12 +201,14 @@ The amendment detail page `/amendments/:id` SHALL show a "Voting round" widget t
 
 #### Scenario: An amendment whose motion has no meeting
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 - GIVEN an amendment whose parent motion has no linked meeting
 - WHEN the chair opens its page
 - THEN the "Open voting round" button is disabled and its title says that no meeting is linked
 
 #### Scenario: The motion vote follows its amendments
 
+@e2e tests/e2e/voting-chair-close-and-amendment-rounds.spec.ts
 - GIVEN both amendments of a motion have closed rounds
 - WHEN `chair1` opens the motion page
 - THEN the "Open voting round" button on the motion is enabled and opening a round succeeds

@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service\Pathway;
  * and writes nothing.
  *
  * @psalm-type RosterPerson = array{name: string, email: string, nextcloudUserId: string, role: string, keys: list<string>}
+ * @psalm-type RosterMember = array{membershipId: string, personId: string, name: string, role: string, keys: list<string>}
  *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
  */
@@ -81,7 +82,7 @@ final class RosterMatcher {
 	/**
 	 * Every match key of a list of people or members, as a set.
 	 *
-	 * @param iterable<array{keys: list<string>}> $items The people or members.
+	 * @param iterable<RosterPerson|RosterMember> $items The people or members.
 	 *
 	 * @return array<string, true>
 	 *

@@ -66,6 +66,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Decidiq\Service\DecisionLifecycleService::class)]
 #[UsesClass(\OCA\Decidiq\Service\DecisionContextResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionTransitionOptions::class)]
 #[UsesClass(\OCA\Decidiq\Service\DecisionTransitionRun::class)]
 #[UsesClass(\OCA\Decidiq\Lifecycle\DecisionTransitionGuard::class)]
 #[UsesClass(\OCA\Decidiq\Event\DecisionConcludedEvent::class)]

@@ -19,6 +19,7 @@ accept no room system message as applied and the Room system widget SHALL say
 
 #### Scenario: No room system linked on the meeting page
 
+@e2e tests/e2e/room-system-link.spec.ts
 - GIVEN no source is linked to the `room-system` connection
 - WHEN the secretary opens a meeting page
 - THEN the Room system widget reads "No room system is connected"
@@ -33,6 +34,7 @@ system can receive them.
 
 #### Scenario: The clerk links a seat
 
+@e2e tests/e2e/room-system-link.spec.ts
 - GIVEN council member J. de Vries without a seat
 - WHEN the secretary sets seat "12" on the member's page and saves
 - THEN the member's `roomSeat` is "12"

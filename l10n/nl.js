@@ -352,7 +352,6 @@ OC.L10N.register(
         "Access is limited to specified groups only.": "Toegang is beperkt tot alleen de opgegeven groepen.",
         "Access URL": "Toegangs-URL",
         "optional": "niet verplicht",
-        "Add": "Toevoegen",
         "New name for {name}": "Nieuwe naam voor {name}",
         "Double-click to rename": "Dubbelklik om te hernoemen",
         "New item": "Nieuw item",
@@ -9917,7 +9916,13 @@ OC.L10N.register(
         "Members without a Nextcloud account do not count in written rounds until their account is linked.": "Leden zonder Nextcloud-account tellen niet mee in schriftelijke rondes tot hun account is gekoppeld.",
         "Remove item?": "Punt verwijderen?",
         "Agenda item {n}": "Agendapunt {n}",
-        "The other items are renumbered.": "De overige punten worden hernummerd."
+        "The other items are renumbered.": "De overige punten worden hernummerd.",
+        "Add": "Toevoegen",
+        "Duration (minutes)": "Duur (minuten)",
+        "Explanation (optional)": "Toelichting (niet verplicht)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Het punt komt onderaan als nummer {n} en is meteen aan de orde te stellen.",
+        "by {name}": "door {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Het punt is ingediend door {name}. De overige punten worden hernummerd."
     },
     "nplurals=2; plural=(n != 1);"
 )

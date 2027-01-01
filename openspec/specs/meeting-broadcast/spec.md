@@ -46,15 +46,15 @@ as `ok` or `problems` with a note, and the widget SHALL show the last result
 with its date and author.
 
 #### Scenario: The clerk checks picture and sound before the meeting
-@e2e exclude covered in part: the test broadcast is `testing` on the staff preview with no player address or publication date; that the widget plays the preview and the portal lists no row is not drawn in a browser; covered by tests/Unit/Service/MeetingBroadcastServiceTest.php::testATestBroadcastRunsOnTheStaffPreviewOnly (phpunit)
 
+@e2e tests/e2e/meeting-broadcast.spec.ts
 - GIVEN the committee meeting of 19 March with a planned broadcast and a connected streaming service
 - WHEN the secretary presses "Run a test broadcast" in the Broadcast widget on the meeting page
 - THEN the widget plays the preview, the broadcast is in `testing`, and the portal still shows no row for that meeting
 
 #### Scenario: The clerk records what the test showed
-@e2e exclude the result, note, name and time are stored and the broadcast returns to planned; the widget showing them is not drawn in a browser; covered by tests/Unit/Service/MeetingBroadcastServiceTest.php::testTheClerkRecordsWhatTheTestShowed (phpunit)
 
+@e2e tests/e2e/meeting-broadcast.spec.ts
 
 - GIVEN a broadcast in `testing`
 - WHEN the secretary chooses "There were problems", types "Microphone 4 had no sound, replaced" and saves
@@ -85,13 +85,14 @@ buttons.
 
 #### Scenario: Without a streaming service the widget says so
 
+@e2e tests/e2e/meeting-broadcast.spec.ts
 - GIVEN no source is linked to the `streaming` connection in integriq
 - WHEN the secretary opens the meeting page
 - THEN the Broadcast widget reads "No streaming service is connected" and shows no buttons
 
 #### Scenario: Going live makes the stream public
-@e2e exclude a stored state change: live, player address, publication date and one open window; the button press is not drawn in a browser; covered by tests/Unit/Service/MeetingBroadcastServiceTest.php::testGoingLiveMakesTheStreamPublic (phpunit)
 
+@e2e tests/e2e/meeting-broadcast.spec.ts
 
 - GIVEN a public meeting with a planned broadcast and a connected service
 - WHEN the chair presses "Go live"
@@ -115,8 +116,8 @@ recording address.
 - THEN the broadcast holds a closed window from 0 to 5400 and an open window from 6300
 
 #### Scenario: Stopping ends the broadcast
-@e2e exclude a stored state change: ended, the last window closed and the recording address kept; the button press is not drawn in a browser; covered by tests/Unit/Service/MeetingBroadcastServiceTest.php::testStoppingEndsTheBroadcast (phpunit)
 
+@e2e tests/e2e/meeting-broadcast.spec.ts
 - GIVEN a live broadcast
 - WHEN the chair presses "Stop the broadcast"
 - THEN the broadcast is `ended`, its last window is closed, and `recordingUrl` is filled once the service reports it
@@ -129,6 +130,7 @@ captions and record `liveCaptions` as `requested` when the service accepts and
 
 #### Scenario: A service without live captions
 
+@e2e tests/e2e/meeting-broadcast.spec.ts
 
 - GIVEN a connected streaming service that does not offer live captions
 - WHEN the broadcast goes live

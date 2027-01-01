@@ -12,6 +12,7 @@ The system SHALL store each annotation as an object of a new `Annotation` OpenRe
 
 #### Scenario: Highlight is persisted with full anchor
 
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 - GIVEN a raadslid viewing page 3 of "Raadsvoorstel Bestemmingsplan Centrum.pdf" attached to an agenda item in the annotation view
 - WHEN they select the passage "maximale bouwhoogte van 12 meter" and choose "Markeren"
 - THEN an `Annotation` object is saved with `annotationType: highlight`, the file id, the document-version identifier of the currently rendered version, `page: 3`, the selection's quad points, and the quoted text
@@ -19,12 +20,14 @@ The system SHALL store each annotation as an object of a new `Annotation` OpenRe
 
 #### Scenario: Sticky note carries body text at a point anchor
 
+@e2e tests/e2e/document-annotations.spec.ts
 - GIVEN the annotation view open on an attached PDF
 - WHEN the user places a sticky note on page 2 and types "Navragen bij wethouder: dekking uit reserve?"
 - THEN an `Annotation` object is saved with `annotationType: sticky-note`, `page: 2`, the point anchor, and the note body
 
 #### Scenario: Freehand drawing stores its stroke path
 
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 - GIVEN the annotation view open in drawing mode
 - WHEN the user draws a mark around a table on page 5 and confirms
 - THEN an `Annotation` object is saved with `annotationType: drawing`, `page: 5`, and the stroke path in page coordinates
@@ -35,8 +38,7 @@ Every annotation SHALL have `visibility` ∈ {`private`, `faction`, `body`}, def
 
 #### Scenario: Private annotation invisible to a colleague
 
-@e2e exclude the read rule has no screen of its own; proven by tests/Unit/Service/AnnotationVisibilityServiceTest.php (testAuthorReadsPrivateOthersDoNot: the author reads a private note and a colleague does not), which AnnotationService applies to every list answer (phpunit)
-
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 
 - GIVEN raadslid A saved a private sticky note on a meeting document
 - WHEN raadslid B of the same body opens the annotation view or queries the annotation list endpoint for that document (including with manipulated query parameters)
@@ -44,8 +46,7 @@ Every annotation SHALL have `visibility` ∈ {`private`, `faction`, `body`}, def
 
 #### Scenario: Faction-shared annotation visible to faction members only
 
-@e2e exclude the read rule has no screen of its own; proven by tests/Unit/Service/AnnotationVisibilityServiceTest.php (testFactionNoteReachesSharedFactionOnly: a faction colleague reads it, a non-member does not) (phpunit)
-
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 
 - GIVEN raadslid A of fractie "Groen Perspectief" shares a highlight with `visibility: faction`
 - WHEN faction colleague B and non-faction member C each open the same document's annotation view
@@ -54,8 +55,7 @@ Every annotation SHALL have `visibility` ∈ {`private`, `faction`, `body`}, def
 
 #### Scenario: Body-shared annotation visible to the whole body
 
-@e2e exclude the read rule has no screen of its own; proven by tests/Unit/Service/AnnotationVisibilityServiceTest.php (testBodyNoteReachesParticipantsAndCaches: a participant of the meeting reads it, a non-participant does not) (phpunit)
-
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 
 - GIVEN a secretary shares a sticky note with `visibility: body` on a document of a gemeenteraad meeting
 - WHEN any active participant of that gemeenteraad opens the document's annotation view
@@ -63,8 +63,7 @@ Every annotation SHALL have `visibility` ∈ {`private`, `faction`, `body`}, def
 
 #### Scenario: Non-author cannot modify a shared annotation
 
-@e2e exclude the write rule has no screen of its own; proven by tests/Unit/Service/AnnotationVisibilityServiceTest.php (testAssertAuthor refuses anyone but the author) and tests/Unit/Service/AnnotationServiceTest.php (testUpdateByANonAuthorIsRefused: nothing is saved) (phpunit); the 403 itself is the controller's mapping of the refusal
-
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 
 - GIVEN a body-shared annotation authored by A
 - WHEN user B attempts to update or delete it
@@ -72,6 +71,7 @@ Every annotation SHALL have `visibility` ∈ {`private`, `faction`, `body`}, def
 
 #### Scenario: Faction option absent without faction data
 
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 - GIVEN an instance where the author has no faction membership record
 - WHEN the user opens the visibility selector on a new annotation
 - THEN only "Privé" and "Hele orgaan" are offered
@@ -83,18 +83,21 @@ The system SHALL provide a decidiq annotation view that renders a PDF attached t
 
 #### Scenario: Open the annotator from an agenda item
 
+@e2e tests/e2e/document-annotations.spec.ts
 - GIVEN an agenda item detail page with an attached PDF in its Documents leaf
 - WHEN the user chooses "Annoteren" on the file row
 - THEN the annotation view opens rendering that PDF with the overlay and the panel showing the user's own and shared annotations
 
 #### Scenario: Panel entry navigates to the mark
 
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 - GIVEN the annotation view with a highlight on page 7 listed in the panel
 - WHEN the user activates that panel entry
 - THEN the document scrolls to page 7 and the highlight is visually emphasized
 
 #### Scenario: No annotate action on non-PDF files
 
+@e2e tests/e2e/document-annotations.spec.ts
 - GIVEN a Documents leaf containing a .docx attachment
 - WHEN the user opens the file row actions
 - THEN no "Annoteren" action is offered for that file
@@ -105,6 +108,7 @@ Annotations SHALL remain bound to the document version they were created on. Whe
 
 #### Scenario: New upload does not orphan existing notes
 
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 - GIVEN a meeting document with three annotations made on version 1
 - WHEN the secretary uploads a corrected version 2 of the file
 - THEN the three annotations remain accessible in the annotation view, each labeled "gemaakt op v1"
@@ -112,12 +116,14 @@ Annotations SHALL remain bound to the document version they were created on. Whe
 
 #### Scenario: Viewing a prior-version annotation in context
 
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 - GIVEN a PDF in the user's own files with an annotation labeled "gemaakt op v1" while v2 is current and v1 is still available in Nextcloud file versions
 - WHEN the user chooses to view it on its own version
 - THEN the annotation view renders version 1 with the annotation anchored in place
 
 #### Scenario: A prior-version annotation on a paper OpenRegister stores shows its label only
 
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 - GIVEN a paper OpenRegister stores for an agenda item, with an annotation labeled "gemaakt op v1" while v2 is current
 - WHEN the user opens the paper in the annotation view
 - THEN the annotation is listed with its "gemaakt op v1" label
@@ -129,6 +135,7 @@ The meeting agenda list SHALL show, per agenda item, a badge with the count of a
 
 #### Scenario: Badge reflects own and shared annotations
 
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 - GIVEN an agenda item whose document carries 2 private annotations by the current user, 1 faction-shared annotation from a faction colleague, and 4 private annotations by other users
 - WHEN the meeting agenda list renders
 - THEN the item's badge shows 3
@@ -140,12 +147,14 @@ The system SHALL let a user bulk-delete all of their own annotations and export 
 
 #### Scenario: Export own annotations
 
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 - GIVEN a user with annotations across several meeting documents
 - WHEN they trigger "Mijn notities exporteren" and choose CSV
 - THEN a file downloads containing exactly their own annotations with document, page, type, text, visibility, and date columns
 
 #### Scenario: Bulk delete clears every surface
 
+@e2e tests/e2e/document-annotations-visibility.spec.ts
 - GIVEN a user with 12 annotations including some shared with their faction
 - WHEN they confirm "Alle eigen notities verwijderen"
 - THEN all 12 are deleted, disappear from panels and overlays for every user, and agenda-row counts update accordingly
