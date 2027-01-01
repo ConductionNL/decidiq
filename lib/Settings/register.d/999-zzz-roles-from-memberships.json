@@ -1,0 +1,227 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment, change one-place-for-body-members (REQ-GBD-014). A body's members and its chair and secretary come from its memberships, so the rules that admitted them through a participant row of the body now also admit them through an active membership of the body (start and end date include today). OpenRegister's $memberOf matches the caller on a field of the membership row, so a membership carries its person's Nextcloud account in nextcloudUserId; MembershipAccountListener sets it on every save and when the person's account changes, and the CopyPersonAccountsToMemberships repair step fills it for older rows. The participant rules stay for guests and rows the repair step could not move. The lists here are appended to the rules of 999-read-rules-closed-agenda-items and 132-meeting-pack. Sorted after 999-zz-agenda-item-links so its versions win the merge.",
+  "components": {
+    "schemas": {
+      "Membership": {
+        "slug": "membership",
+        "version": "0.7.0",
+        "properties": {
+          "nextcloudUserId": {
+            "title": "Nextcloud account",
+            "type": "string",
+            "nullable": true,
+            "description": "The Nextcloud account of the membership's person, copied by the server on every save and when the person's account changes. Read and create rules match a body's members on it; a value sent by a client is replaced."
+          }
+        }
+      },
+      "AgendaItem": {
+        "slug": "agenda-item",
+        "version": "1.11.0",
+        "authorization": {
+          "read": [
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "list": [
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "create": [
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    },
+                    "where": {
+                      "role": {
+                        "$in": [
+                          "chair",
+                          "secretary"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "DigitalDocument": {
+        "slug": "digital-document",
+        "version": "0.7.0",
+        "authorization": {
+          "read": [
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    }
+                  }
+                },
+                "embargoActive": {
+                  "$ne": true
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    }
+                  }
+                },
+                "embargoAudience": {
+                  "$in": "$user.groups"
+                }
+              }
+            }
+          ],
+          "list": [
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    }
+                  }
+                },
+                "embargoActive": {
+                  "$ne": true
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    }
+                  }
+                },
+                "embargoAudience": {
+                  "$in": "$user.groups"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "MeetingPack": {
+        "slug": "meeting-pack",
+        "version": "0.4.0",
+        "authorization": {
+          "read": [
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "list": [
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

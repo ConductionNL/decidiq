@@ -67,6 +67,8 @@ class AgendaItemConfidentialityListener implements IEventListener {
 
 	public const SCHEMA_MEETING = 'meeting';
 
+	public const BODY_MISMATCH_MESSAGE = 'An agenda item belongs to the governance body of its meeting.';
+
 	/**
 	 * Loads, saves and closes the item and its papers.
 	 *
@@ -197,11 +199,15 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	/**
 	 * An agenda item carries its meeting's governance body, so its read rule can admit the body's members.
 	 *
+	 * A new item that names another body than its meeting's is refused: the create rule
+	 * admitted the caller on the body the item names, so that body must be the meeting's.
+	 *
 	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The before-save event.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/tasks.md#task-1-fields-and-read-rules
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
 	 */
 	private function beforeItemSave(ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
 		$entity = self::savedEntity(event: $event);
@@ -221,9 +227,18 @@ class AgendaItemConfidentialityListener implements IEventListener {
 
 		$meeting = $this->objects->load(id: $meetingId, schema: self::SCHEMA_MEETING);
 		$body = self::referenceId(value: ($meeting['governanceBody'] ?? null));
-		if ($body !== null && self::referenceId(value: ($item['governanceBody'] ?? null)) !== $body) {
-			$event->setModifiedData(array_merge($event->getModifiedData(), ['governanceBody' => $body]));
+		$named = self::referenceId(value: ($item['governanceBody'] ?? null));
+		if ($body === null || $named === $body) {
+			return;
 		}
+
+		if ($event instanceof ObjectCreatingEvent && $named !== null) {
+			$event->setErrors(['message' => self::BODY_MISMATCH_MESSAGE]);
+			$event->stopPropagation();
+			return;
+		}
+
+		$event->setModifiedData(array_merge($event->getModifiedData(), ['governanceBody' => $body]));
 	}//end beforeItemSave()
 
 	/**

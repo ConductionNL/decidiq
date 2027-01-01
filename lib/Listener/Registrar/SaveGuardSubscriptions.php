@@ -46,6 +46,7 @@ use OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener;
 use OCA\Decidiq\Listener\ImplementationUpdateListener;
 use OCA\Decidiq\Listener\LiftAfterRatificationGuard;
 use OCA\Decidiq\Listener\MeetingDefaultsListener;
+use OCA\Decidiq\Listener\MembershipAccountListener;
 use OCA\Decidiq\Listener\OndermandaatGuardListener;
 use OCA\Decidiq\Listener\ParallelSessionListener;
 use OCA\Decidiq\Listener\PlannedAgendaItemRulesGuardListener;
@@ -132,6 +133,11 @@ final class SaveGuardSubscriptions {
 		// readers, for the read rules of REQ-ACP-002.
 		['event' => ObjectCreatingEvent::class, 'listener' => AgendaItemConfidentialityListener::class, 'schemas' => ['digital-document', 'agenda-item']],
 		['event' => ObjectUpdatingEvent::class, 'listener' => AgendaItemConfidentialityListener::class, 'schemas' => ['digital-document', 'agenda-item']],
+		// Body members (one-place-for-body-members, REQ-GBD-014): a membership
+		// carries its person's account, so the read and create rules can match
+		// a body's members on their memberships.
+		['event' => ObjectCreatingEvent::class, 'listener' => MembershipAccountListener::class, 'schemas' => [MembershipAccountListener::SCHEMA_MEMBERSHIP]],
+		['event' => ObjectUpdatingEvent::class, 'listener' => MembershipAccountListener::class, 'schemas' => [MembershipAccountListener::SCHEMA_MEMBERSHIP]],
 		// Decision competence (configurable-types-domain-model, REQ-CTM-004):
 		// a decision of a type is recorded only by the body the type names as
 		// competent, on create and on update.

@@ -330,6 +330,7 @@ import {
 	nextOrderNumber,
 	refId,
 	templateFromItems,
+	withMeetingBody,
 } from '../../utils/agendaCopy.js'
 import {
 	agendaKindDisplay,
@@ -959,8 +960,13 @@ export default {
 			this.copyError = ''
 			try {
 				const store = ensureRelationType('agenda-item')
+				if (!this.meeting) await this.loadMeeting()
 				for (const item of items) {
-					await saveOrThrow(store, 'agenda-item', item)
+					await saveOrThrow(
+						store,
+						'agenda-item',
+						withMeetingBody(item, this.meeting),
+					)
 				}
 				this.copyOpen = false
 				this.copyNotice = this.t('decidiq', 'Agenda items added: {count}.', {
@@ -1315,7 +1321,9 @@ export default {
 		},
 
 		/**
-		 * @param formData
+		 * Save the agenda item the form holds in this meeting and its body.
+		 *
+		 * @param {object} formData The form's fields
 		 * @spec openspec/specs/relation-tab-ui/spec.md
 		 */
 		async onConfirm(formData) {
@@ -1333,11 +1341,19 @@ export default {
 			}
 			const store = ensureRelationType('agenda-item')
 			try {
-				await saveOrThrow(store, 'agenda-item', {
-					...formData,
-					typeFields: this.formTypeFields,
-					meeting: this.objectId,
-				})
+				if (!this.meeting) await this.loadMeeting()
+				await saveOrThrow(
+					store,
+					'agenda-item',
+					withMeetingBody(
+						{
+							...formData,
+							typeFields: this.formTypeFields,
+							meeting: this.objectId,
+						},
+						this.meeting,
+					),
+				)
 				this.$refs.formDialog?.setResult({ success: true })
 				this.refresh()
 			} catch (e) {
