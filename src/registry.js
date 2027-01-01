@@ -466,10 +466,6 @@ const AnnotationView = lazyComponent(
 	() => import('./views/AnnotationView.vue'),
 	'AnnotationView',
 )
-const ActiveDecisionsKpiWidget = lazyComponent(
-	() => import('./views/dashboard/widgets/ActiveDecisionsKpiWidget.vue'),
-	'ActiveDecisionsKpiWidget',
-)
 // Dashboard v2 widgets (decidesk-dashboard-v2-widgets). Bespoke CnDashboardPage
 // slot components registered under kind: "widget".
 //
@@ -506,18 +502,9 @@ const MyActionItemsWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/MyActionItemsWidget.vue'),
 	'MyActionItemsWidget',
 )
-const OverdueActionsKpiWidget = lazyComponent(
-	() => import('./views/dashboard/widgets/OverdueActionsKpiWidget.vue'),
-	'OverdueActionsKpiWidget',
-)
 const OverduePlannedAgendaKpiWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/OverduePlannedAgendaKpiWidget.vue'),
 	'OverduePlannedAgendaKpiWidget',
-)
-// interests-and-integrity (REQ-INT-010): the overdue-review KPI card.
-const OverdueReviewsKpiWidget = lazyComponent(
-	() => import('./views/dashboard/widgets/OverdueReviewsKpiWidget.vue'),
-	'OverdueReviewsKpiWidget',
 )
 const PendingVotesKpiWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/PendingVotesKpiWidget.vue'),
@@ -538,10 +525,6 @@ const RunningProcessesWidget = lazyComponent(
 const StartProcessAction = lazyComponent(
 	() => import('./views/dashboard/widgets/StartProcessAction.vue'),
 	'StartProcessAction',
-)
-const UpcomingMeetingsKpiWidget = lazyComponent(
-	() => import('./views/dashboard/widgets/UpcomingMeetingsKpiWidget.vue'),
-	'UpcomingMeetingsKpiWidget',
 )
 const UpcomingMeetingsListWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/UpcomingMeetingsListWidget.vue'),
@@ -840,33 +823,9 @@ export default {
 		maxSize: { w: 4, h: 3 },
 		allowedSlots: ['dashboard', 'kpi'],
 	}),
-	// The other three KPI cards of the spec'd four-card Row 1. Same geometry as
-	// PendingVotesKpiWidget above — they are the same kind of card.
-	ActiveDecisionsKpiWidget: widget(ActiveDecisionsKpiWidget, {
-		defaultSize: { w: 3, h: 2 },
-		minSize: { w: 2, h: 2 },
-		maxSize: { w: 4, h: 3 },
-		allowedSlots: ['dashboard', 'kpi'],
-	}),
-	UpcomingMeetingsKpiWidget: widget(UpcomingMeetingsKpiWidget, {
-		defaultSize: { w: 3, h: 2 },
-		minSize: { w: 2, h: 2 },
-		maxSize: { w: 4, h: 3 },
-		allowedSlots: ['dashboard', 'kpi'],
-	}),
-	OverdueActionsKpiWidget: widget(OverdueActionsKpiWidget, {
-		defaultSize: { w: 3, h: 2 },
-		minSize: { w: 2, h: 2 },
-		maxSize: { w: 4, h: 3 },
-		allowedSlots: ['dashboard', 'kpi'],
-	}),
+	// OverduePlannedAgendaKpiWidget: same geometry as PendingVotesKpiWidget above,
+	// the same kind of card. The other four cards read the meeting-kpis report template.
 	OverduePlannedAgendaKpiWidget: widget(OverduePlannedAgendaKpiWidget, {
-		defaultSize: { w: 3, h: 2 },
-		minSize: { w: 2, h: 2 },
-		maxSize: { w: 4, h: 3 },
-		allowedSlots: ['dashboard', 'kpi'],
-	}),
-	OverdueReviewsKpiWidget: widget(OverdueReviewsKpiWidget, {
 		defaultSize: { w: 3, h: 2 },
 		minSize: { w: 2, h: 2 },
 		maxSize: { w: 4, h: 3 },
