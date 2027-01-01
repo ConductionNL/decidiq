@@ -164,7 +164,7 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFragmentVersionsWin(): void {
-		self::assertSame(expected: '1.7.0', actual: MergedRegisterSchema::forSlug(slug: 'agenda-item')['version']);
+		self::assertSame(expected: '1.8.0', actual: MergedRegisterSchema::forSlug(slug: 'agenda-item')['version']);
 		self::assertSame(expected: '0.6.0', actual: MergedRegisterSchema::forSlug(slug: 'digital-document')['version']);
 
 	}//end testTheFragmentVersionsWin()

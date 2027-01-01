@@ -280,6 +280,9 @@ $extra = [
         ['name' => 'agenda#advanceBobPhase',     'url' => '/api/agenda-items/{id}/bob-phase',      'verb' => 'PUT'],
         ['name' => 'agenda#processHamerstukken', 'url' => '/api/agendas/{meetingId}/hamerstukken', 'verb' => 'POST'],
         ['name' => 'agenda#reorder',             'url' => '/api/agendas/{meetingId}/reorder',      'verb' => 'PUT'],
+        // A member adds an item, or withdraws their own, until the meeting opens (members-add-agenda-items, REQ-BLD-008).
+        ['name' => 'agendaItemSubmission#create',  'url' => '/api/agendas/{meetingId}/items',          'verb' => 'POST'],
+        ['name' => 'agendaItemSubmission#destroy', 'url' => '/api/agendas/{meetingId}/items/{itemId}', 'verb' => 'DELETE'],
         // Mark an agenda item as a formality (agenda-formalities-hamerstukken, age-07).
         ['name' => 'agenda#formality',           'url' => '/api/agendas/{meetingId}/items/{itemId}/formality', 'verb' => 'PUT'],
         // The chair's current agenda item on the live meeting (live-meeting-shared-current-item, liv-01).
