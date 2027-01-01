@@ -14,6 +14,7 @@ A meeting's voting electorate SHALL be the body's active memberships of members 
 
 #### Scenario: A member of a memberships-only body votes in a meeting round
 
+<!-- @e2e exclude covered by tests/Unit/Service/ParticipantResolverMembershipTest.php::testAMembershipsOnlyBodyHasItsMembersAsElectorate, tests/Unit/Service/VoteCastGuardTest.php::testTheCallerVotesUnderTheirRowInTheMeeting and tests/Unit/Service/VotingServiceCasterTest.php::testTheRowInTheRoundsMeetingWins (phpunit) — the electorate and the caster are resolved on the server; the tests assert every active member gets a row in the meeting and the cast endpoint takes it -->
 - GIVEN a body whose members exist only as memberships with a Nextcloud account
 - WHEN the chair opens a voting round in a meeting of that body
 - THEN every member with an active membership is in the electorate and can cast a vote
@@ -25,6 +26,7 @@ A meeting's voting electorate SHALL be the body's active memberships of members 
 
 #### Scenario: Existing votes keep working
 
+<!-- @e2e exclude covered by tests/Unit/Service/ParticipantResolverMembershipTest.php::testAnExistingParticipantRowWinsOverTheMembership (phpunit) — no rendered surface; the test asserts a member who already has a participant row keeps that row's id, so votes stored against it still resolve to the same person -->
 - GIVEN votes recorded against participant ids before this change
 - WHEN the round or the minutes are read
 - THEN those votes are still counted and attributed to the same person
