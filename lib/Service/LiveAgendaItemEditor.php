@@ -84,16 +84,7 @@ class LiveAgendaItemEditor {
 	public function add(string $meetingId, array $item): array {
 		$this->requireInSession(meetingId: $meetingId, action: 'added');
 
-		$new = array_intersect_key($item, array_flip(self::EDITABLE));
-		if (trim((string)($new['title'] ?? '')) === '') {
-			throw new InvalidArgumentException('An agenda item needs a title.');
-		}
-
-		// The schema requires an item type; a chair's quick add is a discussion item, as a member's proposal is.
-		if (trim((string)($new['itemType'] ?? '')) === '') {
-			$new['itemType'] = 'discussion';
-		}
-
+		$new = self::newItem(item: $item);
 		$new['meeting']     = $meetingId;
 		$new['orderNumber'] = (count($this->remainingInOrder(meetingId: $meetingId, removedId: '')) + 1);
 
@@ -106,6 +97,29 @@ class LiveAgendaItemEditor {
 
 		return (new EntityPayloadReader())->payloadOf(entity: $saved);
 	}//end add()
+
+	/**
+	 * The editable properties of a new item, with its title checked and its type filled in.
+	 *
+	 * @param array<string, mixed> $item The new item as given.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the item has no title.
+	 */
+	private static function newItem(array $item): array {
+		$new = array_intersect_key($item, array_flip(self::EDITABLE));
+		if (trim((string)($new['title'] ?? '')) === '') {
+			throw new InvalidArgumentException('An agenda item needs a title.');
+		}
+
+		// The schema requires an item type; a chair's quick add is a discussion item, as a member's proposal is.
+		if (trim((string)($new['itemType'] ?? '')) === '') {
+			$new['itemType'] = 'discussion';
+		}
+
+		return $new;
+	}//end newItem()
 
 	/**
 	 * Change the editable properties of an item of the meeting.
