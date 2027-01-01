@@ -100,6 +100,7 @@ Every decidiq page SHALL be usable at a viewport width of 360 pixels: no horizon
 
 #### Scenario: A member reads the agenda on a phone
 
+@e2e tests/e2e/phone-width.spec.ts
 - GIVEN member Henk opens a meeting page on a phone 360 pixels wide
 - WHEN the page loads
 - THEN the agenda and its papers read in one column without scrolling sideways

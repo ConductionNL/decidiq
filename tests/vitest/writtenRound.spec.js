@@ -20,6 +20,7 @@ const {
 	fetchAnswerLinks,
 	latestWrittenRound,
 	openWrittenRound,
+	openingBodyIds,
 	opensAnswerPanel,
 	presidingBodyIds,
 	progressOf,
@@ -65,6 +66,10 @@ describe('writtenRound', () => {
 		).toBe(false)
 		expect(canPutInWriting({ lifecycle: 'decided' })).toBe(false)
 		expect(canPutInWriting(null)).toBe(false)
+		const draft = { lifecycle: 'draft', '@self': { owner: 'mark' } }
+		expect(canPutInWriting(draft, 'mark')).toBe(true)
+		expect(canPutInWriting(draft, 'jan')).toBe(false)
+		expect(canPutInWriting(draft)).toBe(false)
 	})
 
 	it('picks the latest written round', () => {
@@ -180,6 +185,35 @@ describe('writtenRound', () => {
 			),
 		).toBe('You are not one of the members this decision was put to.')
 		expect(refusalOf({}, 'fallback')).toBe('fallback')
+	})
+})
+
+describe('openingBodyIds', () => {
+	const memberships = [
+		{ role: 'member', governanceBody: 'club', startDate: '2026-01-01' },
+		{ role: 'chair', governanceBody: 'board', startDate: '2026-01-01' },
+		{
+			role: 'member',
+			governanceBody: 'old',
+			startDate: '2020-01-01',
+			endDate: '2021-01-01',
+		},
+	]
+
+	it('keeps a member out of a body that lets only the presiding open', () => {
+		expect(
+			openingBodyIds(memberships, { today: '2026-03-09', openers: { club: 'presiding' } }),
+		).toEqual(['board'])
+		expect(openingBodyIds(memberships, { today: '2026-03-09', openers: {} })).toEqual(['board'])
+	})
+
+	it('lets an active member open where the body says members', () => {
+		expect(
+			openingBodyIds(memberships, {
+				today: '2026-03-09',
+				openers: { club: 'members', old: 'members' },
+			}).sort(),
+		).toEqual(['board', 'club'])
 	})
 })
 

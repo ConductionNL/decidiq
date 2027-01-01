@@ -312,6 +312,7 @@ host shows decidiq's own label instead of a fallback.
 
 #### Scenario: The sidebar shows the decidiq label
 
+@e2e tests/e2e/decisions-leaf-tab.spec.ts
 - GIVEN a consumer sidebar hosting `decidesk-decisions`
 - WHEN the sidebar renders its tabs
 - THEN the tab reads the label decidiq declared, not a fallback naming decidesk
@@ -368,8 +369,7 @@ The system SHALL compile an `ApprovalRoute` into an OpenRegister flow definition
 
 #### Scenario: a four-step route compiles
 
-@e2e exclude the compiled flow is a document with no screen of its own; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAFourStepRouteCompilesToFourUserTasksInOrder: four user-task nodes in order behind a manual trigger; testEachOfTheFourNodesListsTheOutcomesItsStepAllows: the outcomes of each node) (phpunit); that OpenRegister stores it is checked on a provisioned instance
-
+@e2e tests/e2e/approval-route-flow.spec.ts
 - GIVEN route "Raadscyclus Zuiddrecht" with steps Team Mobiliteit (advice), College van B&W (vote), Commissie Ruimte (advice) and Gemeenteraad (vote)
 - WHEN the secretary saves the route
 - THEN OpenRegister holds a flow with four user-task nodes in that order
@@ -390,6 +390,7 @@ Pressing Send for approval on a decision MUST start exactly one run of the route
 
 #### Scenario: a proposal is sent
 
+@e2e tests/e2e/approval-route-flow.spec.ts
 - GIVEN decision "Verordening parkeren binnenstad 2027" and the active route "Raadscyclus Zuiddrecht"
 - WHEN Sanne Mulder presses Send for approval and picks that route
 - THEN one flow run exists with the decision as subject
@@ -397,6 +398,7 @@ Pressing Send for approval on a decision MUST start exactly one run of the route
 
 #### Scenario: the same proposal is not sent twice
 
+@e2e tests/e2e/approval-route-flow.spec.ts
 
 - GIVEN a decision whose route run is still open
 - WHEN someone presses Send for approval again
@@ -408,6 +410,7 @@ An approver SHALL conclude a step by completing its OpenRegister task with one o
 
 #### Scenario: approving moves the route on
 
+@e2e tests/e2e/approval-route-flow.spec.ts
 - GIVEN step 4 of the parking proposal is open for Wouter Bakker
 - WHEN Wouter completes the task with outcome approved
 - THEN step 4 shows "besloten" on the decision's route tab
@@ -415,8 +418,7 @@ An approver SHALL conclude a step by completing its OpenRegister task with one o
 
 #### Scenario: rejecting concludes the route
 
-@e2e exclude the route's wiring is a compiled document; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testRejectingConcludesTheRoute: a rejected outcome leads to the rejected end and sets the route status, with no edge to a later step) (phpunit); completing a task end to end needs a provisioned instance
-
+@e2e tests/e2e/approval-route-flow.spec.ts
 - GIVEN step 2 is open for College van B&W
 - WHEN the college completes the task with outcome rejected
 - THEN the route concludes as rejected
@@ -428,6 +430,7 @@ Completing a task with outcome returned MUST create a new task on the step the a
 
 #### Scenario: the committee sends the proposal back to the officials
 
+@e2e tests/e2e/approval-route-flow.spec.ts
 - GIVEN step 3, Commissie Ruimte, is open
 - WHEN the committee returns the proposal to step 1 with the reason "kostenraming ontbreekt"
 - THEN step 1 has a new open task for Team Mobiliteit
@@ -452,6 +455,7 @@ While an absence that a member recorded in My settings covers a step, the step's
 
 #### Scenario: Lisa signs for Wouter
 
+@e2e tests/e2e/approval-route-flow.spec.ts
 - GIVEN Wouter Bakker recorded an absence from 5 to 16 October with Lisa de Groot as substitute
 - AND step 4 opens on 7 October
 - WHEN Lisa completes the task with outcome approved
@@ -464,6 +468,7 @@ The decision's "Route en stemming" tab SHALL build its list from the flow run, i
 
 #### Scenario: the route tab on a running route
 
+@e2e tests/e2e/approval-route-flow.spec.ts
 - GIVEN a six-step route of which steps 1 to 3 are concluded and step 4 is open
 - WHEN a member opens the decision's Route en stemming tab
 - THEN the tab shows "3 van 6 fasen besloten"
@@ -498,6 +503,7 @@ Saving a route MUST be refused when it uses a feature that the installed OpenReg
 
 #### Scenario: a step names the manager rule on an OpenRegister without it
 
+@e2e tests/e2e/approval-route-flow.spec.ts
 - GIVEN an OpenRegister whose task performer catalogue has no rule strategy
 - WHEN the secretary saves a route whose step 2 asks for "manager of the owning organisation"
 - THEN saving is refused with a message naming step 2 and the performer rule

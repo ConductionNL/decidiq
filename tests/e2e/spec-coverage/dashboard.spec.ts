@@ -3,18 +3,13 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Gate-19 e2e coverage — dashboard spec
- * @e2e openspec/specs/dashboard/spec.md#default-grid-layout-on-first-load
  * @e2e openspec/specs/dashboard/spec.md#empty-state-for-new-installation
- * @e2e openspec/specs/dashboard/spec.md#display-active-decisions-count
- * @e2e openspec/specs/dashboard/spec.md#show-pending-votes-with-urgency-indicators
  * @e2e openspec/specs/dashboard/spec.md#show-upcoming-meetings-with-context
  */
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
 
-// @e2e openspec/specs/dashboard/spec.md#default-grid-layout-on-first-load
-// @e2e openspec/specs/dashboard/spec.md#display-active-decisions-count
 test('dashboard renders KPI stat blocks', async ({ page }) => {
 	await page.goto(`${BASE}/apps/decidiq/`)
 	await page.waitForSelector('[data-testid="app-root"]', { timeout: 15_000 })
@@ -38,7 +33,6 @@ test('dashboard renders KPI stat blocks', async ({ page }) => {
 })
 
 // @e2e openspec/specs/dashboard/spec.md#empty-state-for-new-installation
-// @e2e openspec/specs/dashboard/spec.md#show-pending-votes-with-urgency-indicators
 // @e2e openspec/specs/dashboard/spec.md#show-upcoming-meetings-with-context
 test('dashboard page loads at the root route', async ({ page }) => {
 	await page.goto(`${BASE}/apps/decidiq/`)

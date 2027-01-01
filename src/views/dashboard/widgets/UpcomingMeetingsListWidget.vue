@@ -279,7 +279,7 @@ export default {
 
 <style scoped>
 .dashboard-list-widget__row--urgent {
-	border-inline-start: 3px solid var(--color-warning, #c28900);
+	border-inline-start: 3px solid var(--color-warning);
 }
 
 .dashboard-list-widget__main,
@@ -303,7 +303,7 @@ export default {
 
 .dashboard-list-widget__meta {
 	font-size: 0.85em;
-	color: var(--color-text-maxcontrast, #767676);
+	color: var(--color-text-maxcontrast);
 }
 
 .dashboard-list-widget__badge {
@@ -315,7 +315,7 @@ export default {
 }
 
 .dashboard-list-widget__badge--urgent {
-	background: var(--color-warning, #c28900);
-	color: var(--color-primary-text, #fff);
+	background: var(--color-warning);
+	color: var(--color-primary-element-text);
 }
 </style>

@@ -179,6 +179,24 @@ class AgendaTemplatesAndCopyTest extends TestCase {
 	}//end testCopiedItemsKeepWhatTheyAreAndLandAfterTheLastItem()
 
 	/**
+	 * REQ-AIL-007: a copied item keeps its links, and the copy validates
+	 * against the merged AgendaItem schema.
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-007-standing-agenda-items-carry-their-links
+	 *
+	 * @return void
+	 */
+	public function testACopiedItemKeepsItsLinks(): void {
+		$links    = [['label' => 'Incidents dashboard', 'path' => '/apps/launchpad/board/7', 'newTab' => false]];
+		$earlier  = [['id' => 'i-9', 'meeting' => 'm-07', 'title' => 'Incidents', 'itemType' => 'discussion', 'orderNumber' => 1, 'links' => $links]];
+		$payloads = (new AgendaItemCopier())->payloads(items: $earlier, fromMeetingId: 'm-07', toMeetingId: self::NEW_MEETING, startAt: 1);
+
+		$this->assertSame($links, $payloads[0]['links']);
+		$this->assertTrue($this->validates($payloads[0], $this->mergedSchema(slug: 'agenda-item')));
+		$this->assertFalse($this->validates([...$payloads[0], 'links' => [['label' => 'No path']]], $this->mergedSchema(slug: 'agenda-item')));
+	}//end testACopiedItemKeepsItsLinks()
+
+	/**
 	 * An entity is read through jsonSerialize; anything that is neither an
 	 * array nor serialisable is not an item and is not copied.
 	 *

@@ -36,6 +36,7 @@ These entries SHALL be lifted into the settings section, leaving the primary men
 
 #### Scenario: The primary menu does not grow
 
+@e2e tests/e2e/spec-coverage/configuration-surface.spec.ts
 - **WHEN** the four entries are added
 - **THEN** the primary menu still holds six entries
 

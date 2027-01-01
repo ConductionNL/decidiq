@@ -65,18 +65,18 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	private readonly DecisionContextResolver $contextResolver;
 
 	/**
-	 * Materializes the memberships and position holds an enacted appointment creates.
-	 *
-	 * @var AppointmentMemberships
-	 */
-	private readonly AppointmentMemberships $appointments;
-
-	/**
 	 * Saves the decision and runs its outcome effects (resolution record, conclusion event).
 	 *
 	 * @var DecisionOutcomeEffects
 	 */
 	private readonly DecisionOutcomeEffects $effects;
+
+	/**
+	 * Lists a decision's available transitions and reads its body's process-template policy; built on first use.
+	 *
+	 * @var DecisionTransitionOptions|null
+	 */
+	private ?DecisionTransitionOptions $options = null;
 
 	/**
 	 * Constructor for DecisionLifecycleService.
@@ -106,13 +106,24 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 			logger: $logger,
 			contextResolver: $this->contextResolver
 		);
-		$this->appointments = new AppointmentMemberships(
-			objectService: $objectService,
-			logger: $logger,
-			contextResolver: $this->contextResolver
-		);
 
 	}//end __construct()
+
+	/**
+	 * The transition options of this service's decisions, built on first use.
+	 *
+	 * @return DecisionTransitionOptions The options.
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 */
+	private function options(): DecisionTransitionOptions {
+		return $this->options ??= new DecisionTransitionOptions(
+			transitionGuard: $this->transitionGuard,
+			contextResolver: $this->contextResolver,
+			objectService: $this->objectService,
+			templateService: $this->templateService
+		);
+	}//end options()
 
 	/**
 	 * Return the current lifecycle state and the allowed next transitions
@@ -134,134 +145,19 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		try {
 			$decision = $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);
 			if ($decision === null) {
-				return self::noTransitions(message: "Decision '$decisionId' not found.");
+				return $this->options()->none(message: "Decision '$decisionId' not found.");
 			}
 
-			return $this->transitionsOf(decision: $decision);
+			return $this->options()->forDecision(decision: $decision);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to resolve available decision transitions',
 				['id' => $decisionId, 'exception' => $e->getMessage()]
 			);
-			return self::noTransitions(message: 'Failed to resolve available transitions.');
+			return $this->options()->none(message: 'Failed to resolve available transitions.');
 		}//end try
 
 	}//end getAvailableTransitions()
-
-	/**
-	 * The lifecycle state of a loaded decision and its allowed next transitions.
-	 *
-	 * @param array<string, mixed> $decision The decision
-	 *
-	 * @return array{success: bool, lifecycle: ?string, domain: ?string, actions: array<int, array<string, mixed>>,
-	 *     withdrawable: bool, states: string[], message: string}
-	 */
-	private function transitionsOf(array $decision): array {
-		$context = $this->transitionContext(decision: $decision);
-
-		return [
-			'success' => true,
-			'lifecycle' => $context['lifecycle'],
-			'domain' => $context['domain'],
-			'actions' => $this->actionsFor(context: $context),
-			'withdrawable' => $this->transitionGuard->isWithdrawable(lifecycle: $context['lifecycle']),
-			'states' => DecisionTransitionGuardInterface::STATES,
-			'message' => 'OK',
-		];
-
-	}//end transitionsOf()
-
-	/**
-	 * What the guard needs to judge a decision's transitions: its lifecycle,
-	 * its domain, and the policy of its body's process template.
-	 *
-	 * Process-configuration: when the decision's body has an assigned process
-	 * template, its policy drives the guard; null otherwise so the built-in
-	 * hardcoded domain policy applies unchanged.
-	 *
-	 * @param array<string, mixed> $decision The decision
-	 *
-	 * @return array{lifecycle: string, domain: string, policyOverride: mixed}
-	 */
-	private function transitionContext(array $decision): array {
-		$meeting = $this->contextResolver->resolveLinkedMeeting(objectService: $this->objectService, decision: $decision);
-
-		return [
-			'lifecycle' => (string)($decision['lifecycle'] ?? 'draft'),
-			'domain' => $this->contextResolver->resolveDomain(objectService: $this->objectService, decision: $decision, meeting: $meeting),
-			'policyOverride' => $this->resolvePolicyOverride(decision: $decision, meeting: $meeting),
-		];
-
-	}//end transitionContext()
-
-	/**
-	 * The actions available from the decision's lifecycle state.
-	 *
-	 * @param array{lifecycle: string, domain: string, policyOverride: mixed} $context The transition context
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function actionsFor(array $context): array {
-		$availableActions = $this->transitionGuard->getAvailableActions(
-			currentLifecycle: $context['lifecycle'],
-			domain: $context['domain'],
-			policyOverride: $context['policyOverride']
-		);
-
-		$actions = [];
-		foreach ($availableActions as $action) {
-			$actions[] = $this->describeAction(action: $action, context: $context);
-		}
-
-		return $actions;
-
-	}//end actionsFor()
-
-	/**
-	 * One available action: its target state and whether only the chair may take it.
-	 *
-	 * @param string                                                          $action  The action
-	 * @param array{lifecycle: string, domain: string, policyOverride: mixed} $context The transition context
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function describeAction(string $action, array $context): array {
-		$to = ($this->transitionGuard->resolveTransition(action: $action)['to'] ?? '');
-
-		return [
-			'action' => $action,
-			'to' => $to,
-			'chairOnly' => $this->transitionGuard->requiresChairAuthorization(
-				domain: $context['domain'],
-				from: $context['lifecycle'],
-				to: $to,
-				policyOverride: $context['policyOverride']
-			),
-		];
-
-	}//end describeAction()
-
-	/**
-	 * The answer when a decision's transitions cannot be listed.
-	 *
-	 * @param string $message Why not
-	 *
-	 * @spec openspec/specs/decision-management/spec.md
-	 *
-	 * @return array{success: bool, lifecycle: null, domain: null, actions: array<int, array<string, mixed>>,
-	 *     withdrawable: bool, states: string[], message: string}
-	 */
-	private static function noTransitions(string $message): array {
-		return [
-			'success' => false,
-			'lifecycle' => null,
-			'domain' => null,
-			'actions' => [],
-			'withdrawable' => false,
-			'states' => DecisionTransitionGuardInterface::STATES,
-			'message' => $message,
-		];
-	}//end noTransitions()
 
 	/**
 	 * Apply a lifecycle transition to a decision.
@@ -462,7 +358,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		return $run->within(
 			meeting: $meeting,
 			domain: $this->contextResolver->resolveDomain(objectService: $this->objectService, decision: $decision, meeting: $meeting),
-			policyOverride: $this->resolvePolicyOverride(decision: $decision, meeting: $meeting)
+			policyOverride: $this->options()->policyOverride(decision: $decision, meeting: $meeting)
 		);
 	}//end inContext()
 
@@ -542,7 +438,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				decision: $decision,
 				meeting: $meeting
 			),
-			policyOverride: $this->resolvePolicyOverride(decision: $decision, meeting: $meeting)
+			policyOverride: $this->options()->policyOverride(decision: $decision, meeting: $meeting)
 		);
 
 		return $this->resolveChairRejection(run: $run);
@@ -800,14 +696,8 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		$this->effects->generateResolutionRecord(decision: $decision, decisionId: $decisionId);
 
 		// Appointment adoption materializes Membership records
-		// (decision-management, appointment-decision-type-membership): the
-		// enact-time pairing gate already guarantees an unambiguous
-		// targetPosts/candidates pairing, so this never has to guess.
-		if ((string)($decision['decisionType'] ?? '') === 'appointment'
-			&& (string)($decision['outcome'] ?? '') === 'adopted'
-		) {
-			$this->appointments->materialize(decision: $decision, decisionId: $decisionId);
-		}
+		// (decision-management, appointment-decision-type-membership).
+		$this->effects->materializeAppointment(decision: $decision, decisionId: $decisionId);
 	}//end applyEnactEffects()
 
 	/**
@@ -851,28 +741,4 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		];
 	}//end auditPayload()
 
-	/**
-	 * Resolve the process-template policy override for a decision (process-configuration).
-	 *
-	 * Reads the governance body from the decision (or its linked meeting), looks
-	 * up that body's assigned process template, and translates it to the guard
-	 * policy shape. Returns null when no body is resolvable, no template is
-	 * assigned, or the template is malformed — in every such case the caller
-	 * falls back to the built-in hardcoded domain policy (fail-safe).
-	 *
-	 * @param array<string, mixed> $decision Decision object array
-	 * @param array<string, mixed>|null $meeting Linked meeting object array, when any
-	 *
-	 * @spec openspec/specs/process-configuration/spec.md
-	 *
-	 * @return array<string, mixed>|null The guard policy override, or null to fall back
-	 */
-	private function resolvePolicyOverride(array $decision, ?array $meeting): ?array {
-		$bodyId = $this->contextResolver->resolveGovernanceBodyId(decision: $decision, meeting: $meeting);
-		if ($bodyId === null) {
-			return null;
-		}
-
-		return $this->templateService->resolvePolicyForBody(governanceBodyId: $bodyId);
-	}//end resolvePolicyOverride()
 }//end class

@@ -1,0 +1,24 @@
+{
+  "_note": "members-open-written-rounds (decidiq#3649): a body's configuration says who may open a written round. presiding (the default, and what a body without the setting gets) keeps it to the chair, vice-chair and secretary; members lets every active member of the round's electorate open one. WrittenRoundOpeners reads it server-side when a round is opened.",
+  "_spec": "openspec/changes/members-open-written-rounds/specs/generic-body-configuration/spec.md",
+  "components": {
+    "schemas": {
+      "BodyGovernanceConfiguration": {
+        "version": "0.5.0",
+        "properties": {
+          "writtenRoundOpeners": {
+            "title": "Who opens a written round",
+            "type": "string",
+            "description": "Who may put a decision to the body in writing between meetings: presiding (the chair, vice-chair and secretary) or members (every active member who can answer). A body without this setting behaves as presiding.",
+            "enum": [
+              "presiding",
+              "members"
+            ],
+            "default": "presiding",
+            "example": "members"
+          }
+        }
+      }
+    }
+  }
+}

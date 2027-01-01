@@ -766,6 +766,57 @@
 					}
 				},
 				"nextStep": {
+					"variants": [
+						{
+							"when": {
+								"field": "writtenRoundState",
+								"op": "eq",
+								"value": "open"
+							},
+							"stages": {
+								"proposed": {
+									"title": "What now? It is being decided in writing",
+									"source": {
+										"url": "/apps/decidiq/api/decisions/@objectId/written-round/own-answer"
+									},
+									"after": [
+										"Then: the round closes on {writtenRoundDeadline|datetime}",
+										"Then: the round closes at its deadline"
+									],
+									"checklist": [
+										{
+											"label": "Answer the written round",
+											"hint": [
+												"You answered: {@source.answerLabel}",
+												"Every member answers for, against or abstain"
+											],
+											"doneField": "@source.answered"
+										}
+									]
+								},
+								"deliberating": {
+									"title": "What now? It is being decided in writing",
+									"source": {
+										"url": "/apps/decidiq/api/decisions/@objectId/written-round/own-answer"
+									},
+									"after": [
+										"Then: the round closes on {writtenRoundDeadline|datetime}",
+										"Then: the round closes at its deadline"
+									],
+									"checklist": [
+										{
+											"label": "Answer the written round",
+											"hint": [
+												"You answered: {@source.answerLabel}",
+												"Every member answers for, against or abstain"
+											],
+											"doneField": "@source.answered"
+										}
+									]
+								}
+							}
+						}
+					],
 					"stages": {
 						"draft": {
 							"title": "What now? Finish the proposal",
@@ -3497,6 +3548,9 @@
 					"agenda-phase": {
 						"type": "AgendaItemPhaseTab"
 					},
+					"agenda-links": {
+						"type": "AgendaItemLinksTab"
+					},
 					"agenda-case": {
 						"type": "AgendaItemCaseTab"
 					},
@@ -3551,6 +3605,10 @@
 								{
 									"label": "Agenda item",
 									"widgetId": "agenda-data"
+								},
+								{
+									"label": "Links",
+									"widgetId": "agenda-links"
 								},
 								{
 									"label": "Type-specific fields",

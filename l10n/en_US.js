@@ -52,6 +52,7 @@ OC.L10N.register(
         "_{on} of %n is in the menu_::_{on} of %n are in the menu_": ["{on} of %n is in the menu","{on} of %n are in the menu"],
         "_%n feature_::_%n features_": ["%n feature","%n features"],
         "_within %n day_::_within %n days_": ["within %n day","within %n days"],
+        "_%n action completed._::_%n actions completed._": ["%n action completed.","%n actions completed."],
         "_%n other_::_%n others_": ["%n other","%n others"],
         "_{names} has no location, so it is not on the map._::_{names} have no location, so they are not on the map._": ["{names} has no location, so it is not on the map.","{names} have no location, so they are not on the map."],
         "_in %n day_::_in %n days_": ["in %n day","in %n days"],
@@ -5424,7 +5425,16 @@ OC.L10N.register(
         "Reason for forwarding": "Reason for forwarding",
         "Forward": "Forward",
         "The motion could not be forwarded.": "The motion could not be forwarded.",
-        "Forwarding": "Forwarding"
+        "Forwarding": "Forwarding",
+        "Remove item?": "Remove item?",
+        "Agenda item {n}": "Agenda item {n}",
+        "The other items are renumbered.": "The other items are renumbered.",
+        "Add": "Add",
+        "Duration (minutes)": "Duration (minutes)",
+        "Explanation (optional)": "Explanation (optional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "The item goes to the bottom as number {n} and can be taken up at once.",
+        "by {name}": "by {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "The item was submitted by {name}. The other items are renumbered."
     },
     "nplurals=2; plural=(n != 1);"
 )

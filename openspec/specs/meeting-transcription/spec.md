@@ -149,6 +149,7 @@ Access to `Transcript` objects and their files SHALL be restricted to the govern
 The meeting Transcription widget SHALL play the recording and SHALL jump to the moment each agenda item started.
 
 #### Scenario: A member replays a debate
+@e2e tests/e2e/live-recording-jump-to-item.spec.ts
 - GIVEN the council meeting of 14 October was recorded and transcribed
 - WHEN member Pieter presses Play from here on item Housing plan
 - THEN the recording plays from the moment that item started

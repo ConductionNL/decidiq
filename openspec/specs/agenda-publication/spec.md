@@ -116,6 +116,7 @@ The chair or secretary SHALL be able to publish the agenda from the meeting page
 
 #### Scenario: Members are invited
 
+@e2e tests/e2e/agenda-publish-and-invite-members.spec.ts
 
 - GIVEN a council meeting with five agenda items and 30 members
 - WHEN the secretary presses Publish agenda
@@ -126,6 +127,7 @@ The chair or secretary SHALL be able to publish the agenda from the meeting page
 Publishing the agenda SHALL record when the convocation was sent, and a public meeting SHALL then be publishable to the public catalogue.
 
 #### Scenario: The public sees the agenda
+@e2e tests/e2e/agenda-publish-and-invite-members.spec.ts
 - GIVEN a public meeting whose agenda was published
 - WHEN the clerk presses Publish in the Publication widget
 - THEN the agenda appears in the public catalogue
@@ -135,6 +137,7 @@ Publishing the agenda SHALL record when the convocation was sent, and a public m
 Publishing an agenda SHALL publish the non-confidential papers of its public items, with the body, date and document type citizens filter on.
 
 #### Scenario: A resident reads the papers
+@e2e tests/e2e/publication-papers-and-search.spec.ts
 - GIVEN the council agenda of 14 October has papers on three items, one confidential
 - WHEN the clerk publishes the agenda
 - THEN a resident finds the papers of the two public items in the public catalogue and can filter on the council and the date
@@ -152,11 +155,13 @@ Publishing an agenda SHALL publish the non-confidential papers of its public ite
 An agenda item under an imposed or ratified confidentiality restriction (scope item) SHALL NOT appear on any public surface: not its title in the published agenda, not its papers, not in what the catalogue indexes. A paper labelled confidential on a public item SHALL NOT be published. Restrictions are read in system context, so the answer does not depend on what the publishing clerk may read. When the restrictions cannot be read, the agenda SHALL NOT be published.
 
 #### Scenario: A confidential item stays out
+@e2e tests/e2e/publication-papers-and-search.spec.ts
 - GIVEN item 2 of the agenda is under an imposed restriction and item 4 under a ratified one
 - WHEN the clerk publishes the agenda
 - THEN neither title nor any paper of items 2 and 4 is in the stored payload, the publication record or the catalogue publication
 
 #### Scenario: A dissolved restriction no longer keeps the item out
+@e2e tests/e2e/publication-papers-and-search.spec.ts
 - GIVEN the restriction on item 3 is dissolved
 - WHEN the clerk publishes the agenda
 - THEN item 3 is on the published agenda with its papers

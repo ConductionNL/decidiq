@@ -76,8 +76,6 @@ The system SHALL accept `ConsultationReaction` submissions on open consultations
 
 #### Scenario: Submission rejected after deadline
 
-@e2e exclude a refusal of the intake route with no screen of its own; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testFeedbackAfterTheDeadlineIsRefusedAndNothingIsCreated: the window-closed message and no object saved) (phpunit)
-
 - **GIVEN** a consultation whose `submissionDeadline` has passed or whose status is not `open`
 - **WHEN** any reaction submission is attempted
 - **THEN** the submission is rejected with a static deadline-closed message and no object is created
@@ -143,16 +141,12 @@ Authenticated citizens SHALL submit `BudgetProposal` objects to a round during i
 
 #### Scenario: Citizen submits a valid proposal
 
-@e2e exclude a server-side write; proven by tests/Unit/Service/BudgetVotingServiceTest.php (testSubmitValidProposal: a proposal within the round's total amount is created; testSubmittedProposalNamesItsRound) and tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAProposalOfExactlyTheTotalIsAccepted) (phpunit)
-
 
 - **GIVEN** an authenticated citizen and a round in `submission` phase
 - **WHEN** they submit a proposal with a `requestedAmount` within `totalAmount`
 - **THEN** a `BudgetProposal` is created with `status: "submitted"` and their NC UID as `submitter`
 
 #### Scenario: Oversized proposal rejected
-
-@e2e exclude a validation refusal with no screen of its own; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAnOversizedProposalNamesRequestedAmountAndCreatesNothing: the error names requestedAmount and nothing is saved; testAProposalOfExactlyTheTotalIsAccepted for the edge) (phpunit)
 
 - **WHEN** a proposal is submitted with `requestedAmount` exceeding the round's `totalAmount`
 - **THEN** the submission is rejected with a validation error on the `requestedAmount` field and no object is created
@@ -170,8 +164,6 @@ Authenticated citizens SHALL submit `BudgetProposal` objects to a round during i
 Authenticated citizens SHALL cast one advisory vote (voor/tegen) per `validated` proposal during the round's `voting` phase, recorded as a `CitizenVote` object. Duplicate votes by the same `voterId` on the same proposal SHALL be rejected. Tallies SHALL be written to `BudgetProposal.votesFor`/`votesAgainst` through the voting-system tally machinery's atomic update path (see the voting-system delta in this change). Voting SHALL close at `votingDeadline`. Individual voter identities SHALL never appear in any published output.
 
 #### Scenario: Citizen votes on a proposal
-
-@e2e exclude a server-side write; proven in part by tests/Unit/Service/ParticipationAdvisoryVoteWindowTest.php (testVoteAcceptedWhileTheRoundIsOpen: a vote is accepted while the round is open; testVoteRefusedAfterTheVotingDeadline) (phpunit); the cast timestamp and the tally update are not asserted there
 
 
 - **GIVEN** an authenticated citizen and a round in `voting` phase with a validated proposal

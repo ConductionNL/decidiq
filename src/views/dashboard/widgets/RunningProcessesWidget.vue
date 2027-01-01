@@ -193,8 +193,8 @@ export default {
 	min-width: 20px;
 	padding: 0 6px;
 	border-radius: 10px;
-	background: var(--color-primary-light, #eaf3fb);
-	color: var(--color-primary-text-dark, #1a4a72);
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
 	font-size: 0.8em;
 }
 
@@ -206,7 +206,7 @@ export default {
 
 .running-processes__row {
 	padding: 6px 12px;
-	border-bottom: 1px solid var(--color-border, #e0e0e0);
+	border-bottom: 1px solid var(--color-border);
 	cursor: pointer;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -214,15 +214,15 @@ export default {
 }
 
 .running-processes__row:hover {
-	background: var(--color-background-hover, #f5f5f5);
+	background: var(--color-background-hover);
 }
 
 /* The row is keyboard-focusable, so its focus must be VISIBLE (WCAG 2.4.7).
    Without this the row could be tabbed to but not seen, which is worse than
    not being reachable at all. */
 .running-processes__row:focus-visible {
-	background: var(--color-background-hover, #f5f5f5);
-	outline: 2px solid var(--color-primary-element, #0082c9);
+	background: var(--color-background-hover);
+	outline: 2px solid var(--color-primary-element);
 	outline-offset: -2px;
 }
 </style>

@@ -1057,4 +1057,24 @@ final class PortalContributionProviderTest extends TestCase {
 		}
 	}//end testAnyOtherSessionGetsOnlyTheCitizenActions()
 
+	/**
+	 * REQ-AIL-006-S2: no portal collection of agenda items reads their links.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 */
+	public function testNoAgendaItemCollectionReadsLinks(): void {
+		$agendaItemCollections = array_filter(
+			$this->collectionsById(),
+			static fn (array $collection): bool => ($collection['schema'] ?? null) === 'agenda-item'
+		);
+
+		self::assertNotSame(expected: [], actual: $agendaItemCollections);
+		foreach ($agendaItemCollections as $id => $collection) {
+			self::assertIsArray(actual: ($collection['fields'] ?? null), message: "{$id} must list its fields");
+			self::assertNotContains(needle: 'links', haystack: $collection['fields'], message: "{$id} must not read links");
+		}
+
+	}//end testNoAgendaItemCollectionReadsLinks()
 }//end class

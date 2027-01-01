@@ -31,16 +31,19 @@ the valid next states from the current state. The state SHALL be persisted as
 | close | opened, paused, adjourned, scheduled | closed |
 
 #### Scenario: Schedule a draft meeting
+@e2e tests/e2e/meeting-lifecycle-stages.spec.ts
 - **GIVEN** a meeting in `draft` state
 - **WHEN** an authorised user sends `POST /api/meetings/{id}/lifecycle` with `{"action": "schedule"}`
 - **THEN** the meeting transitions to `scheduled`, the VEVENT `X-DECIDESK-LIFECYCLE` property is updated to `scheduled`, and an audit trail entry is created
 
 #### Scenario: Open a scheduled meeting
+@e2e tests/e2e/meeting-lifecycle-stages.spec.ts
 - **GIVEN** a meeting in `scheduled` state with quorum confirmed
 - **WHEN** a chair user sends `POST /api/meetings/{id}/lifecycle` with `{"action": "open"}`
 - **THEN** the meeting transitions to `opened` and the `X-DECIDESK-LIFECYCLE` property reads `opened`
 
 #### Scenario: Reject invalid transition
+@e2e tests/e2e/meeting-lifecycle-stages.spec.ts
 - **GIVEN** a meeting in `closed` state
 - **WHEN** any user sends `POST /api/meetings/{id}/lifecycle` with `{"action": "open"}`
 - **THEN** the server returns HTTP 422 with a descriptive error message and the meeting remains `closed`
@@ -70,6 +73,7 @@ the valid next states from the current state. The state SHALL be persisted as
 - **THEN** the meeting transitions to `adjourned`
 
 #### Scenario: Close a meeting from multiple valid states
+@e2e tests/e2e/meeting-lifecycle-stages.spec.ts
 - **GIVEN** a meeting in `scheduled`, `opened`, `paused`, or `adjourned` state
 - **WHEN** the chair or secretary sends `POST /api/meetings/{id}/lifecycle` with `{"action": "close"}`
 - **THEN** the meeting transitions to `closed` (terminal — no further transitions allowed)
@@ -198,6 +202,7 @@ tracking). Attendance records SHALL be stored in OpenRegister, not in the CalDAV
 component.
 
 #### Scenario: Mark participant as present
+@e2e tests/e2e/meeting-attendees-mark-and-remove.spec.ts
 - **GIVEN** a meeting in `scheduled` state and a registered participant
 - **WHEN** a secretary sends `POST /api/meetings/{id}/attendance` with `{"personId": "...", "attendanceStatus": "present", "arrivalTime": "2026-04-16T19:25:00+02:00"}`
 - **THEN** an Attendance record is created with status `present` and related to the meeting wrapper and person
@@ -384,6 +389,7 @@ Text extraction from attached PDFs SHALL be handled automatically by
 `TextExtractionService`.
 
 #### Scenario: Attach a document to a meeting
+@e2e tests/e2e/meeting-documents-attach.spec.ts
 - **GIVEN** a meeting in `scheduled` state and a PDF agenda pack
 - **WHEN** a secretary uploads the file via the Files tab in MeetingDetail.vue
 - **THEN** the file is stored via `FileService`, linked to the meeting wrapper in OpenRegister, and visible in `CnFilesTab`

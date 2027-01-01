@@ -5481,7 +5481,16 @@ OC.L10N.register(
         "Reason for forwarding": "Razlog za posredovanje",
         "Forward": "Posreduj",
         "The motion could not be forwarded.": "Predloga ni bilo mogoče posredovati.",
-        "Forwarding": "Posredovanje"
+        "Forwarding": "Posredovanje",
+        "Remove item?": "Odstranim točko?",
+        "Agenda item {n}": "Točka dnevnega reda {n}",
+        "The other items are renumbered.": "Ostale točke se preštevilčijo.",
+        "Add": "Dodaj",
+        "Duration (minutes)": "Trajanje (minute)",
+        "Explanation (optional)": "Pojasnilo (neobvezno)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Točka se doda na konec kot številka {n} in jo je mogoče takoj obravnavati.",
+        "by {name}": "od {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Točko je vložil(a) {name}. Ostale točke se preštevilčijo."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

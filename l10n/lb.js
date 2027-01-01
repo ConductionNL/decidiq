@@ -5481,7 +5481,16 @@ OC.L10N.register(
         "Reason for forwarding": "Grond fir d'Weiderleedung",
         "Forward": "Weiderleeden",
         "The motion could not be forwarded.": "D'Motioun konnt net weidergeleet ginn.",
-        "Forwarding": "Weiderleedung"
+        "Forwarding": "Weiderleedung",
+        "Remove item?": "Punkt ewechhuelen?",
+        "Agenda item {n}": "Punkt vum Dagesuerdnung {n}",
+        "The other items are renumbered.": "Déi aner Punkte ginn nei nummeréiert.",
+        "Add": "Derbäisetzen",
+        "Duration (minutes)": "Dauer (Minutten)",
+        "Explanation (optional)": "Erklärung (fakultativ)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "De Punkt kënnt als Nummer {n} ganz no ënnen a kann direkt behandelt ginn.",
+        "by {name}": "vum {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "De Punkt gouf vum {name} agereecht. Déi aner Punkte ginn nei nummeréiert."
     },
     "nplurals=2; plural=(n != 1);"
 )

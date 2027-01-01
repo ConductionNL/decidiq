@@ -18,7 +18,6 @@
  * for first. A layout of two equal columns, or of one, would fail the 2:1
  * width ratio and the shared left edges.
  *
- * @e2e openspec/specs/dashboard/spec.md#two-columns-under-the-counters
  */
 
 import type {
@@ -111,7 +110,6 @@ test.describe('The simple dashboard columns', () => {
 		await api.dispose()
 	})
 
-	// @e2e dashboard::two-columns-under-the-counters
 	test('the proposals, pending votes and action items fill a left column twice as wide as the right one with the meetings and commitments, nothing running past a card', async ({
 		page,
 	}) => {

@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\Decidiq\Service\DocumentAccessibilityScanService::class)]
 #[UsesClass(\OCA\Decidiq\Service\PdfStructureInspector::class)]
+#[UsesClass(\OCA\Decidiq\Service\PdfAccessibilityChecks::class)]
 class DocumentAccessibilityScanServiceTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objectService;

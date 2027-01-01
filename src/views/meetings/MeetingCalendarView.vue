@@ -596,8 +596,8 @@ export default {
 	display: grid;
 	grid-template-columns: repeat(7, minmax(0, 1fr));
 	gap: 1px;
-	background: var(--color-border, #e0e0e0);
-	border: 1px solid var(--color-border, #e0e0e0);
+	background: var(--color-border);
+	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large, 8px);
 	overflow: hidden;
 }
@@ -610,7 +610,7 @@ export default {
 
 .meeting-calendar__weekday {
 	padding: 6px 8px;
-	background: var(--color-background-dark, #f5f5f5);
+	background: var(--color-background-dark);
 	font-size: 0.85em;
 	font-weight: 600;
 	text-align: center;
@@ -622,21 +622,21 @@ export default {
 	gap: 2px;
 	min-height: 88px;
 	padding: 4px;
-	background: var(--color-main-background, #fff);
+	background: var(--color-main-background);
 }
 
 .meeting-calendar__cell--outside {
-	background: var(--color-background-hover, #f5f5f5);
+	background: var(--color-background-hover);
 }
 
 /* Muted by colour, not opacity: half opacity fell to 3.1:1 on the outside
    cells' background (WCAG 1.4.3 asks 4.5:1). */
 .meeting-calendar__cell--outside .meeting-calendar__daynum {
-	color: var(--color-text-maxcontrast, #6b6b6b);
+	color: var(--color-text-maxcontrast);
 }
 
 .meeting-calendar__cell--today {
-	box-shadow: inset 0 0 0 2px var(--color-primary-element, #0082c9);
+	box-shadow: inset 0 0 0 2px var(--color-primary-element);
 }
 
 .meeting-calendar__daynum {
@@ -650,8 +650,8 @@ export default {
 	padding: 2px 6px;
 	border: none;
 	border-radius: var(--border-radius, 4px);
-	background: var(--color-primary-element-light, #d5e8f5);
-	color: var(--color-main-text, #222);
+	background: var(--color-primary-element-light);
+	color: var(--color-main-text);
 	font-size: 0.8em;
 	text-align: start;
 	text-overflow: ellipsis;
@@ -662,8 +662,8 @@ export default {
 
 .meeting-calendar__event:hover,
 .meeting-calendar__event:focus-visible {
-	background: var(--color-primary-element, #0082c9);
-	color: var(--color-primary-text, #fff);
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
 }
 
 .meeting-calendar__undated ul {
@@ -675,7 +675,7 @@ export default {
 .meeting-calendar__undated button {
 	border: none;
 	background: none;
-	color: var(--color-primary-element, #0082c9);
+	color: var(--color-primary-element);
 	cursor: pointer;
 	padding: 4px 0;
 }
@@ -684,7 +684,7 @@ export default {
 	margin: 2px 0 0;
 	padding: 0 0 0 8px;
 	list-style: none;
-	border-inline-start: 2px solid var(--color-primary-element, #00679e);
+	border-inline-start: 2px solid var(--color-primary-element);
 }
 
 .meeting-calendar__session {
@@ -693,7 +693,7 @@ export default {
 	padding: 1px 4px;
 	border: none;
 	background: transparent;
-	color: var(--color-main-text, #222);
+	color: var(--color-main-text);
 	font-size: 0.75em;
 	text-align: start;
 	text-overflow: ellipsis;
@@ -704,6 +704,6 @@ export default {
 
 .meeting-calendar__session:hover,
 .meeting-calendar__session:focus-visible {
-	background: var(--color-background-hover, #f0f0f0);
+	background: var(--color-background-hover);
 }
 </style>

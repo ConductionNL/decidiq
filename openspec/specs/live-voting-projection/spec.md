@@ -74,6 +74,7 @@ The app SHALL provide a `GET /api/voting-rounds/{id}/public-state` endpoint anno
 The app SHALL display a "Projectielink kopiëren" button in `VotingRoundPanel.vue` for users with role `chair` or `secretary` when a VotingRound is open. Clicking the button copies the full projection URL to the clipboard.
 
 #### Scenario: Chair copies projection URL during voting
+@e2e tests/e2e/vote-casting.spec.ts
 - @e2e tests/e2e/vote-casting.spec.ts
 - **GIVEN** an open VotingRound and the chair is viewing `VotingRoundPanel.vue`
 - **WHEN** the chair clicks "Projectielink kopiëren"
@@ -83,6 +84,7 @@ The app SHALL display a "Projectielink kopiëren" button in `VotingRoundPanel.vu
 The app SHALL offer the chair or secretary a "Show on projector" button in `VotingRoundPanel.vue` while a round is open, backed by `POST /api/voting-rounds/{id}/projection`, which marks the round `projectionPublished`. Until then the public-state endpoint answers 404 for the round. A secret ballot SHALL never be shown, and the endpoint SHALL refuse a caller who is not chair or secretary of the round's meeting.
 
 #### Scenario: Chair shows an open round on the projector
+@e2e tests/e2e/vote-casting.spec.ts
 - @e2e tests/e2e/vote-casting.spec.ts
 - **GIVEN** an open, non-secret VotingRound that is not yet shown on the projector
 - **WHEN** the chair clicks "Show on projector"

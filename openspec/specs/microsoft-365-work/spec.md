@@ -59,6 +59,7 @@ member's existing subscriptions with their creation date, and revokes one.
 
 #### Scenario: A member stops a subscription
 
+@e2e tests/e2e/calendar-subscription.spec.ts
 - GIVEN a member with one subscription
 - WHEN they press "Stop this subscription"
 - THEN the subscription is gone from the list and its address answers 404
@@ -102,6 +103,7 @@ a new tab.
 
 #### Scenario: A member joins from the live meeting page
 
+@e2e tests/e2e/calendar-subscription.spec.ts
 - GIVEN a live digital meeting with a Teams join address
 - WHEN a member opens the live meeting page
 - THEN a "Join in Microsoft Teams" button is shown and opens the join address

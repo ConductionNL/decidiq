@@ -5481,7 +5481,16 @@ OC.L10N.register(
         "Reason for forwarding": "Důvod postoupení",
         "Forward": "Postoupit",
         "The motion could not be forwarded.": "Návrh se nepodařilo postoupit.",
-        "Forwarding": "Postoupení"
+        "Forwarding": "Postoupení",
+        "Remove item?": "Odebrat bod?",
+        "Agenda item {n}": "Bod programu {n}",
+        "The other items are renumbered.": "Ostatní body se přečíslují.",
+        "Add": "Přidat",
+        "Duration (minutes)": "Doba trvání (minuty)",
+        "Explanation (optional)": "Vysvětlení (nepovinné)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Bod se přidá na konec jako číslo {n} a lze jej hned projednat.",
+        "by {name}": "od {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Bod podal(a) {name}. Ostatní body se přečíslují."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
