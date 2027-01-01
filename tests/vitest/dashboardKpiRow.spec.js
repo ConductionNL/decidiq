@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The first row of the dashboard: four KPI cards, each three columns wide and
- * two high, each drawn by its own widget component through the page's slots.
+ * two high. Three are stats blocks over the report engine's meeting-kpis
+ * template; the pending votes card is a custom widget drawn through the
+ * page's slots.
  *
  * @spec openspec/specs/dashboard/spec.md
  */
@@ -20,21 +22,50 @@ const dashboard = manifest.pages.find((candidate) => candidate.id === 'Dashboard
 const registry = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
 
 const KPI_ROW = [
-	['active-decisions', 'ActiveDecisionsKpiWidget', 0],
-	['upcoming-meetings-kpi', 'UpcomingMeetingsKpiWidget', 3],
-	['pending-votes-kpi', 'PendingVotesKpiWidget', 6],
-	['overdue-actions-kpi', 'OverdueActionsKpiWidget', 9],
+	['active-decisions', 'stats-block', 0],
+	['upcoming-meetings-kpi', 'stats-block', 3],
+	['pending-votes-kpi', 'custom', 6],
+	['overdue-actions-kpi', 'stats-block', 9],
 ]
 
-describe('the dashboard\'s first row is four KPI cards', () => {
-	it.each(KPI_ROW)('%s is a custom widget drawn by %s at column %i', (id, component, x) => {
-		const widget = dashboard.config.widgets.find((candidate) => candidate.id === id)
-		const cell = dashboard.config.layout.find((candidate) => candidate.widgetId === id)
+describe("the dashboard's first row is four KPI cards", () => {
+	it.each(KPI_ROW)(
+		'%s is a %s widget at column %i, three wide and two high',
+		(id, type, x) => {
+			const widget = dashboard.config.widgets.find(
+				(candidate) => candidate.id === id,
+			)
+			const cell = dashboard.config.layout.find(
+				(candidate) => candidate.widgetId === id,
+			)
 
-		expect(widget.type).toBe('custom')
-		expect(dashboard.slots[`widget-${id}`]).toBe(component)
-		expect(registry).toMatch(new RegExp(`const ${component} = lazyComponent`))
-		expect(cell).toMatchObject({ gridX: x, gridY: 0, gridWidth: 3, gridHeight: 2 })
+			expect(widget.type).toBe(type)
+			expect(cell).toMatchObject({
+				gridX: x,
+				gridY: 0,
+				gridWidth: 3,
+				gridHeight: 2,
+			})
+		},
+	)
+
+	it.each(KPI_ROW.filter(([, type]) => type === 'stats-block'))(
+		'%s reads the meeting-kpis report template',
+		(id) => {
+			const widget = dashboard.config.widgets.find(
+				(candidate) => candidate.id === id,
+			)
+			const [entry] = widget.content.entries
+
+			expect(entry.endpointSource.params.templateId).toBe('meeting-kpis')
+		},
+	)
+
+	it('draws the pending votes card with PendingVotesKpiWidget', () => {
+		expect(dashboard.slots['widget-pending-votes-kpi']).toBe(
+			'PendingVotesKpiWidget',
+		)
+		expect(registry).toMatch(/const PendingVotesKpiWidget = lazyComponent/)
 	})
 
 	it('puts the four cards side by side and fills the twelve columns', () => {
