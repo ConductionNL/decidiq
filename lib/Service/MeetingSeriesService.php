@@ -419,6 +419,10 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 
 		$standing = trim((string)($request['pattern']['standingAgenda'] ?? ''));
 		if ($standing !== '') {
+			if ($this->agendaTemplateExists(objectService: $run['objectService'], uuid: $standing) === false) {
+				return ['failure' => $this->failure(message: 'No agenda template has that id.')];
+			}
+
 			$run['template']['standingAgenda'] = $standing;
 		}
 
@@ -427,6 +431,21 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		return $this->planSeries(run: $run, pattern: $request['pattern']);
 
 	}//end startRun()
+
+	/**
+	 * Whether an agenda template with this id exists, so a mistyped id is refused instead of saved.
+	 *
+	 * @param object $objectService The OpenRegister object service
+	 * @param string $uuid          The agenda template's id
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 *
+	 * @return bool True when the template is found
+	 */
+	private function agendaTemplateExists(object $objectService, string $uuid): bool {
+		return is_object($objectService->find(id: $uuid, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-template')));
+
+	}//end agendaTemplateExists()
 
 	/**
 	 * Load the template meeting through ObjectService.
