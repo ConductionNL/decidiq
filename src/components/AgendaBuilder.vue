@@ -967,6 +967,8 @@ export default {
 					),
 				)
 				this.$refs.removeDialog?.setResult({ success: true })
+				// The parents listen to the existing event name, so it stays.
+				// eslint-disable-next-line vue/custom-event-name-casing
 				this.$emit('item-updated', item.id)
 			} catch (e) {
 				this.$refs.removeDialog?.setResult({
