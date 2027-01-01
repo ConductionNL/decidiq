@@ -1031,6 +1031,19 @@ export default {
 		},
 
 		/**
+		 * The guarded route of one item of this meeting.
+		 *
+		 * @param {object} item The agenda item
+		 * @return {string}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		itemUrl(item) {
+			return OC.generateUrl(
+				`/apps/decidiq/api/agendas/${this.meetingId}/items/${item.id}`,
+			)
+		},
+
+		/**
 		 * Remove the confirmed item through the guarded route, which renumbers the rest.
 		 *
 		 * @return {Promise<void>}
@@ -1039,11 +1052,7 @@ export default {
 		async confirmRemove() {
 			const item = this.removeTarget
 			try {
-				await axios.delete(
-					OC.generateUrl(
-						`/apps/decidiq/api/agendas/${this.meetingId}/items/${item.id}`,
-					),
-				)
+				await axios.delete(this.itemUrl(item))
 				this.$refs.removeDialog?.setResult({ success: true })
 				this.$emit('itemUpdated', item.id)
 			} catch (e) {
