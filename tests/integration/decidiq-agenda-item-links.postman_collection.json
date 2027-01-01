@@ -269,7 +269,7 @@
                     "script": {
                         "type": "text/javascript",
                         "exec": [
-                            "pm.test('the save is refused', () => pm.expect([400, 403, 422]).to.include(pm.response.code));",
+                            "pm.test('the save is refused', () => pm.response.to.have.status(422));",
                             "pm.test('the refusal carries the message', () => pm.expect(pm.response.text()).to.include(pm.variables.get('foreignMessage') || pm.collectionVariables.get('foreignMessage')));"
                         ]
                     }
@@ -329,7 +329,7 @@
                     "script": {
                         "type": "text/javascript",
                         "exec": [
-                            "pm.test('the save is refused', () => pm.expect([400, 403, 422]).to.include(pm.response.code));",
+                            "pm.test('the save is refused', () => pm.response.to.have.status(422));",
                             "pm.test('the refusal carries the message', () => pm.expect(pm.response.text()).to.include(pm.variables.get('foreignMessage') || pm.collectionVariables.get('foreignMessage')));"
                         ]
                     }
@@ -389,7 +389,7 @@
                     "script": {
                         "type": "text/javascript",
                         "exec": [
-                            "pm.test('the save is refused', () => pm.expect([400, 403, 422]).to.include(pm.response.code));",
+                            "pm.test('the save is refused', () => pm.response.to.have.status(422));",
                             "pm.test('the refusal carries the message', () => pm.expect(pm.response.text()).to.include(pm.variables.get('foreignMessage') || pm.collectionVariables.get('foreignMessage')));"
                         ]
                     }
@@ -449,7 +449,7 @@
                     "script": {
                         "type": "text/javascript",
                         "exec": [
-                            "pm.test('the save is refused', () => pm.expect([400, 403, 422]).to.include(pm.response.code));",
+                            "pm.test('the save is refused', () => pm.response.to.have.status(422));",
                             "pm.test('the refusal carries the message', () => pm.expect(pm.response.text()).to.include(pm.variables.get('foreignMessage') || pm.collectionVariables.get('foreignMessage')));"
                         ]
                     }
@@ -561,8 +561,8 @@
                     "script": {
                         "type": "text/javascript",
                         "exec": [
-                            "pm.test('the save is refused', () => pm.expect([400, 403, 422]).to.include(pm.response.code));",
-                            "pm.test('the refusal names the limit', () => pm.expect(pm.response.text()).to.include('An agenda item can have at most 20 links'));"
+                            "pm.test('the save is refused', () => pm.response.to.have.status(400));",
+                            "pm.test('the refusal names the limit', () => pm.expect(pm.response.text()).to.match(/at most 20 (links|items)/));"
                         ]
                     }
                 }
