@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
 use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -96,44 +95,82 @@ class AgendaItemSubmissions {
 	/**
 	 * Add an item to a meeting for a member of its body.
 	 *
-	 * @param string               $meetingId The meeting.
-	 * @param string               $userId    The caller's Nextcloud user id.
-	 * @param array<string, mixed> $input     The request: `title`, optional `description` and `itemType`.
-	 * @param DateTimeImmutable    $today     The day of the request.
+	 * @param AgendaSubmissionRequest $request The meeting, the caller and the day.
+	 * @param array<string, mixed>    $input   The request body: `title`, optional `description` and `itemType`.
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The HTTP status and the stored item, or the refusal.
 	 *
 	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
 	 */
-	public function add(string $meetingId, string $userId, array $input, DateTimeImmutable $today): array {
-		$title = trim((string)($input['title'] ?? ''));
-		if ($title === '') {
-			return self::refusal(status: Http::STATUS_BAD_REQUEST, message: $this->translate(text: 'An agenda item needs a title.'));
-		}
-
-		$itemType = self::itemTypeOf(input: $input);
-		if ($itemType === null) {
-			$message = $this->translate(text: 'Choose informational, discussion or decision as the item type.');
-			return self::refusal(status: Http::STATUS_BAD_REQUEST, message: $message);
-		}
-
-		$refused = $this->refuseUnlessOpenToMember(meetingId: $meetingId, userId: $userId, today: $today);
+	public function add(AgendaSubmissionRequest $request, array $input): array {
+		$refused = ($this->refuseInput(input: $input) ?? $this->refuseUnlessOpenToMember(request: $request));
 		if ($refused !== null) {
 			return $refused;
 		}
 
-		$item = [
-			'title' => $title,
-			'description' => trim((string)($input['description'] ?? '')),
-			'itemType' => $itemType,
-			'meeting' => $meetingId,
-			'submitter' => $userId,
-		];
-
-		$item = array_merge($item, $this->placementOf(meetingId: $meetingId));
+		$item = array_merge(
+			self::itemFrom(input: $input),
+			['meeting' => $request->meetingId, 'submitter' => $request->userId],
+			$this->placementOf(meetingId: $request->meetingId)
+		);
 
 		return ['status' => Http::STATUS_CREATED, 'body' => $this->save(item: $item)];
 	}//end add()
+
+	/**
+	 * The refusal of a request body without a title or with an item type the schema does not list.
+	 *
+	 * @param array<string, mixed> $input The request body.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null Null when the body is acceptable.
+	 */
+	private function refuseInput(array $input): ?array {
+		if (trim((string)($input['title'] ?? '')) === '') {
+			return self::refusal(status: Http::STATUS_BAD_REQUEST, message: $this->translate(text: 'An agenda item needs a title.'));
+		}
+
+		if (self::itemTypeOf(input: $input) === null) {
+			$message = $this->translate(text: 'Choose informational, discussion or decision as the item type.');
+			return self::refusal(status: Http::STATUS_BAD_REQUEST, message: $message);
+		}
+
+		return null;
+	}//end refuseInput()
+
+	/**
+	 * The member's own fields of a new item, from an acceptable request body.
+	 *
+	 * @param array<string, mixed> $input The request body.
+	 *
+	 * @return array<string, mixed> The title, description and item type.
+	 */
+	private static function itemFrom(array $input): array {
+		return [
+			'title' => trim((string)($input['title'] ?? '')),
+			'description' => trim((string)($input['description'] ?? '')),
+			'itemType' => (self::itemTypeOf(input: $input) ?? 'discussion'),
+		];
+	}//end itemFrom()
+
+	/**
+	 * The item type a request asks for: `discussion` when it names none, null when it names one the schema does not list.
+	 *
+	 * @param array<string, mixed> $input The request body.
+	 *
+	 * @return string|null The item type, or null when it is not allowed.
+	 */
+	private static function itemTypeOf(array $input): ?string {
+		$itemType = trim((string)($input['itemType'] ?? ''));
+		if ($itemType === '') {
+			return 'discussion';
+		}
+
+		if (in_array($itemType, self::ITEM_TYPES, true) === false) {
+			return null;
+		}
+
+		return $itemType;
+	}//end itemTypeOf()
 
 	/**
 	 * Where a member's item goes: after the last item when the body takes items directly, otherwise
@@ -152,48 +189,17 @@ class AgendaItemSubmissions {
 	}//end placementOf()
 
 	/**
-	 * The item type a request asks for: `discussion` when it names none, null when it names one the schema does not list.
-	 *
-	 * @param array<string, mixed> $input The request.
-	 *
-	 * @return string|null The item type, or null when it is not allowed.
-	 */
-	private static function itemTypeOf(array $input): ?string {
-		$itemType = trim((string)($input['itemType'] ?? ''));
-		if ($itemType === '') {
-			return 'discussion';
-		}
-
-		if (in_array($itemType, self::ITEM_TYPES, true) === false) {
-			return null;
-		}
-
-		return $itemType;
-	}//end itemTypeOf()
-
-	/**
 	 * Withdraw the caller's own item from a meeting that has not opened, and renumber the rest.
 	 *
-	 * @param string            $meetingId The meeting.
-	 * @param string            $itemId    The item to withdraw.
-	 * @param string            $userId    The caller's Nextcloud user id.
-	 * @param DateTimeImmutable $today     The day of the request.
+	 * @param AgendaSubmissionRequest $request The meeting, the caller and the day.
+	 * @param string                  $itemId  The item to withdraw.
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The HTTP status and the outcome, or the refusal.
 	 *
 	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
 	 */
-	public function withdraw(string $meetingId, string $itemId, string $userId, DateTimeImmutable $today): array {
-		$item = $this->find(id: $itemId, schema: 'agenda-item');
-		if ($item === null || self::idOf(value: ($item['meeting'] ?? null)) !== $meetingId) {
-			return self::refusal(status: Http::STATUS_NOT_FOUND, message: $this->translate(text: 'Agenda item not found.'));
-		}
-
-		if (($item['submitter'] ?? null) !== $userId) {
-			return self::refusal(status: Http::STATUS_FORBIDDEN, message: $this->translate(text: 'Only the member who added the item can withdraw it.'));
-		}
-
-		$refused = $this->refuseUnlessOpenToMember(meetingId: $meetingId, userId: $userId, today: $today);
+	public function withdraw(AgendaSubmissionRequest $request, string $itemId): array {
+		$refused = ($this->refuseWithdrawal(request: $request, itemId: $itemId) ?? $this->refuseUnlessOpenToMember(request: $request));
 		if ($refused !== null) {
 			return $refused;
 		}
@@ -203,28 +209,47 @@ class AgendaItemSubmissions {
 			_rbac: false,
 			_multitenancy: false
 		);
-		$this->renumber(meetingId: $meetingId);
+		$this->renumber(meetingId: $request->meetingId);
 
 		return ['status' => Http::STATUS_OK, 'body' => ['withdrawn' => $itemId]];
 	}//end withdraw()
 
 	/**
+	 * The refusal when the item is not on the meeting or was added by someone else.
+	 *
+	 * @param AgendaSubmissionRequest $request The meeting, the caller and the day.
+	 * @param string                  $itemId  The item to withdraw.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null Null when the caller may withdraw it.
+	 */
+	private function refuseWithdrawal(AgendaSubmissionRequest $request, string $itemId): ?array {
+		$item = $this->find(id: $itemId, schema: 'agenda-item');
+		if ($item === null || self::idOf(value: ($item['meeting'] ?? null)) !== $request->meetingId) {
+			return self::refusal(status: Http::STATUS_NOT_FOUND, message: $this->translate(text: 'Agenda item not found.'));
+		}
+
+		if (($item['submitter'] ?? null) !== $request->userId) {
+			return self::refusal(status: Http::STATUS_FORBIDDEN, message: $this->translate(text: 'Only the member who added the item can withdraw it.'));
+		}
+
+		return null;
+	}//end refuseWithdrawal()
+
+	/**
 	 * The refusal when the meeting is missing, has opened, or the caller is no active member of its body.
 	 *
-	 * @param string            $meetingId The meeting.
-	 * @param string            $userId    The caller.
-	 * @param DateTimeImmutable $today     The day of the request.
+	 * @param AgendaSubmissionRequest $request The meeting, the caller and the day.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null Null when the caller may change the agenda.
 	 */
-	private function refuseUnlessOpenToMember(string $meetingId, string $userId, DateTimeImmutable $today): ?array {
-		$meeting = $this->find(id: $meetingId, schema: 'meeting');
+	private function refuseUnlessOpenToMember(AgendaSubmissionRequest $request): ?array {
+		$meeting = $this->find(id: $request->meetingId, schema: 'meeting');
 		if ($meeting === null) {
 			return self::refusal(status: Http::STATUS_NOT_FOUND, message: $this->translate(text: 'Meeting not found.'));
 		}
 
-		$bodyId = $this->bodyOf(meetingId: $meetingId);
-		if ($bodyId === '' || $this->isActiveMember(bodyId: $bodyId, userId: $userId, today: $today) === false) {
+		$bodyId = $this->bodyOf(meetingId: $request->meetingId);
+		if ($bodyId === '' || $this->isActiveMember(bodyId: $bodyId, request: $request) === false) {
 			return self::refusal(status: Http::STATUS_FORBIDDEN, message: $this->translate(text: 'Only a member of this body can add items to its meetings.'));
 		}
 
@@ -255,20 +280,19 @@ class AgendaItemSubmissions {
 	/**
 	 * Whether the user holds a membership of the body that is active on the day.
 	 *
-	 * @param string            $bodyId The governance body.
-	 * @param string            $userId The Nextcloud user id.
-	 * @param DateTimeImmutable $today  The day.
+	 * @param string                  $bodyId  The governance body.
+	 * @param AgendaSubmissionRequest $request The caller and the day.
 	 *
 	 * @return bool
 	 */
-	private function isActiveMember(string $bodyId, string $userId, DateTimeImmutable $today): bool {
+	private function isActiveMember(string $bodyId, AgendaSubmissionRequest $request): bool {
 		foreach ($this->findAll(schema: 'membership', filters: ['governanceBody' => $bodyId]) as $membership) {
-			if (self::isActiveOn(membership: $membership, day: $today->format('Y-m-d')) === false) {
+			if (self::isActiveOn(membership: $membership, day: $request->day()) === false) {
 				continue;
 			}
 
 			$person = $this->find(id: (self::idOf(value: ($membership['person'] ?? null)) ?? ''), schema: 'person');
-			if ($person !== null && trim((string)($person['nextcloudUserId'] ?? '')) === $userId) {
+			if ($person !== null && trim((string)($person['nextcloudUserId'] ?? '')) === $request->userId) {
 				return true;
 			}
 		}
@@ -378,22 +402,14 @@ class AgendaItemSubmissions {
 			return null;
 		}
 
+		$options = new ObjectFindOptions(register: self::REGISTER, schema: $schema);
 		try {
-			$entity = $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$entity = $this->objectService->find(id: $id, options: $options, _rbac: false, _multitenancy: false);
 		} catch (Throwable) {
 			return null;
 		}
 
-		if ($entity === null) {
-			return null;
-		}
-
-		return $entity->jsonSerialize();
+		return $entity?->jsonSerialize();
 	}//end find()
 
 	/**

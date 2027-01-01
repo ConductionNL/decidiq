@@ -21,6 +21,7 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\AgendaItemSubmissionController;
 use OCA\Decidiq\Service\AgendaItemSubmissions;
+use OCA\Decidiq\Service\AgendaSubmissionRequest;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -66,10 +67,16 @@ class AgendaItemSubmissionControllerTest extends TestCase {
 	public function testTheServiceVerdictIsAnswered(): void {
 		$submissions = $this->createMock(AgendaItemSubmissions::class);
 		$submissions->expects($this->once())->method('add')
-			->with('meeting-1', 'anna', ['title' => 'Office lease renewal'])
+			->with(
+				$this->callback(static fn (AgendaSubmissionRequest $request): bool => $request->meetingId === 'meeting-1' && $request->userId === 'anna'),
+				['title' => 'Office lease renewal']
+			)
 			->willReturn(['status' => Http::STATUS_CREATED, 'body' => ['id' => 'item-9']]);
 		$submissions->expects($this->once())->method('withdraw')
-			->with('meeting-1', 'item-9', 'anna')
+			->with(
+				$this->callback(static fn (AgendaSubmissionRequest $request): bool => $request->meetingId === 'meeting-1' && $request->userId === 'anna'),
+				'item-9'
+			)
 			->willReturn(['status' => Http::STATUS_FORBIDDEN, 'body' => ['message' => AgendaItemSubmissions::STARTED_MESSAGE]]);
 
 		$controller = $this->controller(submissions: $submissions, userId: 'anna');

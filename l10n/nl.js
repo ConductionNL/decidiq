@@ -9890,6 +9890,7 @@ OC.L10N.register(
         "The meeting has started; ask the chair to add the item": "De vergadering is begonnen; vraag de voorzitter het punt toe te voegen",
         "The agenda item could not be added.": "Het agendapunt kon niet worden toegevoegd.",
         "An agenda item needs a title.": "Een agendapunt heeft een titel nodig.",
+        "Authentication required": "Aanmelden is nodig",
         "Choose informational, discussion or decision as the item type.": "Kies informatief, bespreking of besluit als soort agendapunt.",
         "Only a member of this body can add items to its meetings.": "Alleen een lid van dit orgaan kan punten toevoegen aan zijn vergaderingen.",
         "Only the member who added the item can withdraw it.": "Alleen het lid dat het punt heeft toegevoegd, kan het intrekken."

@@ -26,9 +26,11 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use Closure;
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\AgendaItemSubmissions;
+use OCA\Decidiq\Service\AgendaSubmissionRequest;
 use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -52,15 +54,15 @@ class AgendaItemSubmissionController extends Controller {
 	 * Construct the controller.
 	 *
 	 * @param IRequest               $request     The request.
-	 * @param AgendaItemSubmissions  $submissions Adds and withdraws members' items.
 	 * @param IUserSession           $userSession The signed-in user.
+	 * @param AgendaItemSubmissions  $submissions Adds and withdraws members' items.
 	 * @param LoggerInterface        $logger      Logs unexpected failures.
 	 * @param IL10N|null             $l10n        Translates the messages; null keeps the English source.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly AgendaItemSubmissions $submissions,
 		private readonly IUserSession $userSession,
+		private readonly AgendaItemSubmissions $submissions,
 		private readonly LoggerInterface $logger,
 		private readonly ?IL10N $l10n=null,
 	) {
@@ -78,23 +80,11 @@ class AgendaItemSubmissionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(string $meetingId): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		try {
-			$result = $this->submissions->add(
-				meetingId: $meetingId,
-				userId: $user->getUID(),
-				input: $this->request->getParams(),
-				today: new DateTimeImmutable('today')
-			);
-		} catch (Throwable $e) {
-			return $this->failure(e: $e, meetingId: $meetingId);
-		}
-
-		return new JSONResponse($result['body'], $result['status']);
+		$input = $this->request->getParams();
+		return $this->respond(
+			meetingId: $meetingId,
+			action: fn (AgendaSubmissionRequest $request): array => $this->submissions->add(request: $request, input: $input)
+		);
 	}//end create()
 
 	/**
@@ -109,24 +99,35 @@ class AgendaItemSubmissionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $meetingId, string $itemId): JSONResponse {
+		return $this->respond(
+			meetingId: $meetingId,
+			action: fn (AgendaSubmissionRequest $request): array => $this->submissions->withdraw(request: $request, itemId: $itemId)
+		);
+	}//end destroy()
+
+	/**
+	 * Run an agenda change for the signed-in user: 401 when nobody is signed in, 500 without details on a failure.
+	 *
+	 * @param string  $meetingId The meeting.
+	 * @param Closure $action    The change, given the request and answering `{status, body}`.
+	 *
+	 * @return JSONResponse
+	 */
+	private function respond(string $meetingId, Closure $action): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => $this->translate(text: 'Authentication required')], Http::STATUS_UNAUTHORIZED);
 		}
 
+		$request = new AgendaSubmissionRequest(meetingId: $meetingId, userId: $user->getUID(), today: new DateTimeImmutable('today'));
 		try {
-			$result = $this->submissions->withdraw(
-				meetingId: $meetingId,
-				itemId: $itemId,
-				userId: $user->getUID(),
-				today: new DateTimeImmutable('today')
-			);
+			$result = $action($request);
 		} catch (Throwable $e) {
 			return $this->failure(e: $e, meetingId: $meetingId);
 		}
 
 		return new JSONResponse($result['body'], $result['status']);
-	}//end destroy()
+	}//end respond()
 
 	/**
 	 * Log an unexpected failure and answer 500 without its details.
