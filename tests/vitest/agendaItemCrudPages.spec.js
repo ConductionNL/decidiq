@@ -14,12 +14,16 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 function readJson(path) {
-	return JSON.parse(readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8'))
+	return JSON.parse(
+		readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8'),
+	)
 }
 
 const manifest = readJson('../../src/manifest.json')
 const register = readJson('../../lib/Settings/decidesk_register.json')
-const filterFragment = readJson('../../lib/Settings/register.d/999-agenda-item-list-filters.json')
+const filterFragment = readJson(
+	'../../lib/Settings/register.d/999-agenda-item-list-filters.json',
+)
 
 const page = (id) => manifest.pages.find((p) => p.id === id)
 const schema = register.components.schemas.AgendaItem
@@ -73,7 +77,11 @@ describe('agenda-item-crud list page', () => {
 describe('agenda-item-crud create form', () => {
 	/** @spec openspec/specs/agenda-item-crud/spec.md#scenario-validation-prevents-save-without-required-fields */
 	it('requires title, itemType and orderNumber and nothing else', () => {
-		expect([...schema.required].sort()).toEqual(['itemType', 'orderNumber', 'title'])
+		expect([...schema.required].sort()).toEqual([
+			'itemType',
+			'orderNumber',
+			'title',
+		])
 	})
 
 	/** @spec openspec/specs/agenda-item-crud/spec.md#scenario-user-opens-create-dialog */
@@ -99,7 +107,9 @@ describe('agenda-item-crud detail page', () => {
 	/** @spec openspec/specs/agenda-item-crud/spec.md#scenario-linked-meeting-shown-in-detail */
 	it('shows the linked meeting as a reference field in the data card', () => {
 		expect(schema.properties.meeting.$ref).toBe('Meeting')
-		const data = page('AgendaItemDetail').config.widgets.find((w) => w.id === 'agenda-data')
+		const data = page('AgendaItemDetail').config.widgets.find(
+			(w) => w.id === 'agenda-data',
+		)
 		expect(data.type).toBe('data')
 	})
 
@@ -112,11 +122,17 @@ describe('agenda-item-crud detail page', () => {
 	})
 
 	/** @spec openspec/specs/agenda-item-crud/spec.md#scenario-cnobjectsidebar-is-available */
-	it('links emails, files and tasks on the item\'s Integrations page, not in the sidebar', () => {
+	it("links emails, files and tasks on the item's Integrations page, not in the sidebar", () => {
 		const integrations = page('AgendaItemIntegrations')
 		expect(integrations.route).toBe('/agenda-items/:id/integrations')
-		expect(integrations.config.widgets.map((w) => w.integrationId)).toEqual(['email', 'files', 'tasks'])
-		const sidebarTabs = page('AgendaItemDetail').config.sidebar.tabs.map((tab) => tab.id)
+		expect(integrations.config.widgets.map((w) => w.integrationId)).toEqual([
+			'email',
+			'files',
+			'tasks',
+		])
+		const sidebarTabs = page('AgendaItemDetail').config.sidebar.tabs.map(
+			(tab) => tab.id,
+		)
 		expect(sidebarTabs).toEqual(['audit'])
 	})
 })

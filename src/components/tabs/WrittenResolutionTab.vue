@@ -212,7 +212,8 @@ export default {
 		namesByUser() {
 			const byUser = {}
 			for (const member of this.round?.electorate || []) {
-				if (member.userId && this.names[member.person]) byUser[member.userId] = this.names[member.person]
+				if (member.userId && this.names[member.person])
+					byUser[member.userId] = this.names[member.person]
 			}
 			return byUser
 		},
@@ -376,7 +377,9 @@ export default {
 		openAnswerPanel() {
 			if (!opensAnswerPanel(this.$route) || !this.canAnswer) return
 			this.$nextTick(() => {
-				const panel = this.$el?.querySelector?.('[data-testid="written-resolution-answers"]')
+				const panel = this.$el?.querySelector?.(
+					'[data-testid="written-resolution-answers"]',
+				)
 				if (!panel) return
 				panel.scrollIntoView?.({ block: 'center' })
 				panel.querySelector('button')?.focus()

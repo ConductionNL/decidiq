@@ -17,19 +17,33 @@ const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
 )
-const page = manifest.pages.find((candidate) => candidate.id === 'GovernanceBodyDetail')
+const page = manifest.pages.find(
+	(candidate) => candidate.id === 'GovernanceBodyDetail',
+)
 const widget = (id) => page.config.widgets.find((candidate) => candidate.id === id)
 const placed = (id) => page.config.layout.some((cell) => cell.widgetId === id)
 
 const FACETS = [
 	['body-meetings', 'meeting', { governanceBody: '@objectId' }],
-	['body-ancillary-positions', 'ancillary-position', { governanceBody: '@objectId' }],
+	[
+		'body-ancillary-positions',
+		'ancillary-position',
+		{ governanceBody: '@objectId' },
+	],
 	['body-gifts', 'declared-gift', { governanceBody: '@objectId' }],
-	['body-shared-participations', 'body-participation', { participant: '@objectId' }],
-	['body-factions', 'governance-body', { parentBody: '@objectId', bodyType: 'faction' }],
+	[
+		'body-shared-participations',
+		'body-participation',
+		{ participant: '@objectId' },
+	],
+	[
+		'body-factions',
+		'governance-body',
+		{ parentBody: '@objectId', bodyType: 'faction' },
+	],
 ]
 
-describe('a body\'s page lists the objects that name it', () => {
+describe("a body's page lists the objects that name it", () => {
 	it.each(FACETS)('%s lists %s filtered to this body', (id, schema, filter) => {
 		const found = widget(id)
 
@@ -50,7 +64,7 @@ describe('a body\'s page lists the objects that name it', () => {
 	})
 })
 
-describe('a body\'s page has a custom surface for the facets that need one', () => {
+describe("a body's page has a custom surface for the facets that need one", () => {
 	it.each([
 		['body-participating-orgs', 'Participating organisations'],
 		['body-step-down-schedule', 'Step-down schedule'],
