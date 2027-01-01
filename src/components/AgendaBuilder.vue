@@ -512,7 +512,7 @@ export default {
 		participants: { type: Array, default: () => [] },
 	},
 
-	emits: ['reordered', 'item-updated'],
+	emits: ['reordered', 'itemUpdated'],
 
 	/** @spec exclude setup() only wires the shared object store ref; no domain logic */
 	setup() {
