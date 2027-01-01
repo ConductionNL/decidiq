@@ -5481,7 +5481,10 @@ OC.L10N.register(
         "Reason for forwarding": "Skäl för vidarebefordran",
         "Forward": "Vidarebefordra",
         "The motion could not be forwarded.": "Motionen kunde inte vidarebefordras.",
-        "Forwarding": "Vidarebefordran"
+        "Forwarding": "Vidarebefordran",
+        "Remove item?": "Ta bort punkten?",
+        "Agenda item {n}": "Dagordningspunkt {n}",
+        "The other items are renumbered.": "Övriga punkter numreras om."
     },
     "nplurals=2; plural=(n != 1);"
 )

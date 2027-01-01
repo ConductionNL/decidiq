@@ -5578,7 +5578,10 @@
         "Reason for forwarding": "Powód przekazania",
         "Forward": "Przekaż",
         "The motion could not be forwarded.": "Nie udało się przekazać wniosku.",
-        "Forwarding": "Przekazanie"
+        "Forwarding": "Przekazanie",
+        "Remove item?": "Usunąć punkt?",
+        "Agenda item {n}": "Punkt porządku obrad {n}",
+        "The other items are renumbered.": "Pozostałe punkty zostaną przenumerowane."
     },
     "plurals": null
 }

@@ -429,7 +429,10 @@
 			ref="removeDialog"
 			:item="removeTarget"
 			nameField="title"
-			:dialogTitle="t('decidiq', 'Remove agenda item')"
+			:dialogTitle="t('decidiq', 'Remove item?')"
+			:eyebrow="removeEyebrow"
+			:description="t('decidiq', 'The other items are renumbered.')"
+			:confirmLabel="t('decidiq', 'Remove')"
 			@confirm="confirmRemove"
 			@close="removeTarget = null" />
 
@@ -547,6 +550,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The eyebrow of the remove dialog: the item's place on the agenda, as on board DcLiveMeeting.
+		 *
+		 * @return {string} "Agenda item 4", or empty when the item has no order number.
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		removeEyebrow() {
+			const n = this.removeTarget?.orderNumber
+			return n ? this.t('decidiq', 'Agenda item {n}', { n }) : ''
+		},
+
 		/** @spec openspec/specs/agenda-management/spec.md */
 		agendaTree() {
 			return buildAgendaTree(this.localItems.filter((i) => !isOffAgenda(i)))

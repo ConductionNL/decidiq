@@ -5481,7 +5481,10 @@ OC.L10N.register(
         "Reason for forwarding": "Dôvod postúpenia",
         "Forward": "Postúpiť",
         "The motion could not be forwarded.": "Návrh sa nepodarilo postúpiť.",
-        "Forwarding": "Postúpenie"
+        "Forwarding": "Postúpenie",
+        "Remove item?": "Odstrániť bod?",
+        "Agenda item {n}": "Bod programu {n}",
+        "The other items are renumbered.": "Ostatné body sa prečíslujú."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
