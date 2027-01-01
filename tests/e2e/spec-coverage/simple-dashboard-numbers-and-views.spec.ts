@@ -75,8 +75,8 @@ async function votingCount(api: APIRequestContext): Promise<number> {
 async function openDashboard(page: Page): Promise<void> {
 	await page.goto(`${BASE}/apps/decidiq/`)
 	await expect(page.getByText('My decision-making')).toBeVisible(SLOW)
-	await expect(page.getByTestId('pending-votes-kpi')).toBeVisible(SLOW)
-	await expect(page.getByTestId('active-decisions-kpi')).toBeVisible(SLOW)
+	await expect(page.locator('[gs-id="3"] [data-testid^="cn-stats-block"]').first()).toBeVisible(SLOW)
+	await expect(page.locator('[gs-id="1"] [data-testid^="cn-stats-block"]').first()).toBeVisible(SLOW)
 }
 
 /** The view chips of a list page, in order. */
@@ -123,7 +123,7 @@ test.describe('The simple dashboard and lists', () => {
 				'This instance already has a decision open for voting.',
 			)
 			await openDashboard(page)
-			await expect(page.getByTestId('pending-votes-kpi')).toContainText('0')
+			await expect(page.locator('[gs-id="3"] [data-testid^="cn-stats-block"]').first()).toContainText('0')
 			await expect(page.getByText(CARD_TITLE)).toHaveCount(0)
 		} finally {
 			await api.dispose()
