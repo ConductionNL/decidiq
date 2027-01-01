@@ -53,6 +53,6 @@ test('the Upcoming meetings card shows the count of scheduled meetings still ahe
 	await page.waitForSelector('[data-testid="app-root"]', { timeout: 30_000 })
 	await expect(page.locator('h1')).toHaveText('Dashboard', { timeout: 30_000 })
 
-	const card = page.getByTestId('upcoming-meetings-kpi')
+	const card = page.locator('[gs-id="2"] .cn-stats-block').first()
 	await expect(card).toContainText(new RegExp(`(^|\\D)${ahead}(\\D|$)`))
 })

@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -68,14 +69,16 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface        $logger        PSR-3 logger
-	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param BodyRosterReader|null  $roster        Reads a body's memberships; built over the object service when not given
+	 * @param LoggerInterface                $logger        PSR-3 logger
+	 * @param ObjectServiceInterface         $objectService The OpenRegister object service
+	 * @param BodyRosterReader|null          $roster        Reads a body's memberships; built over the object service when not given
+	 * @param WrittenElectorateResolver|null $memberships   The body's voting members; without it only participant rows vote
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		?BodyRosterReader $roster=null,
+		private readonly ?WrittenElectorateResolver $memberships=null,
 	) {
 		$this->roster = ($roster ?? new BodyRosterReader(objectService: $objectService));
 	}//end __construct()
@@ -232,8 +235,79 @@ class ParticipantResolver implements ParticipantResolverInterface {
 			$participants[] = $participant;
 		}
 
-		return $participants;
+		return array_merge($participants, $this->membershipRows(bodyId: $governanceBodyId, participants: $participants));
 	}//end resolveMeetingParticipants()
+
+	/**
+	 * Participant-shaped rows for the body's active members who have no participant row.
+	 *
+	 * A member whose Nextcloud account already has a participant row keeps that
+	 * row, so votes stored against participant ids still resolve to the same
+	 * person. Guests stay participant rows only.
+	 *
+	 * @param string                           $bodyId       The governance body.
+	 * @param array<int, array<string, mixed>> $participants The body's participant rows.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
+	 */
+	private function membershipRows(string $bodyId, array $participants): array {
+		if ($this->memberships === null) {
+			return [];
+		}
+
+		$known = array_fill_keys(array_map(fn (array $row): string => $this->accountOf(row: $row), $participants), true);
+		$rows  = [];
+		foreach ($this->memberships->resolve(bodyId: $bodyId, day: new DateTimeImmutable('today'))['electorate'] as $member) {
+			if (isset($known[$member['userId']]) === false) {
+				$known[$member['userId']] = true;
+				$rows[] = self::membershipRow(member: $member, bodyId: $bodyId);
+			}
+		}
+
+		return $rows;
+	}//end membershipRows()
+
+	/**
+	 * The Nextcloud account of a row: its nextcloudUserId, or its owner when it has none.
+	 *
+	 * @param array<string, mixed> $row A participant row.
+	 *
+	 * @return string The account, empty when there is none.
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
+	 */
+	public function accountOf(array $row): string {
+		$uid = trim((string)($row['nextcloudUserId'] ?? ''));
+		if ($uid === '') {
+			$uid = (string)($row['owner'] ?? '');
+		}
+
+		return $uid;
+	}//end accountOf()
+
+	/**
+	 * A participant-shaped row for one member of the electorate.
+	 *
+	 * @param array<string, mixed> $member An electorate entry (membership, person, userId, name, votingWeight).
+	 * @param string               $bodyId The governance body.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function membershipRow(array $member, string $bodyId): array {
+		return [
+			'id' => $member['membership'],
+			'uuid' => $member['membership'],
+			'membership' => $member['membership'],
+			'person' => $member['person'],
+			'nextcloudUserId' => $member['userId'],
+			'name' => $member['name'],
+			'role' => 'member',
+			'votingWeight' => $member['votingWeight'],
+			'governanceBody' => $bodyId,
+		];
+	}//end membershipRow()
 
 	/**
 	 * Determine whether a serialised object references $targetId via a relation.

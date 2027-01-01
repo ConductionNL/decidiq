@@ -118,6 +118,32 @@ class WrittenRoundLinkListTest extends TestCase {
 		$this->assertSame('/apps/decidiq/decisions/d-auditor?answer=1', $result['links'][0]['inAppLink']);
 	}//end testTheSignatorySeesEveryMembersLinksAndAnswer()
 
+	public function testThePlainMemberWhoOpenedTheRoundSeesTheLinks(): void {
+		$round = self::round() + ['@self' => ['owner' => 'mark']];
+		[$list] = $this->list(round: $round, answers: ['m-jan' => ['value' => 'for']]);
+
+		$result = $list->forSignatory(roundId: 'r-1', userId: 'mark');
+
+		$this->assertSame([], $this->checks);
+		$this->assertSame(['jan', 'mark'], array_column($result['links'], 'userId'));
+		$this->assertSame(['for', null], array_column($result['links'], 'answer'));
+	}//end testThePlainMemberWhoOpenedTheRoundSeesTheLinks()
+
+	public function testAnotherPlainMemberOfARoundSomeoneElseOpenedIsRefused(): void {
+		$round = self::round() + ['@self' => ['owner' => 'jan']];
+		[$list] = $this->list(round: $round);
+
+		$this->expectException(AccessDeniedException::class);
+		$list->forSignatory(roundId: 'r-1', userId: 'mark');
+	}//end testAnotherPlainMemberOfARoundSomeoneElseOpenedIsRefused()
+
+	public function testAnEmptyUserIsNeverTheOpenerOfARoundWithoutOwner(): void {
+		[$list] = $this->list(round: self::round());
+
+		$this->expectException(AccessDeniedException::class);
+		$list->forSignatory(roundId: 'r-1', userId: '');
+	}//end testAnEmptyUserIsNeverTheOpenerOfARoundWithoutOwner()
+
 	public function testAClosedRoundSaysSo(): void {
 		[$list] = $this->list(round: self::round(), open: false);
 

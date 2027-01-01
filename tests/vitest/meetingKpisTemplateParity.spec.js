@@ -5,7 +5,7 @@
  * Parity of the shipped report template `meeting-kpis` with the dashboard
  * KPI helpers it replaces. The template's section filters are applied to one
  * fixture by a small evaluator of the filter operators the template uses
- * (empty, gte, lt, in, with `$param` bound), and each count is compared with
+ * (isnull, gte, lt, in, with `$param` bound), and each count is compared with
  * the old helper's count on the same fixture. A live render through
  * OpenRegister's engine remains the final comparison.
  *
@@ -73,8 +73,8 @@ function passes(actual, filter) {
 	}
 	return Object.entries(filter).every(([operator, expected]) => {
 		switch (operator) {
-			case 'empty':
-				return isEmpty(actual) === expected
+			case 'isnull':
+				return (actual === null || actual === undefined) === expected
 			case 'in':
 				return !isEmpty(actual) && expected.includes(actual)
 			case 'gte':
@@ -113,17 +113,19 @@ const now = Date.parse(today)
 const fixture = {
 	decision: [
 		{ id: 'd1', outcome: null },
-		{ id: 'd2', outcome: '' },
+		// `outcome` is an enum of adopted and rejected, so an empty string cannot
+		// be stored; a decision without an outcome is null or absent.
 		{ id: 'd3' },
 		{ id: 'd4', outcome: 'adopted' },
 		{ id: 'd5', outcome: 'rejected' },
 	],
 	meeting: [
-		{ id: 'm1', scheduledDate: '2026-12-30T10:00:00Z' },
-		{ id: 'm2', scheduledDate: '2027-01-15T19:30:00Z' },
-		{ id: 'm3', scheduledDate: '2026-12-01T10:00:00Z' },
-		{ id: 'm4', scheduledDate: null },
-		{ id: 'm5', scheduledDate: today },
+		{ id: 'm1', lifecycle: 'scheduled', scheduledDate: '2026-12-30T10:00:00Z' },
+		{ id: 'm2', lifecycle: 'scheduled', scheduledDate: '2027-01-15T19:30:00Z' },
+		{ id: 'm3', lifecycle: 'scheduled', scheduledDate: '2026-12-01T10:00:00Z' },
+		{ id: 'm4', lifecycle: 'scheduled', scheduledDate: null },
+		{ id: 'm5', lifecycle: 'scheduled', scheduledDate: today },
+		{ id: 'm6', lifecycle: 'draft', scheduledDate: '2027-01-10T10:00:00Z' },
 	],
 	'action-item': [
 		{ id: 'a1', taskStatus: 'open', dueDate: '2026-12-01' },
@@ -152,14 +154,18 @@ describe('the meeting-kpis template', () => {
 		expect(sectionCount('active-decisions', fixture, { today })).toBe(
 			activeDecisionCount(fixture.decision),
 		)
-		expect(activeDecisionCount(fixture.decision)).toBe(3)
+		expect(activeDecisionCount(fixture.decision)).toBe(2)
 	})
 
 	it('counts upcoming meetings as the old helper does', () => {
-		expect(sectionCount('upcoming-meetings', fixture, { today })).toBe(
-			upcomingMeetings(fixture.meeting, now).length,
+		// The old card fetched only scheduled meetings before its helper ran.
+		const scheduled = fixture.meeting.filter(
+			(meeting) => meeting.lifecycle === 'scheduled',
 		)
-		expect(upcomingMeetings(fixture.meeting, now)).toHaveLength(3)
+		expect(sectionCount('upcoming-meetings', fixture, { today })).toBe(
+			upcomingMeetings(scheduled, now).length,
+		)
+		expect(upcomingMeetings(scheduled, now)).toHaveLength(3)
 	})
 
 	it('counts overdue actions as the old helper does', () => {

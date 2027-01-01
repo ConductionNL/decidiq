@@ -104,15 +104,27 @@ async function createActionItem(
 }
 
 /**
+ * The grid cell of each counter in the default dashboard layout. The cards are
+ * report-engine stats-blocks with no test id of their own, so they are found by
+ * their layout cell, as dashboard-layout.spec.ts does.
+ */
+const KPI_CELL: Record<string, string> = {
+	'upcoming-meetings-kpi': '2',
+	'overdue-actions-kpi': '4',
+}
+
+/**
  * A counter on the dashboard.
  *
  * @param page The page.
- * @param testId The counter's data-testid.
+ * @param widgetId The counter's widget id in the manifest.
  * @return The counter.
  */
-async function kpi(page: Page, testId: string): Promise<Locator> {
+async function kpi(page: Page, widgetId: string): Promise<Locator> {
 	await page.goto(`${APP}/`)
-	const block = page.getByTestId(testId)
+	const block = page
+		.locator(`[gs-id="${KPI_CELL[widgetId]}"] .cn-stats-block`)
+		.first()
 	await expect(block).toBeVisible({ timeout: 30_000 })
 	return block
 }
@@ -129,6 +141,32 @@ async function shown(block: Locator): Promise<number> {
 	await expect(value).toBeVisible({ timeout: 30_000 })
 	await block.page().waitForLoadState('domcontentloaded')
 	return Number((await value.textContent())?.trim())
+}
+
+/**
+ * Wait until a counter shows the expected number. The report engine caches a
+ * json render for 60 seconds per reader, so the dashboard is reloaded until the
+ * objects created by the test are counted.
+ *
+ * @param page The page.
+ * @param widgetId The counter's widget id in the manifest.
+ * @param count The expected number.
+ * @return The counter, once it shows the number.
+ */
+async function kpiShowing(
+	page: Page,
+	widgetId: string,
+	count: number,
+): Promise<Locator> {
+	let block = page.locator('body')
+	await expect(async () => {
+		block = await kpi(page, widgetId)
+		await expect(block.locator('.cn-stats-block__count-value')).toHaveText(
+			String(count),
+			{ timeout: 5_000 },
+		)
+	}).toPass({ timeout: 100_000, intervals: [10_000] })
+	return block
 }
 
 // @e2e dashboard::display-count-of-upcoming-scheduled-meetings
@@ -157,11 +195,8 @@ test('the upcoming meetings counter counts the scheduled meetings dated from now
 	await meeting('Raad vorige maand', -30 * DAY)
 	await meeting('Raad in concept', 5 * DAY, 'draft')
 
-	const block = await kpi(page, 'upcoming-meetings-kpi')
-	await expect(block.locator('.cn-stats-block__count-value')).toHaveText(
-		String(before + 3),
-		{ timeout: 30_000 },
-	)
+	test.setTimeout(150_000)
+	await kpiShowing(page, 'upcoming-meetings-kpi', before + 3)
 })
 
 // @e2e dashboard::count-overdue-action-items
@@ -198,11 +233,8 @@ test('the overdue actions counter counts the open items past their due date, in 
 		assignee: ADMIN_USER,
 	})
 
-	const block = await kpi(page, 'overdue-actions-kpi')
-	await expect(block.locator('.cn-stats-block__count-value')).toHaveText(
-		String(before + 2),
-		{ timeout: 30_000 },
-	)
+	test.setTimeout(150_000)
+	const block = await kpiShowing(page, 'overdue-actions-kpi', before + 2)
 	await expect(block).toHaveClass(/cn-stats-block--error/)
 })
 
