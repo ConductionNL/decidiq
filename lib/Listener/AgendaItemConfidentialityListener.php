@@ -221,19 +221,29 @@ class AgendaItemConfidentialityListener implements IEventListener {
 		}
 
 		$body = $this->meetingBodyOf(item: $item);
-		$named = self::referenceId(value: ($item['governanceBody'] ?? null));
-		if ($body === null || $named === $body) {
-			return;
+		if ($body !== null && self::referenceId(value: ($item['governanceBody'] ?? null)) !== $body) {
+			self::settleBody(event: $event, body: $body);
 		}
+	}//end beforeItemSave()
 
-		if ($event instanceof ObjectCreatingEvent && $named !== null) {
+	/**
+	 * An item whose body is not its meeting's: a new one that names a body is refused, anything else gets the meeting's body.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The before-save event.
+	 * @param string                                  $body  The governance body of the item's meeting.
+	 *
+	 * @return void
+	 */
+	private static function settleBody(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $body): void {
+		$item = array_merge((array)self::savedEntity(event: $event)?->getObject(), $event->getModifiedData());
+		if ($event instanceof ObjectCreatingEvent && self::referenceId(value: ($item['governanceBody'] ?? null)) !== null) {
 			$event->setErrors(['message' => self::BODY_MISMATCH_MESSAGE]);
 			$event->stopPropagation();
 			return;
 		}
 
 		$event->setModifiedData(array_merge($event->getModifiedData(), ['governanceBody' => $body]));
-	}//end beforeItemSave()
+	}//end settleBody()
 
 	/**
 	 * The governance body of an agenda item's meeting, or null when it has no meeting or the meeting no body.

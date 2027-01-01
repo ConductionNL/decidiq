@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Listener;
 
+use Closure;
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Decidiq\Service\MembershipAccounts;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -84,30 +85,36 @@ class MembershipAccountListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
+		$copy = $this->copyFor(event: $event);
+		if ($copy === null) {
+			return;
+		}
+
 		try {
-			$this->dispatch(event: $event);
+			$copy();
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: membership account not copied', ['exception' => $e->getMessage()]);
 		}
 	}//end handle()
 
 	/**
-	 * Route a before-save event to the membership and an after-save event to the person.
+	 * The copy an event calls for: onto a membership before it is saved, or from a person after.
 	 *
 	 * @param Event $event The OpenRegister object event.
 	 *
-	 * @return void
+	 * @return Closure|null The copy, or null for any other event.
 	 */
-	private function dispatch(Event $event): void {
+	private function copyFor(Event $event): ?Closure {
 		if ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) {
-			$this->beforeMembershipSave(event: $event);
-			return;
+			return fn () => $this->beforeMembershipSave(event: $event);
 		}
 
 		if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) {
-			$this->afterPersonSave(event: $event);
+			return fn () => $this->afterPersonSave(event: $event);
 		}
-	}//end dispatch()
+
+		return null;
+	}//end copyFor()
 
 	/**
 	 * A membership about to be saved carries its person's account.

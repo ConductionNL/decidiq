@@ -102,9 +102,24 @@ class PathwayStaffGuard {
 			return true;
 		}
 
+		return $this->isSecretaryOf(userId: $userId, bodyId: $bodyId);
+	}//end mayManage()
+
+	/**
+	 * Whether the user is the body's secretary: through an active membership
+	 * (REQ-GBD-014), or a participant row the repair step could not move.
+	 *
+	 * @param string $userId The Nextcloud uid.
+	 * @param string $bodyId The governance body uuid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
+	 */
+	private function isSecretaryOf(string $userId, string $bodyId): bool {
 		return $this->isSecretaryMember(userId: $userId, bodyId: $bodyId) === true
 			|| $this->isBodySecretary(userId: $userId, bodyId: $bodyId) === true;
-	}//end mayManage()
+	}//end isSecretaryOf()
 
 	/**
 	 * Whether the user belongs to one of the secretariat groups.

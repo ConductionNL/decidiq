@@ -413,9 +413,7 @@ class ParticipantResolver implements ParticipantResolverInterface {
 				return [];
 			}
 
-			$names = new MembershipRole();
-			$wanted = array_values(array_unique(array_map(static fn (string $role): string => $names->canonical(role: $role), $roles)));
-			return array_column($this->roster->memberRoles(bodyId: $bodyId, roles: $wanted), 'uid');
+			return array_column($this->roster->memberRoles(bodyId: $bodyId, roles: self::canonicalRoles(roles: $roles)), 'uid');
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq ParticipantResolver: could not read the body\'s memberships',
@@ -424,4 +422,16 @@ class ParticipantResolver implements ParticipantResolverInterface {
 			return [];
 		}
 	}//end membershipHolders()
+
+	/**
+	 * The roles by their current names, each once.
+	 *
+	 * @param array<int, string> $roles The roles, possibly by a legacy name.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function canonicalRoles(array $roles): array {
+		$names = new MembershipRole();
+		return array_values(array_unique(array_map(static fn (string $role): string => $names->canonical(role: $role), $roles)));
+	}//end canonicalRoles()
 }//end class
