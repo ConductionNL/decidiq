@@ -472,25 +472,26 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 			return ['failure' => $this->failure(message: $e->getMessage())];
 		}
 
-		$series = $this->seriesOf(template: $run['template'], scheduledDate: $scheduledDate);
+		$series = $this->seriesOf(template: $run['template'], scheduledDate: $scheduledDate, meetingId: $run['meetingId']);
 		return $run + ['pattern' => $pattern, 'scheduledDate' => $scheduledDate, 'expansion' => $expansion, 'series' => $series];
 
 	}//end planSeries()
 
 	/**
-	 * The template's series slug, or a slug derived from its title and year.
+	 * The template's series slug, or a slug derived from its title, year and id.
 	 *
 	 * @param array<string, mixed> $template Template meeting payload
 	 * @param string $scheduledDate Template start datetime
+	 * @param string $meetingId UUID of the template meeting
 	 *
-	 * @spec openspec/specs/meeting-management/spec.md
+	 * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-001-create-a-recurring-meeting-series
 	 *
 	 * @return string The series slug
 	 */
-	private function seriesOf(array $template, string $scheduledDate): string {
+	private function seriesOf(array $template, string $scheduledDate, string $meetingId): string {
 		$series = (string)($template['series'] ?? '');
 		if ($series === '') {
-			$series = $this->deriveSeriesSlug(template: $template, scheduledDate: $scheduledDate);
+			$series = $this->deriveSeriesSlug(template: $template, scheduledDate: $scheduledDate, meetingId: $meetingId);
 		}
 
 		return $series;
@@ -587,16 +588,20 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	}//end failure()
 
 	/**
-	 * Derive a stable series slug from the template title + start year.
+	 * Derive a series slug from the template title, start year and id.
+	 *
+	 * The template id makes the slug unique, so two bodies that both hold an
+	 * "MT-overleg" in the same year get two series.
 	 *
 	 * @param array<string, mixed> $template Template meeting payload
 	 * @param string $scheduledDate Template start datetime
+	 * @param string $meetingId UUID of the template meeting
 	 *
-	 * @spec openspec/specs/meeting-management/spec.md
+	 * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-001-create-a-recurring-meeting-series
 	 *
-	 * @return string Series slug, e.g. `gemeenteraad-delft-2026`
+	 * @return string Series slug, e.g. `gemeenteraad-delft-2026-3f2a9c1e`
 	 */
-	private function deriveSeriesSlug(array $template, string $scheduledDate): string {
+	private function deriveSeriesSlug(array $template, string $scheduledDate, string $meetingId): string {
 		$title = (string)($template['title'] ?? 'meeting');
 		$slug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $title) ?? 'meeting', '-'));
 		if ($slug === '') {
@@ -605,6 +610,8 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 
 		$year = substr($scheduledDate, 0, 4);
 
-		return $slug . '-' . $year;
+		$suffix = strtolower(substr((string)preg_replace('/[^a-zA-Z0-9]+/', '', $meetingId), 0, 8));
+
+		return rtrim($slug . '-' . $year . '-' . $suffix, '-');
 	}//end deriveSeriesSlug()
 }//end class

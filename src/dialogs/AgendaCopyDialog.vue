@@ -120,6 +120,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
+import { meetingCopyLabel } from '../utils/agendaCopy.js'
 
 export default {
 	name: 'AgendaCopyDialog',
@@ -138,6 +139,8 @@ export default {
 		defaultTemplateId: { type: String, default: '' },
 		/** Earlier meetings to copy from */
 		meetings: { type: Array, default: () => [] },
+		/** The names of the meetings' bodies, by body id */
+		bodyNames: { type: Object, default: () => ({}) },
 		/** The picked meeting's agenda items */
 		meetingItems: { type: Array, default: () => [] },
 		/** Whether the parent is writing the items */
@@ -165,7 +168,10 @@ export default {
 
 		/** @spec openspec/specs/agenda-builder/spec.md#requirement-req-atc-002-copy-items-or-a-whole-agenda-from-an-earlier-meeting */
 		meetingOptions() {
-			return this.meetings.map((m) => ({ ...m, label: m.title || m.id }))
+			return this.meetings.map((m) => ({
+				...m,
+				label: meetingCopyLabel(m, this.bodyNames),
+			}))
 		},
 
 		/** @spec openspec/specs/agenda-builder/spec.md#requirement-req-atc-002-copy-items-or-a-whole-agenda-from-an-earlier-meeting */

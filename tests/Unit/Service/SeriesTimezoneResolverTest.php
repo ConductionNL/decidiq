@@ -74,13 +74,27 @@ final class SeriesTimezoneResolverTest extends TestCase {
 	}//end testAnUnknownTimezoneIsSkipped()
 
 	/**
-	 * With nothing usable the answer is empty, so the start's own offset stays.
+	 * With nothing from the series, the body or the creator, the instance default is used.
 	 *
 	 * @return void
 	 */
-	public function testNothingUsableAnswersEmpty(): void {
+	public function testTheInstanceDefaultComesAfterTheCreator(): void {
 		$resolver = new SeriesTimezoneResolver();
 
-		$this->assertSame('', $resolver->resolve(template: ['timezone' => null], body: [], userTimezone: ''));
-	}//end testNothingUsableAnswersEmpty()
+		$this->assertSame('Europe/Brussels', $resolver->resolve(template: [], body: [], userTimezone: '', instanceTimezone: 'Europe/Brussels'));
+		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: [], userTimezone: 'Europe/Amsterdam', instanceTimezone: 'Europe/Brussels'));
+	}//end testTheInstanceDefaultComesAfterTheCreator()
+
+	/**
+	 * With nothing usable, and an instance default of UTC, the answer is Europe/Amsterdam.
+	 *
+	 * @return void
+	 */
+	public function testNothingUsableAnswersEuropeAmsterdam(): void {
+		$resolver = new SeriesTimezoneResolver();
+
+		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: ['timezone' => null], body: [], userTimezone: ''));
+		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: [], userTimezone: '', instanceTimezone: 'UTC'));
+		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: [], userTimezone: '', instanceTimezone: 'Mars/Olympus'));
+	}//end testNothingUsableAnswersEuropeAmsterdam()
 }//end class

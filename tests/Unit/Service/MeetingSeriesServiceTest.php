@@ -343,12 +343,12 @@ class MeetingSeriesServiceTest extends TestCase {
 		);
 
 		$this->assertTrue($result['success']);
-		$this->assertSame('gemeenteraad-delft-2026', $result['series']);
+		$this->assertSame('gemeenteraad-delft-2026-tpl1', $result['series']);
 
 		// 9 expanded dates minus the template's own date = 8 new instances.
 		$this->assertCount(8, $created);
 		foreach ($created as $instance) {
-			$this->assertSame('gemeenteraad-delft-2026', $instance['series']);
+			$this->assertSame('gemeenteraad-delft-2026-tpl1', $instance['series']);
 			$this->assertSame('scheduled', $instance['lifecycle']);
 			$this->assertSame('Gemeenteraad Delft', $instance['title']);
 			$this->assertSame('Raadzaal', $instance['location']);
@@ -358,7 +358,7 @@ class MeetingSeriesServiceTest extends TestCase {
 		$this->assertSame('2026-05-23T19:30:00+02:00', $created[0]['scheduledDate']);
 
 		// The template is stamped with series + pattern.
-		$this->assertSame('gemeenteraad-delft-2026', $meetings['tpl-1']['series']);
+		$this->assertSame('gemeenteraad-delft-2026-tpl1', $meetings['tpl-1']['series']);
 		$this->assertSame('monthly', $meetings['tpl-1']['seriesPattern']['frequency']);
 
 		// Audit entry records the generation with the instance count.
@@ -368,6 +368,32 @@ class MeetingSeriesServiceTest extends TestCase {
 		$this->assertSame(8, $audited[0]['payload']['instances']);
 
 	}//end testGenerateSeriesCreatesInstancesWithSharedSlug()
+
+	/**
+	 * Two bodies that both hold an "MT-overleg" in 2027 get two series: the
+	 * template id is part of the slug.
+	 *
+	 * @return void
+	 */
+	public function testTwoBodiesWithTheSameTitleGetTwoSeries(): void {
+		$meetings = [
+			'aaaa1111-0000' => ['id' => 'aaaa1111-0000', 'title' => 'MT-overleg', 'governanceBody' => 'body-a', 'scheduledDate' => '2027-01-04T11:00:00+01:00'],
+			'bbbb2222-0000' => ['id' => 'bbbb2222-0000', 'title' => 'MT-overleg', 'governanceBody' => 'body-b', 'scheduledDate' => '2027-01-05T11:00:00+01:00'],
+		];
+		$created = [];
+		$audited = [];
+		$service = $this->makeService($meetings, $created, $audited);
+		$pattern = ['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-01-20'];
+
+		$first = $service->generateSeries('aaaa1111-0000', $pattern, 'alice');
+		$second = $service->generateSeries('bbbb2222-0000', $pattern, 'alice');
+
+		$this->assertSame('mt-overleg-2027-aaaa1111', $first['series']);
+		$this->assertSame('mt-overleg-2027-bbbb2222', $second['series']);
+		$this->assertSame(['body-a', 'body-a', 'body-b', 'body-b'], array_column($created, 'governanceBody'));
+		$this->assertSame(['mt-overleg-2027-aaaa1111', 'mt-overleg-2027-aaaa1111', 'mt-overleg-2027-bbbb2222', 'mt-overleg-2027-bbbb2222'], array_column($created, 'series'));
+
+	}//end testTwoBodiesWithTheSameTitleGetTwoSeries()
 
 	/**
 	 * generateSeries reuses an existing series slug on the template.
@@ -423,7 +449,7 @@ class MeetingSeriesServiceTest extends TestCase {
 		// Each instance was created as a new object, with nothing pointing at the template or a sibling.
 		$ids = array_column($created, 'id');
 		$this->assertCount(8, array_unique($ids));
-		$allowed = ['id', 'scheduledDate', 'lifecycle', 'series', 'title'];
+		$allowed = ['id', 'scheduledDate', 'lifecycle', 'series', 'title', 'timezone'];
 		foreach ($created as $instance) {
 			$this->assertSame([], array_diff(array_keys($instance), $allowed), 'An instance carries a field that links it to others.');
 			foreach ($instance as $key => $value) {

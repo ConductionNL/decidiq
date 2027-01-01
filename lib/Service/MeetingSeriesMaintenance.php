@@ -97,7 +97,7 @@ class MeetingSeriesMaintenance {
 			return $this->refusal(message: $dates);
 		}
 
-		$split = $this->split(instances: $this->instancesOf(series: $series['name']), templateId: $change->meetingId);
+		$split = $this->split(instances: $this->instancesOf(series: $series['name'], body: $series['body']), templateId: $change->meetingId);
 		$run = $this->run(series: $series, change: $change) + ['expansion' => $this->freeDates(dates: $dates, kept: $split['kept'])];
 		$counts = ['kept' => count($split['kept']), 'removed' => $this->removeAll(meetings: $split['open']), 'created' => $this->regenerate(run: $run)];
 		$this->audit(what: ['series-pattern-changed', $change->actor, $change->meetingId, $series['name']], counts: $counts);
@@ -122,7 +122,7 @@ class MeetingSeriesMaintenance {
 			return ['success' => false, 'series' => null, 'cancelled' => 0, 'kept' => 0, 'failed' => 0, 'message' => $series['failure']];
 		}
 
-		$split = $this->split(instances: $this->instancesOf(series: $series['name']), templateId: '');
+		$split = $this->split(instances: $this->instancesOf(series: $series['name'], body: $series['body']), templateId: '');
 		$cancelled = $this->cancelAll(meetings: $split['open'], actor: $actor);
 		$counts = ['cancelled' => $cancelled, 'kept' => count($split['kept']), 'failed' => (count($split['open']) - $cancelled)];
 		$this->audit(what: ['series-cancelled', $actor, $meetingId, $series['name']], counts: $counts);
@@ -137,27 +137,26 @@ class MeetingSeriesMaintenance {
 	/**
 	 * The meetings the caller can read, grouped by series, with instance counts.
 	 *
-	 * Meetings without a series are not listed. Meetings in a group are
-	 * ordered by date, so groups come in the order of their first meeting.
+	 * Meetings without a series are not listed. A series is its id and its
+	 * governance body, so two bodies that share an old series id are two
+	 * groups. Meetings in a group are ordered by date, so groups come in the
+	 * order of their first meeting.
 	 *
-	 * @return array<int, array{series: string, count: int, meetings: array<int, array<string, mixed>>}>
+	 * @return array<int, array{series: string, governanceBody: string, count: int, meetings: array<int, array<string, mixed>>}>
 	 *
 	 * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md#requirement-req-msr-004-list-meetings-grouped-by-series
 	 */
 	public function groupBySeries(): array {
 		$rows = $this->objectService->findAll(['filters' => ['register' => 'decidiq', 'schema' => 'meeting'], 'limit' => self::READ_LIMIT]);
 
-		$groups = [];
-		foreach ($this->byDate(meetings: $this->payloads(rows: $rows)) as $meeting) {
-			$name = (string)($meeting['series'] ?? '');
-			if ($name !== '') {
-				$groups[$name][] = $meeting;
-			}
-		}
-
 		$result = [];
-		foreach ($groups as $name => $meetings) {
-			$result[] = ['series' => $name, 'count' => count($meetings), 'meetings' => $meetings];
+		foreach ((new SeriesIdentity())->group(meetings: $this->byDate(meetings: $this->payloads(rows: $rows))) as $group) {
+			$result[] = [
+				'series' => $group['series'],
+				'governanceBody' => $group['body'],
+				'count' => count($group['meetings']),
+				'meetings' => $group['meetings'],
+			];
 		}
 
 		return $result;
@@ -172,7 +171,7 @@ class MeetingSeriesMaintenance {
 	 *
 	 * @param string $meetingId The meeting.
 	 *
-	 * @return array{failure: string|null, name: string, template: array<string, mixed>}
+	 * @return array{failure: string|null, name: string, body: string, template: array<string, mixed>}
 	 */
 	private function templateSeriesOf(string $meetingId): array {
 		$series = $this->seriesOf(meetingId: $meetingId);
@@ -188,20 +187,20 @@ class MeetingSeriesMaintenance {
 	 *
 	 * @param string $meetingId The meeting.
 	 *
-	 * @return array{failure: string|null, name: string, template: array<string, mixed>}
+	 * @return array{failure: string|null, name: string, body: string, template: array<string, mixed>}
 	 */
 	private function seriesOf(string $meetingId): array {
 		$template = $this->load(meetingId: $meetingId);
 		if (is_string($template) === true) {
-			return ['failure' => $template, 'name' => '', 'template' => []];
+			return ['failure' => $template, 'name' => '', 'body' => '', 'template' => []];
 		}
 
 		$name = (string)($template['series'] ?? '');
 		if ($name === '') {
-			return ['failure' => 'This meeting is not part of a series.', 'name' => '', 'template' => []];
+			return ['failure' => 'This meeting is not part of a series.', 'name' => '', 'body' => '', 'template' => []];
 		}
 
-		return ['failure' => null, 'name' => $name, 'template' => $template];
+		return ['failure' => null, 'name' => $name, 'body' => (new SeriesIdentity())->bodyOf(meeting: $template), 'template' => $template];
 	}//end seriesOf()
 
 	/**
@@ -270,7 +269,7 @@ class MeetingSeriesMaintenance {
 	/**
 	 * The writer run for a pattern change.
 	 *
-	 * @param array{failure: string|null, name: string, template: array<string, mixed>} $series The series.
+	 * @param array{failure: string|null, name: string, body: string, template: array<string, mixed>} $series The series.
 	 * @param MeetingSeriesChange                                                       $change The change.
 	 *
 	 * @return array<string, mixed>
@@ -304,19 +303,25 @@ class MeetingSeriesMaintenance {
 	}//end regenerate()
 
 	/**
-	 * The meetings of a series.
+	 * The meetings of a series: its id and, when it has one, its governance body.
 	 *
 	 * @param string $series The series identifier.
+	 * @param string $body   The series' governance body, or '' to match on the id alone.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function instancesOf(string $series): array {
+	private function instancesOf(string $series, string $body = ''): array {
 		$rows = $this->objectService->findAll(
 			['filters' => ['register' => 'decidiq', 'schema' => 'meeting', 'series' => $series], 'limit' => self::READ_LIMIT]
 		);
 
+		$identity = new SeriesIdentity();
+
 		return array_values(
-			array_filter($this->payloads(rows: $rows), static fn (array $meeting): bool => (string)($meeting['series'] ?? '') === $series)
+			array_filter(
+				$this->payloads(rows: $rows),
+				static fn (array $meeting): bool => $identity->belongsTo(meeting: $meeting, series: $series, body: $body)
+			)
 		);
 	}//end instancesOf()
 

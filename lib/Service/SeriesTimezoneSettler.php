@@ -54,7 +54,8 @@ class SeriesTimezoneSettler {
 	}//end __construct()
 
 	/**
-	 * Settle the series timezone on the template: its own, else its body's, else the creator's.
+	 * Settle the series timezone on the template: its own, else its body's, else the
+	 * creator's, else the instance default, else Europe/Amsterdam.
 	 *
 	 * The writer stamps the template and copies `timezone` onto every instance,
 	 * so the maintenance top-up later generates in the same zone.
@@ -64,7 +65,7 @@ class SeriesTimezoneSettler {
 	 *
 	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
 	 *
-	 * @return array<string, mixed> The run with `template.timezone` set when one is usable
+	 * @return array<string, mixed> The run with `template.timezone` set
 	 */
 	public function settle(array $run, string $actor): array {
 		$template = $run['template'];
@@ -72,14 +73,13 @@ class SeriesTimezoneSettler {
 			return $run;
 		}
 
-		$timezone = (new SeriesTimezoneResolver())->resolve(
+		$config = $this->config();
+		$run['template']['timezone'] = (new SeriesTimezoneResolver())->resolve(
 			template: $template,
 			body: $this->bodyOf(run: $run),
-			userTimezone: $this->userTimezone(actor: $actor)
+			userTimezone: (string)$config?->getUserValue($actor, 'core', 'timezone', ''),
+			instanceTimezone: (string)$config?->getSystemValueString('default_timezone', '')
 		);
-		if ($timezone !== '') {
-			$run['template']['timezone'] = $timezone;
-		}
 
 		return $run;
 
@@ -132,26 +132,24 @@ class SeriesTimezoneSettler {
 	}//end payloadOf()
 
 	/**
-	 * The acting user's Nextcloud timezone, or '' when unset or unreadable.
-	 *
-	 * @param string $actor Acting user UID
+	 * The Nextcloud config, or null when the container cannot provide it.
 	 *
 	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
 	 *
-	 * @return string The timezone name
+	 * @return IConfig|null The config
 	 */
-	private function userTimezone(string $actor): string {
+	private function config(): ?IConfig {
 		try {
 			$config = $this->container->get(IConfig::class);
 		} catch (Throwable $e) {
-			return '';
+			return null;
 		}
 
 		if (($config instanceof IConfig) === false) {
-			return '';
+			return null;
 		}
 
-		return (string)$config->getUserValue($actor, 'core', 'timezone', '');
+		return $config;
 
-	}//end userTimezone()
+	}//end config()
 }//end class

@@ -161,3 +161,36 @@ export function templateFromItems(name, items) {
 			.map((i) => keep(i, TEMPLATE_FIELDS)),
 	}
 }
+
+/**
+ * A meeting's date in the viewer's locale, or '' when it has none.
+ *
+ * @param {string|undefined} value The ISO date
+ * @return {string} The date
+ */
+function dayOf(value) {
+	const date = value ? new Date(value) : null
+	return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : ''
+}
+
+/**
+ * The label of an earlier meeting in the copy picker: its title, its date and
+ * its body, so meetings of a series that share a title can be told apart.
+ *
+ * @param {object} meeting The earlier meeting
+ * @param {{[key: string]: string}} bodyNames Body names by body id
+ * @return {string} The label
+ * @spec openspec/specs/agenda-builder/spec.md#requirement-req-atc-002-copy-items-or-a-whole-agenda-from-an-earlier-meeting
+ */
+export function meetingCopyLabel(meeting, bodyNames = {}) {
+	const body = meeting?.governanceBody
+	const bodyName =
+		bodyNames[refId(body)] || (typeof body === 'object' && body?.name) || ''
+	return [
+		meeting?.title || meeting?.id || '',
+		dayOf(meeting?.scheduledDate),
+		bodyName,
+	]
+		.filter(Boolean)
+		.join(' · ')
+}

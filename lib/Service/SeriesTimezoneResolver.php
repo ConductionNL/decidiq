@@ -26,15 +26,30 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 /**
- * The timezone of a new series: the template's own, else its body's, else the creator's.
+ * The timezone of a series: the template's own, else its body's, else the
+ * creator's, else the instance default (`default_timezone`), else Europe/Amsterdam.
  *
  * A candidate that is empty or not a known IANA name is skipped, so a stale
- * setting never blocks a series; when none is usable the answer is empty and
- * the series keeps the offset of its start date.
+ * setting never blocks a series. An instance default of UTC is skipped too:
+ * it is what an unconfigured server reports, not a choice for a body's meetings.
  *
  * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-007-a-series-keeps-its-local-start-time-all-year
  */
 final class SeriesTimezoneResolver {
+
+	/**
+	 * The timezone a series gets when nothing else names one.
+	 *
+	 * @var string
+	 */
+	public const FALLBACK = 'Europe/Amsterdam';
+
+	/**
+	 * Instance defaults that do not count as a choice.
+	 *
+	 * @var array<int, string>
+	 */
+	private const UNSET_DEFAULTS = ['UTC', 'Etc/UTC'];
 
 	/**
 	 * Resolve the timezone for a series.
@@ -42,19 +57,24 @@ final class SeriesTimezoneResolver {
 	 * @param array<string, mixed> $template     The template meeting payload
 	 * @param array<string, mixed> $body         The template's governance body payload, or [] when none
 	 * @param string               $userTimezone The creator's Nextcloud timezone, or ''
+	 * @param string               $instanceTimezone The instance's `default_timezone`, or ''
 	 *
-	 * @return string The first usable IANA timezone, or '' when none is usable
+	 * @return string The first usable IANA timezone, or FALLBACK when none is usable
 	 *
 	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
 	 */
-	public function resolve(array $template, array $body, string $userTimezone): string {
-		foreach ([($template['timezone'] ?? ''), ($body['timezone'] ?? ''), $userTimezone] as $candidate) {
+	public function resolve(array $template, array $body, string $userTimezone, string $instanceTimezone=''): string {
+		if (in_array($instanceTimezone, self::UNSET_DEFAULTS, true) === true) {
+			$instanceTimezone = '';
+		}
+
+		foreach ([($template['timezone'] ?? ''), ($body['timezone'] ?? ''), $userTimezone, $instanceTimezone] as $candidate) {
 			if (is_string($candidate) === true && $this->isKnown(timezone: $candidate) === true) {
 				return $candidate;
 			}
 		}
 
-		return '';
+		return self::FALLBACK;
 
 	}//end resolve()
 

@@ -1,10 +1,12 @@
 <?php
 
 /**
- * Decidiq repair step: move the meetings of series stored before the series timezone existed.
+ * Decidiq repair step: give older series that bodies share an id per body, then move the meetings
+ * of series stored before the series timezone existed.
  *
- * The work lives in {@see \OCA\Decidiq\Service\SeriesTimezoneRepair}. Idempotent: a repaired
- * series has a timezone and is skipped on a re-run. Registered under <post-migration> only: a
+ * The work lives in {@see \OCA\Decidiq\Service\SeriesIdentityRepair} and
+ * {@see \OCA\Decidiq\Service\SeriesTimezoneRepair}. Idempotent: no id is shared after a run, and a
+ * repaired series has a timezone and is skipped on a re-run. Registered under <post-migration> only: a
  * fresh install has no series yet.
  *
  * @copyright 2026 Conduction B.V.
@@ -22,6 +24,7 @@ namespace OCA\Decidiq\Migration;
 
 use OCA\Decidiq\Kernel\Contracts\SeriesTimezoneRepairInterface;
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Decidiq\Service\SeriesIdentityRepair;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Override;
@@ -61,7 +64,7 @@ class RepairSeriesTimezones implements IRepairStep {
 	 */
 	#[Override]
 	public function getName(): string {
-		return 'Move the upcoming meetings of older Decidiq series to their local start time';
+		return 'Split older Decidiq series that bodies share and move their upcoming meetings to their local start time';
 	}//end getName()
 
 	/**
@@ -82,6 +85,7 @@ class RepairSeriesTimezones implements IRepairStep {
 
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$identityRepair = $this->container->get(SeriesIdentityRepair::class);
 			$repairService = $this->container->get(SeriesTimezoneRepairInterface::class);
 		} catch (Throwable $e) {
 			$output->warning('Could not resolve the series timezone repair: ' . $e->getMessage());
@@ -89,6 +93,8 @@ class RepairSeriesTimezones implements IRepairStep {
 		}
 
 		try {
+			$renamed = $objectService->runAsSystem(static fn (): int => (int)$identityRepair->repair());
+			$output->info(sprintf('Gave %d meeting(s) of a series that bodies shared the series id of their own body.', (int)$renamed));
 			$moved = $objectService->runAsSystem(static fn (): int => (int)$repairService->repair());
 			$output->info(sprintf('Moved %d upcoming meeting(s) to their series local start time.', (int)$moved));
 		} catch (Throwable $e) {
