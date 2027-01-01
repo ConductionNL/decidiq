@@ -219,6 +219,7 @@ test('a member who is not an admin adds an item from the meeting page and it joi
 
 // @e2e agenda-builder::req-bld-008-s2-a-body-that-reviews-proposals-keeps-the-review
 // @e2e agenda-builder::req-bld-008-s7-a-member-sees-where-their-item-stands-on-the-meeting-page
+// @e2e agenda-builder::participant-submits-a-proposal
 test('a proposal shows as waiting for the chair, without a number', async ({
 	browser,
 	page: adminPage,
