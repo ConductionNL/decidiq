@@ -157,6 +157,49 @@ import { DEFAULT_ROLE, MEMBER_ROLES } from '../utils/memberImport.js'
 import { saveOrThrow } from '../utils/saveOrThrow.js'
 import { defaultTermStart, membershipTerm } from '../utils/stepDownSchedule.js'
 
+/**
+ * The identity and account fields of the form.
+ *
+ * @return {object} Initial form state
+ */
+function identityState() {
+	return {
+		name: '',
+		email: '',
+		party: '',
+		selectedRole: null,
+		// The member's Nextcloud account ({ id, label }), or null.
+		selectedAccount: null,
+		accountOptions: [],
+		searchingAccounts: false,
+		accountSearchTimer: null,
+	}
+}
+
+/**
+ * The term fields: the start is the body's current term start once the body
+ * loads (today until then), the end is empty unless the clerk enters one.
+ *
+ * @return {object} Initial form state
+ */
+function termState() {
+	return { startDate: new Date(), endDate: null }
+}
+
+/**
+ * The faction and participation choices of the form.
+ *
+ * @return {object} Initial form state
+ */
+function optionState() {
+	return {
+		factionOptions: [],
+		selectedFaction: null,
+		onBehalfOfOptions: [],
+		selectedOnBehalfOf: null,
+	}
+}
+
 export default {
 	name: 'MemberAddDialog',
 	components: {
@@ -175,24 +218,9 @@ export default {
 	emits: ['close', 'linked'],
 	data() {
 		return {
-			name: '',
-			email: '',
-			party: '',
-			selectedRole: null,
-			// The member's Nextcloud account ({ id, label }), or null.
-			selectedAccount: null,
-			accountOptions: [],
-			searchingAccounts: false,
-			accountSearchTimer: null,
-			// Term start: the body's current term start (set once the body
-			// loads), today until then or when the body has none.
-			startDate: new Date(),
-			// Term end: empty unless the clerk enters the end of the term.
-			endDate: null,
-			factionOptions: [],
-			selectedFaction: null,
-			onBehalfOfOptions: [],
-			selectedOnBehalfOf: null,
+			...identityState(),
+			...termState(),
+			...optionState(),
 			linking: false,
 			error: '',
 		}
@@ -355,50 +383,14 @@ export default {
 		 */
 		async link() {
 			const trimmedName = this.name.trim()
-			if (!trimmedName) {
-				return
-			}
-			const term = membershipTerm(
-				startOfDay(this.startDate),
-				startOfDay(this.endDate),
-			)
-			if (!term.valid) {
-				this.error = this.t(
-					'decidiq',
-					'The term cannot end before it begins.',
-				)
+			const term = trimmedName && this.checkedTerm()
+			if (!term) {
 				return
 			}
 			this.linking = true
 			this.error = ''
 			try {
-				const personStore = ensureRelationType('person')
-				const membershipStore = ensureRelationType('membership')
-				const person = await resolveOrCreatePerson(personStore, {
-					name: trimmedName,
-					email: this.email.trim(),
-					nextcloudUserId: this.selectedAccount?.id || '',
-				})
-				const personId = person?.id
-				if (!personId) {
-					throw new Error(
-						this.t('decidiq', 'Could not create or match a person.'),
-					)
-				}
-				await saveOrThrow(
-					membershipStore,
-					'membership',
-					buildMembershipPayload({
-						personId,
-						governanceBodyId: this.bodyId,
-						role: this.selectedRole?.id || DEFAULT_ROLE,
-						party: this.party.trim(),
-						startDate: term.startDate,
-						endDate: term.endDate,
-						faction: this.selectedFaction?.id || '',
-						onBehalfOf: this.selectedOnBehalfOf?.id || '',
-					}),
-				)
+				await this.createMembership(trimmedName, term)
 				this.$emit('linked')
 				this.$emit('close')
 			} catch (e) {
@@ -406,6 +398,67 @@ export default {
 			} finally {
 				this.linking = false
 			}
+		},
+
+		/**
+		 * The entered term, or null (with the error shown) when it ends before it begins.
+		 *
+		 * @return {object|null} The term from membershipTerm, or null
+		 */
+		checkedTerm() {
+			const term = membershipTerm(
+				startOfDay(this.startDate),
+				startOfDay(this.endDate),
+			)
+			if (!term.valid) {
+				this.error = this.t('decidiq', 'The term cannot end before it begins.')
+				return null
+			}
+			return term
+		},
+
+		/**
+		 * Match or create the person, then save the membership for this body.
+		 *
+		 * @param {string} name The trimmed member name
+		 * @param {object} term The checked term
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		async createMembership(name, term) {
+			const person = await resolveOrCreatePerson(ensureRelationType('person'), {
+				name,
+				email: this.email.trim(),
+				nextcloudUserId: this.selectedAccount?.id || '',
+			})
+			if (!person?.id) {
+				throw new Error(this.t('decidiq', 'Could not create or match a person.'))
+			}
+			await saveOrThrow(
+				ensureRelationType('membership'),
+				'membership',
+				this.membershipFields(person.id, term),
+			)
+		},
+
+		/**
+		 * The membership payload for a person and term.
+		 *
+		 * @param {string} personId The person's id
+		 * @param {object} term The checked term
+		 * @return {object} Payload for the membership save
+		 */
+		membershipFields(personId, term) {
+			return buildMembershipPayload({
+				personId,
+				governanceBodyId: this.bodyId,
+				role: this.selectedRole?.id || DEFAULT_ROLE,
+				party: this.party.trim(),
+				startDate: term.startDate,
+				endDate: term.endDate,
+				faction: this.selectedFaction?.id || '',
+				onBehalfOf: this.selectedOnBehalfOf?.id || '',
+			})
 		},
 	},
 }

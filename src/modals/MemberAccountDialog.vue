@@ -126,30 +126,7 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const personStore = ensureRelationType('person')
-				const person = await personStore.fetchObject(
-					'person',
-					String(this.member.person),
-				)
-				const account = this.selectedAccount?.id || ''
-				const holder = await otherAccountHolder(personStore, person, account)
-				if (holder) {
-					throw new Error(
-						this.t(
-							'decidiq',
-							'This account already belongs to {name}.',
-							{
-								name: holder.name || account,
-							},
-						),
-					)
-				}
-				const stored = await linkAccount(personStore, person, account)
-				if (!stored?.nextcloudUserId) {
-					throw new Error(
-						this.t('decidiq', 'The account could not be linked.'),
-					)
-				}
+				await this.linkSelectedAccount()
 				this.$emit('saved')
 				this.$emit('close')
 			} catch (e) {
@@ -158,6 +135,34 @@ export default {
 					|| this.t('decidiq', 'The account could not be linked.')
 			} finally {
 				this.saving = false
+			}
+		},
+
+		/**
+		 * Link the chosen account to the member's person, refusing an account
+		 * another person holds.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+		 */
+		async linkSelectedAccount() {
+			const personStore = ensureRelationType('person')
+			const person = await personStore.fetchObject(
+				'person',
+				String(this.member.person),
+			)
+			const link = { person, account: this.selectedAccount?.id || '' }
+			const holder = await otherAccountHolder(personStore, link)
+			if (holder) {
+				throw new Error(
+					this.t('decidiq', 'This account already belongs to {name}.', {
+						name: holder.name || link.account,
+					}),
+				)
+			}
+			const stored = await linkAccount(personStore, link)
+			if (!stored?.nextcloudUserId) {
+				throw new Error(this.t('decidiq', 'The account could not be linked.'))
 			}
 		},
 	},

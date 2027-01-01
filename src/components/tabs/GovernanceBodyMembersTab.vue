@@ -236,6 +236,80 @@ import { profilePath } from '../../utils/memberProfile.js'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
 import { buildMembershipPayload, ensureRelationType } from './useRelationStore.js'
 
+/**
+ * Loading, error and list state of the tab.
+ *
+ * @return {object} Initial state
+ * @spec openspec/specs/admin-settings/spec.md
+ */
+function listState() {
+	return {
+		loading: false,
+		error: '',
+		rows: [],
+		// bodies-membership-terms-contacts-and-factions
+		showPast: false,
+	}
+}
+
+/**
+ * Which whole-body dialogs are open.
+ *
+ * @return {object} Initial state
+ * @spec openspec/specs/admin-settings/spec.md
+ */
+function dialogState() {
+	return {
+		addDialogOpen: false,
+		groupImportOpen: false,
+		csvImportOpen: false,
+		turnoverOpen: false,
+		bodyContactOpen: false,
+	}
+}
+
+/**
+ * The member each per-member dialog acts on, null while closed.
+ *
+ * @return {object} Initial state
+ * @spec openspec/specs/admin-settings/spec.md
+ */
+function targetState() {
+	return {
+		roleTarget: null,
+		// one-place-for-body-members: the member whose person gets an account.
+		accountTarget: null,
+		// bodies-term-of-office-and-step-down: the member whose term is edited.
+		termTarget: null,
+		removeTarget: null,
+		contactTarget: null,
+	}
+}
+
+/**
+ * The column definitions of the members table.
+ *
+ * @param {Function} t Translate function of the component
+ * @return {Array<object>} Columns for CnDataTable
+ * @spec openspec/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-005-ended-memberships-show-as-former-members-without-a-write
+ */
+function memberColumns(t) {
+	return [
+		{ key: 'displayName', label: t('decidiq', 'Name') },
+		{ key: 'role', label: t('decidiq', 'Role') },
+		{ key: 'factionName', label: t('decidiq', 'Faction') },
+		{ key: 'party', label: t('decidiq', 'Party') },
+		{ key: 'email', label: t('decidiq', 'Email') },
+		{ key: 'nextcloudUserId', label: t('decidiq', 'Nextcloud account') },
+		{ key: 'phone', label: t('decidiq', 'Phone') },
+		{ key: 'fromLabel', label: t('decidiq', 'From') },
+		// A current member's term may end on a set day
+		// (bodies-term-of-office-and-step-down), so To shows for both lists.
+		{ key: 'toLabel', label: t('decidiq', 'To') },
+	]
+}
+
 export default {
 	name: 'GovernanceBodyMembersTab',
 	components: {
@@ -270,25 +344,7 @@ export default {
 	},
 
 	data() {
-		return {
-			loading: false,
-			error: '',
-			rows: [],
-			addDialogOpen: false,
-			groupImportOpen: false,
-			csvImportOpen: false,
-			turnoverOpen: false,
-			roleTarget: null,
-			// one-place-for-body-members: the member whose person gets an account.
-			accountTarget: null,
-			// bodies-term-of-office-and-step-down: the member whose term is edited.
-			termTarget: null,
-			removeTarget: null,
-			// bodies-membership-terms-contacts-and-factions
-			showPast: false,
-			contactTarget: null,
-			bodyContactOpen: false,
-		}
+		return { ...listState(), ...dialogState(), ...targetState() }
 	},
 
 	computed: {
@@ -307,23 +363,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-005-ended-memberships-show-as-former-members-without-a-write
 		 */
 		columns() {
-			const columns = [
-				{ key: 'displayName', label: this.t('decidiq', 'Name') },
-				{ key: 'role', label: this.t('decidiq', 'Role') },
-				{ key: 'factionName', label: this.t('decidiq', 'Faction') },
-				{ key: 'party', label: this.t('decidiq', 'Party') },
-				{ key: 'email', label: this.t('decidiq', 'Email') },
-				{
-					key: 'nextcloudUserId',
-					label: this.t('decidiq', 'Nextcloud account'),
-				},
-				{ key: 'phone', label: this.t('decidiq', 'Phone') },
-				{ key: 'fromLabel', label: this.t('decidiq', 'From') },
-				// A current member's term may end on a set day
-				// (bodies-term-of-office-and-step-down), so To shows for both lists.
-				{ key: 'toLabel', label: this.t('decidiq', 'To') },
-			]
-			return columns
+			return memberColumns((app, text) => this.t(app, text))
 		},
 
 		/**
@@ -331,43 +371,36 @@ export default {
 		 * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
 		 */
 		rowActions() {
+			const open = (target) => (row) => {
+				this[target] = { ...row }
+			}
 			return [
 				{
 					label: this.t('decidiq', 'Change role'),
 					icon: AccountEdit,
-					handler: (row) => {
-						this.roleTarget = { ...row }
-					},
+					handler: open('roleTarget'),
 				},
 				{
 					label: this.t('decidiq', 'Link account'),
 					icon: AccountKeyOutline,
 					visible: (row) => Boolean(row.person) && !row.nextcloudUserId,
-					handler: (row) => {
-						this.accountTarget = { ...row }
-					},
+					handler: open('accountTarget'),
 				},
 				{
 					label: this.t('decidiq', 'Change term'),
 					icon: CalendarRange,
-					handler: (row) => {
-						this.termTarget = { ...row }
-					},
+					handler: open('termTarget'),
 				},
 				{
 					label: this.t('decidiq', 'Contact details'),
 					icon: CardAccountDetailsOutline,
-					handler: (row) => {
-						this.contactTarget = { ...row }
-					},
+					handler: open('contactTarget'),
 				},
 				{
 					label: this.t('decidiq', 'Remove from body'),
 					icon: LinkOff,
 					destructive: true,
-					handler: (row) => {
-						this.removeTarget = { ...row }
-					},
+					handler: open('removeTarget'),
 				},
 			]
 		},

@@ -327,28 +327,35 @@ function copyWeightAndId(payload, fields) {
  */
 export async function resolveOrCreatePerson(personStore, fields) {
 	const account = (fields.nextcloudUserId || '').trim()
-	if (account) {
-		const holders = await personStore.fetchCollection('person', {
-			nextcloudUserId: account,
-			_limit: 1,
-		})
-		if (holders && holders.length > 0) {
-			return holders[0]
-		}
+	const holder = await firstPersonWhere(personStore, 'nextcloudUserId', account)
+	if (holder) {
+		return holder
 	}
-	const email = (fields.email || '').trim()
-	if (email) {
-		const matches = await personStore.fetchCollection('person', {
-			email,
-			_limit: 1,
-		})
-		if (matches && matches.length > 0) {
-			return account
-				? linkAccount(personStore, matches[0], account)
-				: matches[0]
-		}
+	const match = await firstPersonWhere(personStore, 'email', (fields.email || '').trim())
+	if (match) {
+		return account ? linkAccount(personStore, { person: match, account }) : match
 	}
 	return personStore.saveObject('person', buildPersonPayload(fields))
+}
+
+/**
+ * The first person whose property equals a value, or null when the value is
+ * empty or nobody matches.
+ *
+ * @param {object} personStore Registered object-store instance for type 'person'
+ * @param {string} property The Person property to match on
+ * @param {string} value The value to look for
+ * @return {Promise<object|null>} The first match, or null
+ */
+async function firstPersonWhere(personStore, property, value) {
+	if (!value) {
+		return null
+	}
+	const found = await personStore.fetchCollection('person', {
+		[property]: value,
+		_limit: 1,
+	})
+	return (found || [])[0] || null
 }
 
 /**
@@ -356,12 +363,11 @@ export async function resolveOrCreatePerson(personStore, fields) {
  * keeps it: linking never moves a person to another account.
  *
  * @param {object} personStore Registered object-store instance for type 'person'
- * @param {object} person The stored person
- * @param {string} account The Nextcloud user id
+ * @param {{person: object, account: string}} link The stored person and the Nextcloud user id
  * @return {Promise<object|null>} The person as stored afterwards
  * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
  */
-export async function linkAccount(personStore, person, account) {
+export async function linkAccount(personStore, { person, account }) {
 	if (!person || person.nextcloudUserId || !account) {
 		return person
 	}
@@ -375,22 +381,11 @@ export async function linkAccount(personStore, person, account) {
  * cannot tell apart.
  *
  * @param {object} personStore Registered object-store instance for type 'person'
- * @param {object} person The person about to get the account
- * @param {string} account The Nextcloud user id
+ * @param {{person: object, account: string}} link The person about to get the account, and the account
  * @return {Promise<object|null>} The other holder, or null when there is none
  * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
  */
-export async function otherAccountHolder(personStore, person, account) {
-	if (!account) {
-		return null
-	}
-	const holders = await personStore.fetchCollection('person', {
-		nextcloudUserId: account,
-		_limit: 1,
-	})
-	const holder = (holders || [])[0] || null
-	if (!holder || String(holder.id) === String(person?.id ?? '')) {
-		return null
-	}
-	return holder
+export async function otherAccountHolder(personStore, { person, account }) {
+	const holder = await firstPersonWhere(personStore, 'nextcloudUserId', account)
+	return holder && String(holder.id) !== String(person?.id ?? '') ? holder : null
 }

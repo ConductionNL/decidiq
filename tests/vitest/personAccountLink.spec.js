@@ -90,9 +90,9 @@ describe('linkAccount', () => {
 		const saveObject = vi.fn()
 		const person = { id: 'p4', nextcloudUserId: 'old' }
 
-		expect(await linkAccount({ saveObject }, person, 'new')).toBe(person)
-		expect(await linkAccount({ saveObject }, null, 'new')).toBeNull()
-		expect(await linkAccount({ saveObject }, { id: 'p5' }, '')).toEqual({
+		expect(await linkAccount({ saveObject }, { person, account: 'new' })).toBe(person)
+		expect(await linkAccount({ saveObject }, { person: null, account: 'new' })).toBeNull()
+		expect(await linkAccount({ saveObject }, { person: { id: 'p5' }, account: '' })).toEqual({
 			id: 'p5',
 		})
 		expect(saveObject).not.toHaveBeenCalled()
@@ -105,7 +105,10 @@ describe('otherAccountHolder', () => {
 		const fetchCollection = vi.fn().mockResolvedValue([other])
 
 		expect(
-			await otherAccountHolder({ fetchCollection }, { id: 'p6' }, 'roos'),
+			await otherAccountHolder(
+				{ fetchCollection },
+				{ person: { id: 'p6' }, account: 'roos' },
+			),
 		).toBe(other)
 		expect(fetchCollection).toHaveBeenCalledWith('person', {
 			nextcloudUserId: 'roos',
@@ -119,19 +122,20 @@ describe('otherAccountHolder', () => {
 		expect(
 			await otherAccountHolder(
 				{ fetchCollection: vi.fn().mockResolvedValue([]) },
-				{ id: 'p6' },
-				'roos',
+				{ person: { id: 'p6' }, account: 'roos' },
 			),
 		).toBeNull()
 		expect(
 			await otherAccountHolder(
 				{ fetchCollection: vi.fn().mockResolvedValue([self]) },
-				{ id: 'p6' },
-				'roos',
+				{ person: { id: 'p6' }, account: 'roos' },
 			),
 		).toBeNull()
 		expect(
-			await otherAccountHolder({ fetchCollection: vi.fn() }, { id: 'p6' }, ''),
+			await otherAccountHolder(
+				{ fetchCollection: vi.fn() },
+				{ person: { id: 'p6' }, account: '' },
+			),
 		).toBeNull()
 	})
 })
