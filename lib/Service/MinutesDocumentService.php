@@ -33,7 +33,6 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Exception\MissingRelationException;
 use OCA\Decidiq\Kernel\Contracts\MinutesDocumentServiceInterface;
 use OCA\Decidiq\Support\FilinqPdf;
-use OCA\Decidiq\Support\RegisterOptions;
 use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IConfig;
@@ -41,7 +40,6 @@ use OCP\IL10N;
 use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Throwable;
 
 /**
  * Generates and persists minutes documents (markdown canonical, Docudesk PDF
@@ -53,7 +51,6 @@ use Throwable;
  */
 class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	use TranslatesParameterisedText;
-
 
 	/**
 	 * Formats the caller may request.
@@ -384,9 +381,9 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 			return '';
 		}
 
-		$item  = $this->resolveAgendaItem(agendaItemId: (string)($entry['agendaItem'] ?? ''));
+		$item  = $this->reader->agendaItem(agendaItemId: (string)($entry['agendaItem'] ?? ''));
 		$block = "\n### " . $item['title'] . "\n";
-		$links = AgendaItemLinkLines::lines(
+		$links = (new AgendaItemLinkLines())->lines(
 			item: $item['item'],
 			base: (string)($this->config?->getSystemValue('overwrite.cli.url', '') ?? ''),
 			prefix: '- Link: '
@@ -404,52 +401,6 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 
 		return $block;
 	}//end renderItemNote()
-
-	/**
-	 * Resolve an agenda item's display title and payload (fail-soft to the UUID and no payload).
-	 *
-	 * The payload carries the item's links, which the minutes document lists for members
-	 * (agenda-item-links, REQ-AIL-004).
-	 *
-	 * @param string $agendaItemId UUID of the agenda item
-	 *
-	 * @return array{title: string, item: array<string, mixed>} The title (the UUID when unresolvable) and the payload
-	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
-	 */
-	private function resolveAgendaItem(string $agendaItemId): array {
-		if ($agendaItemId === '') {
-			return ['title' => 'Agendapunt', 'item' => []];
-		}
-
-		try {
-			return $this->lookupAgendaItem(agendaItemId: $agendaItemId);
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				'Decidiq: agenda item title lookup failed for document generation',
-				['agendaItemId' => $agendaItemId, 'error' => $e->getMessage()]
-			);
-		}
-
-		return ['title' => $agendaItemId, 'item' => []];
-	}//end resolveAgendaItem()
-
-	/**
-	 * The title, or else the name, of an agenda item with its payload; its UUID and no payload when it is missing.
-	 *
-	 * @param string $agendaItemId UUID of the agenda item
-	 *
-	 * @return array{title: string, item: array<string, mixed>}
-	 */
-	private function lookupAgendaItem(string $agendaItemId): array {
-		$entity = $this->objectService->find(id: $agendaItemId, options: (new RegisterOptions())->find(schema: 'agenda-item'));
-		if ($entity === null) {
-			return ['title' => $agendaItemId, 'item' => []];
-		}
-
-		$item = $entity->getObject();
-		return ['title' => (string)($item['title'] ?? ($item['name'] ?? $agendaItemId)), 'item' => $item];
-	}//end lookupAgendaItem()
 
 	/**
 	 * Try to render a PDF via Docudesk; return null when Docudesk is absent
@@ -579,18 +530,6 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 * @return void
 	 */
 	private function recordGeneratedDocument(string $minutesId, array $minutes): void {
-		try {
-			$this->objectService->saveObject(
-				object: $minutes,
-				options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
-			);
-		} catch (Throwable $e) {
-			// The document itself was persisted; a failed bookkeeping write must
-			// not fail the request. Log and continue.
-			$this->logger->warning(
-				'Decidiq: failed to record generated document on minutes object',
-				['minutesId' => $minutesId, 'error' => $e->getMessage()]
-			);
-		}
+		$this->reader->saveWithDocument(minutesId: $minutesId, minutes: $minutes);
 	}//end recordGeneratedDocument()
 }//end class

@@ -48,7 +48,7 @@ final class AgendaItemLinkLines {
 	 *
 	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
-	public static function lines(array $item, string $base, string $prefix): array {
+	public function lines(array $item, string $base, string $prefix): array {
 		$base  = rtrim($base, '/');
 		$lines = [];
 		foreach ((array) ($item['links'] ?? []) as $link) {
