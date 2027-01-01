@@ -94,7 +94,7 @@ describe('agenda-live-management: the chair amends the agenda', () => {
 		expect(eyebrow(null)).toBe('')
 	})
 
-	it('scenario: the dialog and the row name the participant who submitted the item', () => {
+	it('scenario: the live agenda names who submitted an item', () => {
 		const vm = builder({
 			isChair: true,
 			lifecycle: 'opened',
