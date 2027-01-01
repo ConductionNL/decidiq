@@ -387,6 +387,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	public function generateSeries(string $meetingId, array $pattern, string $actor): array {
 		$run = $this->loadTemplate(meetingId: $meetingId);
 		if (isset($run['failure']) === false) {
+			$run = (new SeriesTimezoneSettler($this->container, $this->logger))->settle(run: $run, actor: $actor);
 			$run = $this->planSeries(run: $run, pattern: $pattern);
 		}
 

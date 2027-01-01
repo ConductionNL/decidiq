@@ -93,6 +93,9 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "container": "OCP\\IConfig"
             }
         ]
     },
@@ -114,6 +117,9 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "container": "OCP\\IConfig"
             }
         ]
     },
@@ -135,6 +141,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             }
         ]
     },
@@ -156,6 +172,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             }
         ]
     },
@@ -177,6 +203,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             }
         ]
     },
@@ -198,6 +234,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             }
         ]
     },
@@ -219,6 +265,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             }
         ]
     },
@@ -280,6 +336,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             },
             {
                 "saveObject": {
@@ -468,6 +534,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             },
             {
                 "saveObject": {
@@ -746,6 +822,16 @@
                 }
             },
             {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
                 "saveObject": {
                     "object": {
                         "title": "!!!",
@@ -884,6 +970,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             },
             {
                 "saveObject": {
@@ -1048,6 +1144,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             },
             {
                 "saveObject": {
@@ -1299,6 +1405,16 @@
                 }
             },
             {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
                 "saveObject": {
                     "object": {
                         "id": "tpl",
@@ -1353,6 +1469,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             },
             {
                 "saveObject": {
@@ -1474,6 +1600,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             },
             {
                 "saveObject": {
@@ -1638,6 +1774,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             },
             {
                 "saveObject": {
@@ -2384,6 +2530,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
             },
             {
                 "log": [

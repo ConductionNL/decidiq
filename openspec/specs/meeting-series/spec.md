@@ -84,7 +84,7 @@ The system SHALL allow users to delete an entire series or a single instance. De
 
 ### Requirement: REQ-MSR-007 — A series keeps its local start time all year
 
-The system SHALL generate every meeting of a series, at creation and when the maintenance job adds more, at the same wall-clock time in the series' timezone, so a Monday 11:00 meeting stays at 11:00 local after the clocks change. The series' timezone is stored on its template meeting as an IANA name. An unknown timezone SHALL be refused.
+The system SHALL generate every meeting of a series, at creation and when the maintenance job adds more, at the same wall-clock time in the series' timezone, so a Monday 11:00 meeting stays at 11:00 local after the clocks change. The series' timezone is stored on its template meeting as an IANA name. When the template has none, a new series takes its governance body's `timezone`, else the creator's Nextcloud timezone; a name that is not a known IANA timezone is skipped. An unknown timezone in the recurrence pattern SHALL be refused.
 
 #### Scenario: A series keeps its local wall-clock time across a daylight saving change
 
@@ -96,7 +96,7 @@ The system SHALL generate every meeting of a series, at creation and when the ma
 
 #### Scenario: The timezone comes from the body, then from the creator
 
-@e2e exclude not built yet, tracked in ConductionNL/decidiq#3644
+@e2e exclude server-side default, proven by tests/Unit/Service/SeriesTimezoneResolverTest.php and tests/Unit/Service/MeetingSeriesTimezoneOnCreateTest.php (phpunit); the Newman run for the series route is tracked in ConductionNL/decidiq#3644
 
 - GIVEN a body without a timezone setting
 - WHEN a member whose Nextcloud timezone is Europe/Amsterdam creates a series
