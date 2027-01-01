@@ -18,11 +18,15 @@
  * API as the admin and removed again in afterAll, with the accounts.
  *
  * @spec openspec/specs/written-resolution/spec.md
+ * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md
  * @e2e voting-written-resolution/requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing/the-secretary-sends-a-resolution-to-the-supervisory-board
  * @e2e voting-written-resolution/requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page/a-member-agrees
  * @e2e voting-written-resolution/requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline/everyone-agrees-before-the-deadline
  * @e2e voting-written-resolution/requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure/the-auditor-reads-the-record
  * @e2e voting-written-resolution/requirement-req-wrs-006-entitled-members-are-told-when-a-written-round-opens/the-notification-reaches-the-board
+ * @e2e written-round-answer-links/requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal/req-wrs-008-s1-two-links-per-member-when-the-round-opens
+ * @e2e written-round-answer-links/requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal/req-wrs-008-s2-each-member-is-sent-their-own-links
+ * @e2e written-round-answer-links/requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal/req-wrs-008-s3-answering-through-the-in-app-link
  */
 
 import type { Browser, Page } from '@playwright/test'
@@ -274,6 +278,69 @@ test('every entitled member is notified with a link to the decision', async ({
 		).toHaveLength(1)
 		await disposeActors(member)
 	}
+})
+
+test('the secretary sees every member\'s Nextcloud and portal link with a copy button', async ({
+	browser,
+}) => {
+	const page = await decisionPageAs(browser, accounts[0])
+	const block = page.getByTestId('written-round-links')
+	await expect(block).toBeVisible({ timeout: 20_000 })
+	const portal = new Set<string>()
+	for (const account of accounts) {
+		await expect(block.getByTestId(`written-link-copy-inapp-${account.uid}`)).toBeVisible()
+		await expect(block.getByTestId(`written-link-copy-portal-${account.uid}`)).toBeVisible()
+	}
+	for (const href of await block.locator('a').evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''))) {
+		if (href.includes('/apps/portaliq/written-answer/')) {
+			portal.add(href)
+		} else {
+			expect(href).toContain(`/apps/decidiq/decisions/${ids.decision}?answer=1`)
+		}
+	}
+	expect(portal.size, 'one distinct portal link per member').toBe(accounts.length)
+})
+
+test('a member who is not in the presiding roles does not see the links of the others', async ({
+	browser,
+}) => {
+	const page = await decisionPageAs(browser, accounts[1])
+	await expect(page.getByTestId('written-resolution-answers')).toBeVisible()
+	await expect(page.getByTestId('written-round-links')).toHaveCount(0)
+})
+
+test('each member\'s notification carries their own portal link and no one else\'s', async ({
+	playwright,
+}) => {
+	const seen: string[] = []
+	for (const account of accounts) {
+		const member = await actorFor(playwright, account.uid, account.password)
+		const resp = await member.ctx.get(
+			`${BASE}/ocs/v2.php/apps/notifications/api/v2/notifications?format=json`,
+		)
+		expect(resp.ok(), await describe(resp)).toBe(true)
+		const notice = ((await resp.json()).ocs?.data ?? []).find(
+			(n: any) => n.app === 'decidiq' && String(n.link ?? '').includes(ids.decision),
+		)
+		const links = String(notice?.message ?? '').match(/\/apps\/portaliq\/written-answer\/[^/\s]+\/[0-9a-f]{64}/g) ?? []
+		expect(links, `${account.uid} has exactly one portal link`).toHaveLength(1)
+		expect(String(notice?.link ?? '')).toContain('answer=1')
+		seen.push(links[0])
+		await disposeActors(member)
+	}
+	expect(new Set(seen).size, 'no two members share a portal link').toBe(accounts.length)
+})
+
+test('the in-app link opens the decision with the answer buttons in focus', async ({
+	browser,
+}) => {
+	const page = await decisionPageAs(browser, accounts[2])
+	await page.goto(`/index.php/apps/decidiq/decisions/${ids.decision}?answer=1`, {
+		timeout: 60_000,
+	})
+	const answers = page.getByTestId('written-resolution-answers')
+	await expect(answers).toBeVisible({ timeout: 30_000 })
+	await expect(answers.getByTestId('written-answer-for')).toBeFocused()
 })
 
 test('the tally is right on the first load after one member answered', async ({

@@ -292,6 +292,10 @@
             "description": "Read-only views of an open voting round for the voting panel."
         },
         {
+            "name": "written-round-links",
+            "description": "The personal answer links of a written round, for the signatories of its body."
+        },
+        {
             "name": "voting-round-proxies",
             "description": "The proxies a signed-in user holds and has given on a voting round."
         },
@@ -701,6 +705,146 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/agendas/{meetingId}/items": {
+            "post": {
+                "operationId": "agenda-item-submission-create",
+                "summary": "Add an item to a meeting that has not opened",
+                "description": "An active member of the meeting's body adds an item while the meeting is draft or scheduled. With the body's agendaSubmission direct the item joins the agenda after the last item; with proposal, or unset, it is stored with status proposed for the chair. The submitter is the signed-in user, never a request field. Refused with 403 once the meeting has opened (\"The meeting has started; ask the chair to add the item\") and for a user without an active membership of the body. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "title"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "itemType": {
+                                        "type": "string",
+                                        "enum": [
+                                            "informational",
+                                            "discussion",
+                                            "decision"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The stored agenda item.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/agendas/{meetingId}/items/{itemId}": {
+            "delete": {
+                "operationId": "agenda-item-submission-destroy",
+                "summary": "Withdraw your own item before the meeting opens",
+                "description": "The member who added the item removes it while the meeting is draft or scheduled; the remaining agenda items are renumbered. Refused with 403 for someone else's item and once the meeting has opened. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the AgendaItem.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The item was withdrawn.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "withdrawn": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -7807,6 +7951,51 @@
                 "description": "The running tally of an open voting round (vot-14). Every signed-in user who can read the round sees how many votes have been cast; the round is looked up with the user's own rights. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "voting-round-live"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/voting-rounds/{id}/answer-links": {
+            "get": {
+                "operationId": "written-round-links-index",
+                "summary": "The personal answer links of a written round",
+                "description": "Every member's in-app link and portal answer link of a written round, with each member's answer so far and whether the round is still open (REQ-WRS-008). Only the chair, vice-chair or secretary of the round's body sees the list, because it carries every member's portal link. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "written-round-links"
                 ],
                 "parameters": [
                     {
