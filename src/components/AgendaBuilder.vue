@@ -988,6 +988,7 @@ export default {
 		 *
 		 * @param {Error} error The failed request
 		 * @return {string}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
 		 */
 		removalRefusal(error) {
 			return (

@@ -27,14 +27,14 @@
 				data-testid="reject-proposal-reason" />
 		</template>
 		<template #actions>
+			<NcButton data-testid="reject-proposal-cancel" @click="$emit('close')">
+				{{ t('decidiq', 'Cancel') }}
+			</NcButton>
 			<NcButton
 				variant="error"
 				data-testid="reject-proposal-confirm"
 				@click="$emit('submit', reason.trim())">
 				{{ t('decidiq', 'Reject') }}
-			</NcButton>
-			<NcButton @click="$emit('close')">
-				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
 	</CnDialog>
