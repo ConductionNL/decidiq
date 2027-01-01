@@ -14,6 +14,12 @@ When a Meeting has lifecycle `opened`, the chair or secretary of the meeting's b
 - **WHEN** the chair clicks remove on it during the open meeting and confirms in the `CnDeleteDialog`
 - **THEN** the item is deleted and the remaining items are renumbered, without a 403
 
+#### Scenario: The live agenda names who submitted an item
+- **GIVEN** an agenda item whose owner is a participant of the body, and one whose owner is not
+- **WHEN** the chair views the live agenda, or opens the remove dialog for an item
+- **THEN** the participant's item shows "by" and the participant's name, and the remove dialog says who submitted it before it says the other items are renumbered
+- **AND** the item whose owner is not a participant shows no name, and its remove dialog only says the other items are renumbered
+
 #### Scenario: Non-chair cannot amend the agenda during the meeting
 - **GIVEN** a Meeting with lifecycle `opened` and a user who is an ordinary member
 - **WHEN** the user views the live agenda, or posts an add, edit, remove or reorder to the server

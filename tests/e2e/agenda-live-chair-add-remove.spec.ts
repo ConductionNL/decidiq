@@ -166,6 +166,7 @@ async function storedOrder(page: Page): Promise<Record<string, number>> {
 // @e2e agenda-live-management::req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
 // @e2e agenda-live-management::chair-adds-an-item-during-the-meeting
 // @e2e agenda-live-management::chair-removes-an-item-with-confirmation
+// @e2e agenda-live-management::the-live-agenda-names-who-submitted-an-item
 test('a chair who is not an admin adds an item to the opened meeting and removes another after confirming', async ({
 	browser,
 }) => {
@@ -183,6 +184,17 @@ test('a chair who is not an admin adds an item to the opened meeting and removes
 	await expect
 		.poll(async () => (await storedOrder(page)).Parking)
 		.toBe(titles.length + 1)
+
+	// The chair added Parking, so its row names the chair; the fixture's items
+	// are the admin's, who is no participant, so they name nobody.
+	const row = (title: string) =>
+		page.getByRole('listitem').filter({ hasText: `${tag}-${title}` })
+	await expect(
+		row('Parking').first().getByTestId('agenda-item-submitter'),
+	).toHaveText(`by ${tag}-chair`)
+	await expect(
+		row('Any other business').first().getByTestId('agenda-item-submitter'),
+	).toHaveCount(0)
 
 	await page
 		.getByRole('button', { name: `Remove ${tag}-Any other business` })
