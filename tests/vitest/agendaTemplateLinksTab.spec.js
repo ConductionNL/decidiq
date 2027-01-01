@@ -39,8 +39,8 @@ const TEMPLATE = {
 
 function widget(store) {
 	const component = loadSfcScript(FILE, {
-		'@conduction/nextcloud-vue': { CnNoteCard: {}, CnPlaceLinks: {} },
-		'@nextcloud/vue': { NcLoadingIcon: {} },
+		'@conduction/nextcloud-vue': { CnPlaceLinks: {} },
+		'@nextcloud/vue': { NcLoadingIcon: {}, NcNoteCard: {} },
 		'../../utils/saveOrThrow.js': saveOrThrow,
 		'./useRelationStore.js': { ensureRelationType: () => store },
 	})

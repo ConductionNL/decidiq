@@ -14,20 +14,20 @@
 <template>
 	<div class="decidiq-tab decidiq-tab--template-links" data-testid="agenda-template-links-tab">
 		<NcLoadingIcon v-if="loading" :size="32" />
-		<CnNoteCard
+		<NcNoteCard
 			v-else-if="error && !template"
 			type="error"
 			data-testid="agenda-template-links-load-error">
 			{{ error }}
-		</CnNoteCard>
+		</NcNoteCard>
 
 		<template v-else-if="template">
-			<CnNoteCard
+			<NcNoteCard
 				v-if="error"
 				type="error"
 				data-testid="agenda-template-links-error">
 				{{ error }}
-			</CnNoteCard>
+			</NcNoteCard>
 			<p v-if="!templateItems().length" class="decidiq-tab__empty">
 				{{ t('decidiq', 'This template has no agenda items yet.') }}
 			</p>
@@ -48,8 +48,8 @@
 </template>
 
 <script>
-import { CnNoteCard, CnPlaceLinks } from '@conduction/nextcloud-vue'
-import { NcLoadingIcon } from '@nextcloud/vue'
+import { CnPlaceLinks } from '@conduction/nextcloud-vue'
+import { NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
 import { objectIdLoader } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
@@ -61,7 +61,7 @@ const MAX_AGENDA_ITEM_LINKS = 20
 
 export default {
 	name: 'AgendaTemplateLinksTab',
-	components: { CnNoteCard, CnPlaceLinks, NcLoadingIcon },
+	components: { CnPlaceLinks, NcLoadingIcon, NcNoteCard },
 
 	/** @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md */
 	mixins: [objectIdLoader],
