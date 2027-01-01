@@ -311,18 +311,31 @@ function copyWeightAndId(payload, fields) {
 }
 
 /**
- * Resolve an existing Person by exact email match, or create a new one.
- * Mirrors the PHP crosswalk resolver's email-match-else-create step
- * (ParticipantToPersonMembershipResolver, design.md Decision 1) for the
- * client-side import/create flows — deliberately conservative, never
- * merges on a name-similarity heuristic.
+ * Resolve an existing Person, or create a new one. With a Nextcloud account
+ * the person holding that account is found first; otherwise, or when none
+ * holds it, the person with the exact email. A person found by email who
+ * has no account yet is linked to the given one. Mirrors the PHP crosswalk
+ * resolver's email-match-else-create step (ParticipantToPersonMembershipResolver,
+ * design.md Decision 1) for the client-side import/create flows —
+ * deliberately conservative, never merges on a name-similarity heuristic.
  *
  * @param {object} personStore Registered object-store instance for type 'person' (fetchCollection/saveObject)
  * @param {object} fields See buildPersonPayload
  * @return {Promise<object|null>} The matched or newly created Person, or null on failure
  * @spec openspec/specs/admin-settings/spec.md
+ * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
  */
 export async function resolveOrCreatePerson(personStore, fields) {
+	const account = (fields.nextcloudUserId || '').trim()
+	if (account) {
+		const holders = await personStore.fetchCollection('person', {
+			nextcloudUserId: account,
+			_limit: 1,
+		})
+		if (holders && holders.length > 0) {
+			return holders[0]
+		}
+	}
 	const email = (fields.email || '').trim()
 	if (email) {
 		const matches = await personStore.fetchCollection('person', {
@@ -330,8 +343,27 @@ export async function resolveOrCreatePerson(personStore, fields) {
 			_limit: 1,
 		})
 		if (matches && matches.length > 0) {
-			return matches[0]
+			return account
+				? linkAccount(personStore, matches[0], account)
+				: matches[0]
 		}
 	}
 	return personStore.saveObject('person', buildPersonPayload(fields))
+}
+
+/**
+ * Link a person to a Nextcloud account. A person who already has an account
+ * keeps it: linking never moves a person to another account.
+ *
+ * @param {object} personStore Registered object-store instance for type 'person'
+ * @param {object} person The stored person
+ * @param {string} account The Nextcloud user id
+ * @return {Promise<object|null>} The person as stored afterwards
+ * @spec openspec/changes/one-place-for-body-members/specs/person-and-membership/spec.md#requirement-req-pmb-014-a-body-member-is-added-in-one-place-with-their-nextcloud-account-and-role
+ */
+export async function linkAccount(personStore, person, account) {
+	if (!person || person.nextcloudUserId || !account) {
+		return person
+	}
+	return personStore.saveObject('person', { ...person, nextcloudUserId: account })
 }
