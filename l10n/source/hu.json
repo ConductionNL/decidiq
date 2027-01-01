@@ -5552,7 +5552,10 @@
         "Reason for forwarding": "A továbbítás oka",
         "Forward": "Továbbítás",
         "The motion could not be forwarded.": "Az indítványt nem sikerült továbbítani.",
-        "Forwarding": "Továbbítás"
+        "Forwarding": "Továbbítás",
+        "Remove item?": "Eltávolítja a pontot?",
+        "Agenda item {n}": "{n}. napirendi pont",
+        "The other items are renumbered.": "A többi pont új sorszámot kap."
     },
     "plurals": null
 }

@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Cúis leis an gcur ar aghaidh",
         "Forward": "Cuir ar aghaidh",
         "The motion could not be forwarded.": "Níorbh fhéidir an rún a chur ar aghaidh.",
-        "Forwarding": "Cur ar aghaidh"
+        "Forwarding": "Cur ar aghaidh",
+        "Remove item?": "An mír a bhaint?",
+        "Agenda item {n}": "Mír chlár oibre {n}",
+        "The other items are renumbered.": "Athuimhreofar na míreanna eile."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )
