@@ -5490,7 +5490,13 @@ OC.L10N.register(
         "Forwarding": "Välittäminen",
         "Remove item?": "Poistetaanko kohta?",
         "Agenda item {n}": "Esityslistan kohta {n}",
-        "The other items are renumbered.": "Muut kohdat numeroidaan uudelleen."
+        "The other items are renumbered.": "Muut kohdat numeroidaan uudelleen.",
+        "Add": "Lisää",
+        "Duration (minutes)": "Kesto (minuuttia)",
+        "Explanation (optional)": "Selitys (valinnainen)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Kohta lisätään loppuun numerolla {n}, ja sen voi ottaa käsittelyyn heti.",
+        "by {name}": "ehdottaja {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Kohdan ehdotti {name}. Muut kohdat numeroidaan uudelleen."
     },
     "nplurals=2; plural=(n != 1);"
 )

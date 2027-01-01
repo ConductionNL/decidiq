@@ -168,6 +168,17 @@
 					}}</span>
 
 					<span
+						v-if="submitterOf(node.item)"
+						class="agenda-builder__item-submitter"
+						data-testid="agenda-item-submitter">
+						{{
+							t('decidiq', 'by {name}', {
+								name: submitterOf(node.item),
+							})
+						}}
+					</span>
+
+					<span
 						v-if="node.item.estimatedDuration"
 						class="agenda-builder__item-duration">
 						{{ node.item.estimatedDuration }} {{ t('decidiq', 'min') }}
@@ -413,6 +424,7 @@
 		<ProposeAgendaItemDialog
 			v-if="showProposeDialog"
 			:direct="canChairAmend"
+			:nextNumber="agendaTree.length + 1"
 			@submit="submitProposal"
 			@close="showProposeDialog = false" />
 
@@ -431,7 +443,7 @@
 			nameField="title"
 			:dialogTitle="t('decidiq', 'Remove item?')"
 			:eyebrow="removeEyebrow"
-			:description="t('decidiq', 'The other items are renumbered.')"
+			:description="removeDescription"
 			:confirmLabel="t('decidiq', 'Remove')"
 			@confirm="confirmRemove"
 			@close="removeTarget = null" />
@@ -474,6 +486,24 @@ import { fetchRecurringAgendaItems } from '../services/recurringAgendaItems.js'
 import { useObjectStore } from '../store/store.js'
 import { saveOrThrow } from '../utils/saveOrThrow.js'
 import { itemTypeLabel } from '../utils/statusLabels.js'
+
+/**
+ * The body of an agenda add: title and description, plus the type and duration when the chair's dialog gave them.
+ *
+ * @param {object} payload What the add dialog submitted.
+ * @return {object} The request body.
+ * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+ */
+function proposalBody(payload) {
+	const body = { title: payload.title, description: payload.description }
+	if (payload.itemType) {
+		body.itemType = payload.itemType
+	}
+	if (payload.estimatedDuration) {
+		body.estimatedDuration = payload.estimatedDuration
+	}
+	return body
+}
 
 /**
  * Whether an item waits off the agenda: a proposal, or a rejected one.
@@ -550,6 +580,23 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The note of the remove dialog: who submitted the item, when that is a participant, and that the rest is renumbered.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		removeDescription() {
+			const name = this.submitterOf(this.removeTarget)
+			return name
+				? this.t(
+						'decidiq',
+						'The item was submitted by {name}. The other items are renumbered.',
+						{ name },
+					)
+				: this.t('decidiq', 'The other items are renumbered.')
+		},
+
 		/**
 		 * The eyebrow of the remove dialog: the item's place on the agenda, as on board DcLiveMeeting.
 		 *
@@ -805,6 +852,24 @@ export default {
 		// -----------------------------------------------------------------------
 
 		/**
+		 * The display name of the participant who submitted an item, as on board DcLiveMeeting ("Decision · Marleen").
+		 *
+		 * @param {object|null} item The agenda item.
+		 * @return {string} The name, or empty when the owner is not a participant of the body.
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
+		submitterOf(item) {
+			const owner = item?.['@self']?.owner ?? item?.owner
+			if (!owner) {
+				return ''
+			}
+			const participant = this.participants.find(
+				(p) => p?.nextcloudUserId === owner,
+			)
+			return participant?.displayName ?? ''
+		},
+
+		/**
 		 * @param item
 		 * @spec openspec/specs/agenda-management/spec.md
 		 */
@@ -1057,7 +1122,7 @@ export default {
 					OC.generateUrl(
 						`/apps/decidiq/api/agendas/${this.meetingId}/items`,
 					),
-					{ title: payload.title, description: payload.description },
+					proposalBody(payload),
 				)
 				this.$emit('itemUpdated', null)
 			} catch (e) {
@@ -1225,6 +1290,11 @@ export default {
 }
 
 .agenda-builder__item-duration {
+	color: var(--color-text-maxcontrast);
+	font-size: calc(var(--default-font-size) * 0.875);
+}
+
+.agenda-builder__item-submitter {
 	color: var(--color-text-maxcontrast);
 	font-size: calc(var(--default-font-size) * 0.875);
 }
