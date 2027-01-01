@@ -918,10 +918,6 @@ export default {
 		// -----------------------------------------------------------------------
 
 		/**
-		 * @param payload
-		 * @spec openspec/specs/agenda-management/spec.md
-		 */
-		/**
 		 * The body field for an item the builder creates; none when the meeting names no body.
 		 *
 		 * @return {object}
@@ -931,6 +927,10 @@ export default {
 			return this.governanceBody ? { governanceBody: this.governanceBody } : {}
 		},
 
+		/**
+		 * @param payload
+		 * @spec openspec/specs/agenda-management/spec.md
+		 */
 		async submitProposal(payload) {
 			this.submitError = ''
 			try {
