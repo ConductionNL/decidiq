@@ -54,6 +54,13 @@ class WrittenRoundOpener {
 	public const OPEN_FROM = ['proposed', 'deliberating'];
 
 	/**
+	 * The lifecycle a decision's creator can put in writing from; it moves to proposed in the same action.
+	 *
+	 * @var string
+	 */
+	public const DRAFT = 'draft';
+
+	/**
 	 * The rules a written round accepts.
 	 *
 	 * @var list<string>
@@ -105,7 +112,7 @@ class WrittenRoundOpener {
 			$this->refuseOpener();
 		}
 
-		$decision = $this->decision(decisionId: $request['decision']);
+		$decision = $this->decision(decisionId: $request['decision'], userId: $userId);
 		$snapshot = $this->reachableElectorate(bodyId: $request['body'], day: $now);
 		if ($presiding === false && in_array($userId, array_column($snapshot['electorate'], 'userId'), true) === false) {
 			$this->refuseOpener();
@@ -129,6 +136,10 @@ class WrittenRoundOpener {
 		$stageId = $this->activeVoteStage(decision: $decision, bodyId: $request['body']);
 		if ($stageId !== null) {
 			$round['decisionStage'] = $stageId;
+		}
+
+		if ((string)($decision['lifecycle'] ?? '') === self::DRAFT) {
+			$this->store->save(schema: 'decision', object: ([...$decision, 'lifecycle' => 'proposed']));
 		}
 
 		$saved = $this->store->save(schema: 'voting-round', object: $round);
@@ -278,12 +289,13 @@ class WrittenRoundOpener {
 	 * The decision, when it can be put in writing.
 	 *
 	 * @param string $decisionId The decision.
+	 * @param string $userId     The user opening the round; their own draft decision may be put in writing.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @throws InvalidArgumentException When it does not exist, has a meeting or is past deliberation.
 	 */
-	private function decision(string $decisionId): array {
+	private function decision(string $decisionId, string $userId): array {
 		$decision = $this->store->find(id: $decisionId, schema: 'decision');
 		if ($decision === null) {
 			throw new InvalidArgumentException($this->translate(text: 'The decision does not exist.'));
@@ -293,7 +305,9 @@ class WrittenRoundOpener {
 			throw new InvalidArgumentException($this->translate(text: 'This decision belongs to a meeting; vote on it in the meeting.'));
 		}
 
-		if (in_array((string)($decision['lifecycle'] ?? ''), self::OPEN_FROM, true) === false) {
+		$lifecycle = (string)($decision['lifecycle'] ?? '');
+		$ownDraft  = ($lifecycle === self::DRAFT && $userId !== '' && (string)($decision['@self']['owner'] ?? $decision['owner'] ?? '') === $userId);
+		if ($ownDraft === false && in_array($lifecycle, self::OPEN_FROM, true) === false) {
 			throw new InvalidArgumentException($this->translate(text: 'Only a proposed or deliberating decision can be put to the body in writing.'));
 		}
 

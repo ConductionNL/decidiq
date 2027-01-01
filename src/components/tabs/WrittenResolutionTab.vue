@@ -223,7 +223,7 @@ export default {
 		canOpen() {
 			return (
 				this.bodies.length > 0
-				&& canPutInWriting(this.decision)
+				&& canPutInWriting(this.decision, this.uid)
 				&& !this.open
 			)
 		},
@@ -370,7 +370,7 @@ export default {
 		 */
 		async loadBodies() {
 			this.bodies = []
-			if (!this.uid || !canPutInWriting(this.decision)) return
+			if (!this.uid || !canPutInWriting(this.decision, this.uid)) return
 			const persons = await ensureRelationType('person').fetchCollection(
 				'person',
 				{ nextcloudUserId: this.uid, _limit: 5 },

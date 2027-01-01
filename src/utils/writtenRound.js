@@ -91,17 +91,23 @@ export function openingBodyIds(memberships, today, openers) {
 }
 
 /**
- * Whether a decision can be put in writing: no meeting, proposed or deliberating.
+ * Whether a decision can be put in writing: no meeting, proposed or deliberating,
+ * or a draft of the signed-in user, which the open action moves to proposed.
  *
  * @param {object|null} decision The decision.
+ * @param {string} uid The signed-in user's id.
  * @return {boolean} True when it can.
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
  */
-export function canPutInWriting(decision) {
+export function canPutInWriting(decision, uid = '') {
+	const ownDraft =
+		decision?.lifecycle === 'draft'
+		&& uid !== ''
+		&& String(decision?.['@self']?.owner || decision?.owner || '') === uid
 	return (
 		Boolean(decision)
 		&& refId(decision.meeting) === ''
-		&& OPEN_FROM.includes(decision.lifecycle)
+		&& (OPEN_FROM.includes(decision.lifecycle) || ownDraft)
 	)
 }
 

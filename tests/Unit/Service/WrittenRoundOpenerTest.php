@@ -220,6 +220,39 @@ class WrittenRoundOpenerTest extends TestCase {
 	}//end testANonMemberIsRefusedEvenWhereMembersMayOpen()
 
 	/**
+	 * The creator of a draft decision puts it in writing in one step: it moves to proposed (REQ-WRS-007-S4).
+	 *
+	 * @return void
+	 */
+	public function testTheCreatorPutsADraftInWritingInOneStep(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+		$this->world->put('decision', ['id' => 'd-lease', 'title' => 'Sign the office lease', 'lifecycle' => 'draft', '@self' => ['owner' => 'mark']]);
+
+		$round = $this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'mark');
+
+		$this->assertSame('d-lease', $round['decision']);
+		$this->assertSame('proposed', $this->world->savesOf('decision')[0]['lifecycle']);
+	}//end testTheCreatorPutsADraftInWritingInOneStep()
+
+	/**
+	 * Someone else's draft cannot be put in writing, and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testSomeoneElsesDraftIsRefused(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+		$this->world->put('decision', ['id' => 'd-lease', 'lifecycle' => 'draft', '@self' => ['owner' => 'janneke']]);
+
+		try {
+			$this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'mark');
+			$this->fail('A draft of another user must be refused.');
+		} catch (InvalidArgumentException) {
+			$this->assertSame([], $this->world->savesOf('decision'));
+			$this->assertSame([], $this->world->savesOf('voting-round'));
+		}
+	}//end testSomeoneElsesDraftIsRefused()
+
+	/**
 	 * A member without a Nextcloud account blocks the open and is named (third scenario).
 	 *
 	 * @return void

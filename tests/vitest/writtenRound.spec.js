@@ -64,6 +64,10 @@ describe('writtenRound', () => {
 		).toBe(false)
 		expect(canPutInWriting({ lifecycle: 'decided' })).toBe(false)
 		expect(canPutInWriting(null)).toBe(false)
+		const draft = { lifecycle: 'draft', '@self': { owner: 'mark' } }
+		expect(canPutInWriting(draft, 'mark')).toBe(true)
+		expect(canPutInWriting(draft, 'jan')).toBe(false)
+		expect(canPutInWriting(draft)).toBe(false)
 	})
 
 	it('picks the latest written round', () => {
