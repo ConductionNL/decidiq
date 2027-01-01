@@ -221,7 +221,7 @@ class DecisionTransitionGoldenTest extends TestCase {
 			'd-decided-rejected' => ['id' => 'd-decided-rejected', 'lifecycle' => 'decided', 'outcome' => 'rejected', 'decisionDate' => '2026-06-12'],
 			'd-decided-nosave'   => ['id' => 'd-decided-nosave', 'lifecycle' => 'decided', 'title' => 'nosave'] + $result,
 			'd-appoint'          => ['id' => 'd-appoint', 'lifecycle' => 'decided', 'decisionType' => 'appointment', 'candidates' => $candidate, 'targetPosts' => ['post-1', ['id' => 'post-2'], 'post-3'], 'targetRole' => 'member', 'targetBody' => ['id' => 'body-1']] + $result,
-			'd-appoint-one'      => ['id' => 'd-appoint-one', 'lifecycle' => 'decided', 'decisionType' => 'appointment', 'candidates' => $candidate, 'targetPosts' => ['post-1'], 'targetRole' => 'chair'] + $result,
+			'd-appoint-one'      => ['id' => 'd-appoint-one', 'lifecycle' => 'decided', 'decisionType' => 'appointment', 'candidates' => $candidate, 'targetPosts' => ['post-1'], 'targetRole' => 'chair', 'targetBody' => 'body-operations'] + $result,
 			'd-appoint-bad'      => ['id' => 'd-appoint-bad', 'lifecycle' => 'decided', 'decisionType' => 'appointment', 'candidates' => $candidate, 'targetPosts' => ['post-1', 'post-2']] + $result,
 			'd-appoint-done'     => ['id' => 'd-appoint-done', 'lifecycle' => 'decided', 'decisionType' => 'appointment', 'candidates' => $candidate, 'appointedMemberships' => ['m-1']] + $result,
 			'd-appoint-rejected' => ['id' => 'd-appoint-rejected', 'lifecycle' => 'decided', 'decisionType' => 'appointment', 'candidates' => $candidate, 'outcome' => 'rejected', 'decisionDate' => '2026-06-12'],

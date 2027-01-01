@@ -43,6 +43,12 @@ The body's members page SHALL let the secretary add a member in one dialog that 
 - WHEN the secretary links them to a Nextcloud account
 - THEN `person.nextcloudUserId` is set and written rounds include them
 
+#### Scenario: The email matches a person who holds a different account
+
+- GIVEN a person with email anna@example.org who already holds the account `anna.old`
+- WHEN the secretary adds a member with that email and picks the account `anna`
+- THEN the dialog refuses with a plain message naming the account the person already holds, and stores no membership
+
 ### Requirement: REQ-PMB-015 A membership always has a body
 
 The system SHALL refuse to store a Membership, or a Participant holding a role in a body, without a governance body, through the app and through OpenRegister's object API alike, with a plain message, and SHALL store nothing.

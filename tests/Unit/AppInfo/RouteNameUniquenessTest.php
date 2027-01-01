@@ -120,6 +120,38 @@ class RouteNameUniquenessTest extends TestCase {
 	}//end testEveryDeclaredRouteRegistersUnderItsOwnName()
 
 	/**
+	 * Two entries on the same url and verb: Nextcloud matches the first, so the second controller action never runs.
+	 *
+	 * @return void
+	 */
+	public function testNoTwoEntriesShareAUrlAndVerb(): void {
+		$file = $this->routeFile();
+
+		foreach (['routes', 'ocs'] as $section) {
+			$seen = [];
+
+			foreach (($file[$section] ?? []) as $entry) {
+				$key = strtoupper((string) ($entry['verb'] ?? 'GET')) . ' ' . (string) ($entry['url'] ?? '');
+
+				$this->assertArrayNotHasKey(
+					$key,
+					$seen,
+					sprintf(
+						"Two '%s' entries answer %s: %s runs and %s never does. Register the url and verb once.",
+						$section,
+						$key,
+						$seen[$key] ?? '?',
+						$entry['name'] ?? '?'
+					)
+				);
+
+				$seen[$key] = $entry['name'] ?? '?';
+			}
+		}
+
+	}//end testNoTwoEntriesShareAUrlAndVerb()
+
+	/**
 	 * Every entry that registers is one Nextcloud can actually name.
 	 *
 	 * An entry whose `name` is not `controller#action` makes

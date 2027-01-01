@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * A saved participant or membership reconciles the scope groups from its row;
+ * A saved membership reconciles the scope groups from its row; a participant does not;
  * other events, objects and schemas reconcile nothing, and a failing
  * projector is logged instead of breaking the write.
  *
@@ -125,7 +125,7 @@ class GovernanceRoleProjectionListenerRosterTest extends TestCase {
 	}//end entity()
 
 	/**
-	 * A saved participant or membership reconciles from its own row.
+	 * A saved or deleted membership reconciles from its own row.
 	 *
 	 * @return void
 	 */
@@ -137,7 +137,7 @@ class GovernanceRoleProjectionListenerRosterTest extends TestCase {
 			}
 		);
 
-		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '12', payload: ['body' => 'b-1', 'user' => 'alice'])));
+		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '13', payload: ['body' => 'b-1', 'user' => 'alice'])));
 		$this->listener->handle(new ObjectDeletedEvent($this->entity(schemaId: '13', payload: ['body' => 'b-2'])));
 
 		self::assertSame(
@@ -160,6 +160,7 @@ class GovernanceRoleProjectionListenerRosterTest extends TestCase {
 
 		$this->listener->handle(new Event());
 		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '14', payload: ['title' => 'Raad'])));
+		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '12', payload: ['body' => 'b-1', 'user' => 'alice'])));
 		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '99', payload: ['user' => 'alice'])));
 	}//end testNothingElseIsReconciled()
 
@@ -175,6 +176,6 @@ class GovernanceRoleProjectionListenerRosterTest extends TestCase {
 			['exception' => 'groups unavailable']
 		);
 
-		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '12', payload: ['user' => 'alice'])));
+		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '13', payload: ['user' => 'alice'])));
 	}//end testAFailingProjectorIsLogged()
 }//end class

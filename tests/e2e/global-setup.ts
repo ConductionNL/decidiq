@@ -155,6 +155,10 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 					'1',
 				)
 			}
+
+			// And the one-time "Support Decidiq" letter (CnSupportDialog, local
+			// backend key), which otherwise covers the first page a spec opens.
+			window.localStorage.setItem('cn-support-dialog-shown:decidiq', '1')
 		} catch {
 			// Non-fatal: private mode / no storage.
 		}
