@@ -77,6 +77,7 @@ class OriSerializerCoverageTest extends TestCase {
 		self::assertArrayNotHasKey(key: 'progress', array: $serialized);
 		self::assertSame(expected: '2027-01-01', actual: $serialized['deadline']);
 	}//end testACommitmentWithoutProgressHasNoProgressKey()
+
 	/**
 	 * The open data feed never carries an agenda item's links, label or address.
 	 *

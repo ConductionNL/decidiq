@@ -242,13 +242,26 @@ class OriSerializer implements OriSerializerInterface {
 
 		$payload['oriType'] = $oriType;
 
+		return ($payload + $this->payloadFields(object: $object));
+	}//end serialize()
+
+	/**
+	 * The public fields of a publication payload, with its agenda items stripped of their links.
+	 *
+	 * @param array<string, mixed> $object The publication payload
+	 *
+	 * @return array<string, mixed> The allow-listed fields
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 */
+	private function payloadFields(array $object): array {
 		$fields = $this->applyRules(object: $object, rules: self::PAYLOAD_FIELD_RULES);
 		if (isset($fields['agenda_items']) === true) {
 			$fields['agenda_items'] = $this->withoutLinks(items: $fields['agenda_items']);
 		}
 
-		return ($payload + $fields);
-	}//end serialize()
+		return $fields;
+	}//end payloadFields()
 
 	/**
 	 * The agenda items of a payload without their links.
