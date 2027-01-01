@@ -18,6 +18,7 @@ import { BASE_URL as BASE } from './base-url.ts'
 import {
 	cleanupAll,
 	createObject,
+	getObject,
 	newLedger,
 	objId,
 } from './workflows/governance-fixture.ts'
@@ -125,7 +126,9 @@ test('a member sees the agenda of an opened meeting read-only and cannot reorder
 	const page = await signInAsMember(browser)
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${meetingId}/live`)
 	await expect(page.getByTestId('agenda-closed')).toBeVisible()
+	await expect(page.getByText(`${tag}-${titles[0]}`).first()).toBeVisible()
 	await expect(page.getByTestId('add-agenda-item')).toHaveCount(0)
+	await expect(page.getByTestId('remove-agenda-item')).toHaveCount(0)
 
 	const token = await page.evaluate(
 		() => (window as unknown as { OC: { requestToken: string } }).OC.requestToken,
@@ -139,4 +142,12 @@ test('a member sees the agenda of an opened meeting read-only and cannot reorder
 	)
 	expect(response.status()).toBe(403)
 	await page.context().close()
+
+	// The refused reorder stores nothing: every item keeps its order number.
+	const admin = await browser.newPage()
+	for (const [index, id] of itemIds.entries()) {
+		const item = await getObject(admin, 'agenda-item', id)
+		expect(item?.orderNumber).toBe(index + 1)
+	}
+	await admin.close()
 })
