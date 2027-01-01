@@ -110,7 +110,6 @@ class RegisterAuthorizationTest extends TestCase {
 		'MemberOnboarding',
 		'MemberOffboarding',
 		// Read rules for a non-public item and its papers (agenda-item-confidential-papers task 1, REQ-ACP-002).
-		'AgendaItem',
 		'DigitalDocument',
 	];
 
@@ -595,6 +594,22 @@ class RegisterAuthorizationTest extends TestCase {
 			$block = $entry['block'];
 			$where = sprintf('Schema `%s` (%s)', $name, $entry['file']);
 
+			// AgendaItem (members-add-agenda-items, REQ-BLD-008): a member adds an item only
+			// through POST /api/agendas/{meetingId}/items, which checks membership and the
+			// meeting's lifecycle first, so `create` is the staff plus the chair and
+			// secretary of the body the incoming item names (the builder's sub-items and
+			// recurring copies). Update and delete restate the baseline and add the
+			// secretariat on purpose (live-agenda-chair-rights, task 4).
+			if ($name === 'AgendaItem') {
+				$chairOrSecretary = ['group' => 'authenticated', 'match' => ['governanceBody' => ['$memberOf' => ['schema' => 'participant', 'register' => 'decidiq', 'property' => 'governanceBody', 'match' => 'nextcloudUserId', 'where' => ['role' => ['$in' => ['chair', 'secretary']]]]]]];
+				$this->assertSame(['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $chairOrSecretary], $block['create'] ?? null, $where.' keeps `create` to staff and the chair and secretary of the body.');
+				foreach (['update', 'delete'] as $action) {
+					$this->assertSame([...$baseline[$action], 'decidiq-secretariat'], $block[$action] ?? null, sprintf('%s must restate `%s` as the register row grants it, plus the secretariat.', $where, $action));
+				}
+
+				continue;
+			}
+
 			if (in_array($name, self::RESTATES_THE_BASELINE_WRITES, true) === true) {
 				foreach (self::WRITE_ACTIONS as $action) {
 					$this->assertArrayHasKey(
@@ -751,7 +766,7 @@ class RegisterAuthorizationTest extends TestCase {
 			self::RESTATES_THE_BASELINE_WRITES,
 			array_keys(self::SERVICE_OWNED_WRITES_STAY_CLOSED),
 			self::RETIRED_READ_ONLY,
-			['EvaluationResponse', 'PublicationSubscription'],
+			['EvaluationResponse', 'PublicationSubscription', 'AgendaItem'],
 			$staffWritten
 		);
 		foreach ($listedSchemas as $listed) {

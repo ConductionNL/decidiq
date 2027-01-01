@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "İletme gerekçesi",
         "Forward": "İlet",
         "The motion could not be forwarded.": "Önerge iletilemedi.",
-        "Forwarding": "İletme"
+        "Forwarding": "İletme",
+        "Remove item?": "Madde kaldırılsın mı?",
+        "Agenda item {n}": "Gündem maddesi {n}",
+        "The other items are renumbered.": "Diğer maddeler yeniden numaralandırılır."
     },
     "nplurals=1; plural=0;"
 )

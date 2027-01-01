@@ -5424,7 +5424,10 @@ OC.L10N.register(
         "Reason for forwarding": "Reason for forwarding",
         "Forward": "Forward",
         "The motion could not be forwarded.": "The motion could not be forwarded.",
-        "Forwarding": "Forwarding"
+        "Forwarding": "Forwarding",
+        "Remove item?": "Remove item?",
+        "Agenda item {n}": "Agenda item {n}",
+        "The other items are renumbered.": "The other items are renumbered."
     },
     "nplurals=2; plural=(n != 1);"
 )

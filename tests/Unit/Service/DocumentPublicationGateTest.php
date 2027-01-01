@@ -154,7 +154,7 @@ class DocumentPublicationGateTest extends TestCase {
 				'reports' => ['r-1'],
 			],
 			[['id' => 'r-1', 'fileId' => 1, 'fileName' => '1.pdf', 'status' => 'fail', 'findings' => [['code' => 'x']]]]
-		)->willReturn(true);
+		);
 
 		$this->gate(mode: 'block', overrideLog: $log)->check(documents: self::documents(1, 2), consent: ['overrideReason' => 'Wettelijk termijngebonden']);
 	}//end testAnOverrideIsLoggedForTheReport()

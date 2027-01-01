@@ -5578,7 +5578,10 @@
         "Reason for forwarding": "Причина передачи",
         "Forward": "Передать",
         "The motion could not be forwarded.": "Не удалось передать предложение.",
-        "Forwarding": "Передача"
+        "Forwarding": "Передача",
+        "Remove item?": "Удалить пункт?",
+        "Agenda item {n}": "Пункт повестки {n}",
+        "The other items are renumbered.": "Остальные пункты будут перенумерованы."
     },
     "plurals": null
 }

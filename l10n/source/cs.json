@@ -5572,7 +5572,10 @@
         "Reason for forwarding": "Důvod postoupení",
         "Forward": "Postoupit",
         "The motion could not be forwarded.": "Návrh se nepodařilo postoupit.",
-        "Forwarding": "Postoupení"
+        "Forwarding": "Postoupení",
+        "Remove item?": "Odebrat bod?",
+        "Agenda item {n}": "Bod programu {n}",
+        "The other items are renumbered.": "Ostatní body se přečíslují."
     },
     "plurals": null
 }

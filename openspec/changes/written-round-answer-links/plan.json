@@ -1,0 +1,17 @@
+{
+  "change": "written-round-answer-links",
+  "project": "decidiq",
+  "repo": "ConductionNL/decidiq",
+  "base_branch": "main",
+  "tracking_issue": 3651,
+  "feature_branch": "feature/3651/written-round-answer-links",
+  "created": "2026-12-31",
+  "tasks": [
+    {"id": 1, "title": "1. Amend board DcWrittenDecision and draw the portal answer board", "status": "pending"},
+    {"id": 2, "title": "2. Token service and the per-member link list", "status": "pending"},
+    {"id": 3, "title": "3. Notification and mail per member", "status": "pending"},
+    {"id": 4, "title": "4. Portal action answerWrittenRound with the identity check", "status": "pending"},
+    {"id": 5, "title": "5. WrittenResolutionTab links block and answer panel link", "status": "pending"},
+    {"id": 6, "title": "6. PHPUnit, Newman and Playwright for REQ-WRS-008", "status": "pending"}
+  ]
+}

@@ -5487,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Motif de la transmission",
         "Forward": "Transmettre",
         "The motion could not be forwarded.": "La motion n'a pas pu être transmise.",
-        "Forwarding": "Transmission"
+        "Forwarding": "Transmission",
+        "Remove item?": "Retirer le point ?",
+        "Agenda item {n}": "Point de l'ordre du jour {n}",
+        "The other items are renumbered.": "Les autres points sont renumérotés."
     },
     "nplurals=2; plural=(n > 1);"
 )

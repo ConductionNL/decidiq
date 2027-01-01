@@ -12,11 +12,15 @@
 -->
 <template>
 	<CnDialog
-		:name="t('decidiq', 'Propose agenda item')"
+		:name="
+			direct
+				? t('decidiq', 'Add agenda item')
+				: t('decidiq', 'Propose agenda item')
+		"
 		data-testid="propose-item-dialog"
 		@closing="$emit('close')">
 		<template #default>
-			<p>
+			<p v-if="!direct">
 				{{
 					t(
 						'decidiq',
@@ -38,7 +42,11 @@
 			<NcButton
 				:disabled="!title"
 				@click="$emit('submit', { title, description })">
-				{{ t('decidiq', 'Submit proposal') }}
+				{{
+					direct
+						? t('decidiq', 'Add agenda item')
+						: t('decidiq', 'Submit proposal')
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -52,6 +60,11 @@ export default {
 	name: 'ProposeAgendaItemDialog',
 
 	components: { NcButton, CnDialog, NcTextArea, NcTextField },
+
+	props: {
+		/** The chair adds the item straight onto the agenda instead of proposing it */
+		direct: { type: Boolean, default: false },
+	},
 
 	emits: ['submit', 'close'],
 
