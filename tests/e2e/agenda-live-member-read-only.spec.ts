@@ -120,6 +120,7 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e agenda-live-management::req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+// @e2e agenda-live-management::non-chair-cannot-amend-the-agenda-during-the-meeting
 test('a member sees the agenda of an opened meeting read-only and cannot reorder it', async ({
 	browser,
 }) => {
