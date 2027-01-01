@@ -35,6 +35,7 @@ const component = loadSfcScript(
 		'@nextcloud/vue': { NcButton: {}, NcNoteCard: {}, NcUserBubble: {} },
 		'../dialogs/AddSubItemDialog.vue': { default: {} },
 		'../dialogs/ProposeAgendaItemDialog.vue': { default: {} },
+		'../dialogs/RejectProposalDialog.vue': { default: {} },
 		'../dialogs/RecurringItemsDialog.vue': { default: {} },
 		'../dialogs/SpokespersonDialog.vue': { default: {} },
 		'../services/agendaRules.js': {
@@ -114,5 +115,39 @@ describe('agenda-live-management: the chair amends the agenda', () => {
 
 		expect(results).toEqual([{ error: 'Only the chair may change the agenda' }])
 		expect(emitted).toEqual([])
+	})
+
+	it("scenario: rejecting a proposal sends the chair's reason to the guarded route", async () => {
+		const requests = []
+		globalThis.OC = {
+			generateUrl: (url) => `/index.php${url}`,
+			requestToken: 'token',
+		}
+		globalThis.fetch = async (url, options) => {
+			requests.push({
+				url,
+				body: JSON.parse(options.body),
+				method: options.method,
+			})
+			return { ok: true }
+		}
+		const emitted = []
+		const vm = builder({ isChair: true }, emitted)
+		vm.rejectTarget = { id: 'item-9', title: 'Parkeren' }
+
+		await vm.confirmReject('  Past niet bij deze vergadering ')
+
+		expect(vm.rejectTarget).toBeNull()
+		expect(requests).toEqual([
+			{
+				url: '/index.php/apps/decidiq/api/agendas/meeting-7/items/item-9/proposal',
+				method: 'PUT',
+				body: {
+					decision: 'reject',
+					reason: 'Past niet bij deze vergadering',
+				},
+			},
+		])
+		expect(emitted).toEqual([['item-updated', 'item-9']])
 	})
 })
