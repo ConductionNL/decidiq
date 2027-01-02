@@ -95,13 +95,9 @@ class VotingRoundParticipationController extends Controller {
 			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$invited = $this->participation->isInvited(votingRoundId: $id, uid: $this->userSession->getUser()->getUID());
-		if ($invited === false) {
-			$meetingId = $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id);
-			$refusal   = $this->guard->requireChairOrSecretary(meetingId: $meetingId);
-			if ($refusal !== null) {
-				return $refusal;
-			}
+		$refusal = $this->outsiderRefusal(votingRoundId: $id);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$counts = $this->participation->distribution(votingRoundId: $id);
@@ -149,4 +145,24 @@ class VotingRoundParticipationController extends Controller {
 		return new JSONResponse(['reminded' => $reminded]);
 
 	}//end remind()
+
+	/**
+	 * Refuse a reader who is neither invited to the round nor its chair or secretary.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return JSONResponse|null The refusal, or null when the reader may see the counts
+	 *
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+	 */
+	private function outsiderRefusal(string $votingRoundId): ?JSONResponse {
+		$uid = $this->userSession->getUser()->getUID();
+		if ($this->participation->isInvited(votingRoundId: $votingRoundId, uid: $uid) !== false) {
+			return null;
+		}
+
+		$meetingId = $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $votingRoundId);
+
+		return $this->guard->requireChairOrSecretary(meetingId: $meetingId);
+	}//end outsiderRefusal()
 }//end class
