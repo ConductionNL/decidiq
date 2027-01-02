@@ -67,6 +67,12 @@ Not yet measured on a running engine.
 - A parameter value must be a string or a whole number (`ReportParameters::isText()`), which is why
   a filter with several values is refused.
 - The list's "Topics only" view filters `parentItem` with the string `IS NULL`. The list's own
-  filter code (`ColumnFiltersTrait`) reads that string as a null check; whether the report's
-  section filter does the same is not traced, and is the first thing the parity test on a running
-  engine must settle.
+  filter code (`ColumnFiltersTrait`) reads that string as a null check, and the report's rows
+  section hands its filters unchanged to the same object search: `ReportRowReader::results()`
+  calls `ReportRowFields::searchParams()`, which passes a string value through, and the search
+  reads `IS NULL` in `MagicMapper/NullFilter`. So the template's `parentItem` parameter takes
+  `IS NULL` as the list does. This is read from the source; the parity test on a running engine
+  still has to show it on a fixture.
+- The rows section orders and cuts its list itself: `ReportRowList` reads the section's `sort` and
+  `limit`, so the template's `plannedPeriod` order and limit of 500 apply after the rows are read in
+  uuid order.
