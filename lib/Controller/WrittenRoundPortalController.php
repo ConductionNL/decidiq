@@ -104,15 +104,13 @@ class WrittenRoundPortalController extends Controller {
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function answer(): JSONResponse {
-		$claims = $this->verifier->verify($this->request->getHeader(PortalAssertionVerifierInterface::HEADER));
-		if ($claims === null) {
-			$this->registerRefused();
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+		$link = $this->linkOrRefusal();
+		if ($link instanceof JSONResponse) {
+			return $link;
 		}
 
-		$link  = $this->linkOf(claims: $claims);
 		$value = $this->text(name: 'value');
-		if ($link === null || $value === '') {
+		if ($value === '') {
 			return new JSONResponse(['error' => 'invalid_request'], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -132,6 +130,25 @@ class WrittenRoundPortalController extends Controller {
 	#[AnonRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function read(): JSONResponse {
+		$link = $this->linkOrRefusal();
+		if ($link instanceof JSONResponse) {
+			return $link;
+		}
+
+		try {
+			return new JSONResponse($this->answers->read(link: $link));
+		} catch (AccessDeniedException $e) {
+			$this->registerRefused();
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		}
+	}//end read()
+
+	/**
+	 * The followed link bound to the asserted account, or the refusal to answer with.
+	 *
+	 * @return WrittenRoundPortalLink|JSONResponse The link; 401 without a valid assertion, 400 without a round or token.
+	 */
+	private function linkOrRefusal(): WrittenRoundPortalLink|JSONResponse {
 		$claims = $this->verifier->verify($this->request->getHeader(PortalAssertionVerifierInterface::HEADER));
 		if ($claims === null) {
 			$this->registerRefused();
@@ -143,13 +160,8 @@ class WrittenRoundPortalController extends Controller {
 			return new JSONResponse(['error' => 'invalid_request'], Http::STATUS_BAD_REQUEST);
 		}
 
-		try {
-			return new JSONResponse($this->answers->read(link: $link));
-		} catch (AccessDeniedException $e) {
-			$this->registerRefused();
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		}
-	}//end read()
+		return $link;
+	}//end linkOrRefusal()
 
 	/**
 	 * Store the answer, or refuse with 403 when the link is not valid for the signed-in account.

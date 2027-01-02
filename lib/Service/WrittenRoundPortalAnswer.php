@@ -84,16 +84,30 @@ class WrittenRoundPortalAnswer {
 		return array_merge(
 			['roundId' => (string)$round['id']],
 			$this->titlesOf(round: $round),
+			$this->progressOf(round: $round, answers: $answers),
 			[
-				'deadline' => (string)($round['votingDeadline'] ?? ''),
-				'answered' => count($answers),
-				'electorate' => count((array)($round['electorate'] ?? [])),
 				'open' => $open,
 				'myAnswer' => ($answers[(string)$member['membership']]['value'] ?? null),
 				'result' => $this->resultOf(round: $round, open: $open),
 			]
 		);
 	}//end read()
+
+	/**
+	 * The deadline and how many of the electorate have answered, for the projection.
+	 *
+	 * @param array<string, mixed> $round   The round.
+	 * @param array<string, mixed> $answers The answers by membership.
+	 *
+	 * @return array{deadline: string, answered: int, electorate: int} The progress.
+	 */
+	private function progressOf(array $round, array $answers): array {
+		return [
+			'deadline' => (string)($round['votingDeadline'] ?? ''),
+			'answered' => count($answers),
+			'electorate' => count((array)($round['electorate'] ?? [])),
+		];
+	}//end progressOf()
 
 	/**
 	 * The decision title and the body name of a round, for the projection.
