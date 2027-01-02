@@ -18,8 +18,8 @@
  * fixture seeding API is unavailable, the specs skip instead of failing —
  * same convention as the other spec-coverage suites.
  *
- * @e2e openspec/specs/voting-system/spec.md#configure-voting-rules-when-opening-a-round
- * @e2e openspec/specs/voting-system/spec.md#display-active-rules-and-computed-base
+ * @e2e openspec/specs/voting-system/spec.md#scenario-configure-voting-rules-when-opening-a-round
+ * @e2e openspec/specs/voting-system/spec.md#scenario-display-active-rules-and-computed-base
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -121,7 +121,7 @@ async function openVotingRoundTab(page: Page, motionId: string): Promise<boolean
 	}
 }
 
-// @e2e openspec/specs/voting-system/spec.md#configure-voting-rules-when-opening-a-round
+// @e2e openspec/specs/voting-system/spec.md#scenario-configure-voting-rules-when-opening-a-round
 test('open-round dialog offers threshold, abstention and tie-break selectors with the documented defaults', async ({
 	page,
 }) => {
@@ -227,7 +227,7 @@ test('open-round dialog offers threshold, abstention and tie-break selectors wit
 	}
 })
 
-// @e2e openspec/specs/voting-system/spec.md#display-active-rules-and-computed-base
+// @e2e openspec/specs/voting-system/spec.md#scenario-display-active-rules-and-computed-base
 test('closed-round result shows the active rules and the computed base', async ({
 	page,
 }) => {
@@ -286,7 +286,7 @@ test('closed-round result shows the active rules and the computed base', async (
 	}
 })
 
-// @e2e openspec/specs/voting-system/spec.md#display-active-rules-and-computed-base
+// @e2e openspec/specs/voting-system/spec.md#scenario-display-active-rules-and-computed-base
 test('live tally shows the active rules and the computed base while the round is open', async ({
 	page,
 }) => {
