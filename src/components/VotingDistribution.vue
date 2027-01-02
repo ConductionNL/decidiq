@@ -32,6 +32,17 @@
 					: t('decidiq', 'Send reminder')
 			}}
 		</NcButton>
+		<p
+			v-if="showsNotice"
+			class="decidiq-distribution__notice"
+			data-testid="ballot-distribution-secret-notice">
+			{{
+				t(
+					'decidiq',
+					'This round is secret, so the reminder also reaches members who have already voted.',
+				)
+			}}
+		</p>
 	</div>
 </template>
 
@@ -46,6 +57,7 @@ import {
 	readDistribution,
 	REMIND_COOLDOWN_SECONDS,
 	remindPath,
+	showsSecretRoundNotice,
 } from '../utils/ballotDistribution.js'
 
 export default {
@@ -65,6 +77,12 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+
+		/** Whether the round is a secret ballot, where the reminder cannot skip members who voted. */
+		secretRound: {
+			type: Boolean,
+			default: false,
+		},
 	},
 
 	data() {
@@ -79,6 +97,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the secret-round notice is shown under the reminder button.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+		 */
+		showsNotice() {
+			return showsSecretRoundNotice(this.canRemind, this.secretRound)
+		},
+
 		/**
 		 * Seconds left before the reminder button is enabled again.
 		 *

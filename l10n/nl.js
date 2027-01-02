@@ -10137,7 +10137,8 @@ OC.L10N.register(
         "Send reminder ({seconds}s)": "Herinnering sturen ({seconds}s)",
         "The reminder could not be sent.": "De herinnering kon niet worden gestuurd.",
         "Your vote is still open": "Uw stem staat nog open",
-        "A voting round is open and your vote has not been cast yet.": "Er staat een stemronde open en uw stem is nog niet uitgebracht."
+        "A voting round is open and your vote has not been cast yet.": "Er staat een stemronde open en uw stem is nog niet uitgebracht.",
+        "This round is secret, so the reminder also reaches members who have already voted.": "Deze ronde is geheim, dus de herinnering bereikt ook leden die al hebben gestemd."
     },
     "nplurals=2; plural=(n != 1);"
 )

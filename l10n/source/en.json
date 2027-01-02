@@ -5697,7 +5697,8 @@
         "Send reminder ({seconds}s)": "Send reminder ({seconds}s)",
         "The reminder could not be sent.": "The reminder could not be sent.",
         "Your vote is still open": "Your vote is still open",
-        "A voting round is open and your vote has not been cast yet.": "A voting round is open and your vote has not been cast yet."
+        "A voting round is open and your vote has not been cast yet.": "A voting round is open and your vote has not been cast yet.",
+        "This round is secret, so the reminder also reaches members who have already voted.": "This round is secret, so the reminder also reaches members who have already voted."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

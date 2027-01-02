@@ -15,6 +15,7 @@ import {
 	readDistribution,
 	REMIND_COOLDOWN_SECONDS,
 	remindPath,
+	showsSecretRoundNotice,
 } from '../../src/utils/ballotDistribution.js'
 
 describe('the ballot distribution of an open round', () => {
@@ -56,5 +57,12 @@ describe('the ballot distribution of an open round', () => {
 		expect(cooldownSecondsLeft(disabledUntil, sentAt + 59_500)).toBe(1)
 		expect(cooldownSecondsLeft(disabledUntil, sentAt + 60_000)).toBe(0)
 		expect(cooldownSecondsLeft(0, sentAt)).toBe(0)
+	})
+
+	it('tells the chair of a secret round that the reminder also reaches members who voted', () => {
+		expect(showsSecretRoundNotice(true, true)).toBe(true)
+		expect(showsSecretRoundNotice(true, false)).toBe(false)
+		expect(showsSecretRoundNotice(false, true)).toBe(false)
+		expect(showsSecretRoundNotice(true, undefined)).toBe(false)
 	})
 })
