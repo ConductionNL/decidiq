@@ -1,0 +1,27 @@
+{
+	"$schema": "https://github.com/ConductionNL/nextcloud-vue/raw/main/src/schemas/app-manifest-v2.schema.json",
+	"_note": "Voting rounds list (real-time-ballot-distribution REQ-RBD-004): an admin sees every round with its participation, live for an open round and final for a closed one. The Participation column is the voting-participation cell widget; it shows counts only. No menu entry: rounds are opened and worked from the motion, so the list is reached by its route.",
+	"pages": [
+		{
+			"id": "VotingRounds",
+			"route": "/voting-rounds",
+			"type": "index",
+			"title": "Voting rounds",
+			"config": {
+				"register": "decidiq",
+				"schema": "voting-round",
+				"sortKey": "openedAt",
+				"sortOrder": "desc",
+				"columns": [
+					{ "key": "openedAt", "label": "Opened", "formatter": "date" },
+					{ "key": "votingMethod", "label": "Voting method" },
+					{ "key": "result", "label": "Result", "widget": "badge" },
+					{ "key": "closedAt", "label": "Closed at", "formatter": "date" },
+					{ "key": "eligibleVoters", "label": "Participation", "widget": "voting-participation", "sortable": false }
+				],
+				"allowCreate": false,
+				"sidebar": { "enabled": true, "showMetadata": true }
+			}
+		}
+	]
+}
