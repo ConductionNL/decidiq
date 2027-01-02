@@ -126,7 +126,7 @@ class MeetingSeriesController extends Controller {
 	 *
 	 * @param string $id UUID of the template meeting
 	 *
-	 * @return array{success: bool, series: string|null, updated: int, added: int, message: string}|null The result, or null when the request names no standing agenda change
+	 * @return array{success: bool, series: string|null, updated: int, added: int, message: string}|null The result, or null for no change
 	 *
 	 * @spec openspec/specs/meeting-series/spec.md
 	 */
