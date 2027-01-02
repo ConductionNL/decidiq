@@ -32,7 +32,7 @@ describe('the series tab and its agenda templates', () => {
 
 	it('catches a failed template fetch, clears the picker and reports it', () => {
 		expect(tab).toMatch(
-			/async loadAgendaTemplatesOrReport\(\) \{\s+try \{\s+await this\.loadAgendaTemplates\(\)\s+this\.agendaTemplatesLoaded = true\s+\} catch \{\s+this.agendaTemplates = \[\]\s+this\.standingAgenda = null\s+this\.error = this\.t\('decidiq', 'The agenda templates could not be loaded\.'\)/,
+			/async loadAgendaTemplatesOrReport\(\) \{\s+this\.agendaTemplatesLoaded = false\s+try \{\s+await this\.loadAgendaTemplates\(\)\s+this\.agendaTemplatesLoaded = true\s+\} catch \{\s+this.agendaTemplates = \[\]\s+this\.standingAgenda = null\s+this\.error = this\.t\('decidiq', 'The agenda templates could not be loaded\.'\)/,
 		)
 	})
 
