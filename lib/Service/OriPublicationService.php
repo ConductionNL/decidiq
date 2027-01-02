@@ -31,6 +31,8 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\OriPublicationServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Decidiq\BackgroundJob\OriPublicationRetryJob;
+use OCP\BackgroundJob\IJobList;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use Override;
@@ -56,6 +58,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 * @param IClientService $clientService Nextcloud HTTP client service
 	 * @param LoggerInterface $logger Logger interface
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IJobList|null $jobList Job list the retry of a failed publication is queued on
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3
 	 */
@@ -65,6 +68,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 		private readonly IClientService $clientService,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IJobList $jobList=null,
 	) {
 	}//end __construct()
 
@@ -148,10 +152,62 @@ class OriPublicationService implements OriPublicationServiceInterface {
 			$this->logger->warning(
 				"Decidiq ORI: Publication error for round $votingRoundId: {$e->getMessage()}"
 			);
+			$this->queueRetry(votingRoundId: $votingRoundId, error: $e);
 			throw $e;
 		}//end try
 
 	}//end publish()
+
+	/**
+	 * Publish a voting round again from a retry job: like publish(), without queueing another retry.
+	 *
+	 * The retry job decides what to do with a failure, so it is thrown as it is.
+	 *
+	 * @param string $votingRoundId UUID of the VotingRound to publish
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the post or the stamp fails.
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	public function republish(string $votingRoundId): void {
+		$endpoint = $this->allowedEndpoint();
+		if ($endpoint === null) {
+			return;
+		}
+
+		$this->publishTo(votingRoundId: $votingRoundId, endpoint: $endpoint);
+	}//end republish()
+
+	/**
+	 * Queue the first retry of a publication that failed on a network error or a 5xx answer.
+	 *
+	 * @param string    $votingRoundId The round.
+	 * @param Throwable $error         Why the publication failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	private function queueRetry(string $votingRoundId, Throwable $error): void {
+		if ($this->jobList === null || OriPublicationRetryPolicy::isRetriable(error: $error) === false) {
+			return;
+		}
+
+		try {
+			$this->jobList->add(
+				OriPublicationRetryJob::class,
+				[
+					'votingRoundId' => $votingRoundId,
+					'retry' => 1,
+					'notBefore' => (time() + OriPublicationRetryPolicy::delaySeconds(retry: 1)),
+				]
+			);
+		} catch (Throwable $queueError) {
+			$this->logger->warning("Decidiq ORI: the retry for round $votingRoundId could not be queued: {$queueError->getMessage()}");
+		}
+	}//end queueRetry()
 
 	/**
 	 * The endpoint to publish to, or null when the host is deny-listed or no

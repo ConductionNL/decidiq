@@ -25,6 +25,11 @@ use OCA\Decidiq\Service\OriPublicationService;
 use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Decidiq\BackgroundJob\OriPublicationRetryJob;
+use OCA\Decidiq\Service\OriPublicationRetryPolicy;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request;
+use OCP\BackgroundJob\IJobList;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -41,6 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Decidiq\Service\OriPublicationService::class)]
 #[UsesClass(RegisterOptions::class)]
+#[UsesClass(OriPublicationRetryPolicy::class)]
 class OriPublicationServiceTest extends TestCase {
 
 	/**
@@ -80,7 +86,7 @@ class OriPublicationServiceTest extends TestCase {
 	 *
 	 * @return OriPublicationService The service.
 	 */
-	private function service(array $config, mixed $eligibility=null, ?\Throwable $postFails=null): OriPublicationService {
+	private function service(array $config, mixed $eligibility=null, ?\Throwable $postFails=null, ?IJobList $jobList=null): OriPublicationService {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($eligibility): object {
@@ -141,7 +147,7 @@ class OriPublicationServiceTest extends TestCase {
 			}
 		);
 
-		return new OriPublicationService($container, $appConfig, $clients, $logger, $store);
+		return new OriPublicationService($container, $appConfig, $clients, $logger, $store, $jobList);
 	}//end service()
 
 	/**
@@ -338,6 +344,81 @@ class OriPublicationServiceTest extends TestCase {
 		self::assertSame([], $this->saved);
 		self::assertSame(['warning Decidiq ORI: Publication error for round r-6: 503'], $this->logged);
 	}//end testAFailedPostIsLoggedAndRethrown()
+
+	/**
+	 * A publication that fails on a network error queues one retry, and the failure still reaches the caller.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	public function testANetworkErrorQueuesARetryAndStillReachesTheCaller(): void {
+		$this->rounds['r-7'] = [];
+		$queued = [];
+		$jobList = $this->createMock(IJobList::class);
+		$jobList->expects(self::once())->method('add')->willReturnCallback(
+			function (string $job, mixed $argument) use (&$queued): void {
+				$queued = ['job' => $job, 'argument' => $argument];
+			}
+		);
+		$error = new ConnectException('no route', new Request('POST', 'https://ori.example.org'));
+		$service = $this->service(['ori_endpoint' => 'https://ori.example.org'], null, $error, $jobList);
+
+		try {
+			$service->publish('r-7');
+			self::fail('the failure must reach the caller');
+		} catch (ConnectException $e) {
+			self::assertSame($error, $e);
+		}
+
+		self::assertSame(OriPublicationRetryJob::class, $queued['job']);
+		self::assertSame('r-7', $queued['argument']['votingRoundId']);
+		self::assertSame(1, $queued['argument']['retry']);
+		self::assertGreaterThan(time(), $queued['argument']['notBefore']);
+	}//end testANetworkErrorQueuesARetryAndStillReachesTheCaller()
+
+	/**
+	 * A failure a retry cannot fix queues nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	public function testAFailureThatARetryCannotFixQueuesNothing(): void {
+		$this->rounds['r-8'] = [];
+		$jobList = $this->createMock(IJobList::class);
+		$jobList->expects(self::never())->method('add');
+		$service = $this->service(['ori_endpoint' => 'https://ori.example.org'], null, new RuntimeException('403'), $jobList);
+
+		$this->expectException(RuntimeException::class);
+		$service->publish('r-8');
+	}//end testAFailureThatARetryCannotFixQueuesNothing()
+
+	/**
+	 * The retry publishes like publish() does but queues nothing when it fails: the job decides.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	public function testARetryPostsTheRoundAndNeverQueuesAnotherRetryItself(): void {
+		$this->rounds['r-9'] = ['result' => 'adopted'];
+		$jobList = $this->createMock(IJobList::class);
+		$jobList->expects(self::never())->method('add');
+
+		$this->service(['ori_endpoint' => 'https://ori.example.org'], null, null, $jobList)->republish('r-9');
+		self::assertCount(1, $this->posts);
+		self::assertCount(1, $this->saved);
+
+		$failing = $this->service(
+			['ori_endpoint' => 'https://ori.example.org'],
+			null,
+			new ConnectException('no route', new Request('POST', 'https://ori.example.org')),
+			$jobList
+		);
+		$this->expectException(ConnectException::class);
+		$failing->republish('r-9');
+	}//end testARetryPostsTheRoundAndNeverQueuesAnotherRetryItself()
 
 	/**
 	 * The status is not configured, pending or published.
