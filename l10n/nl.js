@@ -10124,7 +10124,14 @@ OC.L10N.register(
         "Remove standing agenda": "Vaste agenda verwijderen",
         "The agenda templates could not be loaded.": "De agendasjablonen konden niet worden geladen.",
         "Could not load the template": "Kon het sjabloon niet laden",
-        "This template has no agenda items yet.": "Dit sjabloon heeft nog geen agendapunten."
+        "This template has no agenda items yet.": "Dit sjabloon heeft nog geen agendapunten.",
+        "Invited: {invited} / Voted: {voted}": "Uitgenodigd: {invited} / Gestemd: {voted}",
+        "_Reminder sent to {count} member_::_Reminder sent to {count} members_": ["Herinnering gestuurd aan {count} lid","Herinnering gestuurd aan {count} leden"],
+        "Reminder sent to {count} member": "Herinnering gestuurd aan {count} lid",
+        "Reminder sent to {count} members": "Herinnering gestuurd aan {count} leden",
+        "Send reminder": "Herinnering sturen",
+        "Send reminder ({seconds}s)": "Herinnering sturen ({seconds}s)",
+        "The reminder could not be sent.": "De herinnering kon niet worden gestuurd."
     },
     "nplurals=2; plural=(n != 1);"
 )

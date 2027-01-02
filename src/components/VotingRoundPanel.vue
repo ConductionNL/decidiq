@@ -439,6 +439,8 @@
 						})
 					}}
 				</p>
+				<!-- @spec openspec/specs/real-time-ballot-distribution/spec.md -->
+				<VotingDistribution :roundId="roundId" :canRemind="isChairOrSecretary" />
 				<template v-if="isChairOrSecretary && !isRankedRound">
 					<p>
 						{{
@@ -704,6 +706,7 @@ import RecordVotesDialog from '../dialogs/RecordVotesDialog.vue'
 import RecordedVotesModal from '../modals/RecordedVotesModal.vue'
 import RankedBallot from './RankedBallot.vue'
 import RankedResultsCard from './RankedResultsCard.vue'
+import VotingDistribution from './VotingDistribution.vue'
 import { useObjectStore } from '../store/store.js'
 import { eligibleCount } from '../utils/conflicts.js'
 import { isRollCall } from '../utils/namedVotes.js'
@@ -788,6 +791,7 @@ export default {
 		NcSelect,
 		NcTextField,
 		RankedBallot,
+		VotingDistribution,
 		RankedResultsCard,
 		RecordVotesDialog,
 		RecordedVotesModal,
