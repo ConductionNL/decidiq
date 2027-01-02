@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-// Copyright (C) 2027 Conduction B.V.
+// Copyright (C) 2026-2027 Conduction B.V.
 
 /**
  * Download report on the long-term agenda: the list's filters go to the
