@@ -284,7 +284,26 @@ final class PortalActions {
 			'minTrust' => 'low',
 			'fields' => ['roundId', 'token', 'value'],
 			'fieldConfigs' => [
-				'value' => ['label' => 'Your answer', 'required' => true, 'options' => ['for', 'against', 'abstain', 'objection']],
+				'value' => [
+					'label' => 'Your answer',
+					'required' => true,
+					'options' => ['for', 'against', 'abstain', 'objection'],
+					'optionLabels' => ['for' => 'Confirm', 'against' => 'Refuse', 'abstain' => 'Abstain', 'objection' => 'Ask for a meeting'],
+				],
+			],
+			'answerLink' => [
+				'path' => 'written-answer',
+				'params' => ['roundId', 'token'],
+				'read' => 'readWrittenRound',
+				'show' => [
+					['field' => 'decisionTitle', 'label' => 'Decision'],
+					['field' => 'decisionText', 'label' => 'Proposed decision'],
+					['field' => 'body', 'label' => 'Body'],
+					['field' => 'deadline', 'label' => 'Deadline'],
+					['field' => 'answered', 'label' => 'Answered'],
+					['field' => 'myAnswer', 'label' => 'Your answer'],
+					['field' => 'result', 'label' => 'Result'],
+				],
 			],
 		];
 	}//end answerWrittenRoundAction()
