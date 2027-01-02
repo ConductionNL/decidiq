@@ -326,6 +326,8 @@ $extra = [
         ['name' => 'writtenRoundOwnAnswer#show', 'url' => '/api/decisions/{id}/written-round/own-answer', 'verb' => 'GET'],
         // Portal answerWrittenRound: portaliq forwards it with a signed X-Portal-Subject assertion (REQ-DKPORT-007).
         ['name' => 'writtenRoundPortal#answer', 'url' => '/api/portal/written-rounds/answer', 'verb' => 'POST'],
+        // Portal readWrittenRound: the decision a member's link is for, read before answering (REQ-DKPORT-007).
+        ['name' => 'writtenRoundPortal#read', 'url' => '/api/portal/written-rounds/read', 'verb' => 'POST'],
         // voting-named-paper-vote-entry: the chair or secretary records a roll call by name.
         // Its own path: recorded-votes is the paper-vote entry of any public round (paperVote#record).
         ['name' => 'namedVotes#record', 'url' => '/api/voting-rounds/{id}/named-votes',    'verb' => 'POST'],
