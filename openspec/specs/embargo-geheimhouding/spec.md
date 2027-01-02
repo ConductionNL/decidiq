@@ -158,6 +158,8 @@ Extending the commissievergaderingen besloten audit precedent (REQ-CVG-010: "wie
 
 #### Scenario: Viewing a geheim document is audited
 
+@e2e exclude a server-side audit write and a staff read with no screen of their own; proven by tests/Unit/Service/RestrictedPaperViewsTest.php (testAnOpeningUnderARestrictionIsRecorded: one entry with actor, restriction, document, agenda item and file id; testTheStaffListTheOpenings: the griffier's list returns the recorded openings newest first) (phpunit)
+
 - GIVEN a document under active geheimhouding
 - WHEN member "j.jansen" downloads it via the app
 - THEN an audit entry with actor, timestamp, document UUID, and geheimhouding UUID MUST be recorded
