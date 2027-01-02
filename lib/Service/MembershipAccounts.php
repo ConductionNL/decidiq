@@ -163,7 +163,9 @@ class MembershipAccounts {
 	}//end backfill()
 
 	/**
-	 * Every membership matching the filters, page by page.
+	 * Every membership matching the filters, page by page, read with the app's own
+	 * authority: the repair step runs without a user, and a person's editor may not
+	 * see every membership of that person.
 	 *
 	 * @param array<string, mixed> $filters The filters.
 	 *
@@ -176,7 +178,11 @@ class MembershipAccounts {
 		$rows   = [];
 		$offset = 0;
 		do {
-			$page = $this->objectService->findAll(['filters' => ($filters + ['_limit' => self::PAGE_SIZE, '_offset' => $offset])]);
+			$page = $this->objectService->findAll(
+				config: ['filters' => ($filters + ['_limit' => self::PAGE_SIZE, '_offset' => $offset])],
+				_rbac: false,
+				_multitenancy: false
+			);
 			foreach ($page as $membership) {
 				$rows[] = self::rowOf(value: $membership);
 			}
