@@ -37,6 +37,21 @@ export function refId(ref) {
 }
 
 /**
+ * An agenda item for a meeting, naming the meeting's governance body. The
+ * create rule admits the body's chair and secretary on that body, and the
+ * server refuses a new item whose body is not its meeting's.
+ *
+ * @param {object} item The agenda item
+ * @param {object|null} meeting The meeting it goes in
+ * @return {object} The item, with `governanceBody` when the meeting names one
+ * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
+ */
+export function withMeetingBody(item, meeting) {
+	const body = refId(meeting?.governanceBody)
+	return body ? { ...item, governanceBody: body } : item
+}
+
+/**
  * The order number after the last item of an agenda.
  *
  * @param {Array<object>} items The agenda items
