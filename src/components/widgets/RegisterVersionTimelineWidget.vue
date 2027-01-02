@@ -23,7 +23,7 @@
  this component's own `title` / `icon` props without extra wiring.
 
  @spec openspec/specs/verordeningenregister/spec.md#req-vor-009-version-timeline-widget-on-regelingdetail
- @spec openspec/specs/governing-documents-register/spec.md#req-gdr-009-version-timeline-widget-on-governingdocumentdetail
+ @spec openspec/specs/governing-documents-register/spec.md#requirement-req-gdr-009-version-timeline-widget-on-governingdocumentdetail
 -->
 <template>
 	<CnWidgetWrapper
@@ -348,7 +348,7 @@ export default {
 
 		/**
 		 * @spec openspec/specs/verordeningenregister/spec.md#req-vor-009-version-timeline-widget-on-regelingdetail
-		 * @spec openspec/specs/governing-documents-register/spec.md#req-gdr-009-version-timeline-widget-on-governingdocumentdetail
+		 * @spec openspec/specs/governing-documents-register/spec.md#requirement-req-gdr-009-version-timeline-widget-on-governingdocumentdetail
 		 */
 		sortedVersions() {
 			return sortVersionsByEffectiveDate(
@@ -359,7 +359,7 @@ export default {
 
 		/**
 		 * @spec openspec/specs/verordeningenregister/spec.md#req-vor-009-version-timeline-widget-on-regelingdetail
-		 * @spec openspec/specs/governing-documents-register/spec.md#req-gdr-009-version-timeline-widget-on-governingdocumentdetail
+		 * @spec openspec/specs/governing-documents-register/spec.md#requirement-req-gdr-009-version-timeline-widget-on-governingdocumentdetail
 		 */
 		rows() {
 			const {
@@ -395,7 +395,7 @@ export default {
 			immediate: true,
 			/**
 			 * @spec openspec/specs/verordeningenregister/spec.md#req-vor-009-version-timeline-widget-on-regelingdetail
-			 * @spec openspec/specs/governing-documents-register/spec.md#req-gdr-009-version-timeline-widget-on-governingdocumentdetail
+			 * @spec openspec/specs/governing-documents-register/spec.md#requirement-req-gdr-009-version-timeline-widget-on-governingdocumentdetail
 			 */
 			handler() {
 				this.load()
@@ -467,7 +467,7 @@ export default {
 		 * then batch-resolve the (deduplicated) Decision links.
 		 *
 		 * @spec openspec/specs/verordeningenregister/spec.md#req-vor-009-version-timeline-widget-on-regelingdetail
-		 * @spec openspec/specs/governing-documents-register/spec.md#req-gdr-009-version-timeline-widget-on-governingdocumentdetail
+		 * @spec openspec/specs/governing-documents-register/spec.md#requirement-req-gdr-009-version-timeline-widget-on-governingdocumentdetail
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -556,7 +556,7 @@ export default {
 		 * loaded versions (single Promise.all pass, not one request per row).
 		 *
 		 * @spec openspec/specs/verordeningenregister/spec.md#req-vor-009-version-timeline-widget-on-regelingdetail
-		 * @spec openspec/specs/governing-documents-register/spec.md#req-gdr-009-version-timeline-widget-on-governingdocumentdetail
+		 * @spec openspec/specs/governing-documents-register/spec.md#requirement-req-gdr-009-version-timeline-widget-on-governingdocumentdetail
 		 * @param {object} store The object store.
 		 * @return {Promise<void>}
 		 */
@@ -612,7 +612,7 @@ export default {
 		/**
 		 * Render an extraFields entry value, date-formatted when configured.
 		 *
-		 * @spec openspec/specs/governing-documents-register/spec.md#req-gdr-009-version-timeline-widget-on-governingdocumentdetail
+		 * @spec openspec/specs/governing-documents-register/spec.md#requirement-req-gdr-009-version-timeline-widget-on-governingdocumentdetail
 		 * @param {string|number|null|undefined} value The raw field value.
 		 * @param {string} [format] `'date'` to format through formatDate.
 		 * @return {string}
@@ -626,7 +626,7 @@ export default {
 		 * Navigate to the enacting Decision's detail page.
 		 *
 		 * @spec openspec/specs/verordeningenregister/spec.md#req-vor-009-version-timeline-widget-on-regelingdetail
-		 * @spec openspec/specs/governing-documents-register/spec.md#req-gdr-009-version-timeline-widget-on-governingdocumentdetail
+		 * @spec openspec/specs/governing-documents-register/spec.md#requirement-req-gdr-009-version-timeline-widget-on-governingdocumentdetail
 		 * @param {string} decisionId The Decision id.
 		 * @return {void}
 		 */
