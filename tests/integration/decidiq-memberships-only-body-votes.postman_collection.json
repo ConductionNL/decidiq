@@ -65,6 +65,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -128,6 +131,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -191,6 +197,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -243,6 +252,9 @@
 							"mode": "raw",
 							"raw": "{\n \"name\": \"{{runTag}} body\",\n \"bodyType\": \"legislative\",\n \"domain\": \"newman\"\n}"
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -295,6 +307,9 @@
 							"mode": "raw",
 							"raw": "{\n \"name\": \"{{runTag}} member\",\n \"nextcloudUserId\": \"{{memberUser}}\"\n}"
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -347,6 +362,9 @@
 							"mode": "raw",
 							"raw": "{\n \"person\": \"{{personId}}\",\n \"governanceBody\": \"{{bodyId}}\",\n \"role\": \"member\",\n \"startDate\": \"{{yesterday}}\"\n}"
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -399,6 +417,9 @@
 							"mode": "raw",
 							"raw": "{\n \"title\": \"{{runTag}} meeting\",\n \"meetingType\": \"regular\",\n \"scheduledDate\": \"{{now}}\",\n \"meetingMode\": \"in-person\",\n \"lifecycle\": \"opened\",\n \"quorumRequired\": 1,\n \"governanceBody\": \"{{bodyId}}\"\n}"
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -451,6 +472,9 @@
 							"mode": "raw",
 							"raw": "{\n \"decisionType\": \"motion\",\n \"title\": \"{{runTag}} motion\",\n \"text\": \"That the members vote.\",\n \"motionType\": \"motion\",\n \"proposer\": \"{{runTag}}\",\n \"submittedAt\": \"{{now}}\",\n \"meeting\": \"{{meetingId}}\"\n}"
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -503,6 +527,9 @@
 							"mode": "raw",
 							"raw": "{\n \"votingMethod\": \"for-against-abstain\",\n \"isSecret\": false,\n \"openedAt\": \"{{now}}\",\n \"relations\": [\n  {\n   \"register\": \"decidiq\",\n   \"schema\": \"motion\",\n   \"id\": \"{{motionId}}\"\n  }\n ]\n}"
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				}
 			]
@@ -567,6 +594,9 @@
 							"mode": "raw",
 							"raw": "{\n \"value\": \"for\"\n}"
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -618,6 +648,9 @@
 							"mode": "raw",
 							"raw": "{\n \"value\": \"for\"\n}"
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -662,6 +695,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				}
 			]
@@ -710,6 +746,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -753,6 +792,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -796,6 +838,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -839,6 +884,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -882,6 +930,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -925,6 +976,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -968,6 +1022,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -1011,6 +1068,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -1054,6 +1114,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				}
 			]
