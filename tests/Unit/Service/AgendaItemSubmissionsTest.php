@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Decidiq\Service\AgendaItemDuration;
 use OCA\Decidiq\Service\AgendaItemSubmissions;
 use OCA\Decidiq\Service\AgendaSubmissionRequest;
 use OCA\Decidiq\Service\ParticipantResolver;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(AgendaItemSubmissions::class)]
 #[CoversClass(AgendaSubmissionRequest::class)]
+#[CoversClass(AgendaItemDuration::class)]
 #[UsesClass(WrittenRoundStore::class)]
 class AgendaItemSubmissionsTest extends TestCase {
 
@@ -129,6 +131,28 @@ class AgendaItemSubmissionsTest extends TestCase {
 		self::assertSame(AgendaItemSubmissions::OFF_AGENDA_ORDER, $this->saved[0]['orderNumber']);
 		self::assertSame('discussion', $this->saved[0]['itemType']);
 	}//end testABodyThatReviewsProposalsKeepsTheReview()
+
+	/**
+	 * A positive duration is kept in whole minutes; none, zero, a negative number or text leaves it out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+	 */
+	public function testAPositiveDurationIsKept(): void {
+		$request = new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: 'anna', today: $this->today);
+		$this->service()->add(request: $request, input: ['title' => 'Home working allowance', 'estimatedDuration' => '15']);
+		$this->service()->add(request: $request, input: ['title' => 'Rounded', 'estimatedDuration' => 7.5]);
+		foreach ([0, -5, 'soon', null] as $duration) {
+			$this->service()->add(request: $request, input: ['title' => 'No duration', 'estimatedDuration' => $duration]);
+		}
+
+		self::assertSame(15, $this->saved[0]['estimatedDuration']);
+		self::assertSame(8, $this->saved[1]['estimatedDuration']);
+		foreach (array_slice($this->saved, 2) as $item) {
+			self::assertArrayNotHasKey('estimatedDuration', $item);
+		}
+	}//end testAPositiveDurationIsKept()
 
 	/**
 	 * An item type the schema lists is kept; any other is refused with 400 before anything is stored.

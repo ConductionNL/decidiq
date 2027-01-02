@@ -8,6 +8,8 @@ Once the meeting has left `scheduled`, the system SHALL refuse a member's add wi
 
 A member SHALL be able to withdraw their own item while the meeting is `draft` or `scheduled`; the remaining items SHALL be renumbered. A member who is not chair or secretary of the meeting SHALL NOT be shown the chair's "Open meeting" control.
 
+A member SHALL add an item from the meeting page's agenda with the member dialog of board DcMeeting (title, an optional explanation and a duration in minutes), which SHALL use the guarded route and never the generic object form. Once the meeting has opened, the agenda SHALL show the member that it is closed and SHALL NOT let them add. A proposal SHALL be shown as "Proposed, waiting for the chair" after the agenda items, numbered by its place in that list as board DcMeeting draws it, and never with the stored order number that keeps it off the agenda; a rejected item SHALL NOT be shown on the agenda, numbered or offered for activation in the live meeting. A member SHALL be offered Withdraw on their own item before the meeting opens and SHALL NOT be offered Edit or Delete, which stay with the chair, the secretary and an administrator.
+
 #### Scenario: REQ-BLD-008-S1 A member adds an item directly
 
 - GIVEN the body's setting `agendaSubmission` is `direct` and the Monday 11:00 meeting is scheduled
@@ -37,6 +39,13 @@ A member SHALL be able to withdraw their own item while the meeting is `draft` o
 - GIVEN a member's item is on the scheduled meeting
 - WHEN they withdraw it
 - THEN it is removed and the remaining items are renumbered
+
+#### Scenario: REQ-BLD-008-S7 A member sees where their item stands on the meeting page
+
+- GIVEN a member who is not chair, secretary or administrator, and a scheduled meeting of a body whose `agendaSubmission` is `proposal`
+- WHEN they add "Home working allowance 2027" with a duration of 15 minutes from the meeting's agenda
+- THEN the item is listed after the agenda items as "Proposed, waiting for the chair" with the next number in the list (never 999), with Withdraw and without Edit or Delete
+- AND once the chair opened the meeting, the agenda shows the member that it is closed and "Add agenda item" cannot be used
 
 #### Scenario: REQ-BLD-008-S6 A member does not get the chair's controls
 

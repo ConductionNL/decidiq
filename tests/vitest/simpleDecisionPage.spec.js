@@ -238,6 +238,29 @@ describe('the decision page in the simple structure', () => {
 		}
 	})
 
+	it('offers no Start deliberation or Open voting while the decision is being decided in writing', () => {
+		for (const [id, state] of [
+			['decision-deliberate', 'proposed'],
+			['decision-open-voting', 'deliberating'],
+		]) {
+			const action = actions.get(id)
+			expect(
+				evaluateVisibleWhenLocal(action.visibleWhen, {
+					lifecycle: state,
+					writtenRoundState: 'open',
+				}),
+				`${id} during a written round`,
+			).toBe(false)
+			expect(
+				evaluateVisibleWhenLocal(action.visibleWhen, {
+					lifecycle: state,
+					writtenRoundState: 'closed',
+				}),
+				`${id} after the written round closed`,
+			).toBe(true)
+		}
+	})
+
 	it('moves a decision through the guarded endpoint, with an action the server knows, from a state the server allows', () => {
 		const moves = config.headerActions.filter((item) =>
 			item.url?.endsWith('/transition'),
