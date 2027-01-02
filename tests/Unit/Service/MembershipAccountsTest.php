@@ -149,7 +149,9 @@ class MembershipAccountsTest extends TestCase {
 			}
 		);
 		$objects->method('findAll')->willReturnCallback(
-			function (array $config) use ($memberships): array {
+			function (array $config, bool $rbac=true, bool $multitenancy=true) use ($memberships): array {
+				self::assertFalse($rbac, 'memberships are read with the app\'s own authority');
+				self::assertFalse($multitenancy, 'memberships are read across organisations');
 				$this->reads[] = $config['filters'];
 				return array_map(fn (array $row): ObjectEntity => $this->entity(row: $row), $memberships);
 			}
