@@ -323,5 +323,5 @@ final class PortalActions {
 		}
 
 		return ['path' => 'written-answer', 'params' => ['roundId', 'token'], 'read' => 'readWrittenRound', 'show' => $show];
-	}//end answerWrittenRoundAction()
+	}//end answerLinkDeclaration()
 }//end class
