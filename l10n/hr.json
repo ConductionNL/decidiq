@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "Glas od %1$s o \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Glas od %1$s o \"%2$s\": \"%3$s\"",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Upravljački događaj (odluka, sastanak, glasanje ili rezolucija) dogodio se u Decidiq",
         "Abstain": "Suzdržan",
         "Accept": "Prihvati",
@@ -126,6 +128,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "filinq nije instaliran pa je popis odluka spremljen kao HTML umjesto PDF-a.",
         "Proof package": "Paket dokaza",
         "Documents": "Dokumenti",
+        "{user} cast a vote on {object}": "Glas od {user} o {object}",
+        "{user} voted \"%1$s\" on {object}": "Glas od {user} o {object}: \"%1$s\"",
         "papers": "dokumenti",
         "minutes": "zapisnici",
         "daily": "dnevno",

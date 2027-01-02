@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "Голас ад %1$s па \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Голас ад %1$s па \"%2$s\": \"%3$s\"",
         "#": "№",
         "%1$d for, %2$d against, %3$d abstained": "%1$d за, %2$d супраць, %3$d устрымаліся",
         "%1$d updates from %2$s": "%1$d абнаўленняў ад %2$s",
@@ -228,6 +230,8 @@
         "votes": "галасы",
         "weekly": "штотыдзень",
         "yes": "так",
+        "{user} cast a vote on {object}": "Голас ад {user} па {object}",
+        "{user} voted \"%1$s\" on {object}": "Голас ад {user} па {object}: \"%1$s\"",
         "Depublication date": "Дата зняцця з публікацыі",
         "No streaming service is connected": "Сэрвіс трансляцый не падключаны",
         "Broadcast": "Трансляцыя",

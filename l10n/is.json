@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s greiddi atkvæði um \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s greiddi atkvæði \"%3$s\" um \"%2$s\"",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Stjórnunarviðburður (ákvörðun, fundur, atkvæðagreiðsla eða ályktun) átti sér stað í Decidiq",
         "Aangenomen": "Samþykkt",
         "Abstain": "Sitja hjá",
@@ -130,6 +132,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "filinq er ekki uppsett, því ákvarðanalistinn var vistaður sem HTML í stað PDF.",
         "Proof package": "Sönnunargagnapakki",
         "Documents": "Skjöl",
+        "{user} cast a vote on {object}": "{user} greiddi atkvæði um {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} greiddi atkvæði \"%1$s\" um {object}",
         "papers": "gögn",
         "minutes": "fundargerðir",
         "daily": "daglega",

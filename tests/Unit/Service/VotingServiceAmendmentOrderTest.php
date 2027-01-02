@@ -63,6 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/motion-amendment/spec.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\VoteCastActivity::class)]
 class VotingServiceAmendmentOrderTest extends TestCase {
 	use VotingFacadeCalls;
 
