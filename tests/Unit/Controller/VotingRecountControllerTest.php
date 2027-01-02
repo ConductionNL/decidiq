@@ -128,6 +128,22 @@ class VotingRecountControllerTest extends TestCase {
 	}//end testTheChairResolvesADisputedRound()
 
 	/**
+	 * The actor of the resolution is the signed-in user, whatever the request says.
+	 *
+	 * @return void
+	 */
+	public function testARequestCannotNameTheActorOfTheResolution(): void {
+		$body = ['finalResult' => 'adopted', 'actor' => 'Someone Else'];
+		$service = $this->createMock(VotingRecountServiceInterface::class);
+		$service->expects($this->once())->method('resolve')->with('round-1', ['finalResult' => 'adopted', 'actor' => 'Chair'])->willReturn(
+			['result' => 'adopted', 'votesFor' => 0, 'votesAgainst' => 0, 'votesAbstain' => 0]
+		);
+		$response = $this->controller(refusal: null, service: $service, params: $body)->resolveRecount(id: 'round-1');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testARequestCannotNameTheActorOfTheResolution()
+
+	/**
 	 * An observer cannot settle a result, and a round that is not disputed answers 400.
 	 *
 	 * @return void

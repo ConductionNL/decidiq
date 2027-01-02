@@ -146,7 +146,7 @@ class VotingRecountController extends Controller {
 	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
 	 */
 	private function resolveOutcome(string $votingRoundId): JSONResponse {
-		$final = ($this->request->getParams() + ['actor' => ($this->userSession->getUser()?->getDisplayName() ?? '')]);
+		$final = array_merge($this->request->getParams(), ['actor' => ($this->userSession->getUser()?->getDisplayName() ?? '')]);
 		try {
 			return new JSONResponse($this->recounts->resolve(votingRoundId: $votingRoundId, final: $final));
 		} catch (InvalidArgumentException $e) {
