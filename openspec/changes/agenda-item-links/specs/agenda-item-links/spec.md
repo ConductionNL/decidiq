@@ -21,11 +21,11 @@ An AgendaItem SHALL carry zero or more links, each pointing at a place in the sa
 
 - GIVEN an agenda item that already has 20 links
 - WHEN an editor adds another
-- THEN the server answers 400 with "An agenda item can have at most 20 links" and the item keeps its 20 links
+- THEN the save is refused with 400 by the register's own limit on the `links` property (at most 20 items), and the item keeps its 20 links
 
 ### Requirement: REQ-AIL-002 Only places in this Nextcloud are accepted
 
-The system SHALL accept a link only when it points at this Nextcloud: a path under the instance's web root, or an absolute `http` or `https` address whose host and port are one of the instance's own addresses (its `overwrite.cli.url` or a trusted domain) and whose path lies under the web root. The system SHALL refuse every other link with 400 and the message "Only links to places in this Nextcloud can be added. Put other links in the description.", and SHALL store nothing of that change. The check SHALL be made server-side, for a write through decidiq's agenda routes and through OpenRegister's object API alike. An address with a user name or password in it, a protocol-relative address, or any scheme other than `http` and `https` SHALL be refused.
+The system SHALL accept a link only when it points at this Nextcloud: a path under the instance's web root, or an absolute `http` or `https` address whose host and port are one of the instance's own addresses (its `overwrite.cli.url` or a trusted domain) and whose path lies under the web root. The system SHALL refuse every other link with 422 and the message "Only links to places in this Nextcloud can be added. Put other links in the description.", and SHALL store nothing of that change. The check SHALL be made server-side, for a write through decidiq's agenda routes and through OpenRegister's object API alike. An address with a user name or password in it, a protocol-relative address, or any scheme other than `http` and `https` SHALL be refused.
 
 #### Scenario: REQ-AIL-002-S1 A pasted address of this Nextcloud is accepted and normalised
 
@@ -38,7 +38,7 @@ The system SHALL accept a link only when it points at this Nextcloud: a path und
 
 - GIVEN an agenda item being edited
 - WHEN an editor pastes the address of a public website
-- THEN the server answers 400 with "Only links to places in this Nextcloud can be added. Put other links in the description." and the item is unchanged
+- THEN the server answers 422 with "Only links to places in this Nextcloud can be added. Put other links in the description." and the item is unchanged
 
 #### Scenario: REQ-AIL-002-S3 The object API cannot bypass the check
 
