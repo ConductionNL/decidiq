@@ -251,7 +251,12 @@ export default {
 				...createPlannedAgendaReportHandlers({
 					post: (url, body, options) => axios.post(url, body, options),
 					generateUrl,
-					open: (file) => window.open(URL.createObjectURL(file), '_blank', 'noopener'),
+					open: (file) => {
+						const url = URL.createObjectURL(file)
+						window.open(url, '_blank', 'noopener')
+						// The new tab has the file by then; freeing the URL keeps it out of memory.
+						setTimeout(() => URL.revokeObjectURL(url), 60000)
+					},
 					query: () => (this.$route ? this.$route.query : {}),
 					notify: (kind, message) =>
 						({
