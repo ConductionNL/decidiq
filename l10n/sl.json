@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "Glas od %1$s o \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Glas od %1$s o \"%2$s\": \"%3$s\"",
         "%1$d for, %2$d against, %3$d abstained": "%1$d za, %2$d proti, %3$d vzdržanih",
         "%1$d updates from %2$s": "%1$d posodobitev od %2$s",
         "%d updates from the bodies you follow": "%d posodobitev od organov, ki jim sledite",
@@ -226,6 +228,8 @@
         "votes": "glasovi",
         "weekly": "tedensko",
         "yes": "da",
+        "{user} cast a vote on {object}": "Glas od {user} o {object}",
+        "{user} voted \"%1$s\" on {object}": "Glas od {user} o {object}: \"%1$s\"",
         "Depublication date": "Datum umika objave",
         "No streaming service is connected": "Nobena storitev za pretakanje ni povezana",
         "Broadcast": "Prenos",

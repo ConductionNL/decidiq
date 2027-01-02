@@ -56,6 +56,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 * @param IClientService $clientService Nextcloud HTTP client service
 	 * @param LoggerInterface $logger Logger interface
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param OriPublicationRetryQueue|null $retryQueue Queues the retry of a failed publication
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3
 	 */
@@ -65,6 +66,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 		private readonly IClientService $clientService,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?OriPublicationRetryQueue $retryQueue=null,
 	) {
 	}//end __construct()
 
@@ -148,10 +150,47 @@ class OriPublicationService implements OriPublicationServiceInterface {
 			$this->logger->warning(
 				"Decidiq ORI: Publication error for round $votingRoundId: {$e->getMessage()}"
 			);
+			$this->queueRetry(votingRoundId: $votingRoundId, error: $e);
 			throw $e;
 		}//end try
 
 	}//end publish()
+
+	/**
+	 * Publish a voting round again from a retry job: like publish(), without queueing another retry.
+	 *
+	 * The retry job decides what to do with a failure, so it is thrown as it is.
+	 *
+	 * @param string $votingRoundId UUID of the VotingRound to publish
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the post or the stamp fails.
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	public function republish(string $votingRoundId): void {
+		$endpoint = $this->allowedEndpoint();
+		if ($endpoint === null) {
+			return;
+		}
+
+		$this->publishTo(votingRoundId: $votingRoundId, endpoint: $endpoint);
+	}//end republish()
+
+	/**
+	 * Queue the first retry of a publication that failed, when another try can help.
+	 *
+	 * @param string    $votingRoundId The round.
+	 * @param Throwable $error         Why the publication failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	private function queueRetry(string $votingRoundId, Throwable $error): void {
+		$this->retryQueue?->queue(votingRoundId: $votingRoundId, error: $error);
+	}//end queueRetry()
 
 	/**
 	 * The endpoint to publish to, or null when the host is deny-listed or no

@@ -49,7 +49,7 @@ class WrittenRoundAnswerLinks {
 	/**
 	 * The portal answer page of one round; the token says which answer is asked, the portal sign-in who answers.
 	 */
-	public const PORTAL_PATH = '/apps/portaliq/written-answer/%s/%s';
+	public const PORTAL_PATH = '/apps/portaliq/site/written-answer/%s/%s';
 
 	/**
 	 * Separates these tokens from the voter and delegator tokens signed with the same secret.

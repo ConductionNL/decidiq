@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s nobalsoja par \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s nobalsoja \"%3$s\" par \"%2$s\"",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Decidiq notika pārvaldības pasākums (lēmums, sanāksme, balsojums vai rezolūcija)",
         "Aangenomen": "Pieņemts",
         "Abstain": "Atturēties",
@@ -130,6 +132,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "filinq nav instalēts, tāpēc lēmumu saraksts tika saglabāts kā HTML, nevis PDF.",
         "Proof package": "Pierādījumu pakete",
         "Documents": "Dokumenti",
+        "{user} cast a vote on {object}": "{user} nobalsoja par {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} nobalsoja \"%1$s\" par {object}",
         "papers": "dokumenti",
         "minutes": "protokoli",
         "daily": "katru dienu",

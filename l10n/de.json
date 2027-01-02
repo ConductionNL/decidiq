@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s hat über \"%2$s\" abgestimmt",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s hat über \"%2$s\" mit \"%3$s\" abgestimmt",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Ein Governance-Ereignis (Beschluss, Sitzung, Abstimmung oder Ratsbeschluss) ist in Decidiq eingetreten",
         "Aangenomen": "Angenommen",
         "Abstain": "Enthalten",
@@ -129,6 +131,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "filinq ist nicht installiert, daher wurde die Beschlussliste als HTML statt als PDF gespeichert.",
         "Proof package": "Nachweispaket",
         "Documents": "Dokumente",
+        "{user} cast a vote on {object}": "{user} hat über {object} abgestimmt",
+        "{user} voted \"%1$s\" on {object}": "{user} hat über {object} mit \"%1$s\" abgestimmt",
         "papers": "Unterlagen",
         "minutes": "Protokolle",
         "daily": "täglich",

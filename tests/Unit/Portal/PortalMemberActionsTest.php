@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Portal;
 
 use OCA\Decidiq\Portal\PortalActions;
+use OCA\Decidiq\Service\WrittenRoundAnswerLinks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -61,4 +62,20 @@ class PortalMemberActionsTest extends TestCase {
 			$this->assertNotContains(needle: 'userId', haystack: $action['fields']);
 		}
 	}//end testTheActionTakesNoAccountFromTheClient()
+
+	/**
+	 * The answer action declares the portal link whose path the mailed link uses, and the read action that fills the page.
+	 *
+	 * @return void
+	 */
+	public function testTheAnswerActionDeclaresThePortalAnswerLink(): void {
+		$actions = new PortalActions();
+		$link    = $actions->answerWrittenRoundAction()['answerLink'];
+
+		$this->assertSame(expected: 'written-answer', actual: $link['path']);
+		$this->assertSame(expected: ['roundId', 'token'], actual: $link['params']);
+		$this->assertSame(expected: $actions->readWrittenRoundAction()['id'], actual: $link['read']);
+		$this->assertStringContainsString(needle: $link['path'].'/', haystack: WrittenRoundAnswerLinks::PORTAL_PATH);
+		$this->assertContains(needle: 'decisionTitle', haystack: array_column($link['show'], 'field'));
+	}//end testTheAnswerActionDeclaresThePortalAnswerLink()
 }//end class

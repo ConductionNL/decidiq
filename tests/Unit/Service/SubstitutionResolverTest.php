@@ -83,6 +83,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(RegisterOptions::class)]
 #[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
 #[UsesClass(\OCA\Decidiq\Service\OpenVotingRoundGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\VoteCastActivity::class)]
 class SubstitutionResolverTest extends TestCase {
 
 	private const MEETING = 'm-audit';
