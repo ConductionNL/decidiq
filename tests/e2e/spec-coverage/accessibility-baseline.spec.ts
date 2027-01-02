@@ -114,7 +114,7 @@ test('Enter on a focused dashboard tile opens the list it links to', async ({
 	page,
 }) => {
 	await openRoute(page, '/')
-	const tile = page.getByTestId('upcoming-meetings-kpi')
+	const tile = page.locator('[gs-id="2"] .cn-stats-block').first()
 	await tile.focus()
 	await expect(tile).toBeFocused()
 	await page.keyboard.press('Enter')

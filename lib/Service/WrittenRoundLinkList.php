@@ -3,8 +3,9 @@
 /**
  * The opener's view of a written round's answer links: every member's two links and answer state.
  *
- * Only a signatory of the round's body (chair, vice-chair or secretary), the scope that may
- * open a written round, sees the list, because it carries every member's portal link.
+ * Only the round's opener and the signatories of its body (chair, vice-chair or secretary)
+ * see the list, because it carries every member's portal link. The opener is the user who
+ * saved the round, which is a plain member where the body lets members open rounds (REQ-WRS-007).
  *
  * @category Service
  * @package  OCA\Decidiq\Service
@@ -30,7 +31,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Exception\AccessDeniedException;
 
 /**
- * Lists a written round's answer links for its body's signatories.
+ * Lists a written round's answer links for its opener and its body's signatories.
  */
 class WrittenRoundLinkList {
 
@@ -53,14 +54,14 @@ class WrittenRoundLinkList {
 	}//end __construct()
 
 	/**
-	 * Every member's links and answer state, for a signatory of the round's body.
+	 * Every member's links and answer state, for the round's opener or a signatory of its body.
 	 *
 	 * @param string $roundId The round id.
 	 * @param string $userId  The Nextcloud user asking.
 	 *
 	 * @return array{roundId: string, open: bool, links: list<array<string, mixed>>}|null The list, or null when no written round has that id.
 	 *
-	 * @throws AccessDeniedException When the user is not a signatory of the round's body.
+	 * @throws AccessDeniedException When the user neither opened the round nor is a signatory of its body.
 	 *
 	 * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
 	 */
@@ -70,7 +71,7 @@ class WrittenRoundLinkList {
 			return null;
 		}
 
-		$this->assertSignatory(round: $round, userId: $userId);
+		$this->assertMaySee(round: $round, userId: $userId);
 
 		$answers = $this->closer->answersOf(roundId: (string)$round['id']);
 		$list    = [];
@@ -82,19 +83,27 @@ class WrittenRoundLinkList {
 	}//end forSignatory()
 
 	/**
-	 * Refuses a user who is not a signatory of the round's body.
+	 * Refuses a user who neither opened the round nor is a signatory of its body.
 	 *
 	 * @param array<string, mixed> $round  The round.
 	 * @param string               $userId The Nextcloud user asking.
 	 *
 	 * @return void
 	 *
-	 * @throws AccessDeniedException When the user is not a signatory of the round's body.
+	 * @throws AccessDeniedException When the user neither opened the round nor is a signatory of its body.
+	 *
+	 * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
 	 */
-	private function assertSignatory(array $round, string $userId): void {
+	private function assertMaySee(array $round, string $userId): void {
+		// OpenRegister records the user who saved the round, its opener, as the owner.
+		$owner = (string)($round['@self']['owner'] ?? ($round['owner'] ?? ''));
+		if ($userId !== '' && $owner === $userId) {
+			return;
+		}
+
 		$bodyId = ($this->store->idOf(value: ($round['governanceBody'] ?? null)) ?? '');
 		if ($bodyId === '' || $this->scopes->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: 'signatory') === false) {
-			throw new AccessDeniedException(message: 'Not a signatory of the round\'s body.');
+			throw new AccessDeniedException(message: 'Neither the opener of the round nor a signatory of its body.');
 		}
-	}//end assertSignatory()
+	}//end assertMaySee()
 }//end class

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s cast a vote on \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s voted \"%3$s\" on \"%2$s\"",
         "sign-off route": "sign-off route",
         "#": "#",
         "+ Action item": "+ Action item",
@@ -3395,6 +3397,8 @@
         "{n} open action items": "{n} open action items",
         "{responded} of {invited} responded": "{responded} of {invited} responded",
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} sent, {failed} failed, {pending} waiting",
+        "{user} cast a vote on {object}": "{user} cast a vote on {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} voted \"%1$s\" on {object}",
         "{verb} by {actor}": "{verb} by {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} by {actor}, on behalf of {onBehalfOf}",
         "{who} (under a condition)": "{who} (under a condition)",

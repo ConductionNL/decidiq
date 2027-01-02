@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Decidiq",
-        "version": "1.3.0-beta.4",
+        "version": "1.3.0-beta.6",
         "description": "The JSON API of Decidiq, the decision-making app for Nextcloud: governance bodies and their meetings, agendas, motions and amendments, voting rounds, minutes, decisions and action items, publication and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Decidiq adds on top, including its public REST surface under /api/v1/{resource}.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -305,6 +305,76 @@
         }
     ],
     "paths": {
+        "/portal/written-rounds/read": {
+            "post": {
+                "operationId": "written-round-portal-read",
+                "summary": "Read the decision of a written round through the portal",
+                "description": "The decision a member's written-round link is for, forwarded by the portal so the member can read it before answering. The answer holds the member's own answer and no other member's. Needs the portal's signed X-Portal-Subject assertion; the decision is returned only when the asserted Nextcloud account is the member the link was issued to.",
+                "tags": [
+                    "written-round-links"
+                ],
+                "parameters": [
+                    {
+                        "name": "X-Portal-Subject",
+                        "in": "header",
+                        "required": true,
+                        "description": "The portal's signed assertion of the signed-in member.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "roundId",
+                                    "token"
+                                ],
+                                "properties": {
+                                    "roundId": {
+                                        "type": "string",
+                                        "description": "The written round."
+                                    },
+                                    "token": {
+                                        "type": "string",
+                                        "description": "The token of the member's link."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded; the body holds the decision and the member's own answer.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/portal/written-rounds/answer": {
             "post": {
                 "operationId": "written-round-portal-answer",
@@ -826,6 +896,10 @@
                                             "discussion",
                                             "decision"
                                         ]
+                                    },
+                                    "estimatedDuration": {
+                                        "type": "number",
+                                        "description": "Minutes; a positive number is stored rounded up to whole minutes, anything else is left out."
                                     }
                                 }
                             }
@@ -8004,6 +8078,288 @@
                         "content": {
                             "application/json": {
                                 "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/voting-rounds/{id}/recount": {
+            "post": {
+                "operationId": "voting-recount-request",
+                "summary": "Recount a closed voting round",
+                "description": "Recount a closed voting round once, from the votes cast, and compare the count with the recorded result. The answer says whether the result is disputed and carries the recount note. Refused with 400 for a round that is not closed or is ranked-choice, and with 409 for a round that was already recounted. Restricted to the chair or secretary of the round's meeting. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "voting"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The round is recounted.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "disputed": {
+                                            "type": "boolean",
+                                            "description": "True when the recount differs from the recorded result."
+                                        },
+                                        "result": {
+                                            "type": "string",
+                                            "description": "The round's recorded result."
+                                        },
+                                        "note": {
+                                            "type": "object",
+                                            "additionalProperties": true,
+                                            "description": "The recount note stored on the round."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    }
+                }
+            }
+        },
+        "/voting-rounds/{id}/recount-resolve": {
+            "post": {
+                "operationId": "voting-recount-resolve",
+                "summary": "Settle the disputed result of a voting round",
+                "description": "Settle a disputed result with the final result and, optionally, the corrected counts. The signed-in user is recorded as the one who settled it. Refused with 400 for a round that is not disputed, a final result outside the allowed values or a negative count. Restricted to the chair or secretary of the round's meeting. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "voting"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "finalResult"
+                                ],
+                                "properties": {
+                                    "finalResult": {
+                                        "type": "string",
+                                        "enum": [
+                                            "adopted",
+                                            "rejected",
+                                            "tied",
+                                            "invalid"
+                                        ],
+                                        "description": "The settled result."
+                                    },
+                                    "votesFor": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "description": "The corrected number of votes for."
+                                    },
+                                    "votesAgainst": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "description": "The corrected number of votes against."
+                                    },
+                                    "votesAbstain": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "description": "The corrected number of abstentions."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The result is settled; the body holds the final result and counts.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "result": {
+                                            "type": "string"
+                                        },
+                                        "votesFor": {
+                                            "type": "integer"
+                                        },
+                                        "votesAgainst": {
+                                            "type": "integer"
+                                        },
+                                        "votesAbstain": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/voting-rounds/{id}/distribution": {
+            "get": {
+                "operationId": "voting-round-participation-distribution",
+                "summary": "How many members an open voting round was opened to and how many have voted",
+                "description": "The two counts of an open voting round: how many members are invited and how many ballots are in. No vote value and no voter is returned. A member invited to the round, or the chair or secretary of its meeting, gets it; anyone else gets 403. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "voting-round-live"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "invited": {
+                                            "type": "integer",
+                                            "description": "The members the round was opened to."
+                                        },
+                                        "voted": {
+                                            "type": "integer",
+                                            "description": "The ballots cast so far."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/voting-rounds/{id}/remind": {
+            "post": {
+                "operationId": "voting-round-participation-remind",
+                "summary": "Remind the members who have not voted in an open voting round",
+                "description": "Send a reminder to every invited member who has not voted yet, and answer how many were reminded. Restricted to the chair or secretary of the round's meeting; anyone else gets 403. Limited to 5 calls a minute per user. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "voting-round-live"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The reminders are sent.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "reminded": {
+                                            "type": "integer",
+                                            "description": "The members who were reminded."
+                                        }
+                                    }
+                                }
                             }
                         }
                     },

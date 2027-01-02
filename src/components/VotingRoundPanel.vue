@@ -223,7 +223,13 @@
 		<template v-else>
 			<!-- The chair shows the round on the public projector page (REQ-LVP-005) -->
 			<NcButton
-				v-if="isRoundOpen && roundId && permissions.canClose && !projectionShown && currentRound.projectionPublished !== true"
+				v-if="
+					isRoundOpen
+					&& roundId
+					&& permissions.canClose
+					&& !projectionShown
+					&& currentRound.projectionPublished !== true
+				"
 				variant="tertiary"
 				data-testid="show-on-projector"
 				@click="showOnProjector">
@@ -433,6 +439,11 @@
 						})
 					}}
 				</p>
+				<!-- @spec openspec/specs/real-time-ballot-distribution/spec.md -->
+				<VotingDistribution
+					:roundId="roundId"
+					:canRemind="isChairOrSecretary"
+					:secretRound="currentRound?.isSecret === true" />
 				<template v-if="isChairOrSecretary && !isRankedRound">
 					<p>
 						{{
@@ -551,6 +562,9 @@
 
 			<!-- Result display (closed rounds) -->
 			<!-- @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-6.5 -->
+			<!-- @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-002-discrepancy-sets-votinground-result-to-disputed-and-creates-a-comparison-note -->
+			<VotingRecountBanner v-if="isDisputed(currentRound)" :round="currentRound" />
+
 			<div v-if="!isRoundOpen && currentRound.result" class="decidiq-result">
 				<p>
 					<strong>{{ t('decidiq', 'Result:') }}</strong>
@@ -698,6 +712,8 @@ import RecordVotesDialog from '../dialogs/RecordVotesDialog.vue'
 import RecordedVotesModal from '../modals/RecordedVotesModal.vue'
 import RankedBallot from './RankedBallot.vue'
 import RankedResultsCard from './RankedResultsCard.vue'
+import VotingDistribution from './VotingDistribution.vue'
+import VotingRecountBanner from './VotingRecountBanner.vue'
 import { useObjectStore } from '../store/store.js'
 import { eligibleCount } from '../utils/conflicts.js'
 import { isRollCall } from '../utils/namedVotes.js'
@@ -710,6 +726,7 @@ import {
 	readProxies,
 } from '../utils/proxyVoting.js'
 import { pickPerson, rankedOptionsFrom } from '../utils/rankedBallot.js'
+import { isDisputed } from '../utils/recountNote.js'
 import {
 	excludedMemberNames,
 	meetingBodyId,
@@ -782,9 +799,11 @@ export default {
 		NcSelect,
 		NcTextField,
 		RankedBallot,
+		VotingDistribution,
 		RankedResultsCard,
 		RecordVotesDialog,
 		RecordedVotesModal,
+		VotingRecountBanner,
 	},
 
 	props: {
@@ -891,6 +910,7 @@ export default {
 				rejected: this.t('decidiq', 'Rejected'),
 				tied: this.t('decidiq', 'Tied'),
 				invalid: this.t('decidiq', 'Invalid'),
+				disputed: this.t('decidiq', 'Disputed'),
 			}
 			const result = this.currentRound?.result || ''
 			return labels[result] || result
@@ -1240,6 +1260,8 @@ export default {
 	},
 
 	methods: {
+		isDisputed,
+
 		/**
 		 * Show the open round on the public projector page.
 		 *
@@ -1248,14 +1270,24 @@ export default {
 		 */
 		async showOnProjector() {
 			try {
-				const resp = await fetch(this.roundEndpoint('projection'), jsonRequest('POST'))
+				const resp = await fetch(
+					this.roundEndpoint('projection'),
+					jsonRequest('POST'),
+				)
 				if (!resp.ok) {
 					throw new Error('refused')
 				}
 				this.projectionShown = true
-				showSuccess(t('decidiq', 'The vote is now shown on the projector page'))
+				showSuccess(
+					t('decidiq', 'The vote is now shown on the projector page'),
+				)
 			} catch {
-				showError(t('decidiq', 'The vote could not be shown on the projector page'))
+				showError(
+					t(
+						'decidiq',
+						'The vote could not be shown on the projector page',
+					),
+				)
 			}
 		},
 
@@ -1265,7 +1297,8 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async copyProjectionLink() {
-			const url = window.location.origin
+			const url =
+				window.location.origin
 				+ generateUrl('/apps/decidiq/projection/{id}', { id: this.roundId })
 			try {
 				await navigator.clipboard.writeText(url)

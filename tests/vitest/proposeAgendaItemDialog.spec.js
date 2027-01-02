@@ -11,6 +11,7 @@
 
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
+import { positiveDuration } from '../../src/utils/agendaProposals.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 globalThis.t = (_app, text) => text
@@ -25,6 +26,7 @@ const component = loadSfcScript(
 			NcTextArea: {},
 			NcTextField: {},
 		},
+		'../utils/agendaProposals.js': { positiveDuration },
 		'../utils/statusLabels.js': { itemTypeLabel: (type) => `label:${type}` },
 	},
 )
@@ -67,6 +69,19 @@ describe('agenda-live-management: the add dialog of the live agenda', () => {
 		expect(vm.payload()).toEqual({
 			title: 'Bankje',
 			description: 'Bij de haven',
+		})
+	})
+
+	it('scenario: a member adding before the opening sends a duration but no type (REQ-BLD-008)', () => {
+		const vm = instanceOf(component, { member: true })
+		vm.title = 'Thuiswerkvergoeding 2027'
+		vm.description = 'Voorstel uit de mail'
+		vm.estimatedDuration = '15'
+
+		expect(vm.payload()).toEqual({
+			title: 'Thuiswerkvergoeding 2027',
+			description: 'Voorstel uit de mail',
+			estimatedDuration: 15,
 		})
 	})
 

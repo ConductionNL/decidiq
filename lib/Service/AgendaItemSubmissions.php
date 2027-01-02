@@ -96,7 +96,7 @@ class AgendaItemSubmissions {
 	 * Add an item to a meeting for a member of its body.
 	 *
 	 * @param AgendaSubmissionRequest $request The meeting, the caller and the day.
-	 * @param array<string, mixed>    $input   The request body: `title`, optional `description` and `itemType`.
+	 * @param array<string, mixed>    $input   The request body: `title`, optional `description`, `itemType` and `estimatedDuration`.
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The HTTP status and the stored item, or the refusal.
 	 *
@@ -142,14 +142,21 @@ class AgendaItemSubmissions {
 	 *
 	 * @param array<string, mixed> $input The request body.
 	 *
-	 * @return array<string, mixed> The title, description and item type.
+	 * @return array<string, mixed> The title, description and item type, and the duration when it is a positive number of minutes.
 	 */
 	private static function itemFrom(array $input): array {
-		return [
+		$item = [
 			'title' => trim((string)($input['title'] ?? '')),
 			'description' => trim((string)($input['description'] ?? '')),
 			'itemType' => (self::itemTypeOf(input: $input) ?? 'discussion'),
 		];
+
+		$duration = (new AgendaItemDuration(value: ($input['estimatedDuration'] ?? null)))->minutes();
+		if ($duration !== null) {
+			$item['estimatedDuration'] = $duration;
+		}
+
+		return $item;
 	}//end itemFrom()
 
 	/**

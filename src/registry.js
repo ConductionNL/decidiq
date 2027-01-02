@@ -35,6 +35,10 @@ const UrgencyBanner = lazyComponent(
 	() => import('./components/decision/UrgencyBanner.vue'),
 	'UrgencyBanner',
 )
+const WrittenRoundAnswerPrompt = lazyComponent(
+	() => import('./components/decision/WrittenRoundAnswerPrompt.vue'),
+	'WrittenRoundAnswerPrompt',
+)
 const MyDeclarationsPanel = lazyComponent(
 	() => import('./components/MyDeclarationsPanel.vue'),
 	'MyDeclarationsPanel',
@@ -54,6 +58,10 @@ const AgendaItemConflictsTab = lazyComponent(
 const AgendaItemLinksTab = lazyComponent(
 	() => import('./components/tabs/AgendaItemLinksTab.vue'),
 	'AgendaItemLinksTab',
+)
+const AgendaTemplateLinksTab = lazyComponent(
+	() => import('./components/tabs/AgendaTemplateLinksTab.vue'),
+	'AgendaTemplateLinksTab',
 )
 const AgendaItemPhaseTab = lazyComponent(
 	() => import('./components/tabs/AgendaItemPhaseTab.vue'),
@@ -177,6 +185,10 @@ const GovernanceBodyCompositionTab = lazyComponent(
 const GovernanceBodyEfficiencyTab = lazyComponent(
 	() => import('./components/tabs/GovernanceBodyEfficiencyTab.vue'),
 	'GovernanceBodyEfficiencyTab',
+)
+const GovernanceBodyConfigurationTab = lazyComponent(
+	() => import('./components/tabs/GovernanceBodyConfigurationTab.vue'),
+	'GovernanceBodyConfigurationTab',
 )
 const GovernanceBodyEvaluationsTab = lazyComponent(
 	() => import('./components/tabs/GovernanceBodyEvaluationsTab.vue'),
@@ -454,6 +466,10 @@ const DecisionFormDialog = lazyComponent(
 	() => import('./dialogs/DecisionFormDialog.vue'),
 	'DecisionFormDialog',
 )
+const MeetingCreateDialog = lazyComponent(
+	() => import('./dialogs/MeetingCreateDialog.vue'),
+	'MeetingCreateDialog',
+)
 const SpeakingRequestApproveDialog = lazyComponent(
 	() => import('./dialogs/SpeakingRequestApproveDialog.vue'),
 	'SpeakingRequestApproveDialog',
@@ -704,6 +720,9 @@ export default {
 	MeetingMinutesTab: page(MeetingMinutesTab),
 	MeetingTranscriptionTab: page(MeetingTranscriptionTab),
 	GovernanceBodyRetentionTab: page(GovernanceBodyRetentionTab),
+	// The body's governance configuration (generic-body-configuration): agendaSubmission and writtenRoundOpeners.
+	// @custom-widget-ratchet exclude it reads the body's one configuration object and sets it up with the defaults when the body has none, which an object-list cannot do
+	GovernanceBodyConfigurationTab: page(GovernanceBodyConfigurationTab),
 	GovernanceBodyCompositionTab: page(GovernanceBodyCompositionTab),
 	// Participating organisations of a shared body (bodies-shared-body-participations, bod-13).
 	BodyParticipationsTab: page(BodyParticipationsTab),
@@ -760,6 +779,7 @@ export default {
 	CommitmentPublicationTab: page(CommitmentPublicationTab),
 	AgendaItemConflictsTab: page(AgendaItemConflictsTab),
 	AgendaItemLinksTab: page(AgendaItemLinksTab),
+	AgendaTemplateLinksTab: page(AgendaTemplateLinksTab),
 	AgendaItemPhaseTab: page(AgendaItemPhaseTab),
 	// Public speakers (inspreekrecht-plenair REQ-INS-007): approved slots and
 	// pending requests on the agenda item, and the meeting-level ones.
@@ -767,6 +787,8 @@ export default {
 	MeetingSpeakersTab: page(MeetingSpeakersTab),
 	// Moderation of a pending speaking request from the overview row
 	// (inspreekrecht-plenair REQ-INS-005), opened by `open-modal` row actions.
+	// New meeting with its Recurrence panel (REQ-RMS-001), opened by the Meetings page's `createModal`.
+	MeetingCreateDialog: modal(MeetingCreateDialog),
 	SpeakingRequestApproveDialog: modal(SpeakingRequestApproveDialog),
 	SpeakingRequestRejectDialog: modal(SpeakingRequestRejectDialog),
 	// embargo-geheimhouding REQ-EMB-001, 003, 004: impose, ratify and lift a confidentiality restriction.
@@ -924,6 +946,7 @@ export default {
 	DecisionApprovalTab: page(DecisionApprovalTab),
 	DecisionRouteTab: page(DecisionRouteTab),
 	UrgencyBanner: page(UrgencyBanner),
+	WrittenRoundAnswerPrompt: page(WrittenRoundAnswerPrompt),
 	DecisionVotingTab: page(DecisionVotingTab),
 	WrittenResolutionTab: page(WrittenResolutionTab),
 	RelatedDecisionsTab: page(RelatedDecisionsTab),

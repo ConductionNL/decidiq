@@ -74,7 +74,9 @@ class MeetingSeriesController extends Controller {
 	/**
 	 * Change the series pattern of a template meeting.
 	 *
-	 * Expects JSON body: { "pattern": { "frequency": "daily|weekly|monthly",
+	 * Expects JSON body: { "standingAgenda": "<agenda template uuid>" } to name the standing
+	 * agenda (saved first when a pattern comes with it), { "clearStandingAgenda": true } to take it off,
+	 * and/or { "pattern": { "frequency": "daily|weekly|monthly",
 	 * "interval": 1, "until": "YYYY-MM-DD", "exceptions": ["YYYY-MM-DD"] } }
 	 *
 	 * @param string $id UUID of the template meeting
@@ -90,15 +92,93 @@ class MeetingSeriesController extends Controller {
 			return $denied;
 		}
 
+		return $this->applyUpdate(id: $id);
+
+	}//end update()
+
+	/**
+	 * Save the standing agenda when one is named, then the pattern when one comes with it.
+	 *
+	 * @param string $id UUID of the template meeting
+	 *
+	 * @return JSONResponse The answer of the last change made
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function applyUpdate(string $id): JSONResponse {
 		$pattern = $this->request->getParam('pattern', null);
-		if (is_array($pattern) === false || count($pattern) === 0) {
+		// The standing agenda is saved first, so a pattern change that follows regenerates with it.
+		$saved = $this->standingAgendaChange(id: $id);
+		if ($saved === null) {
+			return $this->changePatternOf(id: $id, pattern: $pattern);
+		}
+
+		if ($this->hasPattern(pattern: $pattern) === false || $saved['success'] === false) {
+			return $this->answer(result: $saved);
+		}
+
+		return $this->changePatternOf(id: $id, pattern: $pattern);
+
+	}//end applyUpdate()
+
+	/**
+	 * Save or clear the standing agenda the request names.
+	 *
+	 * @param string $id UUID of the template meeting
+	 *
+	 * @return array{success: bool, series: string|null, updated: int, added: int, message: string}|null The result, or null for no change
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function standingAgendaChange(string $id): ?array {
+		$standing = trim((string)$this->request->getParam('standingAgenda', ''));
+		if ($standing !== '') {
+			$change = new MeetingSeriesChange(meetingId: $id, pattern: [], actor: $this->uid(), standingAgenda: $standing);
+			return $this->maintenance->changeStandingAgenda(change: $change);
+		}
+
+		if ($this->request->getParam('clearStandingAgenda', false) !== true) {
+			return null;
+		}
+
+		return $this->maintenance->clearStandingAgenda(change: new MeetingSeriesChange(meetingId: $id, pattern: [], actor: $this->uid()));
+
+	}//end standingAgendaChange()
+
+	/**
+	 * Whether a request carries a pattern.
+	 *
+	 * @param mixed $pattern The `pattern` parameter
+	 *
+	 * @return bool True for a non-empty array
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function hasPattern(mixed $pattern): bool {
+		return is_array($pattern) === true && count($pattern) > 0;
+
+	}//end hasPattern()
+
+	/**
+	 * Change the pattern of the series, or refuse a request without one.
+	 *
+	 * @param string $id      UUID of the template meeting
+	 * @param mixed  $pattern The `pattern` parameter
+	 *
+	 * @return JSONResponse The answer
+	 *
+	 * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md#requirement-req-msr-003-edit-the-series-template
+	 */
+	private function changePatternOf(string $id, mixed $pattern): JSONResponse {
+		if ($this->hasPattern(pattern: $pattern) === false) {
 			return new JSONResponse(['message' => "Missing required parameter 'pattern'."], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$change = new MeetingSeriesChange(meetingId: $id, pattern: $pattern, actor: $this->uid());
 
 		return $this->answer(result: $this->maintenance->changePattern(change: $change));
-	}//end update()
+
+	}//end changePatternOf()
 
 	/**
 	 * Cancel the whole series the meeting belongs to.

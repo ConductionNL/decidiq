@@ -115,6 +115,7 @@
 
 			<WrittenRoundLinksBlock
 				v-if="round.id"
+				ref="links"
 				:roundId="String(round.id)"
 				:names="namesByUser"
 				:answerLabel="answerLabel" />
@@ -148,6 +149,7 @@ import {
 	refId,
 	refusalOf,
 	waitsToClose,
+	withStoredVote,
 } from '../../utils/writtenRound.js'
 import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
@@ -211,7 +213,8 @@ export default {
 		namesByUser() {
 			const byUser = {}
 			for (const member of this.round?.electorate || []) {
-				if (member.userId && this.names[member.person]) byUser[member.userId] = this.names[member.person]
+				if (member.userId && this.names[member.person])
+					byUser[member.userId] = this.names[member.person]
 			}
 			return byUser
 		},
@@ -375,7 +378,9 @@ export default {
 		openAnswerPanel() {
 			if (!opensAnswerPanel(this.$route) || !this.canAnswer) return
 			this.$nextTick(() => {
-				const panel = this.$el?.querySelector?.('[data-testid="written-resolution-answers"]')
+				const panel = this.$el?.querySelector?.(
+					'[data-testid="written-resolution-answers"]',
+				)
 				if (!panel) return
 				panel.scrollIntoView?.({ block: 'center' })
 				panel.querySelector('button')?.focus()
@@ -466,9 +471,10 @@ export default {
 			this.saving = true
 			this.answerError = ''
 			try {
-				await answerWrittenRound(this.round.id, value)
+				const stored = await answerWrittenRound(this.round.id, value)
 				announceAnswer()
 				await this.refresh()
+				this.applyStored(stored)
 			} catch (e) {
 				this.answerError = refusalOf(
 					e,
@@ -477,6 +483,21 @@ export default {
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Show a stored answer at once: the vote and the settled round the server
+		 * answered with, and the answer links again for whoever sees them.
+		 *
+		 * @param {{vote?: object, round?: object}|null} stored The cast response.
+		 * @spec openspec/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
+		 */
+		applyStored(stored) {
+			if (stored?.vote) this.votes = withStoredVote(this.votes, stored.vote)
+			if (stored?.round && this.round && refId(stored.round.id) === refId(this.round.id)) {
+				this.round = { ...this.round, ...stored.round }
+			}
+			this.$refs.links?.load()
 		},
 
 		/**

@@ -18,7 +18,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (file) => JSON.parse(readFileSync(resolve(root, file), 'utf8'))
 
 const page = read('src/manifest.json').pages.find((p) => p.id === 'Decisions')
-const decision = read('lib/Settings/decidesk_register.json').components.schemas.Decision
+const decision = read('lib/Settings/decidesk_register.json').components.schemas
+	.Decision
 const column = (key) => page.config.columns.find((c) => c.key === key)
 
 describe('decision list search and status filter', () => {
@@ -44,6 +45,8 @@ describe('decision list search and status filter', () => {
 	})
 
 	it('offers exactly the states the decision lifecycle declares', () => {
-		expect(decision.properties.lifecycle.enum).toEqual(decision['x-openregister-lifecycle'].states)
+		expect(decision.properties.lifecycle.enum).toEqual(
+			decision['x-openregister-lifecycle'].states,
+		)
 	})
 })

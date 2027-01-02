@@ -58,7 +58,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         row (the code fallback keeps them working, but the admin would have
         nothing to edit).
     -->
-    <version>1.3.0-beta.4</version>
+    <version>1.3.0-beta.6</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Decidiq</namespace>
@@ -291,6 +291,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 missing, strengthened when weaker). Idempotent; never deletes a participant.
             -->
             <step>OCA\Decidiq\Migration\MoveParticipantRolesToMemberships</step>
+            <!--
+                A membership carries its person's Nextcloud account, so the read and create
+                rules of agenda items, papers and meeting packs match a body's members on
+                their memberships. Idempotent.
+            -->
+            <step>OCA\Decidiq\Migration\CopyPersonAccountsToMemberships</step>
             <step>OCA\Decidiq\Migration\ProjectGovernanceRoleScopes</step>
             <!--
                 Must run AFTER the register sync that adds the English columns, so it

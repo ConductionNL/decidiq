@@ -6,7 +6,7 @@
  * pages: a saved list comes back on the item, a refused save keeps the
  * links the item still has and names the server's reason.
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-008-whoever-may-edit-the-item-may-change-its-links
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-008-whoever-may-edit-the-item-may-change-its-links
  */
 
 import { describe, expect, it, vi } from 'vitest'

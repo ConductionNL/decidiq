@@ -62,7 +62,9 @@ test('the body page lists its meetings and a row opens the meeting', async ({
 
 	await page.getByRole('tab', { name: 'Meetings' }).click({ timeout: 60_000 })
 	const section = page.getByRole('tabpanel', { name: 'Meetings' })
-	await expect(section).toContainText(`${tag} Vergadering april`, { timeout: 60_000 })
+	await expect(section).toContainText(`${tag} Vergadering april`, {
+		timeout: 60_000,
+	})
 	const rows = section.getByRole('row').filter({ hasText: tag })
 	await expect(rows).toHaveCount(2)
 	await expect(rows.nth(0)).toContainText(`${tag} Vergadering april`)

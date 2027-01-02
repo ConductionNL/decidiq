@@ -61,7 +61,6 @@ $extra = [
         ['name' => 'exportBundle#formats', 'url' => '/api/exports/decision-bundle/formats', 'verb' => 'GET'],
         ['name' => 'exportBundle#create',  'url' => '/api/exports/decision-bundle',         'verb' => 'POST'],
         // The long-term agenda as a formatted report (planning-long-term-agenda-tracks-and-report, REQ-LTAT-004).
-        ['name' => 'plannedAgendaReport#create', 'url' => '/api/planned-agenda/report', 'verb' => 'POST'],
         ['name' => 'settings#getPublicationConfig', 'url' => '/api/settings/publication-config', 'verb' => 'GET'],
         ['name' => 'settings#setPublicationConfig', 'url' => '/api/settings/publication-config', 'verb' => 'PUT'],
         // The decision type vocabulary, edited from the admin settings page (decision-types-as-configuration 4.2).
@@ -318,14 +317,21 @@ $extra = [
         ['name' => 'changeRecommendation#reject', 'url' => '/api/change-recommendations/{id}/reject', 'verb' => 'POST'],
         ['name' => 'voting#publish',     'url' => '/api/voting-rounds/{id}/publish','verb' => 'POST'],
         ['name' => 'voting#tally',       'url' => '/api/voting-rounds/{id}/tally',  'verb' => 'POST'],
+        ['name' => 'votingRecount#requestRecount', 'url' => '/api/voting-rounds/{id}/recount', 'verb' => 'POST'],
+        ['name' => 'votingRecount#resolveRecount', 'url' => '/api/voting-rounds/{id}/recount-resolve', 'verb' => 'POST'],
         // Running count of an open round for the voting panel (vot-14, #1375).
         ['name' => 'votingRoundLive#liveTally', 'url' => '/api/voting-rounds/{id}/live-tally', 'verb' => 'GET'],
+        // Invited / voted counts and the chair's reminder to non-voters (real-time-ballot-distribution, REQ-RBD-002/003).
+        ['name' => 'votingRoundParticipation#distribution', 'url' => '/api/voting-rounds/{id}/distribution', 'verb' => 'GET'],
+        ['name' => 'votingRoundParticipation#remind', 'url' => '/api/voting-rounds/{id}/remind', 'verb' => 'POST'],
         // The opener's per-member answer links of a written round (written-round-answer-links, REQ-WRS-008).
         ['name' => 'writtenRoundLinks#index', 'url' => '/api/voting-rounds/{id}/answer-links', 'verb' => 'GET'],
         // The signed-in member's own answer on a decision's open written round (members-open-written-rounds, REQ-WRS-007-S5).
         ['name' => 'writtenRoundOwnAnswer#show', 'url' => '/api/decisions/{id}/written-round/own-answer', 'verb' => 'GET'],
         // Portal answerWrittenRound: portaliq forwards it with a signed X-Portal-Subject assertion (REQ-DKPORT-007).
         ['name' => 'writtenRoundPortal#answer', 'url' => '/api/portal/written-rounds/answer', 'verb' => 'POST'],
+        // Portal readWrittenRound: the decision a member's link is for, read before answering (REQ-DKPORT-007).
+        ['name' => 'writtenRoundPortal#read', 'url' => '/api/portal/written-rounds/read', 'verb' => 'POST'],
         // voting-named-paper-vote-entry: the chair or secretary records a roll call by name.
         // Its own path: recorded-votes is the paper-vote entry of any public round (paperVote#record).
         ['name' => 'namedVotes#record', 'url' => '/api/voting-rounds/{id}/named-votes',    'verb' => 'POST'],

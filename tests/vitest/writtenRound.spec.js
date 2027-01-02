@@ -207,9 +207,14 @@ describe('openingBodyIds', () => {
 
 	it('keeps a member out of a body that lets only the presiding open', () => {
 		expect(
-			openingBodyIds(memberships, { today: '2026-03-09', openers: { club: 'presiding' } }),
+			openingBodyIds(memberships, {
+				today: '2026-03-09',
+				openers: { club: 'presiding' },
+			}),
 		).toEqual(['board'])
-		expect(openingBodyIds(memberships, { today: '2026-03-09', openers: {} })).toEqual(['board'])
+		expect(
+			openingBodyIds(memberships, { today: '2026-03-09', openers: {} }),
+		).toEqual(['board'])
 	})
 
 	it('lets an active member open where the body says members', () => {

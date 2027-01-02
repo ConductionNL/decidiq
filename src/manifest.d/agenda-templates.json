@@ -43,6 +43,9 @@
 			"route": "/agenda-templates/:id",
 			"type": "detail",
 			"title": "Agenda template",
+			"slots": {
+				"widget-agenda-template-links": "AgendaTemplateLinksTab"
+			},
 			"config": {
 				"register": "decidiq",
 				"schema": "agenda-template",
@@ -55,6 +58,14 @@
 						"content": {
 							"columns": 2
 						}
+					},
+					{
+						"id": "agenda-template-links",
+						"type": "custom",
+						"component": "AgendaTemplateLinksTab",
+						"title": "Links",
+						"icon": "LinkVariant",
+						"_note": "agenda-item-links REQ-AIL-007: the places each standing agenda item is discussed from. Meetings generated from the template start with the same links."
 					}
 				],
 				"layout": [
@@ -65,6 +76,14 @@
 						"gridY": 0,
 						"gridWidth": 12,
 						"gridHeight": 8
+					},
+					{
+						"id": "2",
+						"widgetId": "agenda-template-links",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 12,
+						"gridHeight": 5
 					}
 				],
 				"sidebar": {

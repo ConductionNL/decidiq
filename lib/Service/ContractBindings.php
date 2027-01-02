@@ -153,6 +153,7 @@ use OCA\Decidiq\Kernel\Contracts\VotingDeadlineReminderServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingErrorResponderInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingOpenRequestHandlerInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingRecordServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\VotingRecountServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingRoundGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\WrittenRoundCloserInterface;
@@ -322,6 +323,7 @@ final class ContractBindings {
 		VotingErrorResponderInterface::class => VotingErrorResponder::class,
 		VotingOpenRequestHandlerInterface::class => VotingOpenRequestHandler::class,
 		VotingRecordServiceInterface::class => VotingRecordService::class,
+		VotingRecountServiceInterface::class => VotingRecountService::class,
 		VotingRoundGuardInterface::class => VotingRoundGuard::class,
 		VotingServiceInterface::class => VotingService::class,
 		WrittenRoundCloserInterface::class => WrittenRoundCloser::class,

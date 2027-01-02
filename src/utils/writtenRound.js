@@ -267,10 +267,10 @@ export function announceAnswer() {
 }
 
 /**
- * The per-member answer links of a written round, for a signatory of its body (REQ-WRS-008).
+ * The per-member answer links of a written round, for its opener or a signatory of its body (REQ-WRS-008).
  *
  * Resolves to null when the server refuses the list (403) or knows no such
- * round (404): only the chair, vice-chair or secretary sees every member's links.
+ * round (404): only the opener and the chair, vice-chair or secretary see every member's links.
  *
  * @param {string} roundId The voting round id.
  * @return {Promise<{roundId: string, open: boolean, links: Array<object>}|null>} The list, or null.
@@ -301,6 +301,85 @@ export async function fetchAnswerLinks(roundId) {
  */
 export function opensAnswerPanel(route) {
 	return String(route?.query?.answer ?? '') === '1'
+}
+
+/** The id of the decision page's tab that holds the written round and its answer buttons. */
+export const ANSWER_TAB = 'decision-panel-route'
+
+/**
+ * Where an in-app answer link lands: the decision page on the tab with the answer
+ * buttons. A link without a tab in its hash (every notification and mail carries
+ * `?answer=1` only) is sent on to that tab; any other route goes on unchanged.
+ *
+ * @param {object} to The vue-router target route.
+ * @return {true|object} `true` to go on, or the same route with the tab in its hash.
+ * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
+ */
+export function answerLinkTarget(to) {
+	if (to?.name !== 'DecisionDetail' || !opensAnswerPanel(to) || to.hash) {
+		return true
+	}
+	return { path: to.path, query: to.query, hash: `#${ANSWER_TAB}`, replace: true }
+}
+
+/**
+ * Open the answer panel from elsewhere on the decision page: mark the address as an
+ * answer link and switch the tab strip to the tab with the answer buttons. The tab
+ * strip follows the hash on `hashchange`, which a router navigation does not fire.
+ *
+ * @param {object} router The vue-router instance.
+ * @param {object} route The current route.
+ * @return {Promise<void>}
+ * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#requirement-req-wrs-007-any-member-opens-a-written-round-where-the-body-allows-it-and-answers-like-everyone-else
+ */
+export async function goToAnswerPanel(router, route) {
+	await router.replace({
+		path: route.path,
+		query: { ...(route.query || {}), answer: '1' },
+		hash: `#${ANSWER_TAB}`,
+	})
+	window.dispatchEvent(new HashChangeEvent('hashchange'))
+}
+
+/**
+ * The signed-in member's own state in the decision's open written round.
+ *
+ * @param {string} decisionId The decision.
+ * @return {Promise<{open: boolean, inElectorate: boolean, answered: boolean}|null>} The state, or null when it cannot be read.
+ * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#requirement-req-wrs-007-any-member-opens-a-written-round-where-the-body-allows-it-and-answers-like-everyone-else
+ */
+export async function fetchOwnAnswer(decisionId) {
+	try {
+		const { data } = await axios.get(
+			generateUrl('/apps/decidiq/api/decisions/{id}/written-round/own-answer', {
+				id: decisionId,
+			}),
+		)
+		return data
+	} catch {
+		return null
+	}
+}
+
+/**
+ * The round's votes with a just-stored vote in place of the member's earlier one,
+ * so the page counts an answer the moment the server stored it, even when a read
+ * right after the save does not list it yet.
+ *
+ * @param {Array<object>} votes The votes the page holds.
+ * @param {object|null|undefined} vote The vote the server stored.
+ * @return {Array<object>} The votes.
+ * @spec openspec/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
+ */
+export function withStoredVote(votes, vote) {
+	const membership = refId(vote?.membership)
+	if (membership === '') {
+		return votes || []
+	}
+	return [
+		...(votes || []).filter((earlier) => refId(earlier?.membership) !== membership),
+		vote,
+	]
 }
 
 /**

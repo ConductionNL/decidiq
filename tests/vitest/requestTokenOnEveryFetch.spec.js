@@ -20,12 +20,36 @@ const SRC = fileURLToPath(new URL('../../src', import.meta.url))
 // Request builders that put the token in the headers they return, each
 // checked below to still do so.
 const HELPERS = [
-	{ call: 'jsonRequest(', file: 'components/VotingRoundPanel.vue', def: 'function jsonRequest(' },
-	{ call: 'readRequest(', file: 'components/VotingRoundPanel.vue', def: 'function readRequest(' },
-	{ call: 'jsonHeaders(', file: 'components/tabs/jsonRequests.js', def: 'function jsonHeaders(' },
-	{ call: 'talkHeaders(', file: 'components/tabs/MeetingVideoCallTab.vue', def: 'function talkHeaders(' },
-	{ call: 'apiHeaders(', file: 'utils/motionForwarding.js', def: 'function apiHeaders(' },
-	{ call: 'readRequestHeaders(', file: 'utils/requestHeaders.js', def: 'function readRequestHeaders(' },
+	{
+		call: 'jsonRequest(',
+		file: 'components/VotingRoundPanel.vue',
+		def: 'function jsonRequest(',
+	},
+	{
+		call: 'readRequest(',
+		file: 'components/VotingRoundPanel.vue',
+		def: 'function readRequest(',
+	},
+	{
+		call: 'jsonHeaders(',
+		file: 'components/tabs/jsonRequests.js',
+		def: 'function jsonHeaders(',
+	},
+	{
+		call: 'talkHeaders(',
+		file: 'components/tabs/MeetingVideoCallTab.vue',
+		def: 'function talkHeaders(',
+	},
+	{
+		call: 'apiHeaders(',
+		file: 'utils/motionForwarding.js',
+		def: 'function apiHeaders(',
+	},
+	{
+		call: 'readRequestHeaders(',
+		file: 'utils/requestHeaders.js',
+		def: 'function readRequestHeaders(',
+	},
 ]
 
 function sourceFiles(dir) {
@@ -47,7 +71,11 @@ function fetchCalls(text) {
 			end++
 		}
 		const line = text.slice(0, match.index).split('\n').length
-		calls.push({ line, text: text.slice(match.index, end), before: text.slice(Math.max(0, match.index - 900), match.index) })
+		calls.push({
+			line,
+			text: text.slice(match.index, end),
+			before: text.slice(Math.max(0, match.index - 900), match.index),
+		})
 	}
 	return calls
 }
@@ -63,7 +91,9 @@ describe('the request token on every fetch', () => {
 		const text = readFileSync(join(SRC, file), 'utf8')
 		const start = text.indexOf(def)
 		expect(start, `${def} in ${file}`).toBeGreaterThan(-1)
-		expect(text.slice(start, start + 600).toLowerCase()).toContain('requesttoken')
+		expect(text.slice(start, start + 600).toLowerCase()).toContain(
+			'requesttoken',
+		)
 	})
 
 	it('has no fetch() without the request token', () => {
@@ -72,8 +102,12 @@ describe('the request token on every fetch', () => {
 			const text = readFileSync(path, 'utf8')
 			for (const call of fetchCalls(text)) {
 				const withToken = /requesttoken/i.test(call.text)
-				const viaHelper = HELPERS.some((helper) => call.text.includes(helper.call))
-				const viaOptions = /\bopts\b|\boptions\b/.test(call.text) && /requesttoken/i.test(call.before)
+				const viaHelper = HELPERS.some((helper) =>
+					call.text.includes(helper.call),
+				)
+				const viaOptions =
+					/\bopts\b|\boptions\b/.test(call.text)
+					&& /requesttoken/i.test(call.before)
 				if (!withToken && !viaHelper && !viaOptions) {
 					missing.push(`${path.slice(SRC.length + 1)}:${call.line}`)
 				}
@@ -83,11 +117,28 @@ describe('the request token on every fetch', () => {
 	})
 
 	it('sends the token from loadMyRoles on the agenda tab', () => {
-		const text = readFileSync(join(SRC, 'components/tabs/MeetingAgendaTab.vue'), 'utf8')
+		const text = readFileSync(
+			join(SRC, 'components/tabs/MeetingAgendaTab.vue'),
+			'utf8',
+		)
 		const start = text.indexOf('async loadMyRoles()')
 		expect(start).toBeGreaterThan(-1)
 		const body = text.slice(start, text.indexOf('openItem(row)', start))
 		expect(body).toContain('/my-roles')
 		expect(body).toContain('readRequestHeaders()')
+	})
+
+	it('sends the token from sendSeries on the series tab', () => {
+		const text = readFileSync(
+			join(SRC, 'components/tabs/MeetingSeriesTab.vue'),
+			'utf8',
+		)
+		const start = text.indexOf('async sendSeries(')
+		expect(start).toBeGreaterThan(-1)
+		const body = text.slice(start, text.indexOf('async saveStandingAgenda()', start))
+		expect(body).toContain('/series')
+		expect(body).toContain('putJson(path, body)')
+		expect(body).toContain('postJson(path, body)')
+		expect(body).not.toMatch(/\bfetch\(/)
 	})
 })

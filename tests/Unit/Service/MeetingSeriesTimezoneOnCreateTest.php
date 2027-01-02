@@ -88,19 +88,19 @@ final class MeetingSeriesTimezoneOnCreateTest extends TestCase {
 	}//end testTheBodysTimezoneWinsOverTheCreators()
 
 	/**
-	 * Without any usable timezone the template stays as it was, without a timezone key.
+	 * Without any usable timezone the series gets Europe/Amsterdam.
 	 *
 	 * @return void
 	 */
-	public function testNoUsableTimezoneLeavesTheTemplateWithoutOne(): void {
+	public function testNoUsableTimezoneFallsBackToEuropeAmsterdam(): void {
 		$this->objects = [
 			'tpl' => ['id' => 'tpl', 'title' => 'Bestuur', 'scheduledDate' => '2027-03-22T11:00:00+01:00', 'lifecycle' => 'scheduled'],
 		];
 
 		$this->service(userTimezone: '')->generateSeries('tpl', ['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-03-29'], 'anna');
 
-		$this->assertArrayNotHasKey('timezone', $this->objects['tpl']);
-	}//end testNoUsableTimezoneLeavesTheTemplateWithoutOne()
+		$this->assertSame('Europe/Amsterdam', $this->objects['tpl']['timezone']);
+	}//end testNoUsableTimezoneFallsBackToEuropeAmsterdam()
 
 	/**
 	 * The service over an in-memory object store and a user timezone.

@@ -602,9 +602,41 @@ class RegisterAuthorizationTest extends TestCase {
 			// secretariat on purpose (live-agenda-chair-rights, task 4).
 			if ($name === 'AgendaItem') {
 				$chairOrSecretary = ['group' => 'authenticated', 'match' => ['governanceBody' => ['$memberOf' => ['schema' => 'participant', 'register' => 'decidiq', 'property' => 'governanceBody', 'match' => 'nextcloudUserId', 'where' => ['role' => ['$in' => ['chair', 'secretary']]]]]]];
-				$this->assertSame(['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $chairOrSecretary], $block['create'] ?? null, $where.' keeps `create` to staff and the chair and secretary of the body.');
+				$membership = [
+					'schema' => 'membership',
+					'register' => 'decidiq',
+					'property' => 'governanceBody',
+					'match' => 'nextcloudUserId',
+					'current' => ['from' => 'startDate', 'until' => 'endDate'],
+					'where' => ['role' => ['$in' => ['chair', 'secretary']]],
+				];
+				$chairOrSecretaryMember = ['group' => 'authenticated', 'match' => ['governanceBody' => ['$memberOf' => $membership]]];
+				$this->assertSame(
+					['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $chairOrSecretary, $chairOrSecretaryMember],
+					$block['create'] ?? null,
+					$where.' keeps `create` to staff and the chair and secretary of the body, by participant row or active membership.'
+				);
 				foreach (['update', 'delete'] as $action) {
 					$this->assertSame([...$baseline[$action], 'decidiq-secretariat'], $block[$action] ?? null, sprintf('%s must restate `%s` as the register row grants it, plus the secretariat.', $where, $action));
+				}
+
+				continue;
+			}
+
+			// BodyGovernanceConfiguration (decidiq#3754): its settings decide who may
+			// add agenda items and open written rounds, so create, update and delete are
+			// the staff plus the chair and secretary of the body it names, by the same
+			// match as AgendaItem `create`. The server reads it with app authority.
+			if ($name === 'BodyGovernanceConfiguration') {
+				$bodyRole = ['role' => ['$in' => ['chair', 'secretary']]];
+				$byParticipant = ['group' => 'authenticated', 'match' => ['governanceBody' => ['$memberOf' => ['schema' => 'participant', 'register' => 'decidiq', 'property' => 'governanceBody', 'match' => 'nextcloudUserId', 'where' => $bodyRole]]]];
+				$byMembership = ['group' => 'authenticated', 'match' => ['governanceBody' => ['$memberOf' => ['schema' => 'membership', 'register' => 'decidiq', 'property' => 'governanceBody', 'match' => 'nextcloudUserId', 'current' => ['from' => 'startDate', 'until' => 'endDate'], 'where' => $bodyRole]]]];
+				foreach (self::WRITE_ACTIONS as $action) {
+					$this->assertSame(
+						['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $byParticipant, $byMembership],
+						$block[$action] ?? null,
+						sprintf('%s keeps `%s` to staff and the chair and secretary of the body.', $where, $action)
+					);
 				}
 
 				continue;
@@ -780,9 +812,9 @@ class RegisterAuthorizationTest extends TestCase {
 		// the secretariat (MandateRemuneration, PaperSummary, MeetingBroadcast,
 		// VotingGroup, MeetingPack, SpeakingRequest, SpeakingPolicy,
 		// ChangeRecommendation), 1 is ImplementationUpdate, 1 is RoomSystemMessage,
-		// 17 are retired. A different number means schemas gained or lost their own
+		// 1 is BodyGovernanceConfiguration, 17 are retired. A different number means schemas gained or lost their own
 		// block, which changes which ones the register baseline governs.
-		$this->assertCount(expectedCount: 60, haystack: $blocks, message: 'Expected 60 schema-level authorization blocks.');
+		$this->assertCount(expectedCount: 61, haystack: $blocks, message: 'Expected 61 schema-level authorization blocks.');
 	}//end testEverySchemaBlockDeclaresItsWritesOnPurpose()
 
 	/**

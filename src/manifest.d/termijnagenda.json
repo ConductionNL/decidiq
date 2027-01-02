@@ -143,7 +143,7 @@
 					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl",
-				"_headerActionsNote": "planning-long-term-agenda-tracks-and-report task 5 (REQ-LTAT-004): Download report posts the list's active filters to POST /api/planned-agenda/report (PlannedAgendaReportController) and opens the PDF it saves in the user's Files. The handler is src/utils/plannedAgendaReport.js, passed through App.vue's headerActionHandlers.",
+				"_headerActionsNote": "planned-agenda-report-engine (decidiq#3264): Download report renders the planned-agenda report template through OpenRegister's report engine (POST /apps/openregister/api/reports/generate) with the list's active filters as its parameters and opens the PDF. The handler is src/utils/plannedAgendaReport.js, passed through App.vue's headerActionHandlers.",
 				"headerActions": [
 					{
 						"id": "open-planned-agenda-board",

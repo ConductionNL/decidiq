@@ -1,19 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.15.0@2da2040e23d8b54e61be22618bd53517b6bd43df">
-  <file src="lib/Middleware/Support/ApiPathAliases.php">
-    <UnusedMethod>
-      <code><![CDATA[aliasesOf]]></code>
-    </UnusedMethod>
-  </file>
-  <file src="lib/Middleware/Support/ApiRouteOverlap.php">
-    <UnusedMethod>
-      <code><![CDATA[differentLiterals]]></code>
-      <code><![CDATA[escapesSegment]]></code>
-      <code><![CDATA[mayOverlap]]></code>
-      <code><![CDATA[segmentsMayOverlap]]></code>
-      <code><![CDATA[spansSegments]]></code>
-    </UnusedMethod>
-  </file>
   <file src="lib/Service/AdmissibilityVerdictService.php">
     <UnusedMethod>
       <code><![CDATA[assertAttributable]]></code>

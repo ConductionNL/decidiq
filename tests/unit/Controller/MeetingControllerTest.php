@@ -450,12 +450,11 @@ class MeetingControllerTest extends TestCase {
 		$pattern = ['frequency' => 'monthly', 'interval' => 1, 'until' => '2026-12-31'];
 
 		$this->request->method('getParam')
-			->with('pattern', null)
-			->willReturn($pattern);
+			->willReturnCallback(static fn (string $key, mixed $default = null): mixed => (($key === 'pattern') ? $pattern : $default));
 
 		$this->seriesService->expects($this->once())
 			->method('generateSeries')
-			->with(meetingId: $uuid, pattern: $pattern, actor: 'testuser')
+			->with(meetingId: $uuid, pattern: $pattern + ['standingAgenda' => ''], actor: 'testuser')
 			->willReturn([
 				'success' => true,
 				'series' => 'board-meeting-2026',
@@ -523,14 +522,33 @@ class MeetingControllerTest extends TestCase {
 	}//end testCreateSeriesReturnsUnauthorizedWhenNotAuthenticated()
 
 	/**
+	 * Test that createSeries passes the named standing agenda on to the service.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function testCreateSeriesPassesTheStandingAgendaOn(): void {
+		$pattern = ['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-12-31'];
+		$this->request->method('getParam')
+			->willReturnCallback(static fn (string $key, mixed $default = null): mixed => (['pattern' => $pattern, 'standingAgenda' => ' tpl-weekly '][$key] ?? $default));
+
+		$this->seriesService->expects($this->once())
+			->method('generateSeries')
+			->with(meetingId: 'some-uuid', pattern: $pattern + ['standingAgenda' => 'tpl-weekly'], actor: 'testuser')
+			->willReturn(['success' => true, 'series' => 's', 'instances' => [], 'truncated' => false, 'message' => 'ok']);
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $this->controller->createSeries(id: 'some-uuid')->getStatus());
+	}//end testCreateSeriesPassesTheStandingAgendaOn()
+
+	/**
 	 * Test that createSeries maps a service failure to HTTP 422.
 	 *
 	 * @return void
 	 */
 	public function testCreateSeriesReturnsUnprocessableOnServiceFailure(): void {
 		$this->request->method('getParam')
-			->with('pattern', null)
-			->willReturn(['frequency' => 'yearly']);
+			->willReturnCallback(static fn (string $key, mixed $default = null): mixed => (($key === 'pattern') ? ['frequency' => 'yearly'] : $default));
 
 		$this->seriesService->expects($this->once())
 			->method('generateSeries')
@@ -644,8 +662,10 @@ class MeetingControllerTest extends TestCase {
 	private function controllerWithParticipants(array $participants, bool $isAdmin=false, ?IUserSession $session=null): MeetingController {
 		$resolver = $this->getMockBuilder(className: ParticipantResolver::class)
 			->disableOriginalConstructor()
-			->onlyMethods(methods: ['resolveMeetingParticipants'])
+			->onlyMethods(methods: ['resolveMeetingParticipants', 'resolveGovernanceBodyId'])
 			->getMock();
+		// Roles come from these participant rows only; the body's memberships are covered by ParticipantResolverMembershipRolesTest.
+		$resolver->method('resolveGovernanceBodyId')->willReturn(null);
 		$resolver->method('resolveMeetingParticipants')->willReturn($participants);
 
 		$groupManager = $this->createMock(type: IGroupManager::class);

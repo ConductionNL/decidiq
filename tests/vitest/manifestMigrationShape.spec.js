@@ -57,7 +57,9 @@ describe('the list pages are declarative index pages', () => {
 	)
 
 	it('the governance body list shows its name, type, domain and term end', () => {
-		const keys = page('GovernanceBodies').config.columns.map((column) => column.key)
+		const keys = page('GovernanceBodies').config.columns.map(
+			(column) => column.key,
+		)
 
 		expect(keys).toEqual(['name', 'bodyType', 'domain', 'termEnd'])
 	})

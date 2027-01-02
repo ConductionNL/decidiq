@@ -176,6 +176,32 @@ class VoteCastGuard {
 	}//end assertMeetingMembership()
 
 	/**
+	 * The id the caller votes under in the round's meeting: their participant
+	 * row, or the row their active membership of the body gives them.
+	 *
+	 * @param array<string, mixed> $round        The voting round.
+	 * @param string               $nextcloudUid The signed-in user.
+	 *
+	 * @return string|null The id, or null when the caller is not in the meeting's electorate.
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
+	 */
+	public function casterIn(array $round, string $nextcloudUid): ?string {
+		$meetingId = $this->amendmentOrder->resolveMeetingIdForRound(round: $round);
+		if ($meetingId === null || $nextcloudUid === '') {
+			return null;
+		}
+
+		$rows = array_filter(
+			$this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId),
+			fn (array $row): bool => $this->participantResolver->accountOf(row: $row) === $nextcloudUid
+		);
+		$ids  = array_values(array_filter(array_map(static fn (array $row): string => (string)($row['id'] ?? ''), $rows)));
+
+		return ($ids[0] ?? null);
+	}//end casterIn()
+
+	/**
 	 * Assert the caster holds a formal proxy from the claimed delegator.
 	 *
 	 * User-settings spec — "Delegate cannot vote without explicit proxy": an

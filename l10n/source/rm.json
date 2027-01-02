@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s ha votà davart \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s ha votà \"%3$s\" davart \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Valur predefinida da la bandiera publica da NOVAS radunanzas da quest organ (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' renda publica ina radunanza creada senza valur isPublic, 'staff' u nagina valur la lascha be visibla per il persunal. Ina valur che il persunal endatescha en la radunanza vala adina; las radunanzas existentas na vegnan betg midadas.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quants dals decurs da quest punct èn anc planisads u spustads. OpenRegister calculescha quai or da x-openregister-aggregate-refs e x-openregister-calculations cura che il tema vegn memorisà; PlannedAgendaTopicRefreshListener memorisescha il tema danovamain cura ch'in da ses decurs sa mida.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quants decurs numnan quest punct sco lur tema. OpenRegister calculescha quai or da x-openregister-aggregate-refs e x-openregister-calculations cura che il tema vegn memorisà; PlannedAgendaTopicRefreshListener memorisescha il tema danovamain cura ch'in da ses decurs sa mida.",
@@ -3006,6 +3008,8 @@
         "{count} states": "{count} status",
         "{count} transition": "{count} transiziun",
         "{count} transitions": "{count} transiziuns",
+        "{user} cast a vote on {object}": "{user} ha votà davart {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} ha votà \"%1$s\" davart {object}",
         "{verb} by {actor}": "{verb} da {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} da {actor}, en num da {onBehalfOf}",
         "{who} (under a condition)": "{who} (cun ina cundiziun)",

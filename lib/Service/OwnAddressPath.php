@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -33,7 +33,7 @@ use OCP\IURLGenerator;
 /**
  * The path of an address in this Nextcloud, relative to the web root.
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
  */
 final class OwnAddressPath {
 
@@ -58,7 +58,7 @@ final class OwnAddressPath {
 	 *
 	 * @throws AgendaItemLinksRefusedException When it is not a place in this Nextcloud
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
 	 */
 	public function pathOf(string $address): string {
 		$parts = $this->partsOf(address: $address);

@@ -76,6 +76,23 @@
 									}
 								}
 							}
+						},
+						{
+							"group": "authenticated",
+							"match": {
+								"governanceBody": {
+									"$memberOf": {
+										"schema": "membership",
+										"register": "decidiq",
+										"property": "governanceBody",
+										"match": "nextcloudUserId",
+										"current": {
+											"from": "startDate",
+											"until": "endDate"
+										}
+									}
+								}
+							}
 						}
 					],
 					"list": [
@@ -91,6 +108,23 @@
 										"register": "decidiq",
 										"property": "governanceBody",
 										"match": "nextcloudUserId"
+									}
+								}
+							}
+						},
+						{
+							"group": "authenticated",
+							"match": {
+								"governanceBody": {
+									"$memberOf": {
+										"schema": "membership",
+										"register": "decidiq",
+										"property": "governanceBody",
+										"match": "nextcloudUserId",
+										"current": {
+											"from": "startDate",
+											"until": "endDate"
+										}
 									}
 								}
 							}

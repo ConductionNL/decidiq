@@ -106,7 +106,9 @@ async function decisionPageAs(browser: Browser, account: Account): Promise<Page>
  */
 async function openRouteTab(page: Page): Promise<void> {
 	const tabs = page.getByRole('tablist', { name: 'Parts of this decision' })
-	await tabs.getByRole('tab', { name: 'Route and voting' }).click({ timeout: 30_000 })
+	await tabs
+		.getByRole('tab', { name: 'Route and voting' })
+		.click({ timeout: 30_000 })
 	await expect(page.getByTestId('written-resolution-tab')).toBeVisible({
 		timeout: 30_000,
 	})
@@ -142,7 +144,11 @@ async function storedDecision(): Promise<any> {
  * @param who The accounts that are members.
  * @return The body id.
  */
-async function bodyWith(name: string, members: boolean, who: Account[]): Promise<string> {
+async function bodyWith(
+	name: string,
+	members: boolean,
+	who: Account[],
+): Promise<string> {
 	const body = uuidOf(
 		await createObject(admin, ledger, 'governance-body', {
 			name,
@@ -236,8 +242,13 @@ test('S2: in a body without the setting an ordinary member may not open a round'
 			governanceBody: ids.defaultBody,
 		}),
 	)
-	const { '@self': _self, ...data } = await (await readObject(admin, 'decision', decision)).json()
-	const saved = await replaceObject(admin, 'decision', decision, { ...data, lifecycle: 'proposed' })
+	const { '@self': _self, ...data } = await (
+		await readObject(admin, 'decision', decision)
+	).json()
+	const saved = await replaceObject(admin, 'decision', decision, {
+		...data,
+		lifecycle: 'proposed',
+	})
 	expect(saved.status(), await describe(saved)).toBeLessThan(300)
 	const member = await actorFor(playwright, accounts[1].uid, accounts[1].password)
 	const resp = await member.ctx.post(`${APP_API}/voting-rounds`, {
@@ -261,14 +272,18 @@ test('S1 and S4: the member opens a written round on their own draft in one step
 	const modal = page.getByTestId('written-resolution-modal')
 	await expect(modal).toBeVisible()
 	const deadline = new Date(Date.now() + 3 * 86_400_000)
-	const local = new Date(deadline.getTime() - deadline.getTimezoneOffset() * 60_000)
+	const local = new Date(
+		deadline.getTime() - deadline.getTimezoneOffset() * 60_000,
+	)
 		.toISOString()
 		.slice(0, 16)
 	await page.locator('#decidiq-written-deadline').fill(local)
 	await page.getByTestId('written-resolution-confirm').click()
 	await expect(modal).toBeHidden({ timeout: 20_000 })
 
-	await expect(page.getByTestId('written-resolution-progress')).toContainText('0 of 3')
+	await expect(page.getByTestId('written-resolution-progress')).toContainText(
+		'0 of 3',
+	)
 
 	const round = await writtenRound()
 	expect(round, 'a written round exists for the decision').toBeTruthy()
@@ -278,8 +293,14 @@ test('S1 and S4: the member opens a written round on their own draft in one step
 	const decision = await storedDecision()
 	expect(decision.lifecycle, 'the draft moved to proposed').toBe('proposed')
 	expect(decision.writtenRoundState).toBe('open')
-	expect(decision.writtenRoundDeadline, 'the deadline is copied to the decision').toBeTruthy()
-	expect(decision.proposer, 'the creator is named as the one who submitted it').toBe(accounts[0].name)
+	expect(
+		decision.writtenRoundDeadline,
+		'the deadline is copied to the decision',
+	).toBeTruthy()
+	expect(
+		decision.proposer,
+		'the creator is named as the one who submitted it',
+	).toBe(accounts[0].name)
 })
 
 test('S3 and S5: the opener has no answer yet and the page says what to do', async ({
@@ -287,10 +308,14 @@ test('S3 and S5: the opener has no answer yet and the page says what to do', asy
 }) => {
 	const page = await decisionPageAs(browser, accounts[0])
 	const card = page.getByTestId('cn-detail-page-next-step')
-	await expect(card).toContainText('It is being decided in writing', { timeout: 20_000 })
+	await expect(card).toContainText('It is being decided in writing', {
+		timeout: 20_000,
+	})
 	await expect(card).toContainText('the round closes on')
 	await expect(card).not.toContainText('Bring it to a meeting')
-	const item = card.getByTestId('cn-next-step-item').filter({ hasText: 'Answer the written round' })
+	const item = card
+		.getByTestId('cn-next-step-item')
+		.filter({ hasText: 'Answer the written round' })
 	await expect(item).toBeVisible()
 	await expect(item).not.toHaveClass(/cn-next-step-card__item--done/)
 
@@ -301,23 +326,29 @@ test('S3 and S5: the opener has no answer yet and the page says what to do', asy
 	await expect(page.getByTestId('written-resolution-answers')).toBeVisible()
 })
 
-test('all three members answer for and the decision is adopted', async ({ browser }) => {
+test('all three members answer for and the decision is adopted', async ({
+	browser,
+}) => {
 	for (const [i, account] of accounts.entries()) {
 		const page = await decisionPageAs(browser, account)
 		const answers = page.getByTestId('written-resolution-answers')
 		await expect(answers).toBeVisible()
 		await answers.getByTestId('written-answer-for').click()
 		if (i < accounts.length - 1) {
-			await expect(page.getByTestId('written-resolution-progress')).toContainText(
-				`${i + 1} of 3`,
-			)
+			await expect(
+				page.getByTestId('written-resolution-progress'),
+			).toContainText(`${i + 1} of 3`)
 		}
 		if (i === 0) {
 			// The opener's own answer is ticked on the next-step card, with its
 			// label, without reloading the page.
 			const card = page.getByTestId('cn-detail-page-next-step')
-			await expect(card).toContainText('You answered: For', { timeout: 20_000 })
-			const item = card.getByTestId('cn-next-step-item').filter({ hasText: 'Answer the written round' })
+			await expect(card).toContainText('You answered: For', {
+				timeout: 20_000,
+			})
+			const item = card
+				.getByTestId('cn-next-step-item')
+				.filter({ hasText: 'Answer the written round' })
 			await expect(item).toHaveClass(/cn-next-step-card__item--done/)
 		}
 	}

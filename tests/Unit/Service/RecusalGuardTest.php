@@ -45,6 +45,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\VoteCastActivity::class)]
 class RecusalGuardTest extends TestCase {
 
 	/**

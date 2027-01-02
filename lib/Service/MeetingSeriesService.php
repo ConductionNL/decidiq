@@ -379,17 +379,13 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions)
 	 * @param string $actor Acting user UID (for the audit log)
 	 *
-	 * @spec openspec/specs/meeting-management/spec.md
+	 * @spec openspec/specs/meeting-series/spec.md
 	 *
 	 * @return array{success: bool, series: string|null, instances: array<int, array<string, mixed>>, truncated: bool, message: string}
 	 */
 	#[Override]
 	public function generateSeries(string $meetingId, array $pattern, string $actor): array {
-		$run = $this->loadTemplate(meetingId: $meetingId);
-		if (isset($run['failure']) === false) {
-			$run = (new SeriesTimezoneSettler($this->container, $this->logger))->settle(run: $run, actor: $actor);
-			$run = $this->planSeries(run: $run, pattern: $pattern);
-		}
+		$run = $this->startRun(request: ['meetingId' => $meetingId, 'pattern' => $pattern, 'actor' => $actor]);
 
 		if (isset($run['failure']) === true) {
 			return $run['failure'];
@@ -404,6 +400,52 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		return $this->success(run: $run, instances: $instances);
 
 	}//end generateSeries()
+
+	/**
+	 * Load the template, name the standing agenda the pattern carries and plan the series.
+	 *
+	 * @param array{meetingId: string, pattern: array<string, mixed>, actor: string} $request The template meeting, the recurrence
+	 *        pattern (`standingAgenda` names the agenda template every meeting starts with) and the acting user UID
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 *
+	 * @return array<string, mixed> The planned run, or a run carrying `failure`
+	 */
+	private function startRun(array $request): array {
+		$run = $this->loadTemplate(meetingId: $request['meetingId']);
+		if (isset($run['failure']) === true) {
+			return $run;
+		}
+
+		$standing = trim((string)($request['pattern']['standingAgenda'] ?? ''));
+		if ($standing !== '') {
+			if ($this->agendaTemplateExists(objectService: $run['objectService'], uuid: $standing) === false) {
+				return ['failure' => $this->failure(message: 'No agenda template has that id.')];
+			}
+
+			$run['template']['standingAgenda'] = $standing;
+		}
+
+		$run = (new SeriesTimezoneSettler($this->container, $this->logger))->settle(run: $run, actor: $request['actor']);
+
+		return $this->planSeries(run: $run, pattern: $request['pattern']);
+
+	}//end startRun()
+
+	/**
+	 * Whether an agenda template with this id exists, so a mistyped id is refused instead of saved.
+	 *
+	 * @param object $objectService The OpenRegister object service
+	 * @param string $uuid          The agenda template's id
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 *
+	 * @return bool True when the template is found
+	 */
+	private function agendaTemplateExists(object $objectService, string $uuid): bool {
+		return is_object($objectService->find(id: $uuid, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-template')));
+
+	}//end agendaTemplateExists()
 
 	/**
 	 * Load the template meeting through ObjectService.
@@ -472,25 +514,25 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 			return ['failure' => $this->failure(message: $e->getMessage())];
 		}
 
-		$series = $this->seriesOf(template: $run['template'], scheduledDate: $scheduledDate);
+		$series = $this->seriesOf(run: $run, scheduledDate: $scheduledDate);
 		return $run + ['pattern' => $pattern, 'scheduledDate' => $scheduledDate, 'expansion' => $expansion, 'series' => $series];
 
 	}//end planSeries()
 
 	/**
-	 * The template's series slug, or a slug derived from its title and year.
+	 * The template's series slug, or a slug derived from its title, year and id.
 	 *
-	 * @param array<string, mixed> $template Template meeting payload
-	 * @param string $scheduledDate Template start datetime
+	 * @param array<string, mixed> $run           The run: the template meeting and its id
+	 * @param string               $scheduledDate Template start datetime
 	 *
-	 * @spec openspec/specs/meeting-management/spec.md
+	 * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-001-create-a-recurring-meeting-series
 	 *
 	 * @return string The series slug
 	 */
-	private function seriesOf(array $template, string $scheduledDate): string {
-		$series = (string)($template['series'] ?? '');
+	private function seriesOf(array $run, string $scheduledDate): string {
+		$series = (string)($run['template']['series'] ?? '');
 		if ($series === '') {
-			$series = $this->deriveSeriesSlug(template: $template, scheduledDate: $scheduledDate);
+			$series = $this->deriveSeriesSlug(run: $run, scheduledDate: $scheduledDate);
 		}
 
 		return $series;
@@ -587,17 +629,20 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	}//end failure()
 
 	/**
-	 * Derive a stable series slug from the template title + start year.
+	 * Derive a series slug from the template title, start year and id.
 	 *
-	 * @param array<string, mixed> $template Template meeting payload
-	 * @param string $scheduledDate Template start datetime
+	 * The template id makes the slug unique, so two bodies that both hold an
+	 * "MT-overleg" in the same year get two series.
 	 *
-	 * @spec openspec/specs/meeting-management/spec.md
+	 * @param array<string, mixed> $run           The run: the template meeting and its id
+	 * @param string               $scheduledDate Template start datetime
 	 *
-	 * @return string Series slug, e.g. `gemeenteraad-delft-2026`
+	 * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-001-create-a-recurring-meeting-series
+	 *
+	 * @return string Series slug, e.g. `gemeenteraad-delft-2026-3f2a9c1e`
 	 */
-	private function deriveSeriesSlug(array $template, string $scheduledDate): string {
-		$title = (string)($template['title'] ?? 'meeting');
+	private function deriveSeriesSlug(array $run, string $scheduledDate): string {
+		$title = (string)($run['template']['title'] ?? 'meeting');
 		$slug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $title) ?? 'meeting', '-'));
 		if ($slug === '') {
 			$slug = 'meeting';
@@ -605,6 +650,8 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 
 		$year = substr($scheduledDate, 0, 4);
 
-		return $slug . '-' . $year;
+		$suffix = strtolower(substr((string)preg_replace('/[^a-zA-Z0-9]+/', '', (string)$run['meetingId']), 0, 8));
+
+		return rtrim($slug . '-' . $year . '-' . $suffix, '-');
 	}//end deriveSeriesSlug()
 }//end class

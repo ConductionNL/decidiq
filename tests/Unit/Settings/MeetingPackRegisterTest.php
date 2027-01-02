@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
+use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +51,7 @@ class MeetingPackRegisterTest extends TestCase {
 			$doc = json_decode((string)file_get_contents($file), true);
 			foreach (($doc['components']['schemas'] ?? []) as $name => $fragment) {
 				if (($fragment['slug'] ?? $name) === $slug) {
-					$schema = array_replace_recursive($schema, $fragment);
+					$schema = RegisterFragmentMerger::deepMerge(base: $schema, overlay: $fragment);
 				}
 			}
 		}
@@ -97,7 +98,8 @@ class MeetingPackRegisterTest extends TestCase {
 		}
 
 		// A pack bundles a meeting's papers: staff and the participants of the
-		// meeting's body read it, no one else (REQ-005).
+		// meeting's body read it, through a participant row or an active
+		// membership, no one else (REQ-005, REQ-GBD-014).
 		$member = [
 			'group' => 'authenticated',
 			'match' => [
@@ -106,7 +108,21 @@ class MeetingPackRegisterTest extends TestCase {
 				],
 			],
 		];
-		$readers = ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $member];
+		$bodyMember = [
+			'group' => 'authenticated',
+			'match' => [
+				'governanceBody' => [
+					'$memberOf' => [
+						'schema' => 'membership',
+						'register' => 'decidiq',
+						'property' => 'governanceBody',
+						'match' => 'nextcloudUserId',
+						'current' => ['from' => 'startDate', 'until' => 'endDate'],
+					],
+				],
+			],
+		];
+		$readers = ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $member, $bodyMember];
 		foreach (['read', 'list'] as $verb) {
 			$rule = ($schema['authorization'][$verb] ?? []);
 			self::assertSame(expected: $readers, actual: $rule, message: $verb . ' is staff and the body participants only');

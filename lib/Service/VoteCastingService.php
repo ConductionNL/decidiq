@@ -31,6 +31,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * The cast-a-vote path, extracted from VotingService.
@@ -126,6 +127,27 @@ class VoteCastingService {
 	}//end castVote()
 
 	/**
+	 * The id the signed-in user votes under in an open round, or null when the
+	 * round is not open or the user is not in its meeting's electorate.
+	 *
+	 * @param string $roundId      The voting round.
+	 * @param string $nextcloudUid The signed-in user.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
+	 */
+	public function casterOf(string $roundId, string $nextcloudUid): ?string {
+		try {
+			$round = $this->parts->guard->loadOpenRound(votingRoundId: $roundId);
+		} catch (RuntimeException) {
+			return null;
+		}
+
+		return $this->parts->guard->casterIn(round: $round, nextcloudUid: $nextcloudUid);
+	}//end casterOf()
+
+	/**
 	 * Refuse a ballot the caster may not cast: not a member, no seat, recused, or a proxy without a grant.
 	 *
 	 * @param array<string, mixed> $round     The open voting round.
@@ -186,7 +208,10 @@ class VoteCastingService {
 		);
 
 		// The saveObject() call returns an ObjectEntity; normalise to satisfy the `: array` return type.
-		return $this->normaliseSaved(saved: $saved, fallback: $vote);
+		$result = $this->normaliseSaved(saved: $saved, fallback: $vote);
+		$this->parts->activity->publish(round: $round, vote: $result);
+
+		return $result;
 	}//end persistVote()
 
 	/**

@@ -484,36 +484,9 @@ import {
 } from '../services/agendaRules.js'
 import { fetchRecurringAgendaItems } from '../services/recurringAgendaItems.js'
 import { useObjectStore } from '../store/store.js'
+import { isOffAgenda, isProposed, memberItemBody } from '../utils/agendaProposals.js'
 import { saveOrThrow } from '../utils/saveOrThrow.js'
 import { itemTypeLabel } from '../utils/statusLabels.js'
-
-/**
- * The body of an agenda add: title and description, plus the type and duration when the chair's dialog gave them.
- *
- * @param {object} payload What the add dialog submitted.
- * @return {object} The request body.
- * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
- */
-function proposalBody(payload) {
-	const body = { title: payload.title, description: payload.description }
-	if (payload.itemType) {
-		body.itemType = payload.itemType
-	}
-	if (payload.estimatedDuration) {
-		body.estimatedDuration = payload.estimatedDuration
-	}
-	return body
-}
-
-/**
- * Whether an item waits off the agenda: a proposal, or a rejected one.
- *
- * @param {object} item The agenda item
- * @return {boolean}
- */
-function isOffAgenda(item) {
-	return item.status === 'proposed' || item.status === 'rejected'
-}
 
 /**
  * @spec openspec/specs/agenda-management/spec.md
@@ -628,7 +601,7 @@ export default {
 
 		/** @spec openspec/specs/agenda-management/spec.md */
 		proposalItems() {
-			return this.localItems.filter((i) => i.status === 'proposed')
+			return this.localItems.filter(isProposed)
 		},
 
 		/** @spec openspec/specs/agenda-management/spec.md */
@@ -1122,7 +1095,7 @@ export default {
 					OC.generateUrl(
 						`/apps/decidiq/api/agendas/${this.meetingId}/items`,
 					),
-					proposalBody(payload),
+					memberItemBody(payload),
 				)
 				this.$emit('itemUpdated', null)
 			} catch (e) {
