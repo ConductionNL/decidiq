@@ -5,18 +5,16 @@
 The long-term agenda page SHALL offer "Download report". The report SHALL be the report
 template `planned-agenda`, shipped in decidiq's register configuration and rendered by
 OpenRegister's report engine. It SHALL hold exactly the rows the active filters select that the
-user may read, tracks grouped under their topic and ordered by period, headed with the filters in
-plain words and the date. Its formats, exports and schedules SHALL be the engine's. A filter that
-selects nothing SHALL be refused with "No items match these filters". decidiq SHALL carry no
-report code of its own for it.
+user may read, in one table with a Topic column, ordered by period. Its formats, exports and
+schedules SHALL be the engine's. decidiq SHALL carry no report code of its own for it.
 
 #### Scenario: The template gives the same figures
 
-- GIVEN a fixture of planned agenda items and the rows, groups and filter heading the former
-  PlannedAgendaReportService produced for it
+- GIVEN a fixture of planned agenda items and the rows the former PlannedAgendaReportService
+  produced for it
 - WHEN the template `planned-agenda` renders through the engine for the same filters
-- THEN every row, group and count equals the former output, or this change names each
-  deliberate difference
+- THEN every row and count equals the former output, or this change names each deliberate
+  difference (see "Deliberate differences" below)
 
 #### Scenario: The griffier takes the list into a committee
 
@@ -56,3 +54,19 @@ the HTML fallback.
   report accepted a list.
 - `src/utils/plannedAgendaReport.js` stays as a small caller of the engine (the request body and
   the refusal message), not as report logic.
+- A filter that selects nothing no longer ends in "No items match these filters"; the engine
+  renders a table with no rows.
+
+## Read in the engine's source (OpenRegister main, 2 Jan 2027)
+
+Not yet measured on a running engine.
+
+- An optional parameter left out drops its filter (`ReportParameters::resolve()` binds only the
+  parameters that have a value, and `isUnsetMarker()` removes the filters that name the others), so
+  an unfiltered list downloads every readable item.
+- A parameter value must be a string or a whole number (`ReportParameters::isText()`), which is why
+  a filter with several values is refused.
+- The list's "Topics only" view filters `parentItem` with the string `IS NULL`. The list's own
+  filter code (`ColumnFiltersTrait`) reads that string as a null check; whether the report's
+  section filter does the same is not traced, and is the first thing the parity test on a running
+  engine must settle.
