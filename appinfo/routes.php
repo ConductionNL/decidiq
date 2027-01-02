@@ -320,6 +320,8 @@ $extra = [
         ['name' => 'voting#tally',       'url' => '/api/voting-rounds/{id}/tally',  'verb' => 'POST'],
         // Running count of an open round for the voting panel (vot-14, #1375).
         ['name' => 'votingRoundLive#liveTally', 'url' => '/api/voting-rounds/{id}/live-tally', 'verb' => 'GET'],
+        ['name' => 'votingRoundLive#distribution', 'url' => '/api/voting-rounds/{id}/distribution', 'verb' => 'GET'],
+        ['name' => 'votingRoundLive#remind', 'url' => '/api/voting-rounds/{id}/remind', 'verb' => 'POST'],
         // The opener's per-member answer links of a written round (written-round-answer-links, REQ-WRS-008).
         ['name' => 'writtenRoundLinks#index', 'url' => '/api/voting-rounds/{id}/answer-links', 'verb' => 'GET'],
         // The signed-in member's own answer on a decision's open written round (members-open-written-rounds, REQ-WRS-007-S5).

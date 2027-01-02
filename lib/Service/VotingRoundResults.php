@@ -213,6 +213,46 @@ class VotingRoundResults {
 	}//end liveCounts()
 
 	/**
+	 * How many members are invited to a round and how many have voted: counts only, no ballot, voter or value.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return array{invited: int, voted: int}|null The counts, or null when the round cannot be read
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 */
+	public function distribution(string $votingRoundId): ?array {
+		$round = $this->loadRound(votingRoundId: $votingRoundId);
+		$live  = $this->liveCounts(votingRoundId: $votingRoundId);
+		if ($round === null || $live === null) {
+			return null;
+		}
+
+		$meetingId = $this->amendmentOrder->resolveMeetingIdForRound(round: $round);
+		$invited   = 0;
+		if ($meetingId !== null) {
+			$invited = $this->countActive(participants: $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId));
+		}
+
+		return ['invited' => $invited, 'voted' => $live['cast']];
+
+	}//end distribution()
+
+	/**
+	 * A voting round as a row, or null when it does not exist.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return array<string,mixed>|null The serialised voting round
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 */
+	public function roundRow(string $votingRoundId): ?array {
+		return $this->loadRound(votingRoundId: $votingRoundId);
+
+	}//end roundRow()
+
+	/**
 	 * How many of the ballots are ranked ballots.
 	 *
 	 * @param array<int, mixed> $ballots The vote entities of a round
