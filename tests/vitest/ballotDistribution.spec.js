@@ -8,10 +8,13 @@
  * @spec openspec/specs/real-time-ballot-distribution/spec.md
  */
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
 	cooldownSecondsLeft,
 	distributionPath,
+	fetchDistribution,
+	openRoundId,
+	participationOf,
 	readDistribution,
 	REMIND_COOLDOWN_SECONDS,
 	remindPath,
@@ -64,5 +67,96 @@ describe('the ballot distribution of an open round', () => {
 		expect(showsSecretRoundNotice(true, false)).toBe(false)
 		expect(showsSecretRoundNotice(false, true)).toBe(false)
 		expect(showsSecretRoundNotice(true, undefined)).toBe(false)
+	})
+})
+
+describe('participationOf', () => {
+	it('reads the live counts of an open round', () => {
+		expect(
+			participationOf({ closedAt: null, eligibleVoters: 30 }, { invited: 30, voted: 18 }),
+		).toEqual({ voted: 18, invited: 30, closed: false })
+	})
+
+	it('is unknown for an open round whose counts are not read yet', () => {
+		expect(participationOf({ closedAt: null }, null)).toBeNull()
+	})
+
+	it('reads the stored counts of a closed round', () => {
+		const row = {
+			closedAt: '2026-12-01T10:00:00Z',
+			eligibleVoters: 30,
+			votesFor: 20,
+			votesAgainst: 7,
+			votesAbstain: 3,
+		}
+		expect(participationOf(row, null)).toEqual({ voted: 30, invited: 30, closed: true })
+	})
+
+	it('ignores the live counts once a round is closed', () => {
+		const row = { closedAt: '2026-12-01T10:00:00Z', eligibleVoters: 10, votesFor: 4 }
+		expect(participationOf(row, { invited: 99, voted: 99 })).toEqual({
+			voted: 4,
+			invited: 10,
+			closed: true,
+		})
+	})
+
+	it('is unknown for a closed round without a number of eligible voters', () => {
+		expect(participationOf({ closedAt: '2026-12-01T10:00:00Z', votesFor: 4 }, null)).toBeNull()
+	})
+
+	it('is unknown without a round', () => {
+		expect(participationOf(null, null)).toBeNull()
+	})
+})
+
+describe('openRoundId', () => {
+	it('is the id of an open round', () => {
+		expect(openRoundId({ id: 'r1', closedAt: null })).toBe('r1')
+		expect(openRoundId({ '@self': { id: 'r2' } })).toBe('r2')
+	})
+
+	it('is null for a closed round, a round without an id or no round', () => {
+		expect(openRoundId({ id: 'r1', closedAt: '2026-12-01T10:00:00Z' })).toBeNull()
+		expect(openRoundId({})).toBeNull()
+		expect(openRoundId(null)).toBeNull()
+	})
+})
+
+describe('participationOf with a null number of eligible voters', () => {
+	it('is unknown for a closed round whose eligibleVoters is null', () => {
+		expect(participationOf({ closedAt: '2026-12-01T10:00:00Z', eligibleVoters: null }, null)).toBeNull()
+	})
+})
+
+describe('fetchDistribution', () => {
+	const generateUrl = (path) => '/index.php' + path
+
+	afterEach(() => {
+		vi.unstubAllGlobals()
+	})
+
+	it('reads the counts of the round from the distribution endpoint', async () => {
+		vi.stubGlobal('OC', { requestToken: 'tok' })
+		const fetchMock = vi.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ invited: 30, voted: 18 }),
+		})
+		vi.stubGlobal('fetch', fetchMock)
+		await expect(fetchDistribution(generateUrl, 'r1')).resolves.toEqual({ invited: 30, voted: 18 })
+		expect(fetchMock.mock.calls[0][0]).toBe(generateUrl(distributionPath('r1')))
+		expect(fetchMock.mock.calls[0][1].headers.requesttoken).toBe('tok')
+	})
+
+	it('is null when the answer is not ok', async () => {
+		vi.stubGlobal('OC', { requestToken: 'tok' })
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
+		await expect(fetchDistribution(generateUrl, 'r1')).resolves.toBeNull()
+	})
+
+	it('is null when the request fails', async () => {
+		vi.stubGlobal('OC', { requestToken: 'tok' })
+		vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+		await expect(fetchDistribution(generateUrl, 'r1')).resolves.toBeNull()
 	})
 })

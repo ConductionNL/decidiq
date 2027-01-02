@@ -36,7 +36,7 @@ The `VotingRoundPanel` component SHALL display a "Uitgenodigd: X / Gestemd: Y" c
 
 #### Scenario: Distribution endpoint does not expose vote values
 
-@e2e exclude covered by tests/Unit/Service/VotingRoundParticipationTest.php::testDistributionExposesOnlyTheTwoCounts and tests/Unit/Controller/VotingRoundParticipationControllerTest.php::testDistributionReturnsTheCounts (phpunit: the answer holds the two counts and nothing else)
+@e2e exclude covered by tests/Unit/Service/VotingRoundParticipationTest.php::testDistributionExposesOnlyTheTwoCounts and tests/Unit/Controller/VotingRoundParticipationControllerTest.php::testDistributionReturnsTheCounts (phpunit: the answer holds the two counts and nothing else) and tests/integration/decidiq-ballot-distribution.postman_collection.json (newman: a member's read returns exactly `invited` and `voted`, an outsider gets 403)
 - **GIVEN** an open `VotingRound` with `isSecret: true`
 - **WHEN** a member of the round, its chair or its secretary calls `GET /api/voting-rounds/{id}/distribution`
 - **THEN** the response contains only `{ "invited": N, "voted": M }` — no vote values, no participant names
@@ -55,7 +55,7 @@ The `VotingRoundPanel` SHALL provide a "Herinnering sturen" button visible to `c
 
 #### Scenario: Member cannot trigger a reminder
 
-@e2e exclude covered by tests/Unit/Controller/VotingRoundParticipationControllerTest.php::testAMemberCannotTriggerAReminder (phpunit: a member who is not chair or secretary gets 403 and nobody is reminded)
+@e2e exclude covered by tests/Unit/Controller/VotingRoundParticipationControllerTest.php::testAMemberCannotTriggerAReminder (phpunit: a member who is not chair or secretary gets 403 and nobody is reminded) and tests/integration/decidiq-ballot-distribution.postman_collection.json (newman: the same 403 over HTTP)
 - **GIVEN** an open `VotingRound`
 - **WHEN** a user with role `member` calls `POST /api/voting-rounds/{id}/remind`
 - **THEN** the backend returns `403 Forbidden`
@@ -67,7 +67,7 @@ The VotingRound list in the admin view SHALL include a "Deelname" column showing
 
 #### Scenario: Admin views VotingRound list with open rounds
 
-@e2e exclude spec drift, not built: no VotingRound list column named "Deelname" exists in src/manifest.json or src/, so there is no participation column to assert
+@e2e exclude covered by tests/vitest/ballotDistribution.spec.js::participationOf and ::fetchDistribution (vitest: the open-round and closed-round counts and the live read); the column is the voting-participation cell in src/components/cells/VotingParticipationCell.vue, whose mount needs a browser and a voting round list with seeded rounds that the e2e suite has no fixture for
 - **GIVEN** two open VotingRounds with 18/30 and 24/30 participation
 - **WHEN** the admin opens the VotingRound list page
 - **THEN** the "Deelname" column shows "18 / 30" and "24 / 30" respectively; closed rounds show "30 / 30 (gesloten)"
