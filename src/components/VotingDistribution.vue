@@ -172,6 +172,17 @@ export default {
 			this.reminding = true
 			const reminded = await this.postReminder()
 			this.reminding = false
+			this.announce(reminded)
+		},
+
+		/**
+		 * Tell the reader how the reminder went, and lock the button after a success.
+		 *
+		 * @param {?number} reminded How many members were reminded, or null when it failed.
+		 * @return {void}
+		 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+		 */
+		announce(reminded) {
 			if (reminded === null) {
 				showError(t('decidiq', 'The reminder could not be sent.'))
 				return

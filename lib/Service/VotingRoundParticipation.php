@@ -123,11 +123,7 @@ class VotingRoundParticipation {
 	 */
 	private function reminderSender(string $votingRoundId): Closure {
 		$notifications = $this->container->get('OpenRegisterNotificationService');
-		$notice        = [
-			'title'    => 'Your vote is still open',
-			'message'  => 'A voting round is open and your vote has not been cast yet.',
-			'deepLink' => '/voting-rounds/' . $votingRoundId,
-		];
+		$notice        = $this->notice(votingRoundId: $votingRoundId);
 
 		return function (string $uid) use ($notifications, $notice, $votingRoundId): int {
 			try {
@@ -139,6 +135,23 @@ class VotingRoundParticipation {
 			}
 		};
 	}//end reminderSender()
+
+	/**
+	 * The notification every reminded member gets.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return array<string, string> Title, message and deep link
+	 *
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+	 */
+	private function notice(string $votingRoundId): array {
+		return [
+			'title'    => 'Your vote is still open',
+			'message'  => 'A voting round is open and your vote has not been cast yet.',
+			'deepLink' => '/voting-rounds/' . $votingRoundId,
+		];
+	}//end notice()
 
 	/**
 	 * Log a reminder that could not be sent.
