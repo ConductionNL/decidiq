@@ -447,19 +447,33 @@ class PublicationEligibilityService {
 			return;
 		}
 
-		$citation = $restriction['ground'];
-		if ($restriction['ground'] !== '') {
-			try {
-				$citation = (string)($this->loadObject(schema: 'confidentiality-ground', id: $restriction['ground'])['citation'] ?? $citation);
-			} catch (MissingObjectException) {
-				$citation = $restriction['ground'];
-			}
-		}
-
 		throw new AccessDeniedException(
-			message: sprintf('This document is under geheimhouding %s (ground: %s) and cannot be published.', $restriction['id'], $citation)
+			message: sprintf(
+				'This document is under geheimhouding %s (ground: %s) and cannot be published.',
+				$restriction['id'],
+				$this->groundCitation(groundId: $restriction['ground'])
+			)
 		);
 	}//end assertDocumentNotRestricted()
+
+	/**
+	 * The citation of a ground; its id when the ground cannot be loaded.
+	 *
+	 * @param string $groundId The ground id.
+	 *
+	 * @return string The citation.
+	 */
+	private function groundCitation(string $groundId): string {
+		if ($groundId === '') {
+			return $groundId;
+		}
+
+		try {
+			return (string)($this->loadObject(schema: 'confidentiality-ground', id: $groundId)['citation'] ?? $groundId);
+		} catch (MissingObjectException) {
+			return $groundId;
+		}
+	}//end groundCitation()
 
 	/**
 	 * Refuse a decision under an imposed or ratified confidentiality restriction.
