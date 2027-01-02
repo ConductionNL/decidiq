@@ -22,10 +22,12 @@ use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(WrittenRoundPortalController::class)]
+#[UsesClass(WrittenRoundPortalLink::class)]
 #[AllowMockObjectsWithoutExpectations]
 class WrittenRoundPortalControllerTest extends TestCase {
 
