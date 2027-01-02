@@ -174,6 +174,18 @@ function dayOf(value) {
 }
 
 /**
+ * The name of a meeting's body: from the names read for the picker, else the
+ * name on an expanded body, else ''.
+ *
+ * @param {string|object|undefined} body The meeting's governance body
+ * @param {{[key: string]: string}} bodyNames Body names by body id
+ * @return {string} The body name
+ */
+function bodyNameOf(body, bodyNames) {
+	return bodyNames[refId(body)] || (typeof body === 'object' && body?.name) || ''
+}
+
+/**
  * The label of an earlier meeting in the copy picker: its title, its date and
  * its body, so meetings of a series that share a title can be told apart.
  *
@@ -183,13 +195,10 @@ function dayOf(value) {
  * @spec openspec/specs/agenda-builder/spec.md#requirement-req-atc-002-copy-items-or-a-whole-agenda-from-an-earlier-meeting
  */
 export function meetingCopyLabel(meeting, bodyNames = {}) {
-	const body = meeting?.governanceBody
-	const bodyName =
-		bodyNames[refId(body)] || (typeof body === 'object' && body?.name) || ''
 	return [
 		meeting?.title || meeting?.id || '',
 		dayOf(meeting?.scheduledDate),
-		bodyName,
+		bodyNameOf(meeting?.governanceBody, bodyNames),
 	]
 		.filter(Boolean)
 		.join(' · ')

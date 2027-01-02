@@ -196,18 +196,9 @@ class SeriesTimezoneRepair implements SeriesTimezoneRepairInterface {
 			}
 		}
 
-		$owner = (string)($template['@self']['owner'] ?? '');
-		$ownerTimezone = '';
-		if ($owner !== '') {
-			$ownerTimezone = (string)$this->config?->getUserValue($owner, 'core', 'timezone', '');
-		}
+		$settings = $this->resolver->settingsOf(config: $this->config, user: (string)($template['@self']['owner'] ?? ''));
 
-		return $this->resolver->resolve(
-			template: $template,
-			body: $body,
-			userTimezone: $ownerTimezone,
-			instanceTimezone: (string)$this->config?->getSystemValueString('default_timezone', '')
-		);
+		return $this->resolver->resolve(template: $template, body: $body, settings: $settings);
 	}//end timezoneFor()
 
 	/**

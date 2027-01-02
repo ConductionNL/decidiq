@@ -37,7 +37,7 @@ final class SeriesTimezoneResolverTest extends TestCase {
 	public function testABodyWithoutATimezoneUsesTheCreators(): void {
 		$resolver = new SeriesTimezoneResolver();
 
-		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: ['name' => 'Raad'], userTimezone: 'Europe/Amsterdam'));
+		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: ['name' => 'Raad'], settings: ['user' => 'Europe/Amsterdam']));
 	}//end testABodyWithoutATimezoneUsesTheCreators()
 
 	/**
@@ -48,7 +48,7 @@ final class SeriesTimezoneResolverTest extends TestCase {
 	public function testTheBodysTimezoneWinsOverTheCreators(): void {
 		$resolver = new SeriesTimezoneResolver();
 
-		$this->assertSame('America/Curacao', $resolver->resolve(template: [], body: ['timezone' => 'America/Curacao'], userTimezone: 'Europe/Amsterdam'));
+		$this->assertSame('America/Curacao', $resolver->resolve(template: [], body: ['timezone' => 'America/Curacao'], settings: ['user' => 'Europe/Amsterdam']));
 	}//end testTheBodysTimezoneWinsOverTheCreators()
 
 	/**
@@ -59,7 +59,7 @@ final class SeriesTimezoneResolverTest extends TestCase {
 	public function testTheTemplatesOwnTimezoneIsKept(): void {
 		$resolver = new SeriesTimezoneResolver();
 
-		$this->assertSame('Europe/London', $resolver->resolve(template: ['timezone' => 'Europe/London'], body: ['timezone' => 'America/Curacao'], userTimezone: 'Europe/Amsterdam'));
+		$this->assertSame('Europe/London', $resolver->resolve(template: ['timezone' => 'Europe/London'], body: ['timezone' => 'America/Curacao'], settings: ['user' => 'Europe/Amsterdam']));
 	}//end testTheTemplatesOwnTimezoneIsKept()
 
 	/**
@@ -70,7 +70,7 @@ final class SeriesTimezoneResolverTest extends TestCase {
 	public function testAnUnknownTimezoneIsSkipped(): void {
 		$resolver = new SeriesTimezoneResolver();
 
-		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: ['timezone' => 'Mars/Olympus'], userTimezone: 'Europe/Amsterdam'));
+		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: ['timezone' => 'Mars/Olympus'], settings: ['user' => 'Europe/Amsterdam']));
 	}//end testAnUnknownTimezoneIsSkipped()
 
 	/**
@@ -81,8 +81,8 @@ final class SeriesTimezoneResolverTest extends TestCase {
 	public function testTheInstanceDefaultComesAfterTheCreator(): void {
 		$resolver = new SeriesTimezoneResolver();
 
-		$this->assertSame('Europe/Brussels', $resolver->resolve(template: [], body: [], userTimezone: '', instanceTimezone: 'Europe/Brussels'));
-		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: [], userTimezone: 'Europe/Amsterdam', instanceTimezone: 'Europe/Brussels'));
+		$this->assertSame('Europe/Brussels', $resolver->resolve(template: [], body: [], settings: ['user' => '', 'instance' => 'Europe/Brussels']));
+		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: [], settings: ['user' => 'Europe/Amsterdam', 'instance' => 'Europe/Brussels']));
 	}//end testTheInstanceDefaultComesAfterTheCreator()
 
 	/**
@@ -93,8 +93,8 @@ final class SeriesTimezoneResolverTest extends TestCase {
 	public function testNothingUsableAnswersEuropeAmsterdam(): void {
 		$resolver = new SeriesTimezoneResolver();
 
-		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: ['timezone' => null], body: [], userTimezone: ''));
-		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: [], userTimezone: '', instanceTimezone: 'UTC'));
-		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: [], userTimezone: '', instanceTimezone: 'Mars/Olympus'));
+		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: ['timezone' => null], body: [], settings: ['user' => '']));
+		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: [], settings: ['user' => '', 'instance' => 'UTC']));
+		$this->assertSame('Europe/Amsterdam', $resolver->resolve(template: [], body: [], settings: ['user' => '', 'instance' => 'Mars/Olympus']));
 	}//end testNothingUsableAnswersEuropeAmsterdam()
 }//end class

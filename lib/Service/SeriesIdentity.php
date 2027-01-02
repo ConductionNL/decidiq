@@ -65,16 +65,8 @@ final class SeriesIdentity {
 	 * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-001-create-a-recurring-meeting-series
 	 */
 	public function group(array $meetings): array {
-		$byName = [];
-		foreach ($meetings as $meeting) {
-			$series = ($meeting['series'] ?? '');
-			if (is_string($series) === true && $series !== '') {
-				$byName[$series][] = $meeting;
-			}
-		}
-
 		$groups = [];
-		foreach ($byName as $series => $named) {
+		foreach ($this->bySeriesId(meetings: $meetings) as $series => $named) {
 			foreach ($this->splitByBody(meetings: $named) as $body => $members) {
 				$groups[] = ['series' => (string)$series, 'body' => (string)$body, 'meetings' => $members];
 			}
@@ -83,6 +75,26 @@ final class SeriesIdentity {
 		return $groups;
 
 	}//end group()
+
+	/**
+	 * The meetings per series id, leaving out meetings without one.
+	 *
+	 * @param array<int, array<string, mixed>> $meetings The meeting payloads.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> The meetings per series id.
+	 */
+	private function bySeriesId(array $meetings): array {
+		$byName = [];
+		foreach ($meetings as $meeting) {
+			$series = ($meeting['series'] ?? '');
+			if (is_string($series) === true && $series !== '') {
+				$byName[$series][] = $meeting;
+			}
+		}
+
+		return $byName;
+
+	}//end bySeriesId()
 
 	/**
 	 * The meetings of one series id per body; one entry when they name at most one body.
@@ -111,22 +123,21 @@ final class SeriesIdentity {
 	/**
 	 * Whether a meeting belongs to the series with this id and body.
 	 *
-	 * @param array<string, mixed> $meeting The meeting payload.
-	 * @param string               $series  The series id.
-	 * @param string               $body    The series' body id, or '' to match on the series id alone.
+	 * @param array<string, mixed>              $meeting The meeting payload.
+	 * @param array{name: string, body: string} $series  The series id (`name`) and its body id (`body`, '' to match on the id alone).
 	 *
 	 * @return bool True when the meeting has the series id and the body, or names no body.
 	 *
 	 * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-001-create-a-recurring-meeting-series
 	 */
-	public function belongsTo(array $meeting, string $series, string $body): bool {
-		if ((string)($meeting['series'] ?? '') !== $series) {
+	public function belongsTo(array $meeting, array $series): bool {
+		if ((string)($meeting['series'] ?? '') !== $series['name']) {
 			return false;
 		}
 
 		$own = $this->bodyOf(meeting: $meeting);
 
-		return $body === '' || $own === '' || $own === $body;
+		return $series['body'] === '' || $own === '' || $own === $series['body'];
 
 	}//end belongsTo()
 }//end class

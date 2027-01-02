@@ -73,13 +73,9 @@ class SeriesTimezoneSettler {
 			return $run;
 		}
 
-		$config = $this->config();
-		$run['template']['timezone'] = (new SeriesTimezoneResolver())->resolve(
-			template: $template,
-			body: $this->bodyOf(run: $run),
-			userTimezone: (string)$config?->getUserValue($actor, 'core', 'timezone', ''),
-			instanceTimezone: (string)$config?->getSystemValueString('default_timezone', '')
-		);
+		$resolver = new SeriesTimezoneResolver();
+		$settings = $resolver->settingsOf(config: $this->config(), user: $actor);
+		$run['template']['timezone'] = $resolver->resolve(template: $template, body: $this->bodyOf(run: $run), settings: $settings);
 
 		return $run;
 

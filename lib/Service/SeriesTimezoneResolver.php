@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCP\IConfig;
+
 /**
  * The timezone of a series: the template's own, else its body's, else the
  * creator's, else the instance default (`default_timezone`), else Europe/Amsterdam.
@@ -54,16 +56,17 @@ final class SeriesTimezoneResolver {
 	/**
 	 * Resolve the timezone for a series.
 	 *
-	 * @param array<string, mixed> $template     The template meeting payload
-	 * @param array<string, mixed> $body         The template's governance body payload, or [] when none
-	 * @param string               $userTimezone The creator's Nextcloud timezone, or ''
-	 * @param string               $instanceTimezone The instance's `default_timezone`, or ''
+	 * @param array<string, mixed>                  $template The template meeting payload
+	 * @param array<string, mixed>                  $body     The template's governance body payload, or [] when none
+	 * @param array{user?: string, instance?: string} $settings The creator's timezone and the instance's `default_timezone`; '' or absent when unset
 	 *
 	 * @return string The first usable IANA timezone, or FALLBACK when none is usable
 	 *
 	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
 	 */
-	public function resolve(array $template, array $body, string $userTimezone, string $instanceTimezone=''): string {
+	public function resolve(array $template, array $body, array $settings): string {
+		$userTimezone     = ($settings['user'] ?? '');
+		$instanceTimezone = ($settings['instance'] ?? '');
 		if (in_array($instanceTimezone, self::UNSET_DEFAULTS, true) === true) {
 			$instanceTimezone = '';
 		}
@@ -77,6 +80,26 @@ final class SeriesTimezoneResolver {
 		return self::FALLBACK;
 
 	}//end resolve()
+
+	/**
+	 * The timezone settings `resolve()` falls back on: a user's Nextcloud timezone and the instance default.
+	 *
+	 * @param IConfig|null $config The configuration; null reads neither
+	 * @param string       $user   The user whose timezone counts, or '' for none
+	 *
+	 * @return array{user: string, instance: string} The settings, each '' when unset
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
+	 */
+	public function settingsOf(?IConfig $config, string $user): array {
+		$userTimezone = '';
+		if ($user !== '') {
+			$userTimezone = (string)$config?->getUserValue($user, 'core', 'timezone', '');
+		}
+
+		return ['user' => $userTimezone, 'instance' => (string)$config?->getSystemValueString('default_timezone', '')];
+
+	}//end settingsOf()
 
 	/**
 	 * Whether a name is a known IANA timezone.

@@ -85,11 +85,11 @@ final class SeriesIdentityRepairTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMeetingBelongsToASeriesByIdAndBody(): void {
-		$this->assertTrue((new SeriesIdentity())->belongsTo(meeting: ['series' => 's', 'governanceBody' => 'a'], series: 's', body: 'a'));
-		$this->assertFalse((new SeriesIdentity())->belongsTo(meeting: ['series' => 's', 'governanceBody' => 'b'], series: 's', body: 'a'));
-		$this->assertTrue((new SeriesIdentity())->belongsTo(meeting: ['series' => 's'], series: 's', body: 'a'));
-		$this->assertTrue((new SeriesIdentity())->belongsTo(meeting: ['series' => 's', 'governanceBody' => 'b'], series: 's', body: ''));
-		$this->assertFalse((new SeriesIdentity())->belongsTo(meeting: ['series' => 't', 'governanceBody' => 'a'], series: 's', body: 'a'));
+		$this->assertTrue((new SeriesIdentity())->belongsTo(meeting: ['series' => 's', 'governanceBody' => 'a'], series: ['name' => 's', 'body' => 'a']));
+		$this->assertFalse((new SeriesIdentity())->belongsTo(meeting: ['series' => 's', 'governanceBody' => 'b'], series: ['name' => 's', 'body' => 'a']));
+		$this->assertTrue((new SeriesIdentity())->belongsTo(meeting: ['series' => 's'], series: ['name' => 's', 'body' => 'a']));
+		$this->assertTrue((new SeriesIdentity())->belongsTo(meeting: ['series' => 's', 'governanceBody' => 'b'], series: ['name' => 's', 'body' => '']));
+		$this->assertFalse((new SeriesIdentity())->belongsTo(meeting: ['series' => 't', 'governanceBody' => 'a'], series: ['name' => 's', 'body' => 'a']));
 		$this->assertSame('', (new SeriesIdentity())->bodyOf(meeting: ['governanceBody' => 42]));
 	}//end testAMeetingBelongsToASeriesByIdAndBody()
 

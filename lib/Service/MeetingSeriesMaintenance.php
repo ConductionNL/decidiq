@@ -412,7 +412,7 @@ class MeetingSeriesMaintenance {
 		return array_values(
 			array_filter(
 				$this->payloads(rows: $rows),
-				static fn (array $meeting): bool => $identity->belongsTo(meeting: $meeting, series: $series, body: $body)
+				static fn (array $meeting): bool => $identity->belongsTo(meeting: $meeting, series: ['name' => $series, 'body' => $body])
 			)
 		);
 	}//end instancesOf()
