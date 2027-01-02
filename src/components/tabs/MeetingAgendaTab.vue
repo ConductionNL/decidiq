@@ -475,6 +475,27 @@ async function assembledPackage(meetingId) {
 	return payload
 }
 
+/**
+ * The starting state of "Add from template or meeting" (agenda-templates-and-copy).
+ *
+ * @return {object} The copy dialog's data.
+ * @spec openspec/specs/agenda-management/spec.md
+ */
+function copyState() {
+	return {
+		copyOpen: false,
+		copying: false,
+		copyError: '',
+		copyNotice: '',
+		agendaTemplates: [],
+		defaultTemplateId: '',
+		earlierMeetings: [],
+		copySourceId: '',
+		copySourceItems: [],
+		savingTemplate: false,
+	}
+}
+
 export default {
 	name: 'MeetingAgendaTab',
 	components: {
@@ -535,16 +556,7 @@ export default {
 			// The accessibility check held the publication back: {mode, documents}.
 			accessibilityGate: null,
 			// Add from template or meeting (agenda-templates-and-copy).
-			copyOpen: false,
-			copying: false,
-			copyError: '',
-			copyNotice: '',
-			agendaTemplates: [],
-			defaultTemplateId: '',
-			earlierMeetings: [],
-			copySourceId: '',
-			copySourceItems: [],
-			savingTemplate: false,
+			...copyState(),
 			// A member's add through the guarded route (REQ-BLD-008).
 			memberAddOpen: false,
 			memberError: '',
@@ -695,30 +707,13 @@ export default {
 					visible: () => this.canManage,
 					handler: (row) => this.moveItem(row, 1),
 				},
-				{
-					label: this.t('decidiq', 'Mark as formality'),
-					icon: Gavel,
-					visible: (row) =>
-						this.canManage && !row.isFormality && !row.formalityOutcome,
-
-					handler: (row) => this.setFormality(row, true),
-				},
-				{
-					label: this.t('decidiq', 'Discuss this item'),
-					icon: Gavel,
-					visible: (row) =>
-						this.canManage
-						&& row.isFormality === true
-						&& !row.formalityOutcome,
-
-					handler: (row) => this.setFormality(row, false),
-				},
+				...this.formalityActions(),
 				{
 					label: this.t('decidiq', 'Withdraw'),
 					icon: Undo,
 					visible: (row) =>
 						!this.canManage
-						&& mayWithdraw(row, this.currentUserId, this.meeting?.lifecycle),
+						&& mayWithdraw(row, { userId: this.currentUserId, lifecycle: this.meeting?.lifecycle }),
 
 					handler: (row) => this.withdrawItem(row),
 				},
@@ -1404,20 +1399,10 @@ export default {
 		 */
 		async submitMemberItem(payload) {
 			this.memberAddOpen = false
-			this.memberError = ''
-			try {
-				await acceptedOrThrow(
-					await postJson(
-						`/apps/decidiq/api/agendas/${this.objectId}/items`,
-						memberItemBody(payload),
-					),
-				)
-				await this.refresh()
-			} catch (e) {
-				this.memberError =
-					e?.message
-					|| this.t('decidiq', 'The agenda item could not be added.')
-			}
+			await this.memberRequest(
+				() => postJson(`/apps/decidiq/api/agendas/${this.objectId}/items`, memberItemBody(payload)),
+				this.t('decidiq', 'The agenda item could not be added.'),
+			)
 		},
 
 		/**
@@ -1427,21 +1412,52 @@ export default {
 		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
 		 */
 		async withdrawItem(row) {
+			await this.memberRequest(
+				() => fetch(
+					generateUrl(`/apps/decidiq/api/agendas/${this.objectId}/items/${row.id}`),
+					{ method: 'DELETE', headers: readRequestHeaders() },
+				),
+				this.t('decidiq', 'The agenda item could not be withdrawn.'),
+			)
+		},
+
+		/**
+		 * The chair's two formality actions on a row: mark as formality, and discuss it after all.
+		 *
+		 * @return {Array<object>} The two row actions.
+		 * @spec openspec/specs/relation-tab-ui/spec.md
+		 */
+		formalityActions() {
+			return [
+				{
+					label: this.t('decidiq', 'Mark as formality'),
+					icon: Gavel,
+					visible: (row) => this.canManage && !row.formalityOutcome && !row.isFormality,
+					handler: (row) => this.setFormality(row, true),
+				},
+				{
+					label: this.t('decidiq', 'Discuss this item'),
+					icon: Gavel,
+					visible: (row) => this.canManage && !row.formalityOutcome && row.isFormality === true,
+					handler: (row) => this.setFormality(row, false),
+				},
+			]
+		},
+
+		/**
+		 * Send one guarded member request and refresh the agenda, or show the server's reason.
+		 *
+		 * @param {function(): Promise<Response>} send Starts the request and resolves to its response.
+		 * @param {string} failure The message when the server gives none.
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		async memberRequest(send, failure) {
 			this.memberError = ''
 			try {
-				await acceptedOrThrow(
-					await fetch(
-						generateUrl(
-							`/apps/decidiq/api/agendas/${this.objectId}/items/${row.id}`,
-						),
-						{ method: 'DELETE', headers: readRequestHeaders() },
-					),
-				)
+				await acceptedOrThrow(await send())
 				await this.refresh()
 			} catch (e) {
-				this.memberError =
-					e?.message
-					|| this.t('decidiq', 'The agenda item could not be withdrawn.')
+				this.memberError = e?.message || failure
 			}
 		},
 

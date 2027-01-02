@@ -11,6 +11,7 @@
 
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
+import { positiveDuration } from '../../src/utils/agendaProposals.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 globalThis.t = (_app, text) => text
@@ -25,6 +26,7 @@ const component = loadSfcScript(
 			NcTextArea: {},
 			NcTextField: {},
 		},
+		'../utils/agendaProposals.js': { positiveDuration },
 		'../utils/statusLabels.js': { itemTypeLabel: (type) => `label:${type}` },
 	},
 )

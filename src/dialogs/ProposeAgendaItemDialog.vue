@@ -93,6 +93,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
+import { positiveDuration } from '../utils/agendaProposals.js'
 import { itemTypeLabel } from '../utils/statusLabels.js'
 
 export default {
@@ -150,17 +151,25 @@ export default {
 		 */
 		payload() {
 			const item = { title: this.title, description: this.description }
-			if (!this.direct && !this.member) {
-				return item
-			}
-			const duration = Number(this.estimatedDuration)
-			if (Number.isFinite(duration) && duration > 0) {
-				item.estimatedDuration = duration
+			return (this.direct || this.member) ? { ...item, ...this.durationAndType() } : item
+		},
+
+		/**
+		 * The extra fields of an add: a positive duration, and for the chair's add also the type.
+		 *
+		 * @return {object} The extra fields, empty when there are none.
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		durationAndType() {
+			const extra = {}
+			const duration = positiveDuration(this.estimatedDuration)
+			if (duration !== null) {
+				extra.estimatedDuration = duration
 			}
 			if (this.direct) {
-				item.itemType = this.itemType?.id ?? 'discussion'
+				extra.itemType = this.itemType?.id ?? 'discussion'
 			}
-			return item
+			return extra
 		},
 	},
 }

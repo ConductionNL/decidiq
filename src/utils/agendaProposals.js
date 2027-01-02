@@ -97,17 +97,38 @@ export function agendaOpenToMembers(lifecycle) {
  * Whether the user may withdraw the item: they submitted it and the meeting has not opened.
  *
  * @param {?object} item The agenda item.
- * @param {?string} userId The signed-in user.
- * @param {?string} lifecycle The meeting's lifecycle.
+ * @param {{userId: ?string, lifecycle: ?string}} context The signed-in user and the meeting's lifecycle.
  * @return {boolean}
  * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
  */
-export function mayWithdraw(item, userId, lifecycle) {
+export function mayWithdraw(item, { userId, lifecycle } = {}) {
 	return (
 		Boolean(userId)
 		&& item?.submitter === userId
 		&& agendaOpenToMembers(lifecycle)
 	)
+}
+
+/**
+ * A duration as a positive number, or null when it is missing, zero, negative or not a number.
+ *
+ * @param {number|string|undefined} value The duration the dialog holds.
+ * @return {?number}
+ * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+ */
+export function positiveDuration(value) {
+	const duration = Number(value)
+	return Number.isFinite(duration) && duration > 0 ? duration : null
+}
+
+/**
+ * A text field as a trimmed string; a missing value is empty.
+ *
+ * @param {?string} value The field's value.
+ * @return {string}
+ */
+function trimmed(value) {
+	return String(value || '').trim()
 }
 
 /**
@@ -118,16 +139,17 @@ export function mayWithdraw(item, userId, lifecycle) {
  * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
  */
 export function memberItemBody(payload) {
+	const source = payload || {}
 	const body = {
-		title: String(payload?.title || '').trim(),
-		description: String(payload?.description || '').trim(),
+		title: trimmed(source.title),
+		description: trimmed(source.description),
 	}
-	const duration = Number(payload?.estimatedDuration)
-	if (Number.isFinite(duration) && duration > 0) {
+	const duration = positiveDuration(source.estimatedDuration)
+	if (duration !== null) {
 		body.estimatedDuration = duration
 	}
-	if (payload?.itemType) {
-		body.itemType = payload.itemType
+	if (source.itemType) {
+		body.itemType = source.itemType
 	}
 	return body
 }

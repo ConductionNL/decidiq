@@ -279,12 +279,28 @@ describe('REQ-BLD-008: where a member item stands', () => {
 		).toEqual({ title: 'A', description: '', estimatedDuration: 20 })
 	})
 
+	it('reads a duration as a positive number or null', () => {
+		expect(agendaProposals.positiveDuration('15')).toBe(15)
+		expect(agendaProposals.positiveDuration(0)).toBeNull()
+		expect(agendaProposals.positiveDuration(-5)).toBeNull()
+		expect(agendaProposals.positiveDuration('abc')).toBeNull()
+		expect(agendaProposals.positiveDuration(undefined)).toBeNull()
+		expect(agendaProposals.positiveDuration(Infinity)).toBeNull()
+	})
+
+	it('builds an empty body from no payload and keeps a given item type', () => {
+		expect(agendaProposals.memberItemBody(null)).toEqual({ title: '', description: '' })
+		expect(
+			agendaProposals.memberItemBody({ title: ' B ', description: ' x ', itemType: 'decision' }),
+		).toEqual({ title: 'B', description: 'x', itemType: 'decision' })
+	})
+
 	it('lets only the submitter withdraw, and only before the opening', () => {
 		const item = { submitter: 'marleen' }
-		expect(agendaProposals.mayWithdraw(item, 'marleen', 'scheduled')).toBe(true)
-		expect(agendaProposals.mayWithdraw(item, 'marleen', undefined)).toBe(true)
-		expect(agendaProposals.mayWithdraw(item, 'marleen', 'opened')).toBe(false)
-		expect(agendaProposals.mayWithdraw(item, 'remco', 'scheduled')).toBe(false)
-		expect(agendaProposals.mayWithdraw(item, '', 'scheduled')).toBe(false)
+		expect(agendaProposals.mayWithdraw(item, { userId: 'marleen', lifecycle: 'scheduled' })).toBe(true)
+		expect(agendaProposals.mayWithdraw(item, { userId: 'marleen', lifecycle: undefined })).toBe(true)
+		expect(agendaProposals.mayWithdraw(item, { userId: 'marleen', lifecycle: 'opened' })).toBe(false)
+		expect(agendaProposals.mayWithdraw(item, { userId: 'remco', lifecycle: 'scheduled' })).toBe(false)
+		expect(agendaProposals.mayWithdraw(item, { userId: '', lifecycle: 'scheduled' })).toBe(false)
 	})
 })

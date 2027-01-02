@@ -38,6 +38,7 @@
 
 		<CnNoteCard
 			v-if="error"
+			data-testid="body-configuration-error"
 			type="error"
 			:title="t('decidiq', 'Could not load the configuration')">
 			{{ error }}
@@ -136,16 +137,26 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const configurations = await ensureRelationType(SCHEMA).fetchCollection(
-					SCHEMA,
-					{ governanceBody: this.objectId, _limit: 10 },
-				)
-				this.configuration = configurationOf(configurations, this.objectId)
+				this.configuration = await this.fetchConfiguration()
 			} catch (e) {
 				this.error = e?.message || this.t('decidiq', 'Loading failed.')
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * The body's own configuration, or null when it has none.
+		 *
+		 * @return {Promise<?object>}
+		 * @spec openspec/changes/members-add-agenda-items/specs/generic-body-configuration/spec.md
+		 */
+		async fetchConfiguration() {
+			const configurations = await ensureRelationType(SCHEMA).fetchCollection(
+				SCHEMA,
+				{ governanceBody: this.objectId, _limit: 10 },
+			)
+			return configurationOf(configurations, this.objectId)
 		},
 
 		/**
@@ -157,17 +168,10 @@ export default {
 			this.creating = true
 			this.error = ''
 			try {
-				const saved = await saveOrThrow(
-					ensureRelationType(SCHEMA),
-					SCHEMA,
-					newConfiguration(this.objectId),
-				)
-				this.configuration = saved
-				this.openConfiguration(saved?.id)
+				this.configuration = await saveOrThrow(ensureRelationType(SCHEMA), SCHEMA, newConfiguration(this.objectId))
+				this.openConfiguration(this.configuration?.id)
 			} catch (e) {
-				this.error =
-					e?.message
-					|| this.t('decidiq', 'The configuration could not be set up.')
+				this.error = e?.message || this.t('decidiq', 'The configuration could not be set up.')
 			} finally {
 				this.creating = false
 			}
