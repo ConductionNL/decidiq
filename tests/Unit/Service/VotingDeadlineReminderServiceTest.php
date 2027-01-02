@@ -374,6 +374,77 @@ class VotingDeadlineReminderServiceTest extends TestCase {
 	}//end testRemindSkipsVotersAndStampsMarker()
 
 	/**
+	 * A requested reminder reaches the members who have not voted and leaves the deadline marker alone.
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRemindPendingSendsToNonVotersWithoutStampingTheMarker(): void {
+		$round = ['id' => 'r-1', 'relations' => [['register' => 'decidiq', 'schema' => 'motion', 'id' => 'mot-1']]];
+		$service = $this->makeService(
+			rounds: [$round],
+			votes: [
+				[
+					'id' => 'v-1',
+					'isProxy' => false,
+					'relations' => [
+						['register' => 'decidiq', 'schema' => 'voting-round', 'id' => 'r-1'],
+						['register' => 'decidiq', 'schema' => 'participant', 'id' => 'part-alice'],
+					],
+				],
+			],
+			participants: [
+				['id' => 'part-alice', 'nextcloudUserId' => 'alice'],
+				['id' => 'part-bob', 'nextcloudUserId' => 'bob'],
+			],
+			objects: [
+				'part-alice' => ['id' => 'part-alice', 'nextcloudUserId' => 'alice'],
+				'part-bob' => ['id' => 'part-bob', 'nextcloudUserId' => 'bob'],
+			]
+		);
+
+		self::assertSame(expected: 1, actual: $service->remindPending(round: $round));
+		self::assertSame(expected: 'bob', actual: $this->sent->getArrayCopy()[0]['userId']);
+		self::assertSame(expected: '/voting-rounds/r-1', actual: $this->sent->getArrayCopy()[0]['deepLink']);
+		self::assertCount(expectedCount: 0, haystack: $this->saved->getArrayCopy());
+
+	}//end testRemindPendingSendsToNonVotersWithoutStampingTheMarker()
+
+	/**
+	 * A round row without an id has nobody to remind.
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRemindPendingOfARoundWithoutAnIdSendsNothing(): void {
+		$service = $this->makeService();
+
+		self::assertSame(expected: 0, actual: $service->remindPending(round: []));
+		self::assertCount(expectedCount: 0, haystack: $this->sent->getArrayCopy());
+
+	}//end testRemindPendingOfARoundWithoutAnIdSendsNothing()
+
+	/**
+	 * A failure while reminding is logged and answers 0.
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRemindPendingLogsAFailureAndAnswersZero(): void {
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no services'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error');
+		$service = new VotingDeadlineReminderService(container: $container, logger: $logger);
+
+		self::assertSame(expected: 0, actual: $service->remindPending(round: ['id' => 'r-1']));
+
+	}//end testRemindPendingLogsAFailureAndAnswersZero()
+
+	/**
 	 * A proxy ballot counts for the delegator, not for the proxy holder.
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md

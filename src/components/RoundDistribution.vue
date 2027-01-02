@@ -51,7 +51,7 @@ export default {
 	},
 
 	data() {
-		return { distribution: null, coolingDown: false, timer: null }
+		return { distribution: null, coolingDown: false, timer: null, pause: null }
 	},
 
 	watch: {
@@ -71,6 +71,7 @@ export default {
 	/** @spec exclude lifecycle teardown; only clears the refresh interval started in mounted() */
 	beforeUnmount() {
 		clearInterval(this.timer)
+		clearTimeout(this.pause)
 	},
 
 	methods: {
@@ -100,7 +101,7 @@ export default {
 		 */
 		async sendReminder() {
 			this.coolingDown = true
-			setTimeout(() => {
+			this.pause = setTimeout(() => {
 				this.coolingDown = false
 			}, PAUSE_MS)
 			try {

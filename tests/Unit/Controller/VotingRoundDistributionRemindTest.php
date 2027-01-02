@@ -251,6 +251,24 @@ class VotingRoundDistributionRemindTest extends TestCase {
 	}//end testAMemberCannotRemind()
 
 	/**
+	 * A reminder for a round that has closed is refused, and nothing is sent.
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRemindOfAClosedRoundIsRefused(): void {
+		$this->results->method('roundRow')->willReturn(['closedAt' => '2020-01-01T10:00:00Z']);
+		$this->reminders->expects(self::never())->method('remindPending');
+
+		self::assertSame(
+			expected: Http::STATUS_CONFLICT,
+			actual: $this->liveControllerFor(uid: 'chair1')->remind(id: 'round-M')->getStatus()
+		);
+
+	}//end testRemindOfAClosedRoundIsRefused()
+
+	/**
 	 * A round that does not exist is a 404 for the reminder too.
 	 *
 	 * @spec openspec/specs/voting-system/spec.md

@@ -166,6 +166,26 @@ class VotingRoundLiveController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function remind(string $id): JSONResponse {
+		$round = $this->remindableRound(id: $id);
+		if ($round instanceof JSONResponse) {
+			return $round;
+		}
+
+		return new JSONResponse(['sent' => $this->reminders?->remindPending(round: $round + ['id' => $id])]);
+
+	}//end remind()
+
+	/**
+	 * The round a reminder may go out for, or the refusal: 401/403 for anyone but the chair or secretary,
+	 * 404 for an unknown round, 409 for a round that has closed.
+	 *
+	 * @param string $id The voting round UUID
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 *
+	 * @return array<string,mixed>|JSONResponse
+	 */
+	private function remindableRound(string $id): array|JSONResponse {
 		$refusal = $this->guard->requireChairOrSecretary(meetingId: $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id));
 		if ($refusal !== null) {
 			return $refusal;
@@ -176,7 +196,25 @@ class VotingRoundLiveController extends Controller {
 			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse(['sent' => $this->reminders->remindPending(round: $round + ['id' => $id])]);
+		if (self::hasClosed(round: $round) === true) {
+			return new JSONResponse(['message' => $this->translate(text: 'The voting round has closed.')], Http::STATUS_CONFLICT);
+		}
 
-	}//end remind()
+		return $round;
+
+	}//end remindableRound()
+
+	/**
+	 * Whether the round's closing moment has passed.
+	 *
+	 * @param array<string,mixed> $round The voting round row
+	 *
+	 * @return bool
+	 */
+	private static function hasClosed(array $round): bool {
+		$closedAt = strtotime((string)($round['closedAt'] ?? ''));
+
+		return ($closedAt !== false && $closedAt <= time());
+
+	}//end hasClosed()
 }//end class
