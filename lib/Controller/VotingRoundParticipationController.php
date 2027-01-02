@@ -51,12 +51,12 @@ class VotingRoundParticipationController extends Controller {
 	use TranslatesText;
 
 	/**
-	 * Constructor for VotingRoundParticipationController.
+	 * Wire the controller to what it reads and who may ask.
 	 *
-	 * @param IRequest                 $request       The request object
 	 * @param VotingRoundParticipation $participation Counts and reminds
-	 * @param IUserSession             $userSession   The user session
 	 * @param VotingRoundGuard         $guard         Per-meeting authorisation guard
+	 * @param IUserSession             $userSession   The user session
+	 * @param IRequest                 $request       The request object
 	 * @param IL10N|null               $l10n          Translates the refusals; null keeps the English source
 	 *
 	 * @return void
@@ -64,13 +64,13 @@ class VotingRoundParticipationController extends Controller {
 	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 	 */
 	public function __construct(
-		IRequest $request,
 		private readonly VotingRoundParticipation $participation,
-		private readonly IUserSession $userSession,
 		private readonly VotingRoundGuard $guard,
+		private readonly IUserSession $userSession,
+		IRequest $request,
 		private readonly ?IL10N $l10n=null,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(request: $request, appName: Application::APP_ID);
 
 	}//end __construct()
 
@@ -85,7 +85,7 @@ class VotingRoundParticipationController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/specs/real-time-ballot-distribution/spec.md#requirement-req-rbd-002-votinground-panel-shows-a-live-distribution-progress-counter
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 	 *
 	 * @return JSONResponse
 	 */
@@ -115,7 +115,7 @@ class VotingRoundParticipationController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/specs/real-time-ballot-distribution/spec.md#requirement-req-rbd-003-chair-or-secretary-can-send-a-repeat-notification-to-non-voters
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 	 *
 	 * @return JSONResponse
 	 */

@@ -83,7 +83,7 @@ export default {
 		 * Seconds left before the reminder button is enabled again.
 		 *
 		 * @return {number}
-		 * @spec openspec/specs/real-time-ballot-distribution/spec.md#requirement-req-rbd-003-chair-or-secretary-can-send-a-repeat-notification-to-non-voters
+		 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 		 */
 		secondsLeft() {
 			return cooldownSecondsLeft(this.disabledUntil, this.now)
@@ -102,7 +102,7 @@ export default {
 		},
 	},
 
-	/** @spec openspec/specs/real-time-ballot-distribution/spec.md#requirement-req-rbd-002-votinground-panel-shows-a-live-distribution-progress-counter */
+	/** @spec openspec/specs/real-time-ballot-distribution/spec.md */
 	mounted() {
 		this.load()
 		this.pollTimer = setInterval(this.load, DISTRIBUTION_POLL_MS)
@@ -122,7 +122,7 @@ export default {
 		 * Read the counter; a failure keeps the previous counts until the next poll.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/real-time-ballot-distribution/spec.md#requirement-req-rbd-002-votinground-panel-shows-a-live-distribution-progress-counter
+		 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 		 */
 		async load() {
 			const roundId = this.roundId
@@ -142,13 +142,12 @@ export default {
 		},
 
 		/**
-		 * Remind the members who have not voted, and lock the button for a minute.
+		 * Ask the server to remind the members who have not voted.
 		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/specs/real-time-ballot-distribution/spec.md#requirement-req-rbd-003-chair-or-secretary-can-send-a-repeat-notification-to-non-voters
+		 * @return {Promise<?number>} How many members were reminded, or null when it failed.
+		 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 		 */
-		async sendReminder() {
-			this.reminding = true
+		async postReminder() {
 			try {
 				const resp = await fetch(generateUrl(remindPath(this.roundId)), {
 					method: 'POST',
@@ -157,27 +156,37 @@ export default {
 						requesttoken: OC.requestToken,
 					},
 				})
-				if (!resp.ok) {
-					showError(t('decidiq', 'The reminder could not be sent.'))
-					return
-				}
-				const { reminded } = await resp.json()
-				this.now = Date.now()
-				this.disabledUntil = this.now + REMIND_COOLDOWN_SECONDS * 1000
-				showSuccess(
-					n(
-						'decidiq',
-						'Reminder sent to {count} member',
-						'Reminder sent to {count} members',
-						reminded,
-						{ count: reminded },
-					),
-				)
+				return resp.ok ? (await resp.json()).reminded : null
 			} catch {
-				showError(t('decidiq', 'The reminder could not be sent.'))
-			} finally {
-				this.reminding = false
+				return null
 			}
+		},
+
+		/**
+		 * Remind the members who have not voted, and lock the button for a minute.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+		 */
+		async sendReminder() {
+			this.reminding = true
+			const reminded = await this.postReminder()
+			this.reminding = false
+			if (reminded === null) {
+				showError(t('decidiq', 'The reminder could not be sent.'))
+				return
+			}
+			this.now = Date.now()
+			this.disabledUntil = this.now + REMIND_COOLDOWN_SECONDS * 1000
+			showSuccess(
+				n(
+					'decidiq',
+					'Reminder sent to {count} member',
+					'Reminder sent to {count} members',
+					reminded,
+					{ count: reminded },
+				),
+			)
 		},
 	},
 }

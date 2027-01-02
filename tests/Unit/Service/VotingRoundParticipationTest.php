@@ -24,6 +24,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\VotingReminderAudience;
 use OCA\Decidiq\Service\VotingRoundParticipation;
 use OCA\Decidiq\Service\VotingRoundResults;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -120,6 +121,7 @@ class VotingRoundParticipationTest extends TestCase {
 		$this->service = new VotingRoundParticipation(
 			results: $this->results,
 			audience: $this->audience,
+			objectService: $this->createMock(ObjectServiceInterface::class),
 			container: $container,
 			logger: $this->createMock(LoggerInterface::class),
 		);

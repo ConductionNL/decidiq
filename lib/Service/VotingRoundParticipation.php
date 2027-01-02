@@ -27,7 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use Closure;
 use DateTimeImmutable;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -44,6 +46,7 @@ class VotingRoundParticipation {
 	 *
 	 * @param VotingRoundResults     $results   Reads the round and counts its ballots
 	 * @param VotingReminderAudience $audience  Resolves the members and the ones who have not voted
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service
 	 * @param ContainerInterface     $container DI container (lazy-loads OpenRegister's notification service)
 	 * @param LoggerInterface        $logger    The logger
 	 *
@@ -52,6 +55,7 @@ class VotingRoundParticipation {
 	public function __construct(
 		private readonly VotingRoundResults $results,
 		private readonly VotingReminderAudience $audience,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
@@ -64,7 +68,7 @@ class VotingRoundParticipation {
 	 *
 	 * @return array{invited: int, voted: int}|null The counts, or null when the round does not exist
 	 *
-	 * @spec openspec/specs/real-time-ballot-distribution/spec.md#requirement-req-rbd-002-votinground-panel-shows-a-live-distribution-progress-counter
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 	 */
 	public function distribution(string $votingRoundId): ?array {
 		$round = $this->results->findRound(votingRoundId: $votingRoundId);
@@ -88,7 +92,7 @@ class VotingRoundParticipation {
 	 *
 	 * @return int|null How many members were reminded, or null when the round does not exist
 	 *
-	 * @spec openspec/specs/real-time-ballot-distribution/spec.md#requirement-req-rbd-003-chair-or-secretary-can-send-a-repeat-notification-to-non-voters
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 	 */
 	public function remind(string $votingRoundId): ?int {
 		$round = $this->results->findRound(votingRoundId: $votingRoundId);
@@ -100,19 +104,41 @@ class VotingRoundParticipation {
 			return 0;
 		}
 
-		$objectService       = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$notificationService = $this->container->get('OpenRegisterNotificationService');
-		$pending = $this->audience->pendingUserIds(objectService: $objectService, round: $round, roundId: $votingRoundId);
-
-		$sent = 0;
-		foreach ($pending as $uid) {
-			$sent += $this->remindOne(notificationService: $notificationService, uid: $uid, votingRoundId: $votingRoundId);
-		}
+		$pending = $this->audience->pendingUserIds(objectService: $this->objectService, round: $round, roundId: $votingRoundId);
+		$sent    = array_sum(array_map($this->reminderSender(votingRoundId: $votingRoundId), $pending));
 
 		$this->logger->info('Decidiq: manual voting reminder sent', ['roundId' => $votingRoundId, 'sent' => $sent, 'pending' => count($pending)]);
 
 		return $sent;
 	}//end remind()
+
+	/**
+	 * A sender that reminds one member of the round: 1 when the notification went out, 0 (logged) when it failed.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return Closure(string): int
+	 *
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+	 */
+	private function reminderSender(string $votingRoundId): Closure {
+		$notifications = $this->container->get('OpenRegisterNotificationService');
+
+		return function (string $uid) use ($notifications, $votingRoundId): int {
+			try {
+				$notifications->sendNotification(
+					userId: $uid,
+					title: 'Your vote is still open',
+					message: 'A voting round is open and your vote has not been cast yet.',
+					deepLink: '/voting-rounds/' . $votingRoundId
+				);
+				return 1;
+			} catch (Throwable $e) {
+				$this->logger->warning('Decidiq: manual voting reminder failed', ['roundId' => $votingRoundId, 'uid' => $uid, 'exception' => $e->getMessage()]);
+				return 0;
+			}
+		};
+	}//end reminderSender()
 
 	/**
 	 * Whether the round's closing time has passed; an unreadable value counts as closed.
@@ -135,30 +161,4 @@ class VotingRoundParticipation {
 			return true;
 		}
 	}//end isClosed()
-
-	/**
-	 * Remind one member: 1 when the notification went out, 0 (logged) when it failed.
-	 *
-	 * @param object $notificationService OpenRegister's notification service
-	 * @param string $uid                 The member's Nextcloud user id
-	 * @param string $votingRoundId       The voting round UUID
-	 *
-	 * @return int
-	 *
-	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
-	 */
-	private function remindOne(object $notificationService, string $uid, string $votingRoundId): int {
-		try {
-			$notificationService->sendNotification(
-				userId: $uid,
-				title: 'Your vote is still open',
-				message: 'A voting round is open and your vote has not been cast yet.',
-				deepLink: '/voting-rounds/' . $votingRoundId
-			);
-			return 1;
-		} catch (Throwable $e) {
-			$this->logger->warning('Decidiq: manual voting reminder failed', ['roundId' => $votingRoundId, 'uid' => $uid, 'exception' => $e->getMessage()]);
-			return 0;
-		}
-	}//end remindOne()
 }//end class
