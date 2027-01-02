@@ -283,28 +283,45 @@ final class PortalActions {
 			'scopeClaim' => 'session.nextcloudUser',
 			'minTrust' => 'low',
 			'fields' => ['roundId', 'token', 'value'],
-			'fieldConfigs' => [
-				'value' => [
-					'label' => 'Your answer',
-					'required' => true,
-					'options' => ['for', 'against', 'abstain', 'objection'],
-					'optionLabels' => ['for' => 'Confirm', 'against' => 'Refuse', 'abstain' => 'Abstain', 'objection' => 'Ask for a meeting'],
-				],
-			],
-			'answerLink' => [
-				'path' => 'written-answer',
-				'params' => ['roundId', 'token'],
-				'read' => 'readWrittenRound',
-				'show' => [
-					['field' => 'decisionTitle', 'label' => 'Decision'],
-					['field' => 'decisionText', 'label' => 'Proposed decision'],
-					['field' => 'body', 'label' => 'Body'],
-					['field' => 'deadline', 'label' => 'Deadline'],
-					['field' => 'answered', 'label' => 'Answered'],
-					['field' => 'myAnswer', 'label' => 'Your answer'],
-					['field' => 'result', 'label' => 'Result'],
-				],
-			],
+			'fieldConfigs' => ['value' => $this->answerValueConfig()],
+			'answerLink' => $this->answerLinkDeclaration(),
 		];
+	}//end answerWrittenRoundAction()
+
+	/**
+	 * The answer field: its four options and their labels.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function answerValueConfig(): array {
+		return [
+			'label' => 'Your answer',
+			'required' => true,
+			'options' => ['for', 'against', 'abstain', 'objection'],
+			'optionLabels' => ['for' => 'Confirm', 'against' => 'Refuse', 'abstain' => 'Abstain', 'objection' => 'Ask for a meeting'],
+		];
+	}//end answerValueConfig()
+
+	/**
+	 * The portal answer link: the path of the mailed link, its values, the read action and the fields the page prints.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function answerLinkDeclaration(): array {
+		$labels = [
+			'decisionTitle' => 'Decision',
+			'decisionText'  => 'Proposed decision',
+			'body'          => 'Body',
+			'deadline'      => 'Deadline',
+			'answered'      => 'Answered',
+			'myAnswer'      => 'Your answer',
+			'result'        => 'Result',
+		];
+		$show   = [];
+		foreach ($labels as $field => $label) {
+			$show[] = ['field' => $field, 'label' => $label];
+		}
+
+		return ['path' => 'written-answer', 'params' => ['roundId', 'token'], 'read' => 'readWrittenRound', 'show' => $show];
 	}//end answerWrittenRoundAction()
 }//end class
