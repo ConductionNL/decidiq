@@ -54,10 +54,68 @@ describe('MeetingAgendaTab item links', () => {
 		expect(vm.rowLinks(null)).toEqual([])
 	})
 
-	it('shows them as plain links under the title, without a preview per row', () => {
+	it('shows them as plain links under the title, resolved for the whole agenda, without a preview per row', () => {
 		expect(SOURCE).toMatch(
-			/<CnPlaceLinks[\s\S]*?:modelValue="rowLinks\(row\)"[\s\S]*?:resolveReferences="false"/,
+			/<CnPlaceLinks[\s\S]*?:modelValue="rowLinks\(row\)"[\s\S]*?:references="linkReferences"[\s\S]*?:previews="false"[\s\S]*?:resolveReferences="false"/,
 		)
+	})
+
+	it('resolves the links of every row in one request (REQ-AIL-005)', async () => {
+		const calls = []
+		const modules = {
+			...MODULES,
+			'@conduction/nextcloud-vue': new Proxy({}, {
+				get: (_t, key) => key === 'resolvePlaceReferences'
+					? async (paths) => {
+						calls.push(paths)
+						return { '/f/7': { accessible: false } }
+					}
+					: inert(),
+			}),
+		}
+		const tab = instanceOf(loadSfcScript(FILE, modules), { objectId: 'm1' })
+		tab.rawRows = [
+			{ id: 'a', links: [{ label: 'MT', path: '/f/7', newTab: false }] },
+			{ id: 'b' },
+			{ id: 'c', links: [{ label: 'Board', path: '/apps/deck/board/1', newTab: false }] },
+		]
+		await tab.loadLinkReferences()
+		expect(calls).toEqual([['/f/7', '/apps/deck/board/1']])
+		expect(tab.linkReferences).toEqual({ '/f/7': { accessible: false } })
+	})
+
+	it('leaves the links plain when the request fails', async () => {
+		const modules = {
+			...MODULES,
+			'@conduction/nextcloud-vue': new Proxy({}, {
+				get: (_t, key) => key === 'resolvePlaceReferences'
+					? async () => {
+						throw new Error('offline')
+					}
+					: inert(),
+			}),
+		}
+		const tab = instanceOf(loadSfcScript(FILE, modules), { objectId: 'm1' })
+		tab.rawRows = [{ id: 'a', links: [{ label: 'MT', path: '/f/7', newTab: false }] }]
+		await expect(tab.loadLinkReferences()).resolves.toBeUndefined()
+		expect(tab.linkReferences).toEqual({})
+	})
+
+	it('asks nothing when no row has links', async () => {
+		const calls = []
+		const modules = {
+			...MODULES,
+			'@conduction/nextcloud-vue': new Proxy({}, {
+				get: (_t, key) => key === 'resolvePlaceReferences'
+					? async (paths) => calls.push(paths)
+					: inert(),
+			}),
+		}
+		const tab = instanceOf(loadSfcScript(FILE, modules), { objectId: 'm1' })
+		tab.rawRows = [{ id: 'a' }]
+		await tab.loadLinkReferences()
+		expect(calls).toEqual([])
+		expect(tab.linkReferences).toEqual({})
 	})
 })
 

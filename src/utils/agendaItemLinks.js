@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 
+import { canManageAgenda } from '../services/agendaRules.js'
 import { saveOrThrow } from './saveOrThrow.js'
 
 /**
@@ -47,3 +48,32 @@ export async function saveAgendaItemLinks(store, { item, links, fallback }) {
 		return { item, error: e?.message || fallback }
 	}
 }
+
+/**
+ * The meeting lifecycles in which the member who added an item may still
+ * change it (REQ-BLD-008); AgendaItemSubmissions::OPEN_LIFECYCLES on the server.
+ */
+export const SUBMITTER_LIFECYCLES = ['draft', 'scheduled']
+
+/**
+ * Whether the viewer may change an agenda item's links: the chair, the
+ * secretary or an administrator, and before the meeting opens also the member
+ * who added the item (REQ-AIL-008). Unknown roles count as none, so a reader
+ * never gets controls the server would refuse.
+ *
+ * @param {object} viewer What is known about the viewer and the item
+ * @param {object|null} viewer.roles The viewer's roles on the item's meeting, from my-roles
+ * @param {object|null} viewer.item The agenda item
+ * @param {object|null} viewer.meeting The item's meeting, when it was read
+ * @param {string} viewer.userId The signed-in user's id
+ * @return {boolean} True when the viewer may edit the links
+ * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-008-whoever-may-edit-the-item-may-change-its-links
+ */
+export function canEditAgendaItemLinks({ roles, item, meeting, userId }) {
+	if (canManageAgenda(roles)) {
+		return true
+	}
+	const isSubmitter = Boolean(userId) && item?.submitter === userId
+	return isSubmitter && Boolean(meeting) && SUBMITTER_LIFECYCLES.includes(meeting.lifecycle || 'draft')
+}
+

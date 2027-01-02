@@ -7,7 +7,9 @@
  * (agenda-item-links). A link points at a place in this Nextcloud: a path
  * under the web root, or an http(s) address on one of the instance's own
  * addresses. It is stored as its path relative to the web root, so it opens
- * on whichever address the viewer uses. Anything else is refused.
+ * on whichever address the viewer uses; a Files address is stored in the short
+ * form `/f/<id>` that Nextcloud's file reference provider recognises. Anything
+ * else is refused.
  *
  * @category Service
  * @package  OCA\Decidiq\Service
@@ -118,7 +120,7 @@ final class AgendaItemLinks {
 			throw new AgendaItemLinksRefusedException(message: self::MESSAGE_FOREIGN);
 		}
 
-		$path = $this->address->pathOf(address: trim($link['path']));
+		$path = self::filesShortForm(path: $this->address->pathOf(address: trim($link['path'])));
 
 		return [
 			'label'  => mb_substr($this->labelOf(link: $link, path: $path), 0, self::MAX_LABEL_LENGTH),
@@ -126,6 +128,35 @@ final class AgendaItemLinks {
 			'newTab' => ($link['newTab'] ?? false) === true,
 		];
 	}//end normaliseOne()
+
+	/**
+	 * The short form `/f/<id>` of a Files address: one copied from the Files
+	 * address bar (`/apps/files/files/<id>?dir=…`), one with `fileid` or
+	 * `openfile` in its query, and `/index.php/f/<id>`. Any other path is
+	 * returned as it is.
+	 *
+	 * @param string $path A path relative to the web root, query and fragment included
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-001-an-agenda-item-links-to-places-in-the-same-nextcloud
+	 */
+	public static function filesShortForm(string $path): string {
+		$pattern = '#^(?:/index\.php)?(?:/apps/files(?:/[a-z-]+(?:/(\d+))?)?/?|/f/(\d+))(?:\?([^\#]*))?(?:\#.*)?$#';
+		if (preg_match($pattern, $path, $match) !== 1) {
+			return $path;
+		}
+
+		parse_str(($match[3] ?? ''), $query);
+		$candidates = [($match[2] ?? ''), ($match[1] ?? ''), ($query['fileid'] ?? ''), ($query['openfile'] ?? '')];
+		foreach ($candidates as $candidate) {
+			if (is_string($candidate) === true && preg_match('/^\d+$/', $candidate) === 1) {
+				return '/f/'.$candidate;
+			}
+		}
+
+		return $path;
+	}//end filesShortForm()
 
 	/**
 	 * The label of a link: its trimmed label, or its path when it has none.
