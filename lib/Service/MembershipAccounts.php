@@ -178,21 +178,32 @@ class MembershipAccounts {
 		$rows   = [];
 		$offset = 0;
 		do {
-			$page = $this->objectService->findAll(
-				config: ['filters' => ($filters + ['_limit' => self::PAGE_SIZE, '_offset' => $offset])],
-				_rbac: false,
-				_multitenancy: false
-			);
-			foreach ($page as $membership) {
-				$rows[] = self::rowOf(value: $membership);
-			}
-
+			$page    = $this->page(filters: $filters, offset: $offset);
+			$rows    = array_merge($rows, $page);
 			$offset += self::PAGE_SIZE;
 			$full    = (count($page) === self::PAGE_SIZE);
 		} while ($full === true);
 
 		return $rows;
 	}//end memberships()
+
+	/**
+	 * One page of the memberships matching the filters, read with the app's own authority.
+	 *
+	 * @param array<string, mixed> $filters The filters.
+	 * @param int                  $offset  The offset of the page.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function page(array $filters, int $offset): array {
+		$page = $this->objectService->findAll(
+			config: ['filters' => ($filters + ['_limit' => self::PAGE_SIZE, '_offset' => $offset])],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return array_values(array_map(self::rowOf(...), $page));
+	}//end page()
 
 	/**
 	 * Set the account on one membership, with the app's own authority.
