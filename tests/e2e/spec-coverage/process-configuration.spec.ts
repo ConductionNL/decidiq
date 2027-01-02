@@ -14,9 +14,9 @@
  * Defensive skips: when the deployed instance does not serve this branch's
  * admin surface yet (deploy mismatch) the specs skip instead of failing.
  *
- * @e2e openspec/specs/process-configuration/spec.md#create-a-process-template-for-alv-decisions
- * @e2e openspec/specs/process-configuration/spec.md#duplicate-and-customize-an-existing-template
- * @e2e openspec/specs/process-configuration/spec.md#reject-an-invalid-transition-graph
+ * @e2e openspec/specs/process-configuration/spec.md#scenario-create-a-process-template-for-alv-decisions
+ * @e2e openspec/specs/process-configuration/spec.md#scenario-duplicate-and-customize-an-existing-template
+ * @e2e openspec/specs/process-configuration/spec.md#scenario-reject-an-invalid-transition-graph
  */
 
 import type { Page } from '@playwright/test'
@@ -72,7 +72,7 @@ test('Template list shows built-in templates as read-only (duplicate, no delete)
 	).toHaveCount(0)
 })
 
-// @e2e openspec/specs/process-configuration/spec.md#create-a-process-template-for-alv-decisions
+// @e2e openspec/specs/process-configuration/spec.md#scenario-create-a-process-template-for-alv-decisions
 test('Create modal accepts a well-formed template and enables Save', async ({
 	page,
 }) => {
@@ -99,7 +99,7 @@ test('Create modal accepts a well-formed template and enables Save', async ({
 	).toBeEnabled()
 })
 
-// @e2e openspec/specs/process-configuration/spec.md#reject-an-invalid-transition-graph
+// @e2e openspec/specs/process-configuration/spec.md#scenario-reject-an-invalid-transition-graph
 test('Create modal blocks Save when the transition graph is invalid', async ({
 	page,
 }) => {
@@ -131,7 +131,7 @@ test('Create modal blocks Save when the transition graph is invalid', async ({
 	).toBeDisabled()
 })
 
-// @e2e openspec/specs/process-configuration/spec.md#duplicate-and-customize-an-existing-template
+// @e2e openspec/specs/process-configuration/spec.md#scenario-duplicate-and-customize-an-existing-template
 test('Duplicate action is available on every template row', async ({ page }) => {
 	test.skip(
 		!(await openProcessTemplates(page)),

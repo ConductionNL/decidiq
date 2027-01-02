@@ -20,13 +20,13 @@
  * skips: every surface it drives is declared in the shipped manifest, so an
  * absent one is a regression to report rather than a deployment to excuse.
  *
- * @e2e openspec/specs/resolution-minutes/spec.md#take-structured-minutes-during-a-meeting
- * @e2e openspec/specs/resolution-minutes/spec.md#record-action-items-during-minute-taking
- * @e2e openspec/specs/resolution-minutes/spec.md#distribute-draft-minutes-for-review
- * @e2e openspec/specs/resolution-minutes/spec.md#approve-board-minutes-digitally
- * @e2e openspec/specs/resolution-minutes/spec.md#reject-minutes-back-to-draft-with-a-comment
- * @e2e openspec/specs/resolution-minutes/spec.md#generate-minutes-document-from-meeting-data
- * @e2e openspec/specs/resolution-minutes/spec.md#provide-proof-of-proper-adoption-for-notarial-deed
+ * @e2e openspec/specs/resolution-minutes/spec.md#scenario-take-structured-minutes-during-a-meeting
+ * @e2e openspec/specs/resolution-minutes/spec.md#scenario-record-action-items-during-minute-taking
+ * @e2e openspec/specs/resolution-minutes/spec.md#scenario-distribute-draft-minutes-for-review
+ * @e2e openspec/specs/resolution-minutes/spec.md#scenario-approve-board-minutes-digitally
+ * @e2e openspec/specs/resolution-minutes/spec.md#scenario-reject-minutes-back-to-draft-with-a-comment
+ * @e2e openspec/specs/resolution-minutes/spec.md#scenario-generate-minutes-document-from-meeting-data
+ * @e2e openspec/specs/resolution-minutes/spec.md#scenario-provide-proof-of-proper-adoption-for-notarial-deed
  */
 
 import type { Locator, Page } from '@playwright/test'
@@ -122,7 +122,7 @@ test.afterAll(async ({ browser }) => {
 	await page.close()
 })
 
-// @e2e openspec/specs/resolution-minutes/spec.md#take-structured-minutes-during-a-meeting
+// @e2e openspec/specs/resolution-minutes/spec.md#scenario-take-structured-minutes-during-a-meeting
 test('live meeting: minutes panel offers per-agenda-item notes with autosave', async ({
 	page,
 }) => {
@@ -159,7 +159,7 @@ test('live meeting: minutes panel offers per-agenda-item notes with autosave', a
 	)
 })
 
-// @e2e openspec/specs/resolution-minutes/spec.md#record-action-items-during-minute-taking
+// @e2e openspec/specs/resolution-minutes/spec.md#scenario-record-action-items-during-minute-taking
 test('live meeting: action-item capture shortcut creates a tracked action item', async ({
 	page,
 }) => {
@@ -206,8 +206,8 @@ test('live meeting: action-item capture shortcut creates a tracked action item',
 	}
 })
 
-// @e2e openspec/specs/resolution-minutes/spec.md#distribute-draft-minutes-for-review
-// @e2e openspec/specs/resolution-minutes/spec.md#reject-minutes-back-to-draft-with-a-comment
+// @e2e openspec/specs/resolution-minutes/spec.md#scenario-distribute-draft-minutes-for-review
+// @e2e openspec/specs/resolution-minutes/spec.md#scenario-reject-minutes-back-to-draft-with-a-comment
 test('approval tab: submit for review, then reject back to draft with a mandatory comment', async ({
 	page,
 }) => {
@@ -246,7 +246,7 @@ test('approval tab: submit for review, then reject back to draft with a mandator
 	await expect(tab.getByTestId('minutes-action-submit')).toBeVisible()
 })
 
-// @e2e openspec/specs/resolution-minutes/spec.md#distribute-draft-minutes-for-review
+// @e2e openspec/specs/resolution-minutes/spec.md#scenario-distribute-draft-minutes-for-review
 test('approval tab: participants can suggest corrections and the chair resolves them', async ({
 	page,
 }) => {
@@ -287,7 +287,7 @@ test('approval tab: participants can suggest corrections and the chair resolves 
 	})
 })
 
-// @e2e openspec/specs/resolution-minutes/spec.md#approve-board-minutes-digitally
+// @e2e openspec/specs/resolution-minutes/spec.md#scenario-approve-board-minutes-digitally
 test('approval tab: approving review minutes locks editing and records the approval', async ({
 	page,
 }) => {
@@ -314,7 +314,7 @@ test('approval tab: approving review minutes locks editing and records the appro
 	await expect(tab.getByTestId('minutes-correction-add')).not.toBeVisible()
 })
 
-// @e2e openspec/specs/resolution-minutes/spec.md#generate-minutes-document-from-meeting-data
+// @e2e openspec/specs/resolution-minutes/spec.md#scenario-generate-minutes-document-from-meeting-data
 test('documents tab: generate document persists into the meeting folder and lists it', async ({
 	page,
 }) => {
@@ -336,7 +336,7 @@ test('documents tab: generate document persists into the meeting folder and list
 	})
 })
 
-// @e2e openspec/specs/resolution-minutes/spec.md#provide-proof-of-proper-adoption-for-notarial-deed
+// @e2e openspec/specs/resolution-minutes/spec.md#scenario-provide-proof-of-proper-adoption-for-notarial-deed
 test('documents tab: notarial proof package is assembled and hash-sealed', async ({
 	page,
 }) => {
