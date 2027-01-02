@@ -182,7 +182,7 @@ class AgendaTemplatesAndCopyTest extends TestCase {
 	 * REQ-AIL-007: a copied item keeps its links, and the copy validates
 	 * against the merged AgendaItem schema.
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-007-standing-agenda-items-carry-their-links
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-007-standing-agenda-items-carry-their-links
 	 *
 	 * @return void
 	 */

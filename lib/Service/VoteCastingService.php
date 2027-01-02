@@ -208,7 +208,10 @@ class VoteCastingService {
 		);
 
 		// The saveObject() call returns an ObjectEntity; normalise to satisfy the `: array` return type.
-		return $this->normaliseSaved(saved: $saved, fallback: $vote);
+		$result = $this->normaliseSaved(saved: $saved, fallback: $vote);
+		$this->parts->activity->publish(round: $round, vote: $result);
+
+		return $result;
 	}//end persistVote()
 
 	/**

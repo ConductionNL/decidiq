@@ -56,6 +56,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Golden test for the minutes document.
  */
 #[CoversClass(\OCA\Decidiq\Service\MinutesDocumentService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaItemLinkLines::class)]
 #[UsesClass(\OCA\Decidiq\Service\MinutesRecordReader::class)]
 #[UsesClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
 #[UsesClass(\OCA\Decidiq\Exception\MissingRelationException::class)]

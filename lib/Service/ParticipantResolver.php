@@ -257,7 +257,8 @@ class ParticipantResolver implements ParticipantResolverInterface {
 			return [];
 		}
 
-		$known = array_fill_keys(array_map(fn (array $row): string => $this->accountOf(row: $row), $participants), true);
+		$known = array_fill_keys(array_map(fn (array $row): string => $this->knownAccountOf(row: $row), $participants), true);
+		unset($known['']);
 		$rows  = [];
 		foreach ($this->memberships->resolve(bodyId: $bodyId, day: new DateTimeImmutable('today'))['electorate'] as $member) {
 			if (isset($known[$member['userId']]) === false) {
@@ -268,6 +269,27 @@ class ParticipantResolver implements ParticipantResolverInterface {
 
 		return $rows;
 	}//end membershipRows()
+
+	/**
+	 * The account a participant row already seats in the electorate, empty when it seats none.
+	 *
+	 * A guest row without a nextcloudUserId was added by someone for a guest without an
+	 * account; its owner is who added it, not who it seats, so it must not hide that
+	 * owner's own membership.
+	 *
+	 * @param array<string, mixed> $row A participant row.
+	 *
+	 * @return string The account, empty when the row seats none.
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#scenario-a-member-of-a-memberships-only-body-votes-in-a-meeting-round
+	 */
+	private function knownAccountOf(array $row): string {
+		if (($row['role'] ?? null) === 'guest' && trim((string)($row['nextcloudUserId'] ?? '')) === '') {
+			return '';
+		}
+
+		return $this->accountOf(row: $row);
+	}//end knownAccountOf()
 
 	/**
 	 * The Nextcloud account of a row: its nextcloudUserId, or its owner when it has none.

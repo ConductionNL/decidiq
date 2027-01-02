@@ -116,6 +116,18 @@ The series template meeting MAY name a standing agenda (`standingAgenda`, an age
 - **THEN** every draft or scheduled meeting of the series gets "HR update" once, and opened, closed and adjourned meetings are unchanged
 @e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaChangeTest.php::testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted and ::testSavingTheSameStandingAgendaTwiceAddsNothingTwice (phpunit); the series tab sends it with its Save standing agenda button
 
+#### Scenario: REQ-MSR-006-S6 — A standing agenda id that names no template is refused
+- **GIVEN** the secretary creates a series and the request names a standing agenda id that no agenda template has
+- **WHEN** the series is created
+- **THEN** it is refused with "No agenda template has that id." and no meeting or agenda item is saved
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaTest.php::testAnUnknownStandingAgendaIsRefusedBeforeAnythingIsSaved (phpunit); the create dialog offers only existing templates
+
+#### Scenario: REQ-MSR-006-S7 — A series can give up its standing agenda
+- **GIVEN** a series with a standing agenda
+- **WHEN** the secretary removes the standing agenda on the series tab
+- **THEN** the series no longer names one, and the agenda items its meetings already have stay as they are
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaChangeTest.php::testClearingTheStandingAgendaLeavesTheMeetingsItemsAlone and tests/Unit/Controller/MeetingSeriesControllerTest.php::testClearingTheStandingAgendaTakesItOff (phpunit); the series tab sends it with its Remove standing agenda button
+
 ### Requirement: REQ-MSR-007 — A series keeps its local start time all year
 
 The system SHALL generate every meeting of a series, at creation and when the maintenance job adds more, at the same wall-clock time in the series' timezone, so a Monday 11:00 meeting stays at 11:00 local after the clocks change. The series' timezone is stored on its template meeting as an IANA name. When the template has none, a new series takes its governance body's `timezone`, else the creator's Nextcloud timezone; a name that is not a known IANA timezone is skipped. An unknown timezone in the recurrence pattern SHALL be refused.

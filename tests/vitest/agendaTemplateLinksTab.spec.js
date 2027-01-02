@@ -6,7 +6,7 @@
  * links on one of its items only, and keeps the template when the server
  * refuses the save.
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+ * @spec openspec/specs/agenda-item-links/spec.md
  */
 
 import * as path from 'path'

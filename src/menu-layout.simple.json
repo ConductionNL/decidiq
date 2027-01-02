@@ -1029,9 +1029,18 @@
 							"action": "deliberate"
 						},
 						"visibleWhen": {
-							"field": "lifecycle",
-							"op": "eq",
-							"value": "proposed"
+							"all": [
+								{
+									"field": "lifecycle",
+									"op": "eq",
+									"value": "proposed"
+								},
+								{
+									"field": "writtenRoundState",
+									"op": "neq",
+									"value": "open"
+								}
+							]
 						},
 						"successMessage": "Deliberation has started."
 					},
@@ -1047,9 +1056,18 @@
 							"action": "openVoting"
 						},
 						"visibleWhen": {
-							"field": "lifecycle",
-							"op": "eq",
-							"value": "deliberating"
+							"all": [
+								{
+									"field": "lifecycle",
+									"op": "eq",
+									"value": "deliberating"
+								},
+								{
+									"field": "writtenRoundState",
+									"op": "neq",
+									"value": "open"
+								}
+							]
 						},
 						"confirm": true,
 						"successMessage": "Voting is open."
@@ -3296,6 +3314,9 @@
 					"body-composition": {
 						"type": "GovernanceBodyCompositionTab"
 					},
+					"body-configuration": {
+						"type": "GovernanceBodyConfigurationTab"
+					},
 					"body-evaluations": {
 						"type": "GovernanceBodyEvaluationsTab"
 					},
@@ -3343,6 +3364,11 @@
 								{
 									"widgetId": "body-history",
 									"label": "History"
+								},
+								{
+									"widgetId": "body-configuration",
+									"label": "Governance configuration",
+									"overflow": true
 								},
 								{
 									"widgetId": "body-template",

@@ -186,6 +186,10 @@ const GovernanceBodyEfficiencyTab = lazyComponent(
 	() => import('./components/tabs/GovernanceBodyEfficiencyTab.vue'),
 	'GovernanceBodyEfficiencyTab',
 )
+const GovernanceBodyConfigurationTab = lazyComponent(
+	() => import('./components/tabs/GovernanceBodyConfigurationTab.vue'),
+	'GovernanceBodyConfigurationTab',
+)
 const GovernanceBodyEvaluationsTab = lazyComponent(
 	() => import('./components/tabs/GovernanceBodyEvaluationsTab.vue'),
 	'GovernanceBodyEvaluationsTab',
@@ -716,6 +720,9 @@ export default {
 	MeetingMinutesTab: page(MeetingMinutesTab),
 	MeetingTranscriptionTab: page(MeetingTranscriptionTab),
 	GovernanceBodyRetentionTab: page(GovernanceBodyRetentionTab),
+	// The body's governance configuration (generic-body-configuration): agendaSubmission and writtenRoundOpeners.
+	// @custom-widget-ratchet exclude it reads the body's one configuration object and sets it up with the defaults when the body has none, which an object-list cannot do
+	GovernanceBodyConfigurationTab: page(GovernanceBodyConfigurationTab),
 	GovernanceBodyCompositionTab: page(GovernanceBodyCompositionTab),
 	// Participating organisations of a shared body (bodies-shared-body-participations, bod-13).
 	BodyParticipationsTab: page(BodyParticipationsTab),

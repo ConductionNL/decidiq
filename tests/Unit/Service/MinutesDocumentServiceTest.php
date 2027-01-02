@@ -32,6 +32,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCP\IConfig;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -244,6 +245,68 @@ class MinutesDocumentServiceTest extends TestCase {
 		self::assertStringContainsString('Aangenomen.', $capturedContent);
 
 	}//end testGenerateFallsBackToDraftAndAppendsItemNotes()
+
+	/**
+	 * The minutes document lists each link of an item with notes by its label and its address on the instance.
+	 *
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 *
+	 * @return void
+	 */
+	public function testGenerateListsTheLinksOfAnItemWithNotes(): void {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValue')->with('overwrite.cli.url', '')->willReturn('https://cloud.example.test/');
+		$filinqPdf = $this->createMock(FilinqPdf::class);
+		$service   = new MinutesDocumentService(
+			filinqPdf: $filinqPdf,
+			logger: $this->createMock(LoggerInterface::class),
+			generationService: $this->generationService,
+			folderService: $this->folderService,
+			objectService: $this->objectService,
+			config: $config,
+		);
+		$minutesEntity = $this->createEntityMock(
+			[
+				'id' => 'minutes-003',
+				'content' => '# Notulen',
+				'meeting' => ['id' => 'meeting-001'],
+				'itemNotes' => [['agendaItem' => 'ai-2', 'notes' => 'Besproken.']],
+			]
+		);
+		$itemEntity = $this->createEntityMock(
+			[
+				'id' => 'ai-2',
+				'title' => 'Financien',
+				'links' => [
+					['label' => 'Financien dashboard', 'path' => '/apps/dashboard/#/finance'],
+					['label' => '', 'path' => '/apps/deck/board/4'],
+					['label' => 'Elders', 'path' => 'https://elders.example.test/'],
+				],
+			]
+		);
+		$this->objectService->method('find')->willReturnCallback(
+			static fn (string $id): ?object => ['minutes-003' => $minutesEntity, 'ai-2' => $itemEntity][$id] ?? null
+		);
+
+		$capturedContent = null;
+		$this->folderService->method('writeMeetingFile')
+			->willReturnCallback(
+				static function (array $meeting, string $subfolder, string $fileName, string $content) use (&$capturedContent): string {
+					$capturedContent = $content;
+					return 'Decidiq/x/Minutes/' . $fileName;
+				}
+			);
+
+		$service->generate(minutesId: 'minutes-003', format: 'markdown', displayName: 'S');
+
+		self::assertStringContainsString(
+			"### Financien\n\n- Link: Financien dashboard <https://cloud.example.test/apps/dashboard/#/finance>\n"
+			. "- Link: https://cloud.example.test/apps/deck/board/4 <https://cloud.example.test/apps/deck/board/4>\n",
+			$capturedContent
+		);
+		self::assertStringNotContainsString('elders.example.test', $capturedContent);
+
+	}//end testGenerateListsTheLinksOfAnItemWithNotes()
 
 	/**
 	 * PDF without Docudesk degrades to markdown with an honest note —
