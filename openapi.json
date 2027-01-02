@@ -8068,6 +8068,96 @@
                 }
             }
         },
+        "/voting-rounds/{id}/distribution": {
+            "get": {
+                "operationId": "voting-round-live-distribution",
+                "summary": "How many members are invited to an open voting round and how many have voted",
+                "description": "How many members are invited to an open voting round and how many have voted: `{ invited, voted }`, counts only. Only a participant of the round's meeting gets it. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "voting-round-live"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/voting-rounds/{id}/remind": {
+            "post": {
+                "operationId": "voting-round-live-remind",
+                "summary": "Remind the members who have not voted in an open voting round",
+                "description": "Remind the members who have not voted in an open voting round and answer how many reminders went out: `{ sent }`. Only the meeting's chair or secretary may send it. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "voting-round-live"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/decisions/{id}/written-round/own-answer": {
             "get": {
                 "operationId": "written-round-own-answer-show",

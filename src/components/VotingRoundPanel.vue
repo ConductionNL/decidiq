@@ -439,6 +439,7 @@
 						})
 					}}
 				</p>
+				<RoundDistribution :roundId="roundId" :canRemind="isChairOrSecretary" />
 				<template v-if="isChairOrSecretary && !isRankedRound">
 					<p>
 						{{
@@ -704,6 +705,7 @@ import RecordVotesDialog from '../dialogs/RecordVotesDialog.vue'
 import RecordedVotesModal from '../modals/RecordedVotesModal.vue'
 import RankedBallot from './RankedBallot.vue'
 import RankedResultsCard from './RankedResultsCard.vue'
+import RoundDistribution from './RoundDistribution.vue'
 import { useObjectStore } from '../store/store.js'
 import { eligibleCount } from '../utils/conflicts.js'
 import { isRollCall } from '../utils/namedVotes.js'
@@ -789,6 +791,7 @@ export default {
 		NcTextField,
 		RankedBallot,
 		RankedResultsCard,
+		RoundDistribution,
 		RecordVotesDialog,
 		RecordedVotesModal,
 	},

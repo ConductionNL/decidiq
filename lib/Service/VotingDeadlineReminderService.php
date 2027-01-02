@@ -247,6 +247,51 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 	}//end remindRound()
 
 	/**
+	 * Remind the members who have not voted yet, now, at the chair's or secretary's request.
+	 *
+	 * Unlike remindRound() this does not stamp the deadline-reminder marker, so the
+	 * automatic reminder before the deadline still runs.
+	 *
+	 * @param array<string, mixed> $round The voting round row (with an id)
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 *
+	 * @return int Number of reminder notifications sent
+	 */
+	public function remindPending(array $round): int {
+		$roundId = self::roundIdOf(round: $round);
+		if ($roundId === '' || class_exists('OCA\\OpenRegister\\Service\\ObjectService') === false) {
+			return 0;
+		}
+
+		try {
+			return $this->notifyPending(round: $round, roundId: $roundId);
+		} catch (Throwable $e) {
+			$this->logger->error('Decidiq: requested reminder failed for round', ['roundId' => $roundId, 'exception' => $e->getMessage()]);
+			return 0;
+		}
+
+	}//end remindPending()
+
+	/**
+	 * Send the reminder to every member of the round who has not voted.
+	 *
+	 * @param array<string, mixed> $round   The voting round row
+	 * @param string               $roundId UUID of the round
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 *
+	 * @return int Notifications successfully sent
+	 */
+	private function notifyPending(array $round, string $roundId): int {
+		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+		$sender        = $this->reminderSender(notificationService: $this->container->get('OpenRegisterNotificationService'), roundId: $roundId);
+
+		return array_sum(array_map($sender, $this->audience->pendingUserIds(objectService: $objectService, round: $round, roundId: $roundId)));
+
+	}//end notifyPending()
+
+	/**
 	 * The id of a voting round row.
 	 *
 	 * @param array<string, mixed> $round The round row

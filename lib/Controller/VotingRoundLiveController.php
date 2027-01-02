@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\AppInfo\Application;
+use OCA\Decidiq\Service\VotingDeadlineReminderService;
 use OCA\Decidiq\Service\VotingRoundGuard;
 use OCA\Decidiq\Service\VotingRoundResults;
 use OCA\Decidiq\Support\TranslatesText;
@@ -58,6 +59,7 @@ class VotingRoundLiveController extends Controller {
 	 * @param IUserSession $userSession The user session
 	 * @param VotingRoundGuard $guard Per-meeting authorisation guard
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param VotingDeadlineReminderService|null $reminders Sends a requested reminder to the members who have not voted
 	 *
 	 * @return void
 	 *
@@ -69,6 +71,7 @@ class VotingRoundLiveController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly VotingRoundGuard $guard,
 		private readonly ?IL10N $l10n=null,
+		private readonly ?VotingDeadlineReminderService $reminders=null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 
@@ -111,4 +114,69 @@ class VotingRoundLiveController extends Controller {
 		return new JSONResponse($counts);
 
 	}//end liveTally()
+
+	/**
+	 * How many members are invited to a round and how many have voted.
+	 *
+	 * GET /api/voting-rounds/{id}/distribution
+	 *
+	 * Counts only: no ballot, voter or value is ever returned, so it is safe
+	 * for a secret round.
+	 *
+	 * @param string $id The voting round UUID
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 *
+	 * @return JSONResponse
+	 */
+	#[NoAdminRequired]
+	public function distribution(string $id): JSONResponse {
+		$meetingId = $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id);
+		$refusal   = $this->guard->requireParticipant(meetingId: $meetingId);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$counts = $this->results->distribution(votingRoundId: $id);
+		if ($counts === null) {
+			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse($counts);
+
+	}//end distribution()
+
+	/**
+	 * Remind the members who have not voted yet.
+	 *
+	 * POST /api/voting-rounds/{id}/remind
+	 *
+	 * Only the meeting's chair or secretary may send it; a member gets 403.
+	 * Answers how many reminders went out.
+	 *
+	 * @param string $id The voting round UUID
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 *
+	 * @return JSONResponse
+	 */
+	#[NoAdminRequired]
+	public function remind(string $id): JSONResponse {
+		$refusal = $this->guard->requireChairOrSecretary(meetingId: $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id));
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$round = $this->results->roundRow(votingRoundId: $id);
+		if ($round === null || $this->reminders === null) {
+			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse(['sent' => $this->reminders->remindPending(round: $round + ['id' => $id])]);
+
+	}//end remind()
 }//end class
