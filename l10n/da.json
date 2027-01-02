@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s har stemt om \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s har stemt \"%3$s\" om \"%2$s\"",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "En styrelseshændelse (beslutning, møde, afstemning eller resolution) fandt sted i Decidiq",
         "Aangenomen": "Vedtaget",
         "Abstain": "Undlad",
@@ -13,6 +15,7 @@
         "Archive": "Arkiv",
         "Besluitvorming": "Beslutningsdannelse",
         "Chair": "Formand",
+        "Confirm": "Bekræft",
         "Could not create the action item.": "Kunne ikke oprette handlingspunktet.",
         "Date": "Dato",
         "Decidiq governance": "Decidiq-styring",
@@ -126,6 +129,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "filinq er ikke installeret, så beslutningslisten blev gemt som HTML i stedet for PDF.",
         "Proof package": "Bevispakke",
         "Documents": "Dokumenter",
+        "{user} cast a vote on {object}": "{user} har stemt om {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} har stemt \"%1$s\" om {object}",
         "papers": "bilag",
         "minutes": "referater",
         "daily": "dagligt",
@@ -164,6 +169,7 @@
         "Advice": "Rådgivning",
         "Advice with conditions": "Rådgivning med betingelser",
         "Agenda item": "Dagsordenspunkt",
+        "Answered": "Besvaret",
         "Ask Decidiq to decide about this item, and pause the flow until it has.": "Bed Decidiq om at træffe beslutning om dette punkt, og sæt flowet på pause, indtil det er sket.",
         "Assign groups": "Tildel grupper",
         "Author": "Forfatter",

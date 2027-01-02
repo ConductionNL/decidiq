@@ -58,6 +58,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/voting-system/spec.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\VoteCastActivity::class)]
 class VotingServiceCastAsTest extends TestCase {
 	use VotingFacadeCalls;
 

@@ -11,6 +11,7 @@
 
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
+import * as agendaProposals from '../../src/utils/agendaProposals.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 globalThis.t = (_app, text) => text
@@ -47,6 +48,7 @@ const component = loadSfcScript(
 			fetchRecurringAgendaItems: async () => [],
 		},
 		'../store/store.js': { useObjectStore: () => ({}) },
+		'../utils/agendaProposals.js': agendaProposals,
 		'../utils/saveOrThrow.js': { saveOrThrow: async () => ({}) },
 		'../utils/statusLabels.js': { itemTypeLabel: (type) => type },
 	},
