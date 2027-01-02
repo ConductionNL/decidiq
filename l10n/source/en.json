@@ -5665,7 +5665,13 @@
         "Remove standing agenda": "Remove standing agenda",
         "The agenda templates could not be loaded.": "The agenda templates could not be loaded.",
         "Could not load the template": "Could not load the template",
-        "This template has no agenda items yet.": "This template has no agenda items yet."
+        "This template has no agenda items yet.": "This template has no agenda items yet.",
+        "Invited: {invited} / Voted: {voted}": "Invited: {invited} / Voted: {voted}",
+        "Send reminder": "Send reminder",
+        "The reminder could not be sent.": "The reminder could not be sent.",
+        "Reminder sent to {count} member": "Reminder sent to {count} member",
+        "Reminder sent to {count} members": "Reminder sent to {count} members",
+        "_Reminder sent to {count} member_::_Reminder sent to {count} members_": ["Reminder sent to {count} member", "Reminder sent to {count} members"]
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
