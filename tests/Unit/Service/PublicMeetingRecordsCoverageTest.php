@@ -104,7 +104,7 @@ class PublicMeetingRecordsCoverageTest extends TestCase {
 	/**
 	 * The portal record of a meeting lists each item by order and title only, so an item's links never reach a visitor.
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
 	 *
 	 * @return void
 	 */

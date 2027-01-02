@@ -10,7 +10,7 @@
   saved at once. A refused save shows the server's message and keeps the
   links the item still has.
 
-  @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+  @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 -->
 <template>
 	<section
@@ -63,7 +63,7 @@ export default {
 		 * Show the links of the item the parent now passes.
 		 *
 		 * @param {object} next The agenda item
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+		 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 		 */
 		item(next) {
 			this.links = agendaItemLinks(next)
@@ -76,7 +76,7 @@ export default {
 		 * when the server refuses it.
 		 *
 		 * @param {Array<object>} next The new list of links
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-008-whoever-may-edit-the-item-may-change-its-links
+		 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-008-whoever-may-edit-the-item-may-change-its-links
 		 */
 		async onLinks(next) {
 			if (!this.objectStore) {
@@ -99,7 +99,7 @@ export default {
 		 * item on to the parent.
 		 *
 		 * @param {{item: object, error: string}} result The outcome of the save
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+		 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
 		 */
 		settle(result) {
 			this.error = result.error

@@ -48,6 +48,13 @@ class MeetingSeriesStandingAgendaTest extends TestCase {
 	private const TEMPLATE = '3b6f0e0e-52c7-4c0b-a1a3-0a1e6b0c9d11';
 
 	/**
+	 * The message of the last generateSeries answer.
+	 *
+	 * @var string
+	 */
+	private string $lastMessage = '';
+
+	/**
 	 * The four standing items of the "Weekly" template.
 	 *
 	 * @return array<int, array<string, mixed>>
@@ -69,7 +76,7 @@ class MeetingSeriesStandingAgendaTest extends TestCase {
 	 *
 	 * @return array<int, array{schema: string, row: array<string, mixed>}> Everything saved
 	 */
-	private function generate(?string $standing): array {
+	private function generate(?string $standing, bool $expectSuccess = true): array {
 		$saved = [];
 		$meeting = ['id' => 'm-01', 'title' => 'Weekly', 'scheduledDate' => '2026-10-05T11:00:00+02:00', 'lifecycle' => 'scheduled'];
 
@@ -113,7 +120,8 @@ class MeetingSeriesStandingAgendaTest extends TestCase {
 			['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-10-19', 'standingAgenda' => ($standing ?? '')],
 			'griffier'
 		);
-		$this->assertTrue($result['success']);
+		$this->assertSame($expectSuccess, $result['success']);
+		$this->lastMessage = (string)($result['message'] ?? '');
 
 		return $saved;
 
@@ -199,6 +207,18 @@ class MeetingSeriesStandingAgendaTest extends TestCase {
 		$this->assertSame([], array_filter($saved, static fn (array $s): bool => $s['schema'] === 'meeting' && isset($s['row']['standingAgenda'])));
 
 	}//end testASeriesWithoutAStandingAgendaCopiesTheFirstMeetingsAgenda()
+
+	/**
+	 * A standing agenda id that names no template is refused and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownStandingAgendaIsRefusedBeforeAnythingIsSaved(): void {
+		$saved = $this->generate(standing: '00000000-0000-4000-8000-000000000000', expectSuccess: false);
+		$this->assertSame([], $saved);
+		$this->assertSame('No agenda template has that id.', $this->lastMessage);
+
+	}//end testAnUnknownStandingAgendaIsRefusedBeforeAnythingIsSaved()
 
 	/**
 	 * Entries without a title are left out and the order closes the gap.

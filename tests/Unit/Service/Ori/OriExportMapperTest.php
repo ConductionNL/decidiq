@@ -135,7 +135,7 @@ final class OriExportMapperTest extends TestCase {
 	 * REQ-AIL-006-S2: an agenda item read through the ORI API carries no links
 	 * and no link label.
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
 	 */
 	public function testAnOriAgendaItemLeavesLinksOut(): void {
 		$wire = (new OriExportMapper())->agendaItem(['id' => 'i-1', 'title' => 'Budget follow-up', 'orderNumber' => 1, 'links' => [['label' => 'Finance dashboard', 'path' => '/apps/launchpad/board/3', 'newTab' => false]]]);

@@ -224,6 +224,57 @@ class MeetingSeriesStandingAgendaChangeTest extends TestCase {
 	}//end testAMissingStandingItemIsNumberedAfterTheLastItem()
 
 	/**
+	 * Clearing the standing agenda empties it on the template and leaves every meeting's items alone.
+	 *
+	 * @return void
+	 */
+	public function testClearingTheStandingAgendaLeavesTheMeetingsItemsAlone(): void {
+		$maintenance = $this->maintenance();
+		$maintenance->changeStandingAgenda(new MeetingSeriesChange(meetingId: 'm-1', pattern: [], actor: 'secretary', standingAgenda: self::TEMPLATE));
+		$result = $maintenance->clearStandingAgenda(new MeetingSeriesChange(meetingId: 'm-1', pattern: [], actor: 'secretary'));
+
+		$this->assertTrue($result['success']);
+		$this->assertSame('', $this->store['meeting']['m-1']['standingAgenda']);
+		$this->assertSame(['Opening', 'HR update'], $this->titles(meetingId: 'm-3'));
+		$this->assertSame(['series-standing-agenda-changed', 'series-standing-agenda-cleared'], $this->audited);
+
+	}//end testClearingTheStandingAgendaLeavesTheMeetingsItemsAlone()
+
+	/**
+	 * Only the template meeting of a series can clear its standing agenda.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheTemplateMeetingCanClearTheStandingAgenda(): void {
+		$result = $this->maintenance()->clearStandingAgenda(new MeetingSeriesChange(meetingId: 'm-3', pattern: [], actor: 'secretary'));
+
+		$this->assertFalse($result['success']);
+		$this->assertArrayNotHasKey('standingAgenda', $this->store['meeting']['m-3']);
+		$this->assertSame([], $this->audited);
+
+	}//end testOnlyTheTemplateMeetingCanClearTheStandingAgenda()
+
+	/**
+	 * Meetings made by a pattern change start with the standing agenda the template names.
+	 *
+	 * @return void
+	 */
+	public function testMeetingsMadeByAPatternChangeStartWithTheStandingAgenda(): void {
+		$this->store['meeting']['m-1']['standingAgenda'] = self::TEMPLATE;
+
+		$result = $this->maintenance()->changePattern(new MeetingSeriesChange(meetingId: 'm-1', pattern: ['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-11-30'], actor: 'secretary'));
+
+		$this->assertTrue($result['success']);
+		$this->assertGreaterThan(0, $result['created']);
+		$created = array_values(array_filter(array_keys($this->store['meeting']), static fn (string $id): bool => str_starts_with($id, 'meeting-new-')));
+		$this->assertCount($result['created'], $created);
+		foreach ($created as $id) {
+			$this->assertSame(['Opening', 'HR update'], $this->titles(meetingId: $id), $id);
+		}
+
+	}//end testMeetingsMadeByAPatternChangeStartWithTheStandingAgenda()
+
+	/**
 	 * Only the template meeting of a series can change it.
 	 *
 	 * @return void

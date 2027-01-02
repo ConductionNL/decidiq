@@ -116,9 +116,9 @@
 			v-if="meeting && meeting.seriesPattern"
 			variant="secondary"
 			data-testid="series-save-standing-agenda"
-			:disabled="savingStandingAgenda || !standingAgenda"
+			:disabled="savingStandingAgenda || !agendaTemplatesLoaded || (!standingAgenda && !meeting.standingAgenda)"
 			@click="saveStandingAgenda">
-			{{ t('decidiq', 'Save standing agenda') }}
+			{{ standingAgenda ? t('decidiq', 'Save standing agenda') : t('decidiq', 'Remove standing agenda') }}
 		</NcButton>
 
 		<!-- Existing instances -->
@@ -167,7 +167,7 @@ function idOf(ref) {
  * @return {object} The agenda templates, the chosen one and the saving flag.
  */
 function standingAgendaState() {
-	return { agendaTemplates: [], standingAgenda: null, savingStandingAgenda: false }
+	return { agendaTemplates: [], agendaTemplatesLoaded: false, standingAgenda: null, savingStandingAgenda: false }
 }
 
 export default {
@@ -248,7 +248,7 @@ export default {
 			try {
 				const store = ensureRelationType('meeting')
 				this.meeting = await store.fetchObject('meeting', this.objectId)
-				await this.loadAgendaTemplates()
+				await this.loadAgendaTemplatesOrReport()
 				await this.loadInstances()
 			} catch (e) {
 				this.error = e?.message || this.t('decidiq', 'Failed to load the meeting.')
@@ -268,6 +268,23 @@ export default {
 			if (!typeId) return ''
 			const type = await ensureRelationType('meeting-type').fetchObject('meeting-type', typeId)
 			return idOf(type?.defaultAgendaTemplate)
+		},
+
+		/**
+		 * Load the agenda templates without letting a failure hide the series' meetings.
+		 *
+		 * @spec openspec/specs/meeting-series/spec.md
+		 */
+		async loadAgendaTemplatesOrReport() {
+			this.agendaTemplatesLoaded = false
+			try {
+				await this.loadAgendaTemplates()
+				this.agendaTemplatesLoaded = true
+			} catch {
+				this.agendaTemplates = []
+				this.standingAgenda = null
+				this.error = this.t('decidiq', 'The agenda templates could not be loaded.')
+			}
 		},
 
 		/** @spec openspec/specs/meeting-series/spec.md */
@@ -300,15 +317,16 @@ export default {
 
 		/** @spec openspec/specs/meeting-series/spec.md */
 		async saveStandingAgenda() {
-			const failure = this.t('decidiq', 'The standing agenda was not saved.')
 			this.savingStandingAgenda = true
 			this.error = ''
 			this.successMessage = ''
 			try {
-				const payload = await this.sendSeries('PUT', { standingAgenda: this.standingAgenda.id })
+				const id = this.standingAgenda?.id || ''
+				const payload = await this.sendSeries('PUT', id ? { standingAgenda: id } : { clearStandingAgenda: true })
+				this.meeting = { ...this.meeting, standingAgenda: id }
 				this.successMessage = payload.message
 			} catch (e) {
-				this.error = e?.message || failure
+				this.error = e?.message || this.t('decidiq', 'The standing agenda was not saved.')
 			} finally {
 				this.savingStandingAgenda = false
 			}

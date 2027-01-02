@@ -60,4 +60,14 @@ test('the New meeting dialog makes a weekly series with its standing agenda', as
 	expect(mine.length).toBeGreaterThan(1)
 	const series = new Set(mine.map((m) => m.series).filter(Boolean))
 	expect(series.size).toBe(1)
+
+	// Every generated meeting starts with the standing items, in order.
+	const items = await listObjects(page, 'agenda-item', 500)
+	const meetingId = (i: Record<string, any>) => i.meeting?.id ?? i.meeting
+	for (const meeting of mine) {
+		const own = items
+			.filter((i) => meetingId(i) === idOf(meeting))
+			.sort((a, b) => (a.orderNumber ?? 0) - (b.orderNumber ?? 0))
+		expect(own.map((i) => i.title)).toEqual(titles)
+	}
 })

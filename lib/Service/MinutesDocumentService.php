@@ -400,7 +400,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 *
 	 * @return string Markdown heading, followed by one line per link when the item has any
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
 	private function itemHeading(string $agendaItemId): string {
 		$item  = $this->reader->agendaItem(agendaItemId: $agendaItemId);

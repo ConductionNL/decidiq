@@ -9,7 +9,7 @@
  link to another site, and the refusal is shown here with the links left as
  they were.
 
- @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+ @spec openspec/specs/agenda-item-links/spec.md
 -->
 <template>
 	<div class="decidiq-tab decidiq-tab--template-links" data-testid="agenda-template-links-tab">
@@ -63,7 +63,7 @@ export default {
 	name: 'AgendaTemplateLinksTab',
 	components: { CnPlaceLinks, NcLoadingIcon, NcNoteCard },
 
-	/** @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md */
+	/** @spec openspec/specs/agenda-item-links/spec.md */
 	mixins: [objectIdLoader],
 
 	data() {
@@ -81,13 +81,13 @@ export default {
 		 * The items of the template; a template without any has none.
 		 *
 		 * @return {Array<object>} The template items in order
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 * @spec openspec/specs/agenda-item-links/spec.md
 		 */
 		templateItems() {
 			return Array.isArray(this.template?.items) ? this.template.items : []
 		},
 
-		/** @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md */
+		/** @spec openspec/specs/agenda-item-links/spec.md */
 		async load() {
 			if (!this.objectId) return
 			this.loading = true
@@ -101,7 +101,7 @@ export default {
 		 * The relation store of the template type.
 		 *
 		 * @return {object} The store
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 * @spec openspec/specs/agenda-item-links/spec.md
 		 */
 		store() {
 			return ensureRelationType(TYPE)
@@ -113,7 +113,7 @@ export default {
 		 * @param {() => Promise<void>} call The store call
 		 * @param {string} fallback The message when the failure has none
 		 * @return {Promise<void>} Settles when the call ends
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 * @spec openspec/specs/agenda-item-links/spec.md
 		 */
 		async run(call, fallback) {
 			this.error = ''
@@ -129,7 +129,7 @@ export default {
 		 *
 		 * @param {object} item The template item
 		 * @return {Array<object>} Its links
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 * @spec openspec/specs/agenda-item-links/spec.md
 		 */
 		linksOf(item) {
 			return Array.isArray(item?.links) ? item.links : []
@@ -141,7 +141,7 @@ export default {
 		 *
 		 * @param {number} index The position of the item in the template
 		 * @param {Array<object>} links The new list of links
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 * @spec openspec/specs/agenda-item-links/spec.md
 		 */
 		async save(index, links) {
 			if (!this.template || !this.templateItems()[index]) return
@@ -159,7 +159,7 @@ export default {
 		 * @param {number} index The position of the item
 		 * @param {Array<object>} links The new list of links
 		 * @return {Array<object>} The items, the others as they were
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 * @spec openspec/specs/agenda-item-links/spec.md
 		 */
 		withLinks(index, links) {
 			return this.templateItems().map((item, at) =>

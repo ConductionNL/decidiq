@@ -252,7 +252,7 @@ class OriSerializer implements OriSerializerInterface {
 	 *
 	 * @return array<string, mixed> The allow-listed fields
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
 	 */
 	private function payloadFields(array $object): array {
 		$fields = $this->applyRules(object: $object, rules: self::PAYLOAD_FIELD_RULES);
@@ -274,7 +274,7 @@ class OriSerializer implements OriSerializerInterface {
 	 *
 	 * @return mixed The items, each without `links`
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
 	 */
 	private function withoutLinks(mixed $items): mixed {
 		if (is_array($items) === false) {

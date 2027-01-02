@@ -835,7 +835,7 @@ export default {
 		 *
 		 * @param {object} row The agenda row.
 		 * @return {Array<{label: string, path: string, newTab: boolean}>} Its links, none when it has none.
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 * @spec openspec/specs/agenda-item-links/spec.md
 		 */
 		rowLinks(row) {
 			return Array.isArray(row?.links) ? row.links : []
