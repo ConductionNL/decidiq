@@ -35,13 +35,16 @@ export const REPORT_TEMPLATE = 'planned-agenda'
  *
  * @param {object} query The route query.
  * @param {string} format The file format: pdf, xlsx, ods, csv or html.
+ * @param {Date} now The moment the report is asked for.
  * @return {object} The body.
  */
-export function reportRequest(query = {}, format = 'pdf') {
+export function reportRequest(query = {}, format = 'pdf', now = new Date()) {
 	const { filter } = filterFromQuery(query, {})
+	// The engine refuses a request without a period, even for a template that filters on none (400).
 	return {
 		templateId: REPORT_TEMPLATE,
 		format,
+		year: now.getFullYear(),
 		parameters: filter,
 	}
 }

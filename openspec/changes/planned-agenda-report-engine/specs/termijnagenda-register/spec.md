@@ -59,7 +59,7 @@ the HTML fallback.
 
 ## Read in the engine's source (OpenRegister main, 2 Jan 2027)
 
-Not yet measured on a running engine.
+Measured once on a running engine (2 Jan 2027, OpenRegister dev 20270102, four fixture items: two topics, one track, one more topic).
 
 - An optional parameter left out drops its filter (`ReportParameters::resolve()` binds only the
   parameters that have a value, and `isUnsetMarker()` removes the filters that name the others), so
@@ -76,3 +76,14 @@ Not yet measured on a running engine.
 - The rows section orders and cuts its list itself: `ReportRowList` reads the section's `sort` and
   `limit`, so the template's `plannedPeriod` order and limit of 500 apply after the rows are read in
   uuid order.
+
+## Measured on a running engine (2 Jan 2027)
+
+Fixture: a topic, one track under it, and two more topics, all `planned`, rendered with `format: json`.
+
+- The request must name a period. `POST /api/reports/generate` answers 400 ("`dateRange`, `from` and `to`, or `year` is required") without one, also for this template, which filters on no date. The Download report request now sends `year` (the current year), and the report title carries it ("Long-term agenda 2027").
+- No parameters lists every item, ordered by planned period: the same rows as the list without filters.
+- `governanceBody`, `plannedPeriod` and `parentItem` (a topic's id) narrow the rows as the list does. `parentItem: "IS NOT NULL"` lists only the track.
+- A filter with several values is refused (`Parameter owner MUST be of type string`), as named above.
+- **Difference, open:** `parentItem: "IS NULL"` (the list's "Topics only" view) lists nothing on the report path, while the list answers the three topics. The cause is not traced; a story for OpenRegister covers it. Until it is fixed, Download report on the Topics only view returns an empty report.
+- The `owner` filter matched nothing on both the list and the report for the fixture's values, so it shows no difference; it was not investigated further.
