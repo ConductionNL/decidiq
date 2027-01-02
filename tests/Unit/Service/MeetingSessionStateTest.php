@@ -19,10 +19,13 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
+use OCA\Decidiq\Listener\EntityPayloadReader;
 use OCA\Decidiq\Service\MeetingSessionState;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
  */
 #[CoversClass(MeetingSessionState::class)]
+#[UsesClass(EntityPayloadReader::class)]
+#[UsesClass(RegisterOptions::class)]
 class MeetingSessionStateTest extends TestCase {
 
 	/**
