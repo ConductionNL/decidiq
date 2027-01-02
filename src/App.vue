@@ -80,6 +80,7 @@ import { translate as ncT } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { defineAsyncComponent, reactive } from 'vue'
 import SpeakingRequestDeadlineCell from './components/cells/SpeakingRequestDeadlineCell.vue'
+import VotingParticipationCell from './components/cells/VotingParticipationCell.vue'
 import ExportBundleModal from './modals/ExportBundleModal.vue'
 import ReactionApproveModal from './modals/ReactionApproveModal.vue'
 import ReactionRejectModal from './modals/ReactionRejectModal.vue'
@@ -229,6 +230,7 @@ export default {
 			 */
 			cellWidgets: {
 				'speaking-deadline': SpeakingRequestDeadlineCell,
+				'voting-participation': VotingParticipationCell,
 			},
 
 			/**

@@ -96,3 +96,35 @@ export function cooldownSecondsLeft(disabledUntil, now) {
 export function showsSecretRoundNotice(canRemind, secretRound) {
 	return canRemind === true && secretRound === true
 }
+
+/**
+ * The participation of a voting round as shown in the voting round list.
+ *
+ * A closed round reads its stored ballot counts (for, against, abstain) against its eligible voters; an open round reads the live counts the distribution endpoint answered.
+ *
+ * @param {object|null} row The voting round object.
+ * @param {{invited: number, voted: number}|null} distribution The live counts of an open round, or null when not read yet.
+ *
+ * @return {{voted: number, invited: number, closed: boolean}|null} The counts, or null when they are not known.
+ *
+ * @spec openspec/specs/real-time-ballot-distribution/spec.md
+ */
+export function participationOf(row, distribution) {
+	if (!row) {
+		return null
+	}
+	if (row.closedAt) {
+		const invited = Number(row.eligibleVoters)
+		if (!Number.isInteger(invited) || invited < 0) {
+			return null
+		}
+		const voted = ['votesFor', 'votesAgainst', 'votesAbstain']
+			.map((key) => Number(row[key]) || 0)
+			.reduce((sum, count) => sum + count, 0)
+		return { voted, invited, closed: true }
+	}
+	if (!distribution) {
+		return null
+	}
+	return { voted: distribution.voted, invited: distribution.invited, closed: false }
+}

@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest'
 import {
 	cooldownSecondsLeft,
 	distributionPath,
+	participationOf,
 	readDistribution,
 	REMIND_COOLDOWN_SECONDS,
 	remindPath,
@@ -64,5 +65,45 @@ describe('the ballot distribution of an open round', () => {
 		expect(showsSecretRoundNotice(true, false)).toBe(false)
 		expect(showsSecretRoundNotice(false, true)).toBe(false)
 		expect(showsSecretRoundNotice(true, undefined)).toBe(false)
+	})
+})
+
+describe('participationOf', () => {
+	it('reads the live counts of an open round', () => {
+		expect(
+			participationOf({ closedAt: null, eligibleVoters: 30 }, { invited: 30, voted: 18 }),
+		).toEqual({ voted: 18, invited: 30, closed: false })
+	})
+
+	it('is unknown for an open round whose counts are not read yet', () => {
+		expect(participationOf({ closedAt: null }, null)).toBeNull()
+	})
+
+	it('reads the stored counts of a closed round', () => {
+		const row = {
+			closedAt: '2026-12-01T10:00:00Z',
+			eligibleVoters: 30,
+			votesFor: 20,
+			votesAgainst: 7,
+			votesAbstain: 3,
+		}
+		expect(participationOf(row, null)).toEqual({ voted: 30, invited: 30, closed: true })
+	})
+
+	it('ignores the live counts once a round is closed', () => {
+		const row = { closedAt: '2026-12-01T10:00:00Z', eligibleVoters: 10, votesFor: 4 }
+		expect(participationOf(row, { invited: 99, voted: 99 })).toEqual({
+			voted: 4,
+			invited: 10,
+			closed: true,
+		})
+	})
+
+	it('is unknown for a closed round without a number of eligible voters', () => {
+		expect(participationOf({ closedAt: '2026-12-01T10:00:00Z', votesFor: 4 }, null)).toBeNull()
+	})
+
+	it('is unknown without a round', () => {
+		expect(participationOf(null, null)).toBeNull()
 	})
 })
