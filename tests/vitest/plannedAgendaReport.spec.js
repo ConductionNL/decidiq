@@ -113,8 +113,24 @@ describe('downloadPlannedAgendaReport', () => {
 })
 
 describe('refusalMessage', () => {
-	it('falls back to a general sentence without a message', () => {
-		expect(refusalMessage(new Error('network'))).toBe(
+	it('reads the engine message out of a Blob body', async () => {
+		const error = {
+			response: {
+				data: new Blob([JSON.stringify({ message: 'Parameter owner MUST be of type string.' })]),
+			},
+		}
+		expect(await refusalMessage(error)).toBe('Parameter owner MUST be of type string.')
+	})
+
+	it('falls back to a general sentence when the Blob is not JSON', async () => {
+		const error = { response: { data: new Blob(['<html>'] ) } }
+		expect(await refusalMessage(error)).toBe(
+			't:The report could not be made. Try again.',
+		)
+	})
+
+	it('falls back to a general sentence without a message', async () => {
+		expect(await refusalMessage(new Error('network'))).toBe(
 			't:The report could not be made. Try again.',
 		)
 	})
