@@ -132,7 +132,7 @@ class WrittenRoundAnswerLinksTest extends TestCase {
 		$this->assertSame($all[2], $mark);
 		$this->assertSame('https://cloud.example/apps/decidiq/decisions/d-auditor?answer=1', $mark['inAppLink']);
 		$this->assertSame(
-			'https://cloud.example/apps/portaliq/written-answer/r-1/' . $links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark'),
+			'https://cloud.example/apps/portaliq/site/written-answer/r-1/' . $links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark'),
 			$mark['portalLink']
 		);
 		$this->assertNotSame($all[0]['portalLink'], $mark['portalLink']);

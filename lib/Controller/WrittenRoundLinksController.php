@@ -37,7 +37,7 @@ use OCP\IRequest;
 use OCP\IUserSession;
 
 /**
- * Serves the per-member answer links of a written round to its body's signatories.
+ * Serves the per-member answer links of a written round to its opener and its body's signatories.
  */
 class WrittenRoundLinksController extends Controller {
 	use TranslatesText;
@@ -47,7 +47,7 @@ class WrittenRoundLinksController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest             $request     The request.
-	 * @param WrittenRoundLinkList $links       Lists the links for a signatory.
+	 * @param WrittenRoundLinkList $links       Lists the links for the opener or a signatory.
 	 * @param IUserSession         $userSession The signed-in user.
 	 * @param IL10N|null           $l10n        Translates the refusals.
 	 */
@@ -65,7 +65,7 @@ class WrittenRoundLinksController extends Controller {
 	 *
 	 * @param string $id The voting round id.
 	 *
-	 * @return JSONResponse 200 with the list, 401 signed out, 403 not a signatory of the body, 404 no written round.
+	 * @return JSONResponse 200 with the list, 401 signed out, 403 neither the opener nor a signatory of the body, 404 no written round.
 	 *
 	 * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
 	 */

@@ -186,7 +186,7 @@ class OpenCatalogiPublisherTest extends TestCase {
 	/**
 	 * The catalogue publication of an agenda carries no agenda item, so no link label or address reaches it.
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
 	 *
 	 * @return void
 	 */

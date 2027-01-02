@@ -75,7 +75,7 @@ class AgendaItemSubmissionController extends Controller {
 	}//end __construct()
 
 	/**
-	 * Add an item to the meeting: `POST /api/agendas/{meetingId}/items`, body `{title, description?, itemType?}`.
+	 * Add an item to the meeting: `POST /api/agendas/{meetingId}/items`, body `{title, description?, itemType?, estimatedDuration?}`.
 	 *
 	 * @param string $meetingId UUID of the meeting.
 	 *

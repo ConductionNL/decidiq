@@ -63,6 +63,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Decidiq\Service\ParticipantResolver::class)]
 #[UsesClass(\OCA\Decidiq\Service\Records\SecurityClassification::class)]
 #[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
+#[UsesClass(\OCA\Decidiq\Service\BodyRosterReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\MembershipRole::class)]
 class ArchivalDossierServiceTest extends TestCase {
 
 	private const MEETING = '5d1f0a10-0000-4000-8000-000000000001';

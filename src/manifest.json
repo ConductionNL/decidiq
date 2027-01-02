@@ -207,14 +207,14 @@
 						"type": "stats-block",
 						"title": "Decisions",
 						"_note": "meeting-kpis-on-engine: the count is section 0 (active-decisions) of the meeting-kpis report template, rendered by the OpenRegister report engine. The three engine-backed cards send the same request, so the widget fetches the template once for the row.",
-						"content": { "entries": [{ "title": "Decisions", "icon": "Gavel", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "0.groups.0.value", "route": { "name": "Decisions" } }] }
+						"content": { "entries": [{ "title": "Decisions", "icon": "Gavel", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "0.groups.0.value", "route": { "name": "Decisions" } }] }
 					},
 					{
 						"id": "upcoming-meetings-kpi",
 						"type": "stats-block",
 						"title": "Upcoming meetings",
 						"_note": "meeting-kpis-on-engine: section 1 (upcoming-meetings) of the meeting-kpis report template.",
-						"content": { "entries": [{ "title": "Upcoming meetings", "icon": "CalendarClock", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "1.groups.0.value", "route": { "name": "Meetings" } }] }
+						"content": { "entries": [{ "title": "Upcoming meetings", "icon": "CalendarClock", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "1.groups.0.value", "route": { "name": "Meetings" } }] }
 					},
 					{
 						"id": "pending-votes-kpi",
@@ -226,7 +226,7 @@
 						"type": "stats-block",
 						"title": "Open action items",
 						"_note": "meeting-kpis-on-engine: section 2 (overdue-actions) of the meeting-kpis report template. An action item with no taskStatus is not counted; the change's design names that difference.",
-						"content": { "entries": [{ "title": "Overdue action items", "icon": "AlertOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "2.groups.0.value", "route": { "name": "ActionItems" } }] }
+						"content": { "entries": [{ "title": "Overdue action items", "icon": "AlertOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "2.groups.0.value", "route": { "name": "ActionItems" } }] }
 					},
 					{
 						"id": "awaiting-ratification-kpi",
@@ -345,7 +345,7 @@
 						"id": "overdue-reviews-kpi",
 						"type": "stats-block",
 						"title": "Other positions without a current review",
-						"content": { "entries": [{ "title": "Other positions without a current review", "icon": "AccountClockOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "3.groups.0.value", "route": { "name": "AncillaryPositions", "query": { "lifecycle": ["reported", "public", "internal"], "reviewedAt[lt]": "@today-365d" } } }] }
+						"content": { "entries": [{ "title": "Other positions without a current review", "icon": "AccountClockOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "3.groups.0.value", "route": { "name": "AncillaryPositions", "query": { "lifecycle": ["reported", "public", "internal"], "reviewedAt[lt]": "@today-365d" } } }] }
 					},
 					{
 						"_note": "member-onboarding Task 4 (REQ-MOB-011). The overdue-steps cut needs an array predicate over steps[].dueDate against now, which the widget filter DSL does not have; per the task's documented fallback this KPI counts the records that are not finished (started or in-execution) and routes to the index pre-filtered to the same set, where each record shows its overdue steps. It never claims to count overdue steps.",
@@ -807,7 +807,8 @@
 				"widget-body-efficiency": "GovernanceBodyEfficiencyTab",
 				"widget-body-retention": "GovernanceBodyRetentionTab",
 				"widget-body-evaluations": "GovernanceBodyEvaluationsTab",
-				"widget-body-composition": "GovernanceBodyCompositionTab"
+				"widget-body-composition": "GovernanceBodyCompositionTab",
+				"widget-body-configuration": "GovernanceBodyConfigurationTab"
 			},
 			"title": "Governance body",
 			"config": {
@@ -824,6 +825,7 @@
 					{ "id": "body-efficiency", "type": "custom", "component": "GovernanceBodyEfficiencyTab", "title": "Efficiency", "icon": "ChartBar" },
 					{ "id": "body-retention", "type": "custom", "component": "GovernanceBodyRetentionTab", "title": "Recording retention", "icon": "ShieldCheckOutline" },
 					{ "id": "body-composition", "type": "custom", "component": "GovernanceBodyCompositionTab", "title": "Composition", "icon": "AccountGroup" },
+					{ "id": "body-configuration", "type": "custom", "component": "GovernanceBodyConfigurationTab", "title": "Governance configuration", "icon": "CogOutline" },
 					{"id": "body-remuneration", "type": "object-list", "title": "Remuneration this year", "icon": "CashMultiple", "content": {"register": "decidiq", "schema": "mandate-remuneration", "filter": {"governanceBody": "@objectId", "year": "@currentFiscalYear"}, "sort": {"field": "fixedFee", "dir": "desc"}, "columns": [{"key": "person", "label": "Person", "widget": "link"}, {"key": "fixedFee", "label": "Fixed fee"}, {"key": "meetingFee", "label": "Meeting fee"}, {"key": "expenseAllowance", "label": "Expense allowance"}, {"key": "currency", "label": "Currency"}, {"key": "disclosed", "label": "Disclosed", "widget": "badge"}], "limit": 20, "allowCreate": true, "emptyText": "No remuneration recorded for this year, or none you can read."}},
 					{"id": "body-remuneration-total", "type": "stats-block", "title": "Remuneration total", "icon": "CashMultiple", "content": {"entries": [{"title": "Fixed fees this year", "icon": "CashMultiple", "format": "currency", "register": "decidiq", "schema": "mandate-remuneration", "metric": "sum", "field": "fixedFee", "filter": {"governanceBody": "@objectId", "year": "@currentFiscalYear", "currency": "EUR"}}]}},
 					{ "id": "body-evaluations", "type": "custom", "component": "GovernanceBodyEvaluationsTab", "title": "Self-evaluation", "icon": "ClipboardCheckOutline" },
@@ -860,7 +862,8 @@
 					{ "id": "17", "widgetId": "body-workspace", "gridX": 0, "gridY": 50, "gridWidth": 12, "gridHeight": 4 },
 					{ "id": "18", "widgetId": "body-composition", "gridX": 0, "gridY": 54, "gridWidth": 12, "gridHeight": 7 },
 					{ "id": "19", "widgetId": "body-remuneration", "gridX": 0, "gridY": 61, "gridWidth": 8, "gridHeight": 5 },
-					{ "id": "20", "widgetId": "body-remuneration-total", "gridX": 8, "gridY": 61, "gridWidth": 4, "gridHeight": 5 }
+					{ "id": "20", "widgetId": "body-remuneration-total", "gridX": 8, "gridY": 61, "gridWidth": 4, "gridHeight": 5 },
+					{ "id": "23", "widgetId": "body-configuration", "gridX": 0, "gridY": 70, "gridWidth": 12, "gridHeight": 4 }
 				],
 				"sidebar": {
 					"enabled": true,
@@ -889,6 +892,8 @@
 				],
 				"register": "decidiq",
 				"schema": "meeting",
+				"createModal": "MeetingCreateDialog",
+				"_createModalNote": "The Add button opens the New meeting dialog, which has the Recurrence panel (REQ-RMS-001): it saves the meeting and, when a frequency is chosen, makes the series from it in the same step. excludeFields below still shapes the edit form.",
 				"excludeFields": ["lifecycle", "isPublic"],
 				"_excludeNote": "isPublic stays out of the New dialog: the form seeds an untouched checkbox as false, which counts as an entered value and so overrides the meeting type's isPublic and the governance body's publishingPolicy (MeetingDefaultsListener, p3-citizen-participation 'Governance body sets default publication policy'). A new meeting takes those defaults; staff change the public flag on the meeting's own page.",
 				"cardFields": ["scheduledDate", "governanceBody", "location", "lifecycle"],

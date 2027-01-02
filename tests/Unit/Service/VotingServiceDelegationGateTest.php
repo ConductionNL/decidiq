@@ -61,6 +61,7 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/specs/user-settings/spec.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\VoteCastActivity::class)]
 class VotingServiceDelegationGateTest extends TestCase {
 	use VotingFacadeCalls;
 

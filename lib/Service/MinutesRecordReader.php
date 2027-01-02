@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Exception\MissingObjectException;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
@@ -171,4 +172,76 @@ class MinutesRecordReader {
 		}//end try
 
 	}//end fetchMeeting()
+
+	/**
+	 * Resolve an agenda item's display title and payload (fail-soft to the UUID and no payload).
+	 *
+	 * The payload carries the item's links, which the minutes document lists for members
+	 * (agenda-item-links, REQ-AIL-004).
+	 *
+	 * @param string $agendaItemId UUID of the agenda item
+	 *
+	 * @return array{title: string, item: array<string, mixed>} The title (the UUID when unresolvable) and the payload
+	 *
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 */
+	public function agendaItem(string $agendaItemId): array {
+		if ($agendaItemId === '') {
+			return ['title' => 'Agendapunt', 'item' => []];
+		}
+
+		try {
+			return $this->lookupAgendaItem(agendaItemId: $agendaItemId);
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				'Decidiq: agenda item title lookup failed for document generation',
+				['agendaItemId' => $agendaItemId, 'error' => $e->getMessage()]
+			);
+		}
+
+		return ['title' => $agendaItemId, 'item' => []];
+	}//end agendaItem()
+
+	/**
+	 * The title, or else the name, of an agenda item with its payload; its UUID and no payload when it is missing.
+	 *
+	 * @param string $agendaItemId UUID of the agenda item
+	 *
+	 * @return array{title: string, item: array<string, mixed>}
+	 */
+	private function lookupAgendaItem(string $agendaItemId): array {
+		$entity = $this->objectService->find(id: $agendaItemId, options: (new RegisterOptions())->find(schema: 'agenda-item'));
+		if ($entity === null) {
+			return ['title' => $agendaItemId, 'item' => []];
+		}
+
+		$item = $entity->getObject();
+		return ['title' => (string)($item['title'] ?? ($item['name'] ?? $agendaItemId)), 'item' => $item];
+	}//end lookupAgendaItem()
+
+	/**
+	 * Save the Minutes object with its generated-document record (fail-soft).
+	 *
+	 * @param string              $minutesId UUID of the Minutes object
+	 * @param array<string,mixed> $minutes   The Minutes object data with the record appended
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/resolution-minutes/spec.md
+	 */
+	public function saveWithDocument(string $minutesId, array $minutes): void {
+		try {
+			$this->objectService->saveObject(
+				object: $minutes,
+				options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
+			);
+		} catch (Throwable $e) {
+			// The document itself was persisted; a failed bookkeeping write must
+			// not fail the request. Log and continue.
+			$this->logger->warning(
+				'Decidiq: failed to record generated document on minutes object',
+				['minutesId' => $minutesId, 'error' => $e->getMessage()]
+			);
+		}
+	}//end saveWithDocument()
 }//end class

@@ -24,6 +24,7 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,6 +33,8 @@ use Psr\Log\LoggerInterface;
  * A meeting's participants decide who participates; account first, owner only without one.
  */
 #[CoversClass(\OCA\Decidiq\Service\ParticipantResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\BodyRosterReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\MembershipRole::class)]
 class ParticipantResolverCoverageTest extends TestCase {
 
 	/**
