@@ -127,4 +127,18 @@ describe('the request token on every fetch', () => {
 		expect(body).toContain('/my-roles')
 		expect(body).toContain('readRequestHeaders()')
 	})
+
+	it('sends the token from sendSeries on the series tab', () => {
+		const text = readFileSync(
+			join(SRC, 'components/tabs/MeetingSeriesTab.vue'),
+			'utf8',
+		)
+		const start = text.indexOf('async sendSeries(')
+		expect(start).toBeGreaterThan(-1)
+		const body = text.slice(start, text.indexOf('async saveStandingAgenda()', start))
+		expect(body).toContain('/series')
+		expect(body).toContain('putJson(path, body)')
+		expect(body).toContain('postJson(path, body)')
+		expect(body).not.toMatch(/\bfetch\(/)
+	})
 })

@@ -1,0 +1,70 @@
+{
+	"_note": "planned-agenda-report-engine (decidiq#3264): the long-term agenda report is a template on OpenRegister's report engine, owned by decidiq. The engine counts with the reader's rights, and writes html, pdf, xlsx, ods and csv. The list's filters are the template parameters; a parameter left out filters nothing.",
+	"_spec": "openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md",
+	"components": {
+		"objects": [
+			{
+				"@self": {
+					"register": "report-templates",
+					"schema": "report-templates",
+					"slug": "planned-agenda"
+				},
+				"name": "Long-term agenda",
+				"slug": "planned-agenda",
+				"app": "decidiq",
+				"description": "The items of the long-term agenda as the list filters select them, ordered by planned period, with the topic each track belongs to.",
+				"dataSource": {
+					"register": "decidiq",
+					"schema": "planned-agenda-item"
+				},
+				"dateField": "none",
+				"parameters": [
+					{ "name": "owner", "type": "string", "required": false },
+					{ "name": "author", "type": "string", "required": false },
+					{ "name": "lifecycle", "type": "string", "required": false },
+					{ "name": "governanceBody", "type": "string", "required": false },
+					{ "name": "plannedPeriod", "type": "string", "required": false },
+					{ "name": "expectedType", "type": "string", "required": false },
+					{ "name": "ownerType", "type": "string", "required": false },
+					{ "name": "parentItem", "type": "string", "required": false }
+				],
+				"sections": [
+					{
+						"key": "items",
+						"title": "Long-term agenda",
+						"type": "rows",
+						"dateField": "none",
+						"filters": {
+							"owner": { "$param": "owner" },
+							"author": { "$param": "author" },
+							"lifecycle": { "$param": "lifecycle" },
+							"governanceBody": { "$param": "governanceBody" },
+							"plannedPeriod": { "$param": "plannedPeriod" },
+							"expectedType": { "$param": "expectedType" },
+							"ownerType": { "$param": "ownerType" },
+							"parentItem": { "$param": "parentItem" }
+						},
+						"columns": [
+							{ "field": "subject", "title": "Subject" },
+							{ "field": "parentItem", "title": "Topic" },
+							{ "field": "governanceBody", "title": "Governance body" },
+							{ "field": "plannedPeriod", "title": "Planned period" },
+							{ "field": "owner", "title": "Portfolio holder" },
+							{ "field": "author", "title": "Author" },
+							{ "field": "lifecycle", "title": "Status" }
+						],
+						"sort": { "field": "plannedPeriod", "direction": "asc" },
+						"limit": 500
+					}
+				],
+				"formats": [
+					"pdf",
+					"xlsx",
+					"ods",
+					"csv",
+					"html"
+				]
+			}
+		]
+	}
+}
