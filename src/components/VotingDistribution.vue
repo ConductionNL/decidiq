@@ -176,8 +176,7 @@ export default {
 				showError(t('decidiq', 'The reminder could not be sent.'))
 				return
 			}
-			this.now = Date.now()
-			this.disabledUntil = this.now + REMIND_COOLDOWN_SECONDS * 1000
+			this.lockButton()
 			showSuccess(
 				n(
 					'decidiq',
@@ -187,6 +186,17 @@ export default {
 					{ count: reminded },
 				),
 			)
+		},
+
+		/**
+		 * Disable the reminder button for a minute, so members are not flooded.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+		 */
+		lockButton() {
+			this.now = Date.now()
+			this.disabledUntil = this.now + REMIND_COOLDOWN_SECONDS * 1000
 		},
 	},
 }
