@@ -50,25 +50,34 @@ export function reportRequest(query = {}, format = 'pdf') {
 }
 
 /**
+ * The body of an error response. A blob response carries an error body as a Blob too, so that is read as JSON.
+ *
+ * @param {object} error The request's error.
+ * @return {Promise<object|null>} The body, or null when it is not JSON.
+ * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
+ */
+async function errorBody(error) {
+	const body = error?.response?.data
+	if (typeof Blob === 'undefined' || !(body instanceof Blob)) {
+		return body
+	}
+	try {
+		return JSON.parse(await body.text())
+	} catch {
+		return null
+	}
+}
+
+/**
  * The refusal's own sentence, or a general one. The engine names a parameter
  * it refuses; that sentence is shown as it came.
- *
- * A blob response carries an error body as a Blob too, so that is read as JSON first.
  *
  * @param {object} error The request's error.
  * @return {Promise<string>} What to tell the user.
  * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
  */
 export async function refusalMessage(error) {
-	let body = error?.response?.data
-	if (typeof Blob !== 'undefined' && body instanceof Blob) {
-		try {
-			body = JSON.parse(await body.text())
-		} catch {
-			body = null
-		}
-	}
-	const message = body?.message
+	const message = (await errorBody(error))?.message
 	if (typeof message === 'string' && message !== '') {
 		return message
 	}
