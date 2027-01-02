@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "Глас од %1$s о \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Глас од %1$s о \"%2$s\": \"%3$s\"",
         "%1$d for, %2$d against, %3$d abstained": "%1$d за, %2$d против, %3$d уздржано",
         "%1$d updates from %2$s": "%1$d ажурирања од %2$s",
         "%d updates from the bodies you follow": "%d ажурирања од тела која пратите",
@@ -227,6 +229,8 @@
         "votes": "гласови",
         "weekly": "недељно",
         "yes": "да",
+        "{user} cast a vote on {object}": "Глас од {user} о {object}",
+        "{user} voted \"%1$s\" on {object}": "Глас од {user} о {object}: \"%1$s\"",
         "Depublication date": "Датум повлачења објаве",
         "No streaming service is connected": "Није повезана ниједна услуга за пренос",
         "Broadcast": "Пренос",

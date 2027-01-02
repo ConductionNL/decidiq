@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s szavazott: \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s szavazata (\"%3$s\"): \"%2$s\"",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Döntéshozatali esemény (határozat, ülés, szavazás vagy döntés) történt a Decidiqben",
         "Aangenomen": "Elfogadva",
         "Abstain": "Tartózkodás",
@@ -131,6 +133,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "A filinq nincs telepítve, ezért a határozatlista PDF helyett HTML-ként lett mentve.",
         "Proof package": "Bizonyítékcsomag",
         "Documents": "Dokumentumok",
+        "{user} cast a vote on {object}": "{user} szavazott: {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} szavazata (\"%1$s\"): {object}",
         "papers": "anyagok",
         "minutes": "jegyzőkönyvek",
         "daily": "naponta",

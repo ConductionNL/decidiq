@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "Ο/Η %1$s ψήφισε για \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Ο/Η %1$s ψήφισε \"%3$s\" για \"%2$s\"",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Ένα γεγονός διακυβέρνησης (απόφαση, συνεδρίαση, ψηφοφορία ή ψήφισμα) έγινε στο Decidiq",
         "Aangenomen": "Εγκρίθηκε",
         "Abstain": "Αποχή",
@@ -130,6 +132,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "Το filinq δεν είναι εγκατεστημένο, γι' αυτό ο κατάλογος αποφάσεων αποθηκεύτηκε ως HTML αντί για PDF.",
         "Proof package": "Πακέτο αποδεικτικών",
         "Documents": "Έγγραφα",
+        "{user} cast a vote on {object}": "Ο/Η {user} ψήφισε για {object}",
+        "{user} voted \"%1$s\" on {object}": "Ο/Η {user} ψήφισε \"%1$s\" για {object}",
         "papers": "έγγραφα",
         "minutes": "πρακτικά",
         "daily": "καθημερινά",

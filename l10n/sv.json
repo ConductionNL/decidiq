@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s har röstat om \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s har röstat \"%3$s\" om \"%2$s\"",
         "%1$d for, %2$d against, %3$d abstained": "%1$d för, %2$d emot, %3$d avstod",
         "%1$d updates from %2$s": "%1$d uppdateringar från %2$s",
         "%d updates from the bodies you follow": "%d uppdateringar från de organ du följer",
@@ -221,6 +223,8 @@
         "votes": "röster",
         "weekly": "varje vecka",
         "yes": "ja",
+        "{user} cast a vote on {object}": "{user} har röstat om {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} har röstat \"%1$s\" om {object}",
         "Depublication date": "Datum för avpublicering",
         "No streaming service is connected": "Ingen strömningstjänst är ansluten",
         "Broadcast": "Sändning",

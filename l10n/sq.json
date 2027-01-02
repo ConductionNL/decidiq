@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s votoi për \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s votoi \"%3$s\" për \"%2$s\"",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Një ngjarje qeverisje (vendim, mbledhje, votë ose rezolutë) ka ndodhur në Decidiq",
         "Aangenomen": "Miratuar",
         "Abstain": "Abstenim",
@@ -129,6 +131,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "filinq nuk është i instaluar, prandaj lista e vendimeve u ruajt si HTML në vend të PDF.",
         "Proof package": "Pakoja e provave",
         "Documents": "Dokumente",
+        "{user} cast a vote on {object}": "{user} votoi për {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} votoi \"%1$s\" për {object}",
         "papers": "dokumentet",
         "minutes": "procesverbalet",
         "daily": "çdo ditë",
