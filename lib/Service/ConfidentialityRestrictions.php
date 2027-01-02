@@ -95,6 +95,47 @@ class ConfidentialityRestrictions {
 	}//end isDecisionRestricted()
 
 	/**
+	 * The active restriction on a document, if one keeps it out of publication.
+	 *
+	 * @param string $documentId The document id.
+	 *
+	 * @return array{id: string, ground: string}|null The blocking restriction's id and ground id, or null.
+	 *
+	 * @throws ConfidentialityUnreadableException When the restrictions cannot be read.
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-009-publication-guard-for-objects-under-active-geheimhouding
+	 */
+	public function activeRestrictionOfDocument(string $documentId): ?array {
+		try {
+			$rows = $this->objectService->findAll(
+				config: ['filters' => (['register' => 'decidiq', 'schema' => 'confidentiality-restriction', 'scope' => 'document', 'targetDocument' => $documentId])],
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			throw new ConfidentialityUnreadableException(
+				message: 'The document was not published: its confidentiality could not be checked. Try again in a moment.',
+				previous: $e
+			);
+		}
+
+		foreach (($rows['results'] ?? $rows) as $row) {
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$row = $row->jsonSerialize();
+			}
+
+			if (is_array($row) === true
+				&& (string)($row['targetDocument'] ?? '') === $documentId
+				&& in_array(($row['lifecycle'] ?? ''), self::ACTIVE_STATES, true) === true
+			) {
+				return ['id' => (string)($row['id'] ?? $row['uuid'] ?? ''), 'ground' => (string)($row['ground'] ?? '')];
+			}
+		}
+
+		return null;
+	}//end activeRestrictionOfDocument()
+
+	/**
 	 * The decision-scoped restriction rows that name a decision, read in
 	 * system context.
 	 *

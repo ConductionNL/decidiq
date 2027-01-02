@@ -193,6 +193,8 @@ Objects under an active geheimhouding (lifecycle `opgelegd` or `bekrachtigd`) MU
 - THEN payload construction MUST be refused before eligibility evaluation
 - AND the error MUST reference the blocking geheimhouding and its ground citation
 
+@e2e exclude covered by tests/Unit/Service/DocumentGeheimhoudingGuardTest.php::testARatifiedRestrictionRefusesTheDocumentNamingItAndItsGround (phpunit: the refusal names the geheimhouding id and its ground citation) and testTheRefusalComesBeforeEligibilityIsEvaluated
+
 ### Requirement: REQ-EMB-010 Confidentiality status timeline widget on GeheimhoudingDetail
 
 The `GeheimhoudingDetail` page MUST render a `confidentiality-status-timeline` widget showing the record's lifecycle as an ordered sequence — imposed (`imposedAt`, `imposedBy`/`imposedByBody`) → bekrachtiging (`ratificationDeadline`, and once set, `ratificationDate`/`ratificationDecision`/`ratificationAgendaItem`) → dissolution (`liftingDate`/`dissolutionDecision`, when present) — with each populated stage showing its date and, where set, a resolved link to the relevant Decision/AgendaItem. Stages that have not yet occurred (e.g. dissolution on a still-`imposed` record) MUST render as pending, not omitted, so the reader sees the full expected sequence.

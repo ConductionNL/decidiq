@@ -358,6 +358,10 @@ class PublicationEligibilityService {
 			throw new AccessDeniedException(message: 'This kind of item cannot be published.');
 		}
 
+		if ($sourceType === 'incoming-document') {
+			$this->assertDocumentNotRestricted(documentId: $sourceId);
+		}
+
 		$this->assertTypeEligible(sourceType: $sourceType, source: ['id' => $sourceId, 'data' => $data]);
 
 		return $data;
@@ -424,6 +428,38 @@ class PublicationEligibilityService {
 		}
 
 	}//end assertDecisionEligible()
+
+	/**
+	 * Refuse a document under an imposed or ratified geheimhouding, naming it and its ground.
+	 *
+	 * @param string $documentId The document id.
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-009-publication-guard-for-objects-under-active-geheimhouding
+	 *
+	 * @throws AccessDeniedException When a restriction keeps the document out.
+	 * @throws \OCA\Decidiq\Exception\ConfidentialityUnreadableException When the restrictions cannot be read.
+	 *
+	 * @return void
+	 */
+	private function assertDocumentNotRestricted(string $documentId): void {
+		$restriction = $this->confidentiality->activeRestrictionOfDocument(documentId: $documentId);
+		if ($restriction === null) {
+			return;
+		}
+
+		$citation = $restriction['ground'];
+		if ($restriction['ground'] !== '') {
+			try {
+				$citation = (string)($this->loadObject(schema: 'confidentiality-ground', id: $restriction['ground'])['citation'] ?? $citation);
+			} catch (MissingObjectException) {
+				$citation = $restriction['ground'];
+			}
+		}
+
+		throw new AccessDeniedException(
+			message: sprintf('This document is under geheimhouding %s (ground: %s) and cannot be published.', $restriction['id'], $citation)
+		);
+	}//end assertDocumentNotRestricted()
 
 	/**
 	 * Refuse a decision under an imposed or ratified confidentiality restriction.
