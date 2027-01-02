@@ -21,7 +21,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use GuzzleHttp\Exception\ConnectException;
 use Psr\Http\Client\NetworkExceptionInterface;
 use Throwable;
 
@@ -64,7 +63,7 @@ final class OriPublicationRetryPolicy {
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
 	public static function isRetriable(Throwable $error): bool {
-		if ($error instanceof NetworkExceptionInterface || $error instanceof ConnectException) {
+		if ($error instanceof NetworkExceptionInterface) {
 			return true;
 		}
 
