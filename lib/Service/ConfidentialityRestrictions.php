@@ -108,7 +108,14 @@ class ConfidentialityRestrictions {
 	public function activeRestrictionOfDocument(string $documentId): ?array {
 		try {
 			$rows = $this->objectService->findAll(
-				config: ['filters' => (['register' => 'decidiq', 'schema' => 'confidentiality-restriction', 'scope' => 'document', 'targetDocument' => $documentId])],
+				config: [
+					'filters' => [
+						'register' => 'decidiq',
+						'schema' => 'confidentiality-restriction',
+						'scope' => 'document',
+						'targetDocument' => $documentId,
+					],
+				],
 				_rbac: false,
 				_multitenancy: false
 			);

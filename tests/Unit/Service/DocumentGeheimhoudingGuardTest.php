@@ -43,7 +43,7 @@ class DocumentGeheimhoudingGuardTest extends TestCase {
 	 * @return PublicationEligibilityService
 	 */
 	private function service(array $restrictions, array $objects): PublicationEligibilityService {
-		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn(['results' => $restrictions]);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null) use ($objects): ?object {
@@ -52,16 +52,16 @@ class DocumentGeheimhoudingGuardTest extends TestCase {
 					return null;
 				}
 
-				$entity = $this->createMock(ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($data);
 				return $entity;
 			}
 		);
 
 		return new PublicationEligibilityService(
-			$this->createMock(LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objectService,
-			confidentiality: new ConfidentialityRestrictions($objectService),
+			confidentiality: new ConfidentialityRestrictions(objectService: $objectService),
 		);
 	}//end service()
 
@@ -72,8 +72,8 @@ class DocumentGeheimhoudingGuardTest extends TestCase {
 	 */
 	public function testARatifiedRestrictionRefusesTheDocumentNamingItAndItsGround(): void {
 		$service = $this->service(
-			[['id' => 'gh-1', 'targetDocument' => 'doc-1', 'lifecycle' => 'ratified', 'ground' => 'ground-1']],
-			[
+			restrictions: [['id' => 'gh-1', 'targetDocument' => 'doc-1', 'lifecycle' => 'ratified', 'ground' => 'ground-1']],
+			objects: [
 				'ingekomen-stuk' => ['lifecycle' => 'disposed'],
 				'confidentiality-ground' => ['citation' => 'Woo 5.1.2.e'],
 			]
@@ -81,10 +81,10 @@ class DocumentGeheimhoudingGuardTest extends TestCase {
 
 		try {
 			$service->assertEligible('incoming-document', 'doc-1');
-			$this->fail('The document under geheimhouding was let through.');
+			$this->fail(message: 'The document under geheimhouding was let through.');
 		} catch (AccessDeniedException $e) {
-			$this->assertStringContainsString('gh-1', $e->getMessage());
-			$this->assertStringContainsString('Woo 5.1.2.e', $e->getMessage());
+			$this->assertStringContainsString(needle: 'gh-1', haystack: $e->getMessage());
+			$this->assertStringContainsString(needle: 'Woo 5.1.2.e', haystack: $e->getMessage());
 		}
 	}//end testARatifiedRestrictionRefusesTheDocumentNamingItAndItsGround()
 
@@ -95,12 +95,12 @@ class DocumentGeheimhoudingGuardTest extends TestCase {
 	 */
 	public function testTheRefusalComesBeforeEligibilityIsEvaluated(): void {
 		$service = $this->service(
-			[['id' => 'gh-2', 'targetDocument' => 'doc-2', 'lifecycle' => 'imposed', 'ground' => '']],
-			['ingekomen-stuk' => ['lifecycle' => 'received']]
+			restrictions: [['id' => 'gh-2', 'targetDocument' => 'doc-2', 'lifecycle' => 'imposed', 'ground' => '']],
+			objects: ['ingekomen-stuk' => ['lifecycle' => 'received']]
 		);
 
-		$this->expectException(AccessDeniedException::class);
-		$this->expectExceptionMessageMatches('/geheimhouding gh-2/');
+		$this->expectException(exception: AccessDeniedException::class);
+		$this->expectExceptionMessageMatches(regularExpression: '/geheimhouding gh-2/');
 		$service->assertEligible('incoming-document', 'doc-2');
 	}//end testTheRefusalComesBeforeEligibilityIsEvaluated()
 
@@ -111,12 +111,12 @@ class DocumentGeheimhoudingGuardTest extends TestCase {
 	 */
 	public function testALiftedRestrictionDoesNotRefuseTheDocument(): void {
 		$service = $this->service(
-			[['id' => 'gh-3', 'targetDocument' => 'doc-3', 'lifecycle' => 'lifted', 'ground' => 'ground-1']],
-			['ingekomen-stuk' => ['lifecycle' => 'received']]
+			restrictions: [['id' => 'gh-3', 'targetDocument' => 'doc-3', 'lifecycle' => 'lifted', 'ground' => 'ground-1']],
+			objects: ['ingekomen-stuk' => ['lifecycle' => 'received']]
 		);
 
-		$this->expectException(AccessDeniedException::class);
-		$this->expectExceptionMessage('Only an incoming document whose routing the council confirmed can be published.');
+		$this->expectException(exception: AccessDeniedException::class);
+		$this->expectExceptionMessage(message: 'Only an incoming document whose routing the council confirmed can be published.');
 		$service->assertEligible('incoming-document', 'doc-3');
 	}//end testALiftedRestrictionDoesNotRefuseTheDocument()
 }//end class
