@@ -180,6 +180,25 @@ final class MeetingSeriesControllerTest extends TestCase {
 	}//end testAPatternWithAStandingAgendaSavesBoth()
 
 	/**
+	 * A request that clears the standing agenda takes it off and changes no pattern.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function testClearingTheStandingAgendaTakesItOff(): void {
+		$this->maintenance->expects($this->never())->method('changePattern');
+		$this->maintenance->expects($this->never())->method('changeStandingAgenda');
+		$this->maintenance->expects($this->once())->method('clearStandingAgenda')
+			->with($this->callback(static fn (MeetingSeriesChange $c): bool => $c->meetingId === 'm1' && $c->actor === 'secretary'))
+			->willReturn(['success' => true, 'series' => 's', 'updated' => 0, 'added' => 0, 'message' => 'ok']);
+
+		$response = $this->controller(uid: 'secretary', params: ['clearStandingAgenda' => true])->update(id: 'm1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testClearingTheStandingAgendaTakesItOff()
+
+	/**
 	 * The grouped list needs a signed-in user and wraps the groups in `results`.
 	 *
 	 * @return void

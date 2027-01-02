@@ -10106,6 +10106,8 @@ OC.L10N.register(
         "The meeting could not be saved.": "De vergadering kon niet worden opgeslagen.",
         "Save standing agenda": "Vaste agenda opslaan",
         "The standing agenda was not saved.": "De vaste agenda is niet opgeslagen.",
+        "Remove standing agenda": "Vaste agenda verwijderen",
+        "The agenda templates could not be loaded.": "De agendasjablonen konden niet worden geladen.",
         "Could not load the template": "Kon het sjabloon niet laden",
         "This template has no agenda items yet.": "Dit sjabloon heeft nog geen agendapunten."
     },
