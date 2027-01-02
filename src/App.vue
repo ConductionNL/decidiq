@@ -79,12 +79,11 @@ import { showError, showSuccess, showWarning } from '@nextcloud/dialogs'
 import { translate as ncT } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { defineAsyncComponent, reactive } from 'vue'
-import SpeakingRequestDeadlineCell from './components/cells/SpeakingRequestDeadlineCell.vue'
-import VotingParticipationCell from './components/cells/VotingParticipationCell.vue'
 import ExportBundleModal from './modals/ExportBundleModal.vue'
 import ReactionApproveModal from './modals/ReactionApproveModal.vue'
 import ReactionRejectModal from './modals/ReactionRejectModal.vue'
 import UserSettings from './views/settings/UserSettings.vue'
+import cellWidgets from './components/cells/cellWidgets.js'
 import { DEFAULT_MODE, MODE_LABELS } from './config/modeLabels.js'
 import { approveReaction, rejectReaction } from './services/participationApi.js'
 import { initializeStores, useSettingsStore } from './store/store.js'
@@ -228,10 +227,7 @@ export default {
 			 * registration deadline warning on the speaking requests overview
 			 * (inspreekrecht-plenair REQ-INS-010).
 			 */
-			cellWidgets: {
-				'speaking-deadline': SpeakingRequestDeadlineCell,
-				'voting-participation': VotingParticipationCell,
-			},
+			cellWidgets,
 
 			/**
 			 * Header-action handlers resolved by name. CnIndexPage looks a

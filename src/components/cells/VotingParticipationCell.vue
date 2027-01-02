@@ -16,9 +16,8 @@
 <script>
 import { generateUrl } from '@nextcloud/router'
 import {
-	distributionPath,
+	fetchDistribution,
 	participationOf,
-	readDistribution,
 } from '../../utils/ballotDistribution.js'
 
 export default {
@@ -77,22 +76,9 @@ export default {
 			if (!row || row.closedAt || !id) {
 				return
 			}
-			try {
-				const resp = await fetch(generateUrl(distributionPath(id)), {
-					headers: {
-						Accept: 'application/json',
-						requesttoken: OC.requestToken,
-					},
-				})
-				if (!resp.ok) {
-					return
-				}
-				const counts = readDistribution(await resp.json())
-				if (row === this.row) {
-					this.distribution = counts
-				}
-			} catch {
-				this.distribution = null
+			const counts = await fetchDistribution(generateUrl, id)
+			if (row === this.row) {
+				this.distribution = counts
 			}
 		},
 	},
