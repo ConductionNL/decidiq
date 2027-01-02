@@ -55,6 +55,8 @@ class VotingRecountController extends Controller {
 	 * @param VotingRoundGuardInterface     $guard        Per-meeting authorisation guard
 	 * @param VotingErrorResponderInterface $errors       Exception-to-status mapping
 	 * @param IUserSession                  $userSession  User session, for who settled a result
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md
 	 */
 	public function __construct(
 		IRequest $request,

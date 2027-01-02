@@ -66,6 +66,8 @@ class VotingRecountService implements VotingRecountServiceInterface {
 	 * @param VotingRoundResults     $results       Counts a round's ballots without saving
 	 * @param ObjectServiceInterface $objectService OpenRegister object service
 	 * @param ContainerInterface     $container     Resolves the activity publisher when needed
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md
 	 */
 	public function __construct(
 		private readonly VotingRoundResults $results,
