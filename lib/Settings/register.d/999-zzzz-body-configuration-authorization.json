@@ -1,0 +1,236 @@
+{
+  "_comment": "ADR-037 register fragment, story decidiq#3754 (REQ-GBC: the setting is read server-side and never taken from the request). BodyGovernanceConfiguration had no authorization block, so the register baseline let any signed-in user create a body's configuration and so choose agendaSubmission or writtenRoundOpeners for everyone. Create, update and delete are now limited to the administrators, the secretariat and the chair and secretary of the body the configuration names, matched the same way as the AgendaItem create rule in 999-read-rules-closed-agenda-items (a participant row with that role, or an active membership with that role). Read and list are for the administrators, the secretariat and the body's members (any participant row or active membership of the body). The server reads the configuration with the app's own authority (AgendaItemSubmissions, WrittenRoundStore, DeclaredGiftThresholdListener pass _rbac false), so the guarded routes keep working for members. Fragments merge in file-name order and a later version replaces an earlier one; 81-integrity-disclosures-in-plain-words sorts after 153-members-open-written-rounds, so this fragment sorts last (after 999-zzz-roles-from-memberships) to make 0.6.0 win and OpenRegister re-import the schema.",
+  "components": {
+    "schemas": {
+      "BodyGovernanceConfiguration": {
+        "slug": "body-governance-configuration",
+        "version": "0.6.0",
+        "authorization": {
+          "read": [
+            "decidiq-administrators",
+            "decidesk-administrators",
+            "decidiq-secretariat",
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "participant",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId"
+                  }
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "list": [
+            "decidiq-administrators",
+            "decidesk-administrators",
+            "decidiq-secretariat",
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "participant",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId"
+                  }
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "create": [
+            "decidiq-administrators",
+            "decidesk-administrators",
+            "decidiq-secretariat",
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "participant",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "where": {
+                      "role": {
+                        "$in": [
+                          "chair",
+                          "secretary"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    },
+                    "where": {
+                      "role": {
+                        "$in": [
+                          "chair",
+                          "secretary"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "update": [
+            "decidiq-administrators",
+            "decidesk-administrators",
+            "decidiq-secretariat",
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "participant",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "where": {
+                      "role": {
+                        "$in": [
+                          "chair",
+                          "secretary"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    },
+                    "where": {
+                      "role": {
+                        "$in": [
+                          "chair",
+                          "secretary"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "delete": [
+            "decidiq-administrators",
+            "decidesk-administrators",
+            "decidiq-secretariat",
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "participant",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "where": {
+                      "role": {
+                        "$in": [
+                          "chair",
+                          "secretary"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "membership",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "current": {
+                      "from": "startDate",
+                      "until": "endDate"
+                    },
+                    "where": {
+                      "role": {
+                        "$in": [
+                          "chair",
+                          "secretary"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -132,6 +132,73 @@ final class MeetingSeriesControllerTest extends TestCase {
 	}//end testTheServiceResultBecomesTheResponse()
 
 	/**
+	 * A request that names a standing agenda and no pattern goes to the standing agenda change.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function testAStandingAgendaWithoutAPatternChangesTheStandingAgenda(): void {
+		$this->maintenance->expects($this->never())->method('changePattern');
+		$this->maintenance->expects($this->once())->method('changeStandingAgenda')
+			->with($this->callback(static fn (MeetingSeriesChange $c): bool => $c->meetingId === 'm1' && $c->standingAgenda === 'tpl-weekly' && $c->actor === 'secretary'))
+			->willReturn(['success' => true, 'series' => 's', 'updated' => 3, 'added' => 5, 'message' => 'ok']);
+
+		$response = $this->controller(uid: 'secretary', params: ['standingAgenda' => 'tpl-weekly'])->update(id: 'm1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(5, $response->getData()['added']);
+	}//end testAStandingAgendaWithoutAPatternChangesTheStandingAgenda()
+
+	/**
+	 * A request with both a pattern and a standing agenda saves the standing agenda, then changes the pattern.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function testAPatternWithAStandingAgendaSavesBoth(): void {
+		$pattern = ['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-12-31'];
+		$order = [];
+		$this->maintenance->expects($this->once())->method('changeStandingAgenda')
+			->with($this->callback(static fn (MeetingSeriesChange $c): bool => $c->meetingId === 'm1' && $c->standingAgenda === 'tpl-weekly' && $c->actor === 'secretary'))
+			->willReturnCallback(static function () use (&$order): array {
+				$order[] = 'standing';
+				return ['success' => true, 'series' => 's', 'updated' => 1, 'added' => 4, 'message' => 'ok'];
+			});
+		$this->maintenance->expects($this->once())->method('changePattern')
+			->willReturnCallback(static function () use (&$order): array {
+				$order[] = 'pattern';
+				return ['success' => true, 'series' => 's', 'kept' => 1, 'removed' => 2, 'created' => 3, 'message' => 'ok'];
+			});
+
+		$response = $this->controller(uid: 'secretary', params: ['pattern' => $pattern, 'standingAgenda' => 'tpl-weekly'])->update(id: 'm1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(3, $response->getData()['created']);
+		$this->assertSame(['standing', 'pattern'], $order);
+	}//end testAPatternWithAStandingAgendaSavesBoth()
+
+	/**
+	 * A request that clears the standing agenda takes it off and changes no pattern.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function testClearingTheStandingAgendaTakesItOff(): void {
+		$this->maintenance->expects($this->never())->method('changePattern');
+		$this->maintenance->expects($this->never())->method('changeStandingAgenda');
+		$this->maintenance->expects($this->once())->method('clearStandingAgenda')
+			->with($this->callback(static fn (MeetingSeriesChange $c): bool => $c->meetingId === 'm1' && $c->actor === 'secretary'))
+			->willReturn(['success' => true, 'series' => 's', 'updated' => 0, 'added' => 0, 'message' => 'ok']);
+
+		$response = $this->controller(uid: 'secretary', params: ['clearStandingAgenda' => true])->update(id: 'm1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testClearingTheStandingAgendaTakesItOff()
+
+	/**
 	 * The grouped list needs a signed-in user and wraps the groups in `results`.
 	 *
 	 * @return void

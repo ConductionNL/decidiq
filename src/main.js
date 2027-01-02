@@ -45,6 +45,7 @@ import {
 	STRUCTURE_SETTING,
 } from './utils/structureProfile.js'
 import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
+import { answerLinkTarget } from './utils/writtenRound.js'
 
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
 // Library CSS: templates/index.php links css/nextcloud-vue.css (LibraryStylesheetCopy in
@@ -211,6 +212,9 @@ const router = createRouter({
 // declares a `permission` today, so this refuses nothing yet — it is here so the
 // first page that declares one is gated on arrival rather than silently not.
 router.beforeEach((to) => permissionGuard(to, permissions))
+
+// A member's in-app answer link (`?answer=1`) opens the tab with the answer buttons.
+router.beforeEach((to) => answerLinkTarget(to))
 
 /**
  * User-settings spec — "Set default landing page": when the user lands on the

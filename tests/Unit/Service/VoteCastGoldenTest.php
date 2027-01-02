@@ -86,6 +86,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
 #[UsesClass(VoteCastParts::class)]
 #[UsesClass(RegisterOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\VoteCastActivity::class)]
 class VoteCastGoldenTest extends TestCase {
 	use VotingFacadeCalls;
 
@@ -142,6 +143,45 @@ class VoteCastGoldenTest extends TestCase {
 			self::assertSame(json_encode($golden[$name]), json_encode($value), $name);
 		}
 	}//end testEveryCastMatchesTheRecording()
+
+	/**
+	 * A saved vote is logged to the activity feed once, with the round it was cast in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	public function testACastVoteIsLoggedToTheActivityFeedOnce(): void {
+		$publisher = $this->createMock(\OCA\Decidiq\Service\ActivityPublisherService::class);
+		$seen = [];
+		$publisher->expects(self::once())->method('publishGovernanceEvent')->willReturnCallback(
+			function (array $activity) use (&$seen): int {
+				$seen = ['subject' => $activity['subject'], 'status' => $activity['status']];
+				return 1;
+			}
+		);
+		$caster = $this->caster(store: new ArrayObject($this->store()), publisher: $publisher);
+
+		$this->castVoteOn($this->facade(caster: $caster), votingRoundId: 'round-open', participantId: 'p-1', value: 'for', isProxy: false, delegatorId: null, callerUid: 'alice');
+
+		self::assertSame(['subject' => 'vote_cast', 'status' => 'for'], $seen);
+	}//end testACastVoteIsLoggedToTheActivityFeedOnce()
+
+	/**
+	 * A refused ballot is not logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	public function testARefusedBallotIsNotLogged(): void {
+		$publisher = $this->createMock(\OCA\Decidiq\Service\ActivityPublisherService::class);
+		$publisher->expects(self::never())->method('publishGovernanceEvent');
+		$caster = $this->caster(store: new ArrayObject($this->store()), publisher: $publisher);
+
+		$this->expectException(RuntimeException::class);
+		$this->castVoteOn($this->facade(caster: $caster), votingRoundId: 'round-closed', participantId: 'p-1', value: 'for', isProxy: false, delegatorId: null, callerUid: 'alice');
+	}//end testARefusedBallotIsNotLogged()
 
 	/**
 	 * The cases: the facade's named arguments, or a paper recording.
@@ -254,11 +294,12 @@ class VoteCastGoldenTest extends TestCase {
 	/**
 	 * The casting service over the store, with every collaborator recording.
 	 *
-	 * @param ArrayObject $store The seeded objects
+	 * @param ArrayObject                                   $store    The seeded objects
+	 * @param \OCA\Decidiq\Service\ActivityPublisherService|null $publisher The activity publisher, when the test watches it
 	 *
 	 * @return VoteCastingService
 	 */
-	private function caster(ArrayObject $store): VoteCastingService {
+	private function caster(ArrayObject $store, ?\OCA\Decidiq\Service\ActivityPublisherService $publisher=null): VoteCastingService {
 		$objects = $this->objectService(store: $store);
 
 		$prefs = $this->createMock(NotificationPreferenceService::class);
@@ -274,11 +315,12 @@ class VoteCastGoldenTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($objects, $prefs, $appConfig): object {
+			static function (string $id) use ($objects, $prefs, $appConfig, $publisher): object {
 				return match ($id) {
 					'OCA\OpenRegister\Service\ObjectService' => $objects,
 					NotificationPreferenceServiceInterface::class => $prefs,
 					IAppConfig::class => $appConfig,
+					\OCA\Decidiq\Service\ActivityPublisherService::class => $publisher ?? throw new RuntimeException('no publisher'),
 					default => throw new RuntimeException('not wired: ' . $id),
 				};
 			}

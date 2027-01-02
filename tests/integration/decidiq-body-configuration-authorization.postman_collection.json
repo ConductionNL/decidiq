@@ -1,0 +1,924 @@
+{
+	"info": {
+		"name": "Decidiq body configuration authorization",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "decidiq#3754 (body-configuration-authorization): only the administrators, the secretariat and the chair and secretary of a body create, change or delete its body-governance-configuration through OpenRegister's object API; a member of the body reads it but is refused a write with 403, and someone outside the body neither reads nor writes it. Seeds a body, a person, a membership and a chair participant as the administrator."
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin"
+		},
+		{
+			"key": "memberUser",
+			"value": "decidiq-newman-member"
+		},
+		{
+			"key": "memberPass",
+			"value": "Decidiq-Member!42x"
+		},
+		{
+			"key": "outsiderUser",
+			"value": "decidiq-newman-outsider"
+		},
+		{
+			"key": "outsiderPass",
+			"value": "Decidiq-Outsider!42x"
+		},
+		{
+			"key": "chairUser",
+			"value": "decidiq-newman-chair"
+		},
+		{
+			"key": "chairPass",
+			"value": "Decidiq-Chair!42x"
+		},
+		{
+			"key": "bodyId",
+			"value": ""
+		},
+		{
+			"key": "personId",
+			"value": ""
+		},
+		{
+			"key": "configurationId",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Create the member account",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\": \"{{memberUser}}\", \"password\": \"{{memberPass}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the member exists', () => pm.expect([200, 400]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the outsider account",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\": \"{{outsiderUser}}\", \"password\": \"{{outsiderPass}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the outsider exists', () => pm.expect([200, 400]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the chair account",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\": \"{{chairUser}}\", \"password\": \"{{chairPass}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the chair exists', () => pm.expect([200, 400]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the body",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\": \"Newman management team\", \"bodyType\": \"operational\", \"domain\": \"newman\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('body created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+							"pm.collectionVariables.set('bodyId', pm.response.json().id || pm.response.json()['@self'].id);"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the member's person",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/person",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\": \"Newman Member\", \"nextcloudUserId\": \"{{memberUser}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('person created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+							"pm.collectionVariables.set('personId', pm.response.json().id || pm.response.json()['@self'].id);"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the membership",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/membership",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"role\": \"member\", \"person\": \"{{personId}}\", \"governanceBody\": \"{{bodyId}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('membership created', () => pm.expect([200, 201]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Make the chair the body's chair",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/participant",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"displayName\": \"Newman Chair\", \"role\": \"chair\", \"nextcloudUserId\": \"{{chairUser}}\", \"governanceBody\": \"{{bodyId}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('participant created', () => pm.expect([200, 201]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "A member cannot create the body's configuration",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{memberUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{memberPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/body-governance-configuration",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"governanceBody\": \"{{bodyId}}\", \"agendaSubmission\": \"direct\", \"writtenRoundOpeners\": \"members\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 403', () => pm.response.to.have.status(403));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Someone outside the body cannot create it either",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{outsiderUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{outsiderPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/body-governance-configuration",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"governanceBody\": \"{{bodyId}}\", \"agendaSubmission\": \"direct\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 403', () => pm.response.to.have.status(403));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "The body's chair creates the configuration",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{chairUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{chairPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/body-governance-configuration",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"governanceBody\": \"{{bodyId}}\", \"agendaSubmission\": \"proposal\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 201', () => pm.response.to.have.status(201));",
+							"const body = pm.response.json();",
+							"pm.collectionVariables.set('configurationId', body.id || (body['@self'] || {}).id);",
+							"pm.test('keeps the chair setting', () => pm.expect(body.agendaSubmission).to.eql('proposal'));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "A member cannot change the configuration",
+			"request": {
+				"method": "PUT",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{memberUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{memberPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/body-governance-configuration/{{configurationId}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"governanceBody\": \"{{bodyId}}\", \"agendaSubmission\": \"direct\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 403', () => pm.response.to.have.status(403));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "A member still reads the configuration",
+			"request": {
+				"method": "GET",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{memberUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{memberPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/body-governance-configuration/{{configurationId}}"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', () => pm.response.to.have.status(200));",
+							"pm.test('the setting did not change', () => pm.expect(pm.response.json().agendaSubmission).to.eql('proposal'));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Someone outside the body does not read it",
+			"request": {
+				"method": "GET",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{outsiderUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{outsiderPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/body-governance-configuration/{{configurationId}}"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('is refused', () => pm.expect([403, 404]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "A member cannot delete the configuration",
+			"request": {
+				"method": "DELETE",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{memberUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{memberPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/body-governance-configuration/{{configurationId}}"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 403', () => pm.response.to.have.status(403));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "The body's chair changes the configuration",
+			"request": {
+				"method": "PUT",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{chairUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{chairPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/body-governance-configuration/{{configurationId}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"governanceBody\": \"{{bodyId}}\", \"agendaSubmission\": \"direct\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', () => pm.response.to.have.status(200));",
+							"pm.test('the change is saved', () => pm.expect(pm.response.json().agendaSubmission).to.eql('direct'));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		}
+	]
+}

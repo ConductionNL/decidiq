@@ -14,21 +14,21 @@ The app SHALL expose a `POST /api/voting-rounds/{id}/recount` endpoint accessibl
 
 #### Scenario: Secretary requests a recount after a close result
 
-@e2e exclude spec drift, not built: appinfo/routes.php has no `/api/voting-rounds/{id}/recount` route and lib/ has no `VotingService::recount()`, so there is no recount to request and no note to assert
+@e2e exclude covered by unit tests: `VotingRecountServiceTest` recounts a closed round (match leaves it unchanged) and `VotingRecountControllerTest` drives the route; an e2e needs a closed round with seeded ballots, which no e2e fixture of this app provides yet
 - **GIVEN** a closed `VotingRound` with `result: "adopted"` and `votesFor: 16`, `votesAgainst: 15`
 - **WHEN** the secretary calls `POST /api/voting-rounds/{id}/recount`
 - **THEN** `VotingService::recount()` re-tallies all Vote objects; if counts match, a note "Hertelverzoek: geen afwijking gevonden" is added and the round status remains unchanged
 
 #### Scenario: Observer cannot request a recount
 
-@e2e exclude spec drift, not built: the recount route does not exist (see the first scenario), so there is no endpoint whose 403 for an observer could be asserted
+@e2e exclude covered by unit tests: `VotingRecountControllerTest::testAnObserverIsRefused` asserts the 403 before the service is asked; an e2e needs an observer account seeded in a meeting
 - **GIVEN** a closed `VotingRound`
 - **WHEN** a user with role `observer` calls `POST /api/voting-rounds/{id}/recount`
 - **THEN** the backend returns `403 Forbidden`
 
 #### Scenario: Recount is blocked on an open VotingRound
 
-@e2e exclude spec drift, not built: the recount route does not exist (see the first scenario), so there is no endpoint whose 400 for an open round could be asserted
+@e2e exclude covered by unit tests: `VotingRecountServiceTest::testAnOpenRoundIsRefused` and `VotingRecountControllerTest::testAnOpenRoundAnswers400` assert the 400 and its message; an e2e needs an open round seeded in a meeting
 - **GIVEN** a `VotingRound` that is still open (`closedAt` is null)
 - **WHEN** any user calls `POST /api/voting-rounds/{id}/recount`
 - **THEN** the backend returns `400 Bad Request` with message "Recount can only be requested after the voting round is closed"
@@ -40,7 +40,7 @@ If `VotingService::recount()` finds that the re-tallied counts differ from the s
 
 #### Scenario: Recount reveals a discrepancy
 
-@e2e exclude spec drift, not built: lib/ has no `VotingService::recount()` and no code sets a `VotingRound` result to `disputed` or writes a "Hertelverzoek" note, so there is no discrepancy handling to assert
+@e2e exclude covered by unit tests: `VotingRecountServiceTest::testADifferingRecountDisputesTheResult` asserts the disputed result and the comparison note; an e2e needs a closed round with seeded ballots that differ from its stored counts
 - **GIVEN** a closed `VotingRound` with stored `votesFor: 16`, `votesAgainst: 16`, `result: "tied"`
 - **WHEN** `VotingService::recount()` tallies 17 For and 15 Against
 - **THEN** `VotingRound.result` is set to `"disputed"`; a note is added with body `{"originalFor":16,"recountFor":17,"originalAgainst":16,"recountAgainst":15}` and the chair/secretary see a "Stemming betwist" warning on the MotionDetail page
@@ -52,7 +52,7 @@ A `POST /api/voting-rounds/{id}/recount-resolve` endpoint accessible to `chair` 
 
 #### Scenario: Chair resolves a disputed result
 
-@e2e exclude spec drift, not built: appinfo/routes.php has no `/api/voting-rounds/{id}/recount-resolve` route, so there is no resolution to assert and no Activity entry written for it
+@e2e exclude covered by unit tests: `VotingRecountServiceTest::testTheChairResolvesADisputedRound` asserts the corrected result, counts and the activity entry, and `VotingRecountControllerTest` the route; an e2e needs a disputed round seeded in a meeting
 - **GIVEN** a `VotingRound` with `result: "disputed"`
 - **WHEN** the chair calls `POST /api/voting-rounds/{id}/recount-resolve` with `{ "finalResult": "adopted", "votesFor": 17, "votesAgainst": 15 }`
 - **THEN** `VotingRound.result` is updated to `"adopted"`, `votesFor` and `votesAgainst` are corrected, and an Activity entry is logged: "Stemronde [title] hertel-resultaat vastgesteld door [chair]"
@@ -71,7 +71,7 @@ Users with the OpenRegister built-in read-only role (auditor access per Story 4)
 
 #### Scenario: Auditor views a disputed VotingRound's recount note
 
-@e2e exclude spec drift, not built: nothing creates a "Hertelverzoek" note or a `disputed` result (see the discrepancy scenario), so the detail page has no recount note to show
+@e2e exclude covered by `tests/vitest/votingRecount.spec.js`, which reads the recount note into the comparison rows the banner shows; an e2e needs a disputed round seeded in a meeting
 - **GIVEN** a `VotingRound` with `result: "disputed"` and a "Hertelverzoek" note
 - **WHEN** the auditor opens the VotingRound detail page
 - **THEN** the "Hertelverzoek" note is visible with the original and recount comparison data
@@ -83,7 +83,7 @@ The `MotionDetail` page and `VotingRoundPanel` SHALL display an orange warning b
 
 #### Scenario: Member opens MotionDetail with a disputed result
 
-@e2e exclude spec drift, not built: no component under src/ renders a "Stemming betwist" banner and no code sets a `disputed` result, so there is no warning to assert
+@e2e exclude covered by `tests/vitest/votingRecount.spec.js`: the voting round panel mounts `VotingRecountBanner` for a disputed round; an e2e needs a disputed round seeded in a meeting
 - **GIVEN** a `Motion` whose related `VotingRound` has `result: "disputed"`
 - **WHEN** any user opens the `MotionDetail` page
 - **THEN** an orange `NcNoteCard` with the warning message is rendered at the top of the `VotingRoundPanel`

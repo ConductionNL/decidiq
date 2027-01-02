@@ -10,7 +10,7 @@
  and the refusal is shown here with the links left unchanged. Only a viewer who
  may edit the item gets the add, rename and remove controls (REQ-AIL-008).
 
- @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+ @spec openspec/specs/agenda-item-links/spec.md
 -->
 <template>
 	<div class="decidiq-tab decidiq-tab--links" data-testid="agenda-item-links-tab">
@@ -56,7 +56,7 @@ export default {
 	name: 'AgendaItemLinksTab',
 	components: { CnNoteCard, CnPlaceLinks, NcLoadingIcon },
 
-	/** @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md */
+	/** @spec openspec/specs/agenda-item-links/spec.md */
 	mixins: [objectIdLoader],
 
 	data() {
@@ -72,14 +72,14 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md */
+		/** @spec openspec/specs/agenda-item-links/spec.md */
 		links() {
 			return Array.isArray(this.item?.links) ? this.item.links : []
 		},
 	},
 
 	methods: {
-		/** @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md */
+		/** @spec openspec/specs/agenda-item-links/spec.md */
 		async load() {
 			if (!this.objectId) return
 			this.loading = true
@@ -127,7 +127,7 @@ export default {
 		 * links, no right to edit) keeps the links the item had.
 		 *
 		 * @param {Array<{label: string, path: string, newTab: boolean}>} links The new list
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 * @spec openspec/specs/agenda-item-links/spec.md
 		 */
 		async save(links) {
 			if (!this.item) return
@@ -149,7 +149,7 @@ export default {
 		 *
 		 * @param {Error} e The error the save threw
 		 * @return {string} The message
-		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 * @spec openspec/specs/agenda-item-links/spec.md
 		 */
 		saveError(e) {
 			return (

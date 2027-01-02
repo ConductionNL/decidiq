@@ -21,7 +21,10 @@ const page = manifest.pages.find((p) => p.id === 'GovernanceBodyDetail')
 const fragmentDir = resolve(root, 'src/manifest.d')
 const fragmentPages = readdirSync(fragmentDir)
 	.filter((name) => name.endsWith('.json'))
-	.flatMap((name) => JSON.parse(readFileSync(resolve(fragmentDir, name), 'utf8')).pages ?? [])
+	.flatMap(
+		(name) =>
+			JSON.parse(readFileSync(resolve(fragmentDir, name), 'utf8')).pages ?? [],
+	)
 const pageIds = [...manifest.pages, ...fragmentPages].map((p) => p.id)
 
 const widget = (id) => page.config.widgets.find((w) => w.id === id)
@@ -41,19 +44,30 @@ describe('governance body detail page facets', () => {
 		expect(page.type).toBe('detail')
 	})
 
-	it.each(Object.entries(FACETS))('%s lists only objects scoped to this body', (id, field) => {
-		const w = widget(id)
-		expect(w.type).toBe('object-list')
-		expect(w.content.filter[field]).toBe('@objectId')
-	})
+	it.each(Object.entries(FACETS))(
+		'%s lists only objects scoped to this body',
+		(id, field) => {
+			const w = widget(id)
+			expect(w.type).toBe('object-list')
+			expect(w.content.filter[field]).toBe('@objectId')
+		},
+	)
 
-	it.each(Object.keys(FACETS))('%s shows its own empty text and is placed on the page', (id) => {
-		expect(widget(id).content.emptyText.length).toBeGreaterThan(0)
-		expect(page.config.layout.some((l) => l.widgetId === id)).toBe(true)
-	})
+	it.each(Object.keys(FACETS))(
+		'%s shows its own empty text and is placed on the page',
+		(id) => {
+			expect(widget(id).content.emptyText.length).toBeGreaterThan(0)
+			expect(page.config.layout.some((l) => l.widgetId === id)).toBe(true)
+		},
+	)
 
 	it('opens a row on the detail page of that object', () => {
-		for (const id of ['body-meetings', 'body-ancillary-positions', 'body-gifts', 'body-factions']) {
+		for (const id of [
+			'body-meetings',
+			'body-ancillary-positions',
+			'body-gifts',
+			'body-factions',
+		]) {
 			expect(pageIds).toContain(widget(id).content.rowRoute)
 		}
 	})

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -38,7 +38,7 @@ use OCP\IURLGenerator;
 /**
  * Turns submitted links into stored links, or refuses them.
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
  */
 final class AgendaItemLinks {
 
@@ -69,7 +69,7 @@ final class AgendaItemLinks {
 	 * @param IConfig       $config       Reads overwrite.cli.url and trusted_domains
 	 * @param IURLGenerator $urlGenerator Gives the web root
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
 	 */
 	public function __construct(
 		IConfig $config,
@@ -87,8 +87,8 @@ final class AgendaItemLinks {
 	 *
 	 * @throws AgendaItemLinksRefusedException When a link is not a place in this Nextcloud or there are too many
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-001-an-agenda-item-links-to-places-in-the-same-nextcloud
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-001-an-agenda-item-links-to-places-in-the-same-nextcloud
 	 */
 	public function normalise(mixed $links): array {
 		if ($links === null) {

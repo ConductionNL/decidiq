@@ -5,7 +5,7 @@
  * The meeting agenda shows each item's links under its title
  * (agenda-item-links REQ-AIL-003-S2, REQ-AIL-004).
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+ * @spec openspec/specs/agenda-item-links/spec.md
  */
 
 import { readFileSync } from 'node:fs'

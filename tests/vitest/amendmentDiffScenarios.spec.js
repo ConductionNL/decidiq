@@ -12,15 +12,14 @@
 import { describe, expect, it } from 'vitest'
 import { diffWords } from '../../src/utils/textDiff.js'
 
-function only (segments, type) {
-  return segments.filter((segment) => segment.type === type).map((s) => s.text)
+function only(segments, type) {
+	return segments.filter((segment) => segment.type === type).map((s) => s.text)
 }
 
 describe('amendment diff: the date change from the spec', () => {
 	const original =
 		'De raad verzoekt het college vóór 1 oktober 2025 te rapporteren'
-	const proposed =
-		'De raad verzoekt het college vóór 1 juli 2025 te rapporteren'
+	const proposed = 'De raad verzoekt het college vóór 1 juli 2025 te rapporteren'
 
 	it('marks the changed month as removed and added, and nothing else', () => {
 		const segments = diffWords(original, proposed)

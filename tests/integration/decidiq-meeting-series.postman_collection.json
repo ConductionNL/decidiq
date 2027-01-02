@@ -321,6 +321,76 @@
       ]
     },
     {
+      "name": "REQ-MSR-006-S5: naming a standing agenda reaches the meetings that have not started",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{msTemplate}}/series",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "decidiq",
+            "api",
+            "meetings",
+            "{{msTemplate}}",
+            "series"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"standingAgenda\": \"00000000-0000-4000-8000-000000000006\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const b = pm.response.json();",
+              "pm.test('the change is accepted without a pattern', () => pm.expect(b.success).to.equal(true));",
+              "pm.test('it names the series and counts the open meetings', () => {",
+              "  pm.expect(b.series).to.be.a('string').and.not.empty;",
+              "  pm.expect(b.updated).to.be.a('number');",
+              "});",
+              "pm.test('an agenda template without items adds nothing', () => pm.expect(b.added).to.equal(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "REQ-MSR-003: a bad pattern is refused",
       "request": {
         "method": "PUT",

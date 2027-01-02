@@ -5,7 +5,7 @@
  * The agenda item's Links widget loads the item, saves a new list of links on
  * it, and keeps the links it had when the server refuses the save.
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+ * @spec openspec/specs/agenda-item-links/spec.md
  */
 
 import { readFileSync } from 'node:fs'

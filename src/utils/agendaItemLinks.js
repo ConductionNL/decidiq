@@ -18,7 +18,7 @@ export const MAX_AGENDA_ITEM_LINKS = 20
  *
  * @param {object|null} item The agenda item
  * @return {Array<{label: string, path: string, newTab: boolean}>} Its links
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
  */
 export function agendaItemLinks(item) {
 	return Array.isArray(item?.links) ? item.links : []
@@ -38,7 +38,7 @@ export function agendaItemLinks(item) {
  * @param {Array<object>} change.links The new list of links
  * @param {string} change.fallback The message to show when the server gives none
  * @return {Promise<{item: object, error: string}>} The saved item, or the unchanged item and the refusal
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-008-whoever-may-edit-the-item-may-change-its-links
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-008-whoever-may-edit-the-item-may-change-its-links
  */
 export async function saveAgendaItemLinks(store, { item, links, fallback }) {
 	try {

@@ -156,7 +156,9 @@ export default {
 			await this.refuseOtherHolder(personStore, link)
 			const stored = await linkAccount(personStore, link)
 			if (!stored?.nextcloudUserId) {
-				throw new Error(this.t('decidiq', 'The account could not be linked.'))
+				throw new Error(
+					this.t('decidiq', 'The account could not be linked.'),
+				)
 			}
 		},
 

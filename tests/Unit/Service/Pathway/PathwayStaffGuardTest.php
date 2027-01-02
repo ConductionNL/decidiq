@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service\Pathway;
 
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Decidiq\Service\BodyRosterReader;
 use OCA\Decidiq\Service\Pathway\PathwayStaffGuard;
 use OCA\Decidiq\Service\Pathway\PathwaySteps;
 use OCA\Decidiq\Service\RegisterObjectStore;
@@ -167,5 +168,51 @@ class PathwayStaffGuardTest extends TestCase {
 		$this->assertFalse($this->guard->mayManage(userId: 'anna', bodyId: ''));
 		$this->assertFalse($this->guard->mayManage(userId: '', bodyId: 'body-1'));
 	}//end testAnEmptyBodyOrUserRefuses()
+
+	/**
+	 * A secretary membership of the body is enough; no participant row is read.
+	 *
+	 * @return void
+	 */
+	public function testASecretaryMembershipMayManage(): void {
+		$guard = $this->guardWithRoster(holders: [['uid' => 'sara', 'role' => 'secretary']]);
+		$this->store->expects($this->never())->method('findAll');
+
+		$this->assertTrue($guard->mayManage(userId: 'sara', bodyId: 'body-1'));
+	}//end testASecretaryMembershipMayManage()
+
+	/**
+	 * Without a secretary membership the participant rows are still read.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASecretaryMembershipTheParticipantRowsAreRead(): void {
+		$guard = $this->guardWithRoster(holders: [['uid' => 'sara', 'role' => 'secretary']]);
+		$this->store->expects($this->once())->method('findAll')->willReturn([]);
+
+		$this->assertFalse($guard->mayManage(userId: 'mila', bodyId: 'body-1'));
+	}//end testWithoutASecretaryMembershipTheParticipantRowsAreRead()
+
+	/**
+	 * A guard whose roster answers the given secretary holders for body-1.
+	 *
+	 * @param list<array{uid: string, role: string}> $holders The secretaries on the roster
+	 *
+	 * @return PathwayStaffGuard
+	 */
+	private function guardWithRoster(array $holders): PathwayStaffGuard {
+		$roster = $this->createMock(BodyRosterReader::class);
+		$roster->method('memberRoles')->with('body-1', ['secretary'])->willReturn($holders);
+		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings->method('roleGroupMapping')->willReturn([]);
+
+		return new PathwayStaffGuard(
+			groupManager: $this->groupManager,
+			settings: $settings,
+			store: $this->store,
+			logger: $this->createMock(LoggerInterface::class),
+			roster: $roster,
+		);
+	}//end guardWithRoster()
 
 }//end class

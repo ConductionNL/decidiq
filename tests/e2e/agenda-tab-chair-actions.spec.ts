@@ -123,7 +123,10 @@ test('a chair who is not an admin sees the chair actions on the agenda tab', asy
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${meetingId}`)
 	const tab = page.getByTestId('agenda-tab')
 	if (!(await tab.isVisible())) {
-		await page.getByRole('tab', { name: /agenda/i }).first().click()
+		await page
+			.getByRole('tab', { name: /agenda/i })
+			.first()
+			.click()
 	}
 	expect((await myRoles).status()).toBe(200)
 	await expect(page.getByTestId('agenda-publish')).toBeVisible()
