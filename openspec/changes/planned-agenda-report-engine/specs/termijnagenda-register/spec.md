@@ -85,5 +85,5 @@ Fixture: a topic, one track under it, and two more topics, all `planned`, render
 - No parameters lists every item, ordered by planned period: the same rows as the list without filters.
 - `governanceBody`, `plannedPeriod` and `parentItem` (a topic's id) narrow the rows as the list does. `parentItem: "IS NOT NULL"` lists only the track.
 - A filter with several values is refused (`Parameter owner MUST be of type string`), as named above.
-- **Difference, open:** `parentItem: "IS NULL"` (the list's "Topics only" view) lists nothing on the report path, while the list answers the three topics. The cause is not traced; a story for OpenRegister covers it. Until it is fixed, Download report on the Topics only view returns an empty report.
+- `parentItem: "IS NULL"` (the list's "Topics only" view) lists the same topics as the list, alone and with other filters. The first renders on a freshly started stack returned no rows at all, also without filters; the same calls later returned the rows. A report asked for right after the app is enabled can therefore be empty; this was not traced further.
 - The `owner` filter matched nothing on both the list and the report for the fixture's values, so it shows no difference; it was not investigated further.
