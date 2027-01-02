@@ -93,6 +93,25 @@ class VotingRoundParticipation {
 	}//end distribution()
 
 	/**
+	 * Whether a user is one of the members invited to a round.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 * @param string $uid           The Nextcloud user id
+	 *
+	 * @return bool|null True when invited, false when not, null when the round does not exist
+	 *
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+	 */
+	public function isInvited(string $votingRoundId, string $uid): ?bool {
+		$round = $this->results->findRound(votingRoundId: $votingRoundId);
+		if ($round === null) {
+			return null;
+		}
+
+		return in_array($uid, $this->audience->memberUserIds(round: $round), true);
+	}//end isInvited()
+
+	/**
 	 * Remind the members who have not voted yet.
 	 *
 	 * @param string $votingRoundId The voting round UUID

@@ -79,7 +79,7 @@ class VotingRoundParticipationController extends Controller {
 	 *
 	 * GET /api/voting-rounds/{id}/distribution
 	 *
-	 * Any signed-in user sees the two counts; no vote value and no voter is returned.
+	 * A member of the round, its chair or its secretary sees the two counts; no vote value and no voter is returned.
 	 *
 	 * @param string $id The voting round UUID
 	 *
@@ -93,6 +93,15 @@ class VotingRoundParticipationController extends Controller {
 	public function distribution(string $id): JSONResponse {
 		if ($this->userSession->getUser() === null) {
 			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$invited = $this->participation->isInvited(votingRoundId: $id, uid: $this->userSession->getUser()->getUID());
+		if ($invited === false) {
+			$meetingId = $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id);
+			$refusal   = $this->guard->requireChairOrSecretary(meetingId: $meetingId);
+			if ($refusal !== null) {
+				return $refusal;
+			}
 		}
 
 		$counts = $this->participation->distribution(votingRoundId: $id);

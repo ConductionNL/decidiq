@@ -101,6 +101,45 @@ class VotingRoundParticipationControllerTest extends TestCase {
 	}//end testDistributionReturnsTheCounts()
 
 	/**
+	 * Someone who is neither invited to the round nor its chair or secretary gets 403 and no counts.
+	 *
+	 * @return void
+	 */
+	public function testDistributionRefusesAnOutsider(): void {
+		$this->participation->method('isInvited')->willReturn(false);
+		$this->participation->expects(self::never())->method('distribution');
+		$this->guard->method('requireChairOrSecretary')->willReturn(new \OCP\AppFramework\Http\JSONResponse(['message' => 'no'], Http::STATUS_FORBIDDEN));
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(signedIn: true)->distribution('r1')->getStatus());
+	}//end testDistributionRefusesAnOutsider()
+
+	/**
+	 * A chair or secretary who is not on the invitation list still sees the counts.
+	 *
+	 * @return void
+	 */
+	public function testDistributionIsOpenToTheChairWhoIsNotInvited(): void {
+		$this->participation->method('isInvited')->willReturn(false);
+		$this->participation->method('distribution')->willReturn(['invited' => 3, 'voted' => 1]);
+		$this->guard->method('requireChairOrSecretary')->willReturn(null);
+
+		self::assertSame(['invited' => 3, 'voted' => 1], $this->controller(signedIn: true)->distribution('r1')->getData());
+	}//end testDistributionIsOpenToTheChairWhoIsNotInvited()
+
+	/**
+	 * An invited member is not asked for a chair role.
+	 *
+	 * @return void
+	 */
+	public function testAnInvitedMemberNeedsNoChairRole(): void {
+		$this->participation->method('isInvited')->willReturn(true);
+		$this->participation->method('distribution')->willReturn(['invited' => 3, 'voted' => 1]);
+		$this->guard->expects(self::never())->method('requireChairOrSecretary');
+
+		self::assertSame(Http::STATUS_OK, $this->controller(signedIn: true)->distribution('r1')->getStatus());
+	}//end testAnInvitedMemberNeedsNoChairRole()
+
+	/**
 	 * Without a session neither action reads or sends anything.
 	 *
 	 * @return void

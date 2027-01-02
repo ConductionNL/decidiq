@@ -213,6 +213,20 @@ class VotingRoundParticipationTest extends TestCase {
 	}//end testAnUnknownRoundHasNoDistributionAndNoReminder()
 
 	/**
+	 * A user is invited when the round's member list holds their id, and an unknown round has no answer.
+	 *
+	 * @return void
+	 */
+	public function testIsInvitedReadsTheMemberList(): void {
+		$this->results->method('findRound')->willReturnOnConsecutiveCalls(['id' => self::ROUND], ['id' => self::ROUND], null);
+		$this->audience->method('memberUserIds')->willReturn(['carol', 'dave']);
+
+		self::assertTrue($this->service->isInvited(votingRoundId: self::ROUND, uid: 'carol'));
+		self::assertFalse($this->service->isInvited(votingRoundId: self::ROUND, uid: 'mallory'));
+		self::assertNull($this->service->isInvited(votingRoundId: self::ROUND, uid: 'carol'));
+	}//end testIsInvitedReadsTheMemberList()
+
+	/**
 	 * Only the members who have not voted are reminded, and the count is what went out.
 	 *
 	 * @return void
