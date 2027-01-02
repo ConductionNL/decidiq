@@ -179,7 +179,13 @@ final class ApiPathAliases {
 	public function withVersionedAliases(array $routes): array {
 		$declared = $this->declaredKeys(routes: $routes);
 		$insertAt = $this->insertionPoint(routes: $routes);
-		$aliases  = $this->aliasesOf(routes: $routes, declared: $declared);
+		$aliases  = [];
+		foreach (($routes['routes'] ?? []) as $route) {
+			$alias = $this->aliasOf(route: $route);
+			if ($alias !== null && isset($declared[$this->key(route: $alias)]) === false) {
+				$aliases[] = $alias;
+			}
+		}
 
 		$original         = array_values($routes['routes'] ?? []);
 		$routes['routes'] = array_merge(array_slice($original, 0, $insertAt), $aliases, array_slice($original, $insertAt));
@@ -274,28 +280,6 @@ final class ApiPathAliases {
 
 		return $insertAt;
 	}//end insertionPoint()
-
-	/**
-	 * The `/api/v1/` alias of every unversioned API route that is not declared already.
-	 *
-	 * @param array<string,array<array-key,mixed>> $routes The declaration.
-	 * @param array<string,bool> $declared The keys of the routes already declared.
-	 *
-	 * @return array<int,array<array-key,mixed>> The aliases, in the order of the routes they copy.
-	 *
-	 * @spec openspec/specs/api-contract/spec.md
-	 */
-	private function aliasesOf(array $routes, array $declared): array {
-		$aliases = [];
-		foreach (($routes['routes'] ?? []) as $route) {
-			$alias = $this->aliasOf(route: $route);
-			if ($alias !== null && isset($declared[$this->key(route: $alias)]) === false) {
-				$aliases[] = $alias;
-			}
-		}
-
-		return $aliases;
-	}//end aliasesOf()
 
 	/**
 	 * The `/api/v1/` alias of one route, or null when the route needs none.
