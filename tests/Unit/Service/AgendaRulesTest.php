@@ -82,7 +82,7 @@ class AgendaRulesTest extends TestCase {
 	 * REQ-AIL-006-S1: the version a published agenda records leaves an item's
 	 * links out, address and label alike.
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
 	 *
 	 * @return void
 	 */

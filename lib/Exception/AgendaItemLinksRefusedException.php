@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -31,7 +31,7 @@ use RuntimeException;
 /**
  * Carries the message the caller sees; the links refusal is always a 400.
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
  */
 class AgendaItemLinksRefusedException extends RuntimeException {
 	/**
@@ -39,7 +39,7 @@ class AgendaItemLinksRefusedException extends RuntimeException {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
 	 */
 	public function getStatus(): int {
 		return 400;

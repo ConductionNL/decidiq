@@ -249,7 +249,7 @@ class MinutesDocumentServiceTest extends TestCase {
 	/**
 	 * The minutes document lists each link of an item with notes by its label and its address on the instance.
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 *
 	 * @return void
 	 */

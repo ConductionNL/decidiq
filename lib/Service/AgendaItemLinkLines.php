@@ -9,7 +9,7 @@
  * @category Service
  * @package  OCA\Decidiq\Service
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2027 Conduction B.V.
@@ -32,7 +32,7 @@ namespace OCA\Decidiq\Service;
  * the instance's overwrite.cli.url. Opening it still asks for sign-in and the
  * target's own access, so only documents for members carry it.
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
  */
 final class AgendaItemLinkLines {
 	/**
@@ -40,7 +40,7 @@ final class AgendaItemLinkLines {
 	 *
 	 * @param string $base The address of this Nextcloud; a trailing slash is dropped
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
 	public function __construct(
 		private readonly string $base='',
@@ -57,7 +57,7 @@ final class AgendaItemLinkLines {
 	 *
 	 * @return array<int, string> Markdown lines, possibly none
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
 	public function lines(array $item, string $prefix): array {
 		$lines = [];
