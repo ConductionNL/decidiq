@@ -57,6 +57,7 @@ function panel(answer) {
 		'./RankedBallot.vue': { default: {} },
 		'./RankedResultsCard.vue': { default: {} },
 		'./VotingDistribution.vue': { default: {} },
+		'./VotingRecountBanner.vue': { default: {} },
 		'../store/store.js': { useObjectStore: () => ({}) },
 		'../utils/conflicts.js': { eligibleCount: () => 0 },
 		'../utils/namedVotes.js': {
@@ -64,6 +65,7 @@ function panel(answer) {
 		},
 		'../utils/objectRelations.js': objectRelations,
 		'../utils/proxyVoting.js': proxyVoting,
+		'../utils/recountNote.js': { isDisputed: (round) => round?.result === 'disputed' },
 		'../utils/rankedBallot.js': rankedBallot,
 		'../utils/votingMethods.js': votingMethods,
 		'../utils/votingPermissions.js': votingPermissions,

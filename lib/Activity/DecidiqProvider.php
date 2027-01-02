@@ -92,10 +92,19 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	public const SUBJECT_MOTION_FORWARDED = 'motion_forwarded';
 
 	/**
+	 * Subject identifier: a disputed voting round got its final result.
+	 *
+	 * @var string
+	 */
+	public const SUBJECT_RECOUNT_RESOLVED = 'recount_resolved';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IFactory $languageFactory L10N factory used to translate in the event's language
 	 * @param IURLGenerator $urlGenerator URL generator for icons and deep links
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
 	public function __construct(
 		private readonly IFactory $languageFactory,
@@ -183,12 +192,36 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 				$l10n->t('Resolution "%1$s" was adopted', [$title]),
 				$l10n->t('Resolution {object} was adopted'),
 			],
-			self::SUBJECT_MOTION_FORWARDED => self::forwardedLines(l10n: $l10n, event: $event),
+			self::SUBJECT_MOTION_FORWARDED, self::SUBJECT_RECOUNT_RESOLVED => self::parameterisedLines(l10n: $l10n, event: $event),
 			default => throw new UnknownActivityException(
 				'Unknown Decidiq activity subject: ' . $event->getSubject()
 			),
 		};// End match.
 	}//end subjectLines()
+
+	/**
+	 * The plain and the rich line of a subject whose wording carries one more parameter.
+	 *
+	 * @param IL10N  $l10n  The translator for the reader's language
+	 * @param IEvent $event The event; its status parameter carries the extra value
+	 *
+	 * @return array{0: string, 1: string} The plain and the rich line.
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
+	 */
+	private static function parameterisedLines(IL10N $l10n, IEvent $event): array {
+		if ($event->getSubject() === self::SUBJECT_MOTION_FORWARDED) {
+			return self::forwardedLines(l10n: $l10n, event: $event);
+		}
+
+		$params = $event->getSubjectParameters();
+		$result = (string)($params['status'] ?? '');
+
+		return [
+			$l10n->t('Voting round "%1$s" recount result was set to "%2$s"', [(string)($params['title'] ?? ''), $result]),
+			$l10n->t('Voting round {object} recount result was set to "%1$s"', [$result]),
+		];
+	}//end parameterisedLines()
 
 	/**
 	 * The plain and the rich line of a cast vote: who voted on what, and the value when the round is open.
