@@ -8,10 +8,11 @@
  * @spec openspec/specs/real-time-ballot-distribution/spec.md
  */
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
 	cooldownSecondsLeft,
 	distributionPath,
+	fetchDistribution,
 	openRoundId,
 	participationOf,
 	readDistribution,
@@ -119,5 +120,43 @@ describe('openRoundId', () => {
 		expect(openRoundId({ id: 'r1', closedAt: '2026-12-01T10:00:00Z' })).toBeNull()
 		expect(openRoundId({})).toBeNull()
 		expect(openRoundId(null)).toBeNull()
+	})
+})
+
+describe('participationOf with a null number of eligible voters', () => {
+	it('is unknown for a closed round whose eligibleVoters is null', () => {
+		expect(participationOf({ closedAt: '2026-12-01T10:00:00Z', eligibleVoters: null }, null)).toBeNull()
+	})
+})
+
+describe('fetchDistribution', () => {
+	const generateUrl = (path) => '/index.php' + path
+
+	afterEach(() => {
+		vi.unstubAllGlobals()
+	})
+
+	it('reads the counts of the round from the distribution endpoint', async () => {
+		vi.stubGlobal('OC', { requestToken: 'tok' })
+		const fetchMock = vi.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ invited: 30, voted: 18 }),
+		})
+		vi.stubGlobal('fetch', fetchMock)
+		await expect(fetchDistribution(generateUrl, 'r1')).resolves.toEqual({ invited: 30, voted: 18 })
+		expect(fetchMock.mock.calls[0][0]).toBe(generateUrl(distributionPath('r1')))
+		expect(fetchMock.mock.calls[0][1].headers.requesttoken).toBe('tok')
+	})
+
+	it('is null when the answer is not ok', async () => {
+		vi.stubGlobal('OC', { requestToken: 'tok' })
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
+		await expect(fetchDistribution(generateUrl, 'r1')).resolves.toBeNull()
+	})
+
+	it('is null when the request fails', async () => {
+		vi.stubGlobal('OC', { requestToken: 'tok' })
+		vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+		await expect(fetchDistribution(generateUrl, 'r1')).resolves.toBeNull()
 	})
 })

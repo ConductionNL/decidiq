@@ -107,7 +107,7 @@ export function showsSecretRoundNotice(canRemind, secretRound) {
  * @spec openspec/specs/real-time-ballot-distribution/spec.md
  */
 function closedParticipation(row) {
-	const invited = Number(row.eligibleVoters)
+	const invited = row.eligibleVoters === null ? NaN : Number(row.eligibleVoters)
 	if (!Number.isInteger(invited) || invited < 0) {
 		return null
 	}

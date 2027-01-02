@@ -67,7 +67,7 @@ The VotingRound list in the admin view SHALL include a "Deelname" column showing
 
 #### Scenario: Admin views VotingRound list with open rounds
 
-@e2e exclude spec drift, not built: no VotingRound list column named "Deelname" exists in src/manifest.json or src/, so there is no participation column to assert
+@e2e exclude covered by tests/vitest/ballotDistribution.spec.js::participationOf and ::fetchDistribution (vitest: the open-round and closed-round counts and the live read); the column is the voting-participation cell in src/components/cells/VotingParticipationCell.vue, whose mount needs a browser and a voting round list with seeded rounds that the e2e suite has no fixture for
 - **GIVEN** two open VotingRounds with 18/30 and 24/30 participation
 - **WHEN** the admin opens the VotingRound list page
 - **THEN** the "Deelname" column shows "18 / 30" and "24 / 30" respectively; closed rounds show "30 / 30 (gesloten)"
