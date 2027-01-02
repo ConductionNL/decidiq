@@ -34,6 +34,8 @@ class PlannedAgendaReportTemplateTest extends TestCase {
 	 * The template object as the register fragment declares it.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
 	 */
 	private function template(): array {
 		$path     = dirname(__DIR__, 3) . '/lib/Settings/register.d/141-planned-agenda-report-template.json';
