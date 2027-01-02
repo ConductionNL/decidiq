@@ -100,13 +100,8 @@ class VoteCastParts {
 			objectService: $objectService,
 			l10n: $l10n
 		);
-		$this->seats   = new SeatHolderGuard(
-			amendmentOrder: $amendmentOrder,
-			participantResolver: $participantResolver,
-			objectService: $objectService,
-			logger: $logger,
-			l10n: $l10n
-		);
+		$this->seats   = new SeatHolderGuard(amendmentOrder: $amendmentOrder, participantResolver: $participantResolver,
+			objectService: $objectService, logger: $logger, l10n: $l10n);
 		$this->activity = new VoteCastActivity(container: $container);
 
 	}//end __construct()

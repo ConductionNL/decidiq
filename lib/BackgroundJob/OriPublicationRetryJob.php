@@ -43,30 +43,23 @@ use Throwable;
 class OriPublicationRetryJob extends TimedJob {
 
 	/**
-	 * Seconds between looks at the queue; the real wait is in the argument.
-	 *
-	 * @var int
-	 */
-	private const INTERVAL_SECONDS = 60;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory           $time    The time factory.
-	 * @param OriPublicationService  $service The ORI publication service.
-	 * @param IJobList               $jobList The job list, to queue the next retry.
-	 * @param LoggerInterface        $logger  The logger.
+	 * @param ITimeFactory          $time    The time factory.
+	 * @param IJobList              $jobList The job list, to queue the next retry.
+	 * @param OriPublicationService $service The ORI publication service.
+	 * @param LoggerInterface       $logger  The logger.
 	 *
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly OriPublicationService $service,
 		private readonly IJobList $jobList,
+		private readonly OriPublicationService $service,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
-		$this->setInterval(seconds: self::INTERVAL_SECONDS);
+		$this->setInterval(seconds: 60);
 	}//end __construct()
 
 	/**
@@ -80,60 +73,76 @@ class OriPublicationRetryJob extends TimedJob {
 	 */
 	#[Override]
 	protected function run($argument): void {
-		if (is_array($argument) === false) {
-			$this->jobList->remove($this, $argument);
-			return;
-		}
-
-		$votingRoundId = (string)($argument['votingRoundId'] ?? '');
-		$retry = (int)($argument['retry'] ?? 1);
-		if ($votingRoundId === '') {
-			$this->jobList->remove($this, $argument);
-			return;
-		}
-
-		if ((int)($argument['notBefore'] ?? 0) > $this->time->getTime()) {
+		$retry = $this->retryOf(argument: $argument);
+		if ($retry !== null && $retry['notBefore'] > $this->time->getTime()) {
 			return;
 		}
 
 		$this->jobList->remove($this, $argument);
-		try {
-			$this->service->republish(votingRoundId: $votingRoundId);
-			$this->logger->info('Decidiq ORI: retry published the round', ['votingRoundId' => $votingRoundId, 'retry' => $retry]);
-		} catch (Throwable $error) {
-			$this->afterFailure(votingRoundId: $votingRoundId, retry: $retry, error: $error);
+		if ($retry !== null) {
+			$this->attempt(retry: $retry);
 		}
 	}//end run()
 
 	/**
-	 * Queue the next retry, or give up and say so.
+	 * The retry an argument describes, or null when it names no round.
 	 *
-	 * @param string    $votingRoundId The round.
-	 * @param int       $retry         The retry that just failed.
-	 * @param Throwable $error         Why it failed.
+	 * @param mixed $argument The job argument.
+	 *
+	 * @return array{votingRoundId: string, retry: int, notBefore: int}|null
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	private function retryOf(mixed $argument): ?array {
+		$id = '';
+		if (is_array($argument) === true) {
+			$id = (string)($argument['votingRoundId'] ?? '');
+		}
+
+		if ($id === '') {
+			return null;
+		}
+
+		return ['votingRoundId' => $id, 'retry' => (int)($argument['retry'] ?? 1), 'notBefore' => (int)($argument['notBefore'] ?? 0)];
+	}//end retryOf()
+
+	/**
+	 * Publish the round once; on failure queue the next retry or give up.
+	 *
+	 * @param array{votingRoundId: string, retry: int, notBefore: int} $retry The retry.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
-	private function afterFailure(string $votingRoundId, int $retry, Throwable $error): void {
+	private function attempt(array $retry): void {
+		try {
+			$this->service->republish(votingRoundId: $retry['votingRoundId']);
+			$this->logger->info('Decidiq ORI: retry published the round', $retry);
+		} catch (Throwable $error) {
+			$this->afterFailure(retry: $retry, error: $error);
+		}
+	}//end attempt()
+
+	/**
+	 * Queue the next retry, or give up and say so.
+	 *
+	 * @param array{votingRoundId: string, retry: int, notBefore: int} $retry The retry that just failed.
+	 * @param Throwable                                                 $error Why it failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	private function afterFailure(array $retry, Throwable $error): void {
 		$policy = new OriPublicationRetryPolicy();
-		if ($policy->isRetriable(error: $error) === false || $retry >= $policy::MAX_RETRIES) {
-			$this->logger->error(
-				'Decidiq ORI: the publication is not retried any more',
-				['votingRoundId' => $votingRoundId, 'retry' => $retry, 'error' => $error->getMessage()]
-			);
+		if ($policy->isRetriable(error: $error) === true && $retry['retry'] < $policy::MAX_RETRIES) {
+			$next = ($retry['retry'] + 1);
+			$due = ($this->time->getTime() + $policy->delaySeconds(retry: $next));
+			$this->jobList->add(self::class, ['votingRoundId' => $retry['votingRoundId'], 'retry' => $next, 'notBefore' => $due]);
 			return;
 		}
 
-		$next = ($retry + 1);
-		$this->jobList->add(
-			self::class,
-			[
-				'votingRoundId' => $votingRoundId,
-				'retry' => $next,
-				'notBefore' => ($this->time->getTime() + $policy->delaySeconds(retry: $next)),
-			]
-		);
+		$this->logger->error('Decidiq ORI: the publication is not retried any more', $retry + ['error' => $error->getMessage()]);
 	}//end afterFailure()
 }//end class

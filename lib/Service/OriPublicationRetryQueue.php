@@ -64,15 +64,9 @@ class OriPublicationRetryQueue {
 			return;
 		}
 
+		$wait = $policy->delaySeconds(retry: 1);
 		try {
-			$this->jobList->add(
-				OriPublicationRetryJob::class,
-				[
-					'votingRoundId' => $votingRoundId,
-					'retry' => 1,
-					'notBefore' => (time() + $policy->delaySeconds(retry: 1)),
-				]
-			);
+			$this->jobList->add(OriPublicationRetryJob::class, ['votingRoundId' => $votingRoundId, 'retry' => 1, 'notBefore' => (time() + $wait)]);
 		} catch (Throwable $queueError) {
 			$this->logger->warning("Decidiq ORI: the retry for round $votingRoundId could not be queued: {$queueError->getMessage()}");
 		}

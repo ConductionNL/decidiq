@@ -79,32 +79,53 @@ class VoteCastActivity {
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
 	public static function entry(array $round, array $vote): array {
-		$roundId = (string)($round['id'] ?? ($round['uuid'] ?? ''));
-		$motionId = self::motionIn(round: $round);
-		$secret = (bool)($round['isSecret'] ?? false) === true;
-		$value = '';
-		if ($secret === false) {
-			$value = (string)($vote['value'] ?? '');
-		}
-
-		$objectType = 'voting-round';
-		$objectUuid = $roundId;
-		$segment = 'voting-rounds';
-		if ($motionId !== '') {
-			$objectType = 'motion';
-			$objectUuid = $motionId;
-			$segment = 'motions';
-		}
+		[$type, $uuid, $segment] = self::target(round: $round);
 
 		return [
 			'subject'    => DecidiqProvider::SUBJECT_VOTE_CAST,
 			'title'      => (string)($round['title'] ?? ($round['votingMethod'] ?? 'voting round')),
-			'status'     => $value,
-			'objectType' => $objectType,
-			'objectUuid' => $objectUuid,
+			'status'     => self::valueOf(round: $round, vote: $vote),
+			'objectType' => $type,
+			'objectUuid' => $uuid,
 			'segment'    => $segment,
 		];
 	}//end entry()
+
+	/**
+	 * The vote value the entry shows: none in a secret round.
+	 *
+	 * @param array<string, mixed> $round The voting round.
+	 * @param array<string, mixed> $vote  The saved vote.
+	 *
+	 * @return string The value, or ''.
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	private static function valueOf(array $round, array $vote): string {
+		if ((bool)($round['isSecret'] ?? false) === true) {
+			return '';
+		}
+
+		return (string)($vote['value'] ?? '');
+	}//end valueOf()
+
+	/**
+	 * What the entry is about: the round's motion, or the round itself when it has none.
+	 *
+	 * @param array<string, mixed> $round The voting round.
+	 *
+	 * @return array{0: string, 1: string, 2: string} The activity object type, its id and the route segment.
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	private static function target(array $round): array {
+		$motionId = self::motionIn(round: $round);
+		if ($motionId === '') {
+			return ['voting-round', (string)($round['id'] ?? ($round['uuid'] ?? '')), 'voting-rounds'];
+		}
+
+		return ['motion', $motionId, 'motions'];
+	}//end target()
 
 	/**
 	 * The motion the round votes on, from the round's relations; '' when it has none.
@@ -116,14 +137,9 @@ class VoteCastActivity {
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
 	private static function motionIn(array $round): string {
-		$relations = $round['relations'] ?? [];
-		if (is_array($relations) === false) {
-			return '';
-		}
-
-		foreach ($relations as $relation) {
-			if (is_array($relation) === true && ($relation['schema'] ?? '') === 'motion' && isset($relation['id']) === true) {
-				return (string)$relation['id'];
+		foreach ((array)($round['relations'] ?? []) as $relation) {
+			if (($relation['schema'] ?? '') === 'motion') {
+				return (string)($relation['id'] ?? '');
 			}
 		}
 

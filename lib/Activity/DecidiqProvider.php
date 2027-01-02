@@ -177,10 +177,7 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 				$l10n->t('Meeting "%1$s" moved to "%2$s"', [$title, $status]),
 				$l10n->t('Meeting {object} moved to "%1$s"', [$status]),
 			],
-			self::SUBJECT_VOTE_INITIATED => [
-				$l10n->t('Voting opened on "%1$s"', [$title]),
-				$l10n->t('Voting opened on {object}'),
-			],
+			self::SUBJECT_VOTE_INITIATED => self::voteOpenedLines(l10n: $l10n, title: $title),
 			self::SUBJECT_VOTE_CAST => self::voteCastLines(l10n: $l10n, event: $event),
 			self::SUBJECT_RESOLUTION_ADOPTED => [
 				$l10n->t('Resolution "%1$s" was adopted', [$title]),
@@ -205,21 +202,27 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	 */
 	private static function voteCastLines(IL10N $l10n, IEvent $event): array {
 		$params = $event->getSubjectParameters();
-		$title = (string)($params['title'] ?? '');
-		$value = (string)($params['status'] ?? '');
-		$actor = $event->getAuthor();
-		if ($value === '') {
-			return [
-				$l10n->t('%1$s cast a vote on "%2$s"', [$actor, $title]),
-				$l10n->t('{user} cast a vote on {object}'),
-			];
+		$args = [$event->getAuthor(), (string)($params['title'] ?? ''), (string)($params['status'] ?? '')];
+		if ($args[2] === '') {
+			return [$l10n->t('%1$s cast a vote on "%2$s"', [$args[0], $args[1]]), $l10n->t('{user} cast a vote on {object}')];
 		}
 
-		return [
-			$l10n->t('%1$s voted "%3$s" on "%2$s"', [$actor, $title, $value]),
-			$l10n->t('{user} voted "%1$s" on {object}', [$value]),
-		];
+		return [$l10n->t('%1$s voted "%3$s" on "%2$s"', $args), $l10n->t('{user} voted "%1$s" on {object}', [$args[2]])];
 	}//end voteCastLines()
+
+	/**
+	 * The plain and the rich line of an opened vote.
+	 *
+	 * @param IL10N  $l10n  The translator for the reader's language
+	 * @param string $title The title of the voting round
+	 *
+	 * @return array{0: string, 1: string} The plain and the rich line.
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private static function voteOpenedLines(IL10N $l10n, string $title): array {
+		return [$l10n->t('Voting opened on "%1$s"', [$title]), $l10n->t('Voting opened on {object}')];
+	}//end voteOpenedLines()
 
 	/**
 	 * The plain and the rich line of a forwarded motion: "Motie ... doorgestuurd naar <body>".
