@@ -43,6 +43,21 @@ final class PortalActions {
 	public const ANSWER_WRITTEN_ROUND_ENDPOINT = '/index.php/apps/decidiq/api/portal/written-rounds/answer';
 
 	/**
+	 * The fields the portal's answer page prints, with their labels.
+	 *
+	 * @var array<string, string>
+	 */
+	private const ANSWER_PAGE_LABELS = [
+		'decisionTitle' => 'Decision',
+		'decisionText'  => 'Proposed decision',
+		'body'          => 'Body',
+		'deadline'      => 'Deadline',
+		'answered'      => 'Answered',
+		'myAnswer'      => 'Your answer',
+		'result'        => 'Result',
+	];
+
+	/**
 	 * The instance-local receiver of the `readWrittenRound` endpoint action.
 	 *
 	 * @var string
@@ -283,9 +298,36 @@ final class PortalActions {
 			'scopeClaim' => 'session.nextcloudUser',
 			'minTrust' => 'low',
 			'fields' => ['roundId', 'token', 'value'],
-			'fieldConfigs' => [
-				'value' => ['label' => 'Your answer', 'required' => true, 'options' => ['for', 'against', 'abstain', 'objection']],
-			],
+			'fieldConfigs' => ['value' => $this->answerValueConfig()],
+			'answerLink' => $this->answerLinkDeclaration(),
 		];
 	}//end answerWrittenRoundAction()
+
+	/**
+	 * The answer field: its four options and their labels.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function answerValueConfig(): array {
+		return [
+			'label' => 'Your answer',
+			'required' => true,
+			'options' => ['for', 'against', 'abstain', 'objection'],
+			'optionLabels' => ['for' => 'Confirm', 'against' => 'Refuse', 'abstain' => 'Abstain', 'objection' => 'Ask for a meeting'],
+		];
+	}//end answerValueConfig()
+
+	/**
+	 * The portal answer link: the path of the mailed link, its values, the read action and the fields the page prints.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function answerLinkDeclaration(): array {
+		$show = [];
+		foreach (self::ANSWER_PAGE_LABELS as $field => $label) {
+			$show[] = ['field' => $field, 'label' => $label];
+		}
+
+		return ['path' => 'written-answer', 'params' => ['roundId', 'token'], 'read' => 'readWrittenRound', 'show' => $show];
+	}//end answerLinkDeclaration()
 }//end class
