@@ -3068,6 +3068,8 @@
         "A recount found counts that differ from the first count. The chair or secretary settles the result.": "Een hertelling gaf andere aantallen dan de eerste telling. De voorzitter of secretaris stelt de uitslag vast.",
         "{label}: {original} first count, {recount} recount": "{label}: {original} bij de eerste telling, {recount} bij de hertelling",
         "No difference was found in the recount.": "De hertelling gaf geen afwijking.",
+        "Voting round \"%1$s\" recount result was set to \"%2$s\"": "Stemronde \"%1$s\": hertel-resultaat vastgesteld op \"%2$s\"",
+        "Voting round {object} recount result was set to \"%1$s\"": "Stemronde {object}: hertel-resultaat vastgesteld op \"%1$s\"",
         "Time allocation accuracy": "Nauwkeurigheid tijdsverdeling",
         "Time remaining for {title}": "Resterende tijd voor {title}",
         "Timezone": "Tijdzone",
