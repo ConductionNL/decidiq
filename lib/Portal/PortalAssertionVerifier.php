@@ -59,6 +59,7 @@ namespace OCA\Decidiq\Portal;
 
 use OCA\Decidiq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -166,7 +167,7 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 	 *
 	 * @spec openspec/changes/written-round-answer-links/specs/portal-contribution/spec.md#requirement-a-member-answers-a-written-round-through-the-portal-req-dkport-007
 	 */
-	#[\Override]
+	#[Override]
 	public function verify(string $jwt): ?array {
 		$secret = $this->secret();
 		if ($secret === null) {

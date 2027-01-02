@@ -273,7 +273,7 @@ class PortalContributionProvider {
 
 		if ($audience === 'citizen') {
 			$translator = new PortalLabelTranslator(l10n: $this->l10nFactory?->get('decidiq'));
-			return $translator->translate(manifest: $this->citizenContribution());
+			return $translator->translate(manifest: $this->citizenContribution(subject: $subject));
 		}
 
 		return null;
@@ -328,18 +328,23 @@ class PortalContributionProvider {
 	 * field-signature based rather than schema-slug based).
 	 *
 	 * `notifications` stays empty (the manifest-level dispatch key, distinct
-	 * from the inbox collection).
+	 * from the inbox collection). A session signed in with the member's own
+	 * Nextcloud account also gets the member action `answerWrittenRound`.
+	 *
+	 * @param array<string, mixed> $subject The resolved portal subject.
 	 *
 	 * @return array<string, mixed> The citizen manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
+	 * @spec openspec/changes/written-round-answer-links/specs/portal-contribution/spec.md#requirement-declared-actions-only-and-one-member-action-for-written-rounds-req-dkport-006
 	 */
-	private function citizenContribution(): array {
+	private function citizenContribution(array $subject=[]): array {
+		$actions = new PortalActions();
 		return [
 			'label' => self::LABEL,
 			'collections' => $this->citizenCollections(),
-			'actions' => (new PortalActions())->citizenActions(),
+			'actions' => array_merge($actions->citizenActions(), $actions->memberActions(subject: $subject)),
 			'notifications' => [],
 			'publicRecords' => $this->publicRecords(),
 		];
