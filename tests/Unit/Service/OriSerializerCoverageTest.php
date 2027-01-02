@@ -81,7 +81,7 @@ class OriSerializerCoverageTest extends TestCase {
 	/**
 	 * The open data feed never carries an agenda item's links, label or address.
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
 	 *
 	 * @return void
 	 */

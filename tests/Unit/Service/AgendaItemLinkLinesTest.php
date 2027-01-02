@@ -24,7 +24,7 @@ use OCA\Decidiq\Service\AgendaItemLinkLines;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+ * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
  */
 class AgendaItemLinkLinesTest extends TestCase {
 	/**

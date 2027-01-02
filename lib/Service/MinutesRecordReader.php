@@ -183,7 +183,7 @@ class MinutesRecordReader {
 	 *
 	 * @return array{title: string, item: array<string, mixed>} The title (the UUID when unresolvable) and the payload
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
 	public function agendaItem(string $agendaItemId): array {
 		if ($agendaItemId === '') {

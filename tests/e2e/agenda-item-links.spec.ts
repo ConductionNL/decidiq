@@ -11,7 +11,7 @@
  * - REQ-AIL-005-S1: a member who cannot open the target sees the label marked
  *   "No access".
  *
- * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+ * @spec openspec/specs/agenda-item-links/spec.md
  */
 
 import type { Browser, Page } from '@playwright/test'

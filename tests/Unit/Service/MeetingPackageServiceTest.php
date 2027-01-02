@@ -210,7 +210,7 @@ class MeetingPackageServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
 	public function testTheTableOfContentsListsAnItemsLinks(): void {
 		$config = $this->createMock(\OCP\IConfig::class);
