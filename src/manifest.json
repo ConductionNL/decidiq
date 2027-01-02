@@ -807,7 +807,8 @@
 				"widget-body-efficiency": "GovernanceBodyEfficiencyTab",
 				"widget-body-retention": "GovernanceBodyRetentionTab",
 				"widget-body-evaluations": "GovernanceBodyEvaluationsTab",
-				"widget-body-composition": "GovernanceBodyCompositionTab"
+				"widget-body-composition": "GovernanceBodyCompositionTab",
+				"widget-body-configuration": "GovernanceBodyConfigurationTab"
 			},
 			"title": "Governance body",
 			"config": {
@@ -824,6 +825,7 @@
 					{ "id": "body-efficiency", "type": "custom", "component": "GovernanceBodyEfficiencyTab", "title": "Efficiency", "icon": "ChartBar" },
 					{ "id": "body-retention", "type": "custom", "component": "GovernanceBodyRetentionTab", "title": "Recording retention", "icon": "ShieldCheckOutline" },
 					{ "id": "body-composition", "type": "custom", "component": "GovernanceBodyCompositionTab", "title": "Composition", "icon": "AccountGroup" },
+					{ "id": "body-configuration", "type": "custom", "component": "GovernanceBodyConfigurationTab", "title": "Governance configuration", "icon": "CogOutline" },
 					{"id": "body-remuneration", "type": "object-list", "title": "Remuneration this year", "icon": "CashMultiple", "content": {"register": "decidiq", "schema": "mandate-remuneration", "filter": {"governanceBody": "@objectId", "year": "@currentFiscalYear"}, "sort": {"field": "fixedFee", "dir": "desc"}, "columns": [{"key": "person", "label": "Person", "widget": "link"}, {"key": "fixedFee", "label": "Fixed fee"}, {"key": "meetingFee", "label": "Meeting fee"}, {"key": "expenseAllowance", "label": "Expense allowance"}, {"key": "currency", "label": "Currency"}, {"key": "disclosed", "label": "Disclosed", "widget": "badge"}], "limit": 20, "allowCreate": true, "emptyText": "No remuneration recorded for this year, or none you can read."}},
 					{"id": "body-remuneration-total", "type": "stats-block", "title": "Remuneration total", "icon": "CashMultiple", "content": {"entries": [{"title": "Fixed fees this year", "icon": "CashMultiple", "format": "currency", "register": "decidiq", "schema": "mandate-remuneration", "metric": "sum", "field": "fixedFee", "filter": {"governanceBody": "@objectId", "year": "@currentFiscalYear", "currency": "EUR"}}]}},
 					{ "id": "body-evaluations", "type": "custom", "component": "GovernanceBodyEvaluationsTab", "title": "Self-evaluation", "icon": "ClipboardCheckOutline" },
@@ -860,7 +862,8 @@
 					{ "id": "17", "widgetId": "body-workspace", "gridX": 0, "gridY": 50, "gridWidth": 12, "gridHeight": 4 },
 					{ "id": "18", "widgetId": "body-composition", "gridX": 0, "gridY": 54, "gridWidth": 12, "gridHeight": 7 },
 					{ "id": "19", "widgetId": "body-remuneration", "gridX": 0, "gridY": 61, "gridWidth": 8, "gridHeight": 5 },
-					{ "id": "20", "widgetId": "body-remuneration-total", "gridX": 8, "gridY": 61, "gridWidth": 4, "gridHeight": 5 }
+					{ "id": "20", "widgetId": "body-remuneration-total", "gridX": 8, "gridY": 61, "gridWidth": 4, "gridHeight": 5 },
+					{ "id": "23", "widgetId": "body-configuration", "gridX": 0, "gridY": 70, "gridWidth": 12, "gridHeight": 4 }
 				],
 				"sidebar": {
 					"enabled": true,

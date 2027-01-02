@@ -129,7 +129,7 @@
 						:governanceBody="meetingBodyId"
 						:lifecycle="meeting.lifecycle || 'opened'"
 						:meetingType="meeting.meetingType || ''"
-						:items="regularItems"
+						:items="builderItems"
 						:participants="participants"
 						@reordered="refreshItems"
 						@itemUpdated="refreshItems" />
@@ -325,6 +325,7 @@ import {
 	canAdvancePhase,
 	phaseStageId,
 } from '../utils/agendaPhase.js'
+import { onAgenda } from '../utils/agendaProposals.js'
 import {
 	formalityUrl,
 	isPendingFormality,
@@ -529,11 +530,25 @@ export default {
 			return pendingFormalities(this.allItems)
 		},
 
-		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.1 */
-		regularItems() {
+		/**
+		 * Every item that is not a pending formality, proposals included, for the chair's agenda builder and its
+		 * "Proposed items" inbox.
+		 *
+		 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.1
+		 */
+		builderItems() {
 			return this.allItems
 				.filter((i) => !isPendingFormality(i))
 				.sort((a, b) => (a.orderNumber ?? 0) - (b.orderNumber ?? 0))
+		},
+
+		/**
+		 * The items on the agenda: no proposal or rejected item is listed, numbered or offered for activation.
+		 *
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		regularItems() {
+			return onAgenda(this.builderItems)
 		},
 
 		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.2 */

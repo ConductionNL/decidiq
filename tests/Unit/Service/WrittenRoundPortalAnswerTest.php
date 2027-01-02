@@ -198,8 +198,11 @@ class WrittenRoundPortalAnswerTest extends TestCase {
 			[
 				'roundId' => 'r-1',
 				'decisionTitle' => 'Appoint the external auditor for 2026',
+				'decisionText' => '',
 				'body' => 'Supervisory board',
 				'deadline' => self::DEADLINE,
+				'answered' => 2,
+				'electorate' => 2,
 				'open' => true,
 				'myAnswer' => 'for',
 				'result' => null,

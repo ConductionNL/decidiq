@@ -84,8 +84,8 @@ class WrittenRoundPortalAnswer {
 		return array_merge(
 			['roundId' => (string)$round['id']],
 			$this->titlesOf(round: $round),
+			$this->progressOf(round: $round, answers: $answers),
 			[
-				'deadline' => (string)($round['votingDeadline'] ?? ''),
 				'open' => $open,
 				'myAnswer' => ($answers[(string)$member['membership']]['value'] ?? null),
 				'result' => $this->resultOf(round: $round, open: $open),
@@ -94,11 +94,27 @@ class WrittenRoundPortalAnswer {
 	}//end read()
 
 	/**
+	 * The deadline and how many of the electorate have answered, for the projection.
+	 *
+	 * @param array<string, mixed> $round   The round.
+	 * @param array<string, mixed> $answers The answers by membership.
+	 *
+	 * @return array{deadline: string, answered: int, electorate: int} The progress.
+	 */
+	private function progressOf(array $round, array $answers): array {
+		return [
+			'deadline' => (string)($round['votingDeadline'] ?? ''),
+			'answered' => count($answers),
+			'electorate' => count((array)($round['electorate'] ?? [])),
+		];
+	}//end progressOf()
+
+	/**
 	 * The decision title and the body name of a round, for the projection.
 	 *
 	 * @param array<string, mixed> $round The round.
 	 *
-	 * @return array{decisionTitle: string, body: string} The two names.
+	 * @return array{decisionTitle: string, decisionText: string, body: string} The titles and the text.
 	 */
 	private function titlesOf(array $round): array {
 		$decision = $this->store->find(id: ($this->store->idOf(value: ($round['decision'] ?? null)) ?? ''), schema: 'decision');
@@ -106,6 +122,7 @@ class WrittenRoundPortalAnswer {
 
 		return [
 			'decisionTitle' => (string)($decision['title'] ?? ''),
+			'decisionText' => (string)($decision['text'] ?? ''),
 			'body' => (string)($body['name'] ?? ''),
 		];
 	}//end titlesOf()
