@@ -56,6 +56,7 @@ function panel({
 		'../modals/RecordedVotesModal.vue': { default: {} },
 		'./RankedBallot.vue': { default: {} },
 		'./RankedResultsCard.vue': { default: {} },
+		'./VotingDistribution.vue': { default: {} },
 		'./VotingRecountBanner.vue': { default: {} },
 		'../store/store.js': { useObjectStore: () => objectStore },
 		'../utils/conflicts.js': { eligibleCount: () => 0 },
