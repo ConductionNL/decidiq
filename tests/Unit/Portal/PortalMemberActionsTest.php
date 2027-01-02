@@ -28,10 +28,13 @@ class PortalMemberActionsTest extends TestCase {
 	public function testANextcloudSessionGetsTheAnswerAction(): void {
 		$actions = (new PortalActions())->memberActions(subject: ['subjectRef' => 'janneke', 'provider' => 'nextcloud', 'audience' => 'citizen']);
 
-		$this->assertSame(expected: ['answerWrittenRound'], actual: array_column($actions, 'id'));
+		$this->assertSame(expected: ['readWrittenRound', 'answerWrittenRound'], actual: array_column($actions, 'id'));
+		$this->assertSame(expected: 'session.nextcloudUser', actual: $actions[1]['scopeClaim']);
+		$this->assertSame(expected: PortalActions::ANSWER_WRITTEN_ROUND_ENDPOINT, actual: $actions[1]['endpoint']);
+		$this->assertSame(expected: ['roundId', 'token', 'value'], actual: $actions[1]['fields']);
 		$this->assertSame(expected: 'session.nextcloudUser', actual: $actions[0]['scopeClaim']);
-		$this->assertSame(expected: PortalActions::ANSWER_WRITTEN_ROUND_ENDPOINT, actual: $actions[0]['endpoint']);
-		$this->assertSame(expected: ['roundId', 'token', 'value'], actual: $actions[0]['fields']);
+		$this->assertSame(expected: PortalActions::READ_WRITTEN_ROUND_ENDPOINT, actual: $actions[0]['endpoint']);
+		$this->assertSame(expected: ['roundId', 'token'], actual: $actions[0]['fields']);
 	}//end testANextcloudSessionGetsTheAnswerAction()
 
 	/**
@@ -53,9 +56,9 @@ class PortalMemberActionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheActionTakesNoAccountFromTheClient(): void {
-		$action = (new PortalActions())->answerWrittenRoundAction();
-
-		$this->assertNotContains(needle: 'nextcloudUser', haystack: $action['fields']);
-		$this->assertNotContains(needle: 'userId', haystack: $action['fields']);
+		foreach ([(new PortalActions())->answerWrittenRoundAction(), (new PortalActions())->readWrittenRoundAction()] as $action) {
+			$this->assertNotContains(needle: 'nextcloudUser', haystack: $action['fields']);
+			$this->assertNotContains(needle: 'userId', haystack: $action['fields']);
+		}
 	}//end testTheActionTakesNoAccountFromTheClient()
 }//end class

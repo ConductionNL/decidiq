@@ -43,6 +43,13 @@ final class PortalActions {
 	public const ANSWER_WRITTEN_ROUND_ENDPOINT = '/index.php/apps/decidiq/api/portal/written-rounds/answer';
 
 	/**
+	 * The instance-local receiver of the `readWrittenRound` endpoint action.
+	 *
+	 * @var string
+	 */
+	public const READ_WRITTEN_ROUND_ENDPOINT = '/index.php/apps/decidiq/api/portal/written-rounds/read';
+
+	/**
 	 * The three `type: create` actions on the `citizen` manifest (see
 	 * {@see citizenContribution()} for the documented whitelist/stamp/
 	 * parentConstraint rationale, portal-citizen-create-actions
@@ -230,8 +237,30 @@ final class PortalActions {
 			return [];
 		}
 
-		return [$this->answerWrittenRoundAction()];
+		return [$this->readWrittenRoundAction(), $this->answerWrittenRoundAction()];
 	}//end memberActions()
+
+	/**
+	 * The member action: read the written round a member's own answer link is for.
+	 *
+	 * Same scope and token check as `answerWrittenRound`; it stores nothing and
+	 * projects no other member's answer.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/written-round-answer-links/specs/portal-contribution/spec.md#requirement-a-member-answers-a-written-round-through-the-portal-req-dkport-007
+	 */
+	public function readWrittenRoundAction(): array {
+		return [
+			'id' => 'readWrittenRound',
+			'label' => 'Read the written round',
+			'endpoint' => self::READ_WRITTEN_ROUND_ENDPOINT,
+			'method' => 'POST',
+			'scopeClaim' => 'session.nextcloudUser',
+			'minTrust' => 'low',
+			'fields' => ['roundId', 'token'],
+		];
+	}//end readWrittenRoundAction()
 
 	/**
 	 * The member action: answer a written round through one's own answer link.
