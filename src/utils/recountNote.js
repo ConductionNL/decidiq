@@ -13,6 +13,7 @@ const COUNTS = ['For', 'Against', 'Abstain']
  *
  * @param {object|null|undefined} round The voting round
  * @return {boolean}
+ * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-002-discrepancy-sets-votinground-result-to-disputed-and-creates-a-comparison-note
  */
 export function isDisputed(round) {
 	return round?.result === 'disputed'
@@ -24,6 +25,7 @@ export function isDisputed(round) {
  *
  * @param {string|null|undefined} raw The round's `recountNote`
  * @return {Array<{key: string, original: number, recount: number}>}
+ * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-002-discrepancy-sets-votinground-result-to-disputed-and-creates-a-comparison-note
  */
 export function recountRows(raw) {
 	let note
