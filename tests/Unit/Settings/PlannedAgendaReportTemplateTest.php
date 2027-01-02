@@ -48,6 +48,8 @@ class PlannedAgendaReportTemplateTest extends TestCase {
 	 * Every list filter is a parameter, and the section passes each one on under its own name.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
 	 */
 	public function testEveryListFilterIsAParameterPassedToTheSection(): void {
 		$template = $this->template();
@@ -65,6 +67,8 @@ class PlannedAgendaReportTemplateTest extends TestCase {
 	 * The table keeps the old report's columns, its order by period and its 500 item limit.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
 	 */
 	public function testTableKeepsTheOldColumnsOrderAndLimit(): void {
 		$template = $this->template();
