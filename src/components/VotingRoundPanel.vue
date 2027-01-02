@@ -557,6 +557,9 @@
 
 			<!-- Result display (closed rounds) -->
 			<!-- @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-6.5 -->
+			<!-- @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-002-discrepancy-sets-votinground-result-to-disputed-and-creates-a-comparison-note -->
+			<VotingRecountBanner v-if="isDisputed(currentRound)" :round="currentRound" />
+
 			<div v-if="!isRoundOpen && currentRound.result" class="decidiq-result">
 				<p>
 					<strong>{{ t('decidiq', 'Result:') }}</strong>
@@ -704,6 +707,7 @@ import RecordVotesDialog from '../dialogs/RecordVotesDialog.vue'
 import RecordedVotesModal from '../modals/RecordedVotesModal.vue'
 import RankedBallot from './RankedBallot.vue'
 import RankedResultsCard from './RankedResultsCard.vue'
+import VotingRecountBanner from './VotingRecountBanner.vue'
 import { useObjectStore } from '../store/store.js'
 import { eligibleCount } from '../utils/conflicts.js'
 import { isRollCall } from '../utils/namedVotes.js'
@@ -716,6 +720,7 @@ import {
 	readProxies,
 } from '../utils/proxyVoting.js'
 import { pickPerson, rankedOptionsFrom } from '../utils/rankedBallot.js'
+import { isDisputed } from '../utils/recountNote.js'
 import {
 	excludedMemberNames,
 	meetingBodyId,
@@ -791,6 +796,7 @@ export default {
 		RankedResultsCard,
 		RecordVotesDialog,
 		RecordedVotesModal,
+		VotingRecountBanner,
 	},
 
 	props: {
@@ -897,6 +903,7 @@ export default {
 				rejected: this.t('decidiq', 'Rejected'),
 				tied: this.t('decidiq', 'Tied'),
 				invalid: this.t('decidiq', 'Invalid'),
+				disputed: this.t('decidiq', 'Disputed'),
 			}
 			const result = this.currentRound?.result || ''
 			return labels[result] || result
@@ -1246,6 +1253,8 @@ export default {
 	},
 
 	methods: {
+		isDisputed,
+
 		/**
 		 * Show the open round on the public projector page.
 		 *
