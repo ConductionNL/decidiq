@@ -91,6 +91,6 @@ final class OriPublicationRetryPolicy {
 	public static function delaySeconds(int $retry): int {
 		$exponent = max(0, min($retry, 30) - 1);
 
-		return min(self::MAX_DELAY_SECONDS, (self::BASE_DELAY_SECONDS * (2 ** $exponent)));
+		return min(self::MAX_DELAY_SECONDS, (self::BASE_DELAY_SECONDS * (1 << $exponent)));
 	}//end delaySeconds()
 }//end class
