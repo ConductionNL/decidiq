@@ -20,14 +20,14 @@
  * direct-write rejection, no-app-local-surface) are covered by Newman per the
  * inline `@e2e exclude` annotations in the spec deltas and are NOT duplicated here.
  *
- * @e2e openspec/specs/public-publication/spec.md#publish-an-enacted-decision
- * @e2e openspec/specs/public-publication/spec.md#confidential-agenda-item-stripped
- * @e2e openspec/specs/public-publication/spec.md#published-decision-reaches-the-configured-catalog
- * @e2e openspec/specs/public-publication/spec.md#opencatalogi-absent-degrades-gracefully
- * @e2e openspec/specs/public-publication/spec.md#withdraw-a-published-decision
- * @e2e openspec/specs/public-publication/spec.md#rectify-a-publication
- * @e2e openspec/specs/public-publication/spec.md#admin-configures-a-catalog-target
- * @e2e openspec/specs/public-publication/spec.md#prompt-never-auto-publishes
+ * @e2e openspec/specs/public-publication/spec.md#scenario-publish-an-enacted-decision
+ * @e2e openspec/specs/public-publication/spec.md#scenario-confidential-agenda-item-stripped
+ * @e2e openspec/specs/public-publication/spec.md#scenario-published-decision-reaches-the-configured-catalog
+ * @e2e openspec/specs/public-publication/spec.md#scenario-opencatalogi-absent-degrades-gracefully
+ * @e2e openspec/specs/public-publication/spec.md#scenario-withdraw-a-published-decision
+ * @e2e openspec/specs/public-publication/spec.md#scenario-rectify-a-publication
+ * @e2e openspec/specs/public-publication/spec.md#scenario-admin-configures-a-catalog-target
+ * @e2e openspec/specs/public-publication/spec.md#scenario-prompt-never-auto-publishes
  * @e2e openspec/specs/decision-management/spec.md#publish-action-visible-only-when-eligible
  * @e2e openspec/specs/decision-management/spec.md#publication-events-in-the-audit-trail
  */

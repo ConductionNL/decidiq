@@ -18,13 +18,13 @@
  * user settings dialog yet (deploy mismatch), the specs skip instead of
  * failing — same convention as the other spec-coverage suites.
  *
- * @e2e openspec/specs/user-settings/spec.md#configure-vote-notification-preferences
- * @e2e openspec/specs/user-settings/spec.md#disable-meeting-reminder-notifications
- * @e2e openspec/specs/user-settings/spec.md#configure-notification-timing-for-meeting-reminders
- * @e2e openspec/specs/user-settings/spec.md#set-default-landing-page
- * @e2e openspec/specs/user-settings/spec.md#configure-date-format-preference
- * @e2e openspec/specs/user-settings/spec.md#configure-absence-delegation
- * @e2e openspec/specs/user-settings/spec.md#set-preferred-contact-for-governance-communications
+ * @e2e openspec/specs/user-settings/spec.md#scenario-configure-vote-notification-preferences
+ * @e2e openspec/specs/user-settings/spec.md#scenario-disable-meeting-reminder-notifications
+ * @e2e openspec/specs/user-settings/spec.md#scenario-configure-notification-timing-for-meeting-reminders
+ * @e2e openspec/specs/user-settings/spec.md#scenario-set-default-landing-page
+ * @e2e openspec/specs/user-settings/spec.md#scenario-configure-date-format-preference
+ * @e2e openspec/specs/user-settings/spec.md#scenario-configure-absence-delegation
+ * @e2e openspec/specs/user-settings/spec.md#scenario-set-preferred-contact-for-governance-communications
  */
 
 import type { Page } from '@playwright/test'
@@ -80,7 +80,7 @@ async function setSwitch(page: Page, testId: string, on: boolean): Promise<void>
 	await expect(input).toBeChecked({ checked: on })
 }
 
-// @e2e openspec/specs/user-settings/spec.md#configure-vote-notification-preferences
+// @e2e openspec/specs/user-settings/spec.md#scenario-configure-vote-notification-preferences
 test('Notification preferences: enable Pending vote with both Nextcloud notification and email', async ({
 	page,
 }) => {
@@ -107,7 +107,7 @@ test('Notification preferences: enable Pending vote with both Nextcloud notifica
 	await expect(page.locator('[data-testid="channel-email"]').first()).toBeChecked()
 })
 
-// @e2e openspec/specs/user-settings/spec.md#configure-vote-notification-preferences
+// @e2e openspec/specs/user-settings/spec.md#scenario-configure-vote-notification-preferences
 test('Notification preferences: both channels off is rejected client-side with a hint', async ({
 	page,
 }) => {
@@ -132,7 +132,7 @@ test('Notification preferences: both channels off is rejected client-side with a
 	await setSwitch(page, 'channel-in-app', true)
 })
 
-// @e2e openspec/specs/user-settings/spec.md#disable-meeting-reminder-notifications
+// @e2e openspec/specs/user-settings/spec.md#scenario-disable-meeting-reminder-notifications
 test('Meeting reminders: the toggle can be disabled and persists', async ({
 	page,
 }) => {
@@ -159,7 +159,7 @@ test('Meeting reminders: the toggle can be disabled and persists', async ({
 	await expect(page.getByText('Notification preferences saved.')).toBeVisible()
 })
 
-// @e2e openspec/specs/user-settings/spec.md#configure-notification-timing-for-meeting-reminders
+// @e2e openspec/specs/user-settings/spec.md#scenario-configure-notification-timing-for-meeting-reminders
 test('Reminder timing: defaults to 24h + 1h and accepts 48h + 1h', async ({
 	page,
 }) => {
@@ -202,7 +202,7 @@ test('Reminder timing: defaults to 24h + 1h and accepts 48h + 1h', async ({
 	await expect(page.getByText('Notification preferences saved.')).toBeVisible()
 })
 
-// @e2e openspec/specs/user-settings/spec.md#set-default-landing-page
+// @e2e openspec/specs/user-settings/spec.md#scenario-set-default-landing-page
 test('Display preferences: default view Meetings redirects the app root to the meetings list', async ({
 	page,
 }) => {
@@ -274,7 +274,7 @@ test('Display preferences: default view Meetings redirects the app root to the m
 	).toBeTruthy()
 })
 
-// @e2e openspec/specs/user-settings/spec.md#configure-date-format-preference
+// @e2e openspec/specs/user-settings/spec.md#scenario-configure-date-format-preference
 test('Display preferences: date format DD-MM-YYYY previews and saves', async ({
 	page,
 }) => {
@@ -311,7 +311,7 @@ test('Display preferences: date format DD-MM-YYYY previews and saves', async ({
 	await expect(page.getByText('Display preferences saved.')).toBeVisible()
 })
 
-// @e2e openspec/specs/user-settings/spec.md#configure-absence-delegation
+// @e2e openspec/specs/user-settings/spec.md#scenario-configure-absence-delegation
 test('Delegation: requires an expiry, shows the no-voting-rights notice, saves and clears', async ({
 	page,
 }) => {
@@ -365,7 +365,7 @@ test('Delegation: requires an expiry, shows the no-voting-rights notice, saves a
 	await expect(page.getByText('Delegation saved.')).toBeVisible()
 })
 
-// @e2e openspec/specs/user-settings/spec.md#set-preferred-contact-for-governance-communications
+// @e2e openspec/specs/user-settings/spec.md#scenario-set-preferred-contact-for-governance-communications
 test('Communication: governance email overrides the account default and saves', async ({
 	page,
 }) => {
@@ -406,7 +406,7 @@ test('Communication: governance email overrides the account default and saves', 
 	await expect(page.getByText('Communication preferences saved.')).toBeVisible()
 })
 
-// @e2e openspec/specs/user-settings/spec.md#set-default-landing-page
+// @e2e openspec/specs/user-settings/spec.md#scenario-set-default-landing-page
 //
 // This test is the browser coverage for the `UserSettings` dialog component
 // (`src/views/settings/UserSettings.vue`), the one place the per-user sections

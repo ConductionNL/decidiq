@@ -17,8 +17,8 @@
  * hourly MeetingReminderJob's work; MeetingReminderServiceTest pins that the
  * job skips a member whose meetingCreated switch is off.
  *
- * @e2e openspec/specs/p4-collaboration/spec.md#default-preferences-created-on-first-access
- * @e2e openspec/specs/p4-collaboration/spec.md#user-saves-notification-preferences
+ * @e2e openspec/specs/p4-collaboration/spec.md#scenario-default-preferences-created-on-first-access
+ * @e2e openspec/specs/p4-collaboration/spec.md#scenario-user-saves-notification-preferences
  */
 import type { Page } from '@playwright/test'
 
