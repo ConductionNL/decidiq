@@ -25,6 +25,7 @@ When a Meeting has lifecycle `opened`, the chair SHALL be able to add new Agenda
 - **AND** the agenda is shown in read-only mode
 
 #### Scenario: Chair reorders the live agenda
+@e2e exclude the stored order is proven by tests/Unit/Service/AgendaServicePhaseAndOrderTest.php (testReorderWritesEachItemPastTheSchemaRights: the items are written orderNumber 1..n in the order asked) (phpunit); the drag gesture itself is not covered by a browser test.
 - **GIVEN** a Meeting with lifecycle `opened` and several agenda items
 - **WHEN** the chair moves an item to a new position
 - **THEN** the new order is stored on the items' `orderNumber`
