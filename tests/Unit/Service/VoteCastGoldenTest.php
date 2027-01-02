@@ -86,6 +86,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
 #[UsesClass(VoteCastParts::class)]
 #[UsesClass(RegisterOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\VoteCastActivity::class)]
 class VoteCastGoldenTest extends TestCase {
 	use VotingFacadeCalls;
 

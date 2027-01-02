@@ -51,6 +51,7 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/specs/process-configuration/spec.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\VoteCastActivity::class)]
 class VotingServiceTemplateRuleTest extends TestCase {
 	use VotingFacadeCalls;
 
