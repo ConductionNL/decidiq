@@ -22,8 +22,8 @@ report code of its own for it.
 
 - GIVEN the filters "Portfolio holder: De Boer" and "Status: planned"
 - WHEN the griffier presses "Download report" on the long-term agenda
-- THEN the engine renders the template as a PDF that lists De Boer's planned items grouped by
-  topic, headed "Portfolio holder: De Boer, status: planned" and today's date
+- THEN the engine renders the template as a PDF that lists De Boer's planned items in one table,
+  ordered by planned period, with the topic of each item in its own column
 
 #### Scenario: The report never shows a row the list would hide
 
@@ -35,7 +35,7 @@ report code of its own for it.
 
 - GIVEN decidiq main after this change
 - WHEN the tree is searched for PlannedAgendaReportService, PlannedAgendaReportRenderer,
-  PlannedAgendaReportController, PlannedAgendaReportException and src/utils/plannedAgendaReport.js
+  PlannedAgendaReportController and PlannedAgendaReportException
 - THEN none of them exists, the route `POST /api/planned-agenda/report` is removed or answers from
   the engine render, and gate-119's count for the app is not higher
 
@@ -45,3 +45,14 @@ report code of its own for it.
 
 Removed from REQ-LTAT-004: the engine's writers decide the formats, and its html writer replaces
 the HTML fallback.
+
+## Deliberate differences from the former report
+
+- One table with a Topic column replaces a heading per topic.
+- The report no longer prints a line describing the active filters, and the list's search text
+  is not a template parameter, so it no longer narrows the report.
+- A template parameter holds one string. A filter with several values (for example two
+  lifecycles) is refused by the engine with a message that names the parameter, where the old
+  report accepted a list.
+- `src/utils/plannedAgendaReport.js` stays as a small caller of the engine (the request body and
+  the refusal message), not as report logic.
