@@ -127,7 +127,7 @@ class VotingRoundParticipation {
 
 		return function (string $uid) use ($notifications, $notice, $votingRoundId): int {
 			try {
-				$notifications->sendNotification(userId: $uid, ...$notice);
+				$notifications->sendNotification(...$notice, userId: $uid);
 				return 1;
 			} catch (Throwable $e) {
 				$this->logFailure(context: ['roundId' => $votingRoundId, 'uid' => $uid], error: $e);
