@@ -36,6 +36,7 @@ export const REPORT_TEMPLATE = 'planned-agenda'
  * @param {object} query The route query.
  * @param {string} format The file format: pdf, xlsx, ods, csv or html.
  * @return {object} The body.
+ * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
  */
 export function reportRequest(query = {}, format = 'pdf') {
 	const { filter } = filterFromQuery(query, {})
@@ -54,6 +55,7 @@ export function reportRequest(query = {}, format = 'pdf') {
  *
  * @param {object} error The request's error.
  * @return {string} What to tell the user.
+ * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
  */
 export function refusalMessage(error) {
 	const message = error?.response?.data?.message
@@ -73,6 +75,7 @@ export function refusalMessage(error) {
  * @param {function(): object} deps.query The current route query.
  * @param {function(string, string): void} deps.notify Shows a message: kind `success`, `warning` or `error`.
  * @return {{downloadPlannedAgendaReport: function(): Promise<void>}} The handler, keyed by its manifest name.
+ * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
  */
 export function createPlannedAgendaReportHandlers({
 	post,
