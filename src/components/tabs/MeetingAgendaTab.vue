@@ -909,7 +909,7 @@ export default {
 		/**
 		 * Resolve the links of every row in one request, as the viewer, so a
 		 * link the viewer may not open is marked "No access" and a link without
-		 * a label shows its title.
+		 * a label shows its title. A failed request leaves the links plain.
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-005-a-link-grants-no-access-to-its-target
@@ -918,9 +918,15 @@ export default {
 			const paths = this.rawRows.flatMap((row) =>
 				this.rowLinks(row).map((link) => link.path),
 			)
-			this.linkReferences = paths.length > 0
-				? await resolvePlaceReferences(paths)
-				: {}
+			if (paths.length === 0) {
+				this.linkReferences = {}
+				return
+			}
+			try {
+				this.linkReferences = await resolvePlaceReferences(paths)
+			} catch {
+				this.linkReferences = {}
+			}
 		},
 
 		/**

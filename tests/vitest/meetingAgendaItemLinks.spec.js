@@ -84,6 +84,23 @@ describe('MeetingAgendaTab item links', () => {
 		expect(tab.linkReferences).toEqual({ '/f/7': { accessible: false } })
 	})
 
+	it('leaves the links plain when the request fails', async () => {
+		const modules = {
+			...MODULES,
+			'@conduction/nextcloud-vue': new Proxy({}, {
+				get: (_t, key) => key === 'resolvePlaceReferences'
+					? async () => {
+						throw new Error('offline')
+					}
+					: inert(),
+			}),
+		}
+		const tab = instanceOf(loadSfcScript(FILE, modules), { objectId: 'm1' })
+		tab.rawRows = [{ id: 'a', links: [{ label: 'MT', path: '/f/7', newTab: false }] }]
+		await expect(tab.loadLinkReferences()).resolves.toBeUndefined()
+		expect(tab.linkReferences).toEqual({})
+	})
+
 	it('asks nothing when no row has links', async () => {
 		const calls = []
 		const modules = {
