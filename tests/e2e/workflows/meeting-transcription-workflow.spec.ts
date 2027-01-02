@@ -44,9 +44,9 @@
  * @e2e openspec/specs/meeting-transcription/spec.md#generate-a-draft-from-the-transcript
  * @e2e openspec/specs/meeting-transcription/spec.md#unverified-suggestion-flagged
  * @e2e openspec/specs/meeting-transcription/spec.md#no-ai-provider-hides-generation
- * @e2e openspec/specs/resolution-minutes/spec.md#editor-pre-filled-from-a-generated-draft
- * @e2e openspec/specs/resolution-minutes/spec.md#discard-a-generated-section
- * @e2e openspec/specs/resolution-minutes/spec.md#approval-workflow-unchanged-for-ai-initialized-minutes
+ * @e2e openspec/specs/resolution-minutes/spec.md#scenario-editor-pre-filled-from-a-generated-draft
+ * @e2e openspec/specs/resolution-minutes/spec.md#scenario-discard-a-generated-section
+ * @e2e openspec/specs/resolution-minutes/spec.md#scenario-approval-workflow-unchanged-for-ai-initialized-minutes
  */
 
 import type { Page } from '@playwright/test'
