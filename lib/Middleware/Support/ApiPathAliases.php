@@ -36,6 +36,8 @@ namespace OCA\Decidiq\Middleware\Support;
  * @link     https://conduction.nl
  *
  * @spec openspec/specs/api-contract/spec.md
+ *
+ * @psalm-api Called from appinfo/routes.php, which psalm does not analyse, so it sees no caller of the public methods.
  */
 final class ApiPathAliases {
 
