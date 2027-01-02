@@ -45,12 +45,17 @@ describe('reportRequest', () => {
 				_search: 'warmte',
 				_order: 'x',
 				author: '',
-			}),
+			}, 'pdf', new Date(2027, 0, 2)),
 		).toEqual({
 			templateId: REPORT_TEMPLATE,
 			format: 'pdf',
+			year: 2027,
 			parameters: { owner: 'p1', lifecycle: 'planned' },
 		})
+	})
+
+	it('always names a period, which the engine requires', () => {
+		expect(reportRequest({}, 'pdf', new Date(2028, 5, 1)).year).toBe(2028)
 	})
 
 	it('asks for the format it is given', () => {
@@ -71,6 +76,7 @@ describe('downloadPlannedAgendaReport', () => {
 			{
 				templateId: 'planned-agenda',
 				format: 'pdf',
+				year: new Date().getFullYear(),
 				parameters: { owner: 'p1', parentItem: 'IS NULL' },
 			},
 			{ responseType: 'blob' },
