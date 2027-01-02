@@ -34,7 +34,6 @@ use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Exception\OndermandaatRefusedException;
 use OCA\Decidiq\Exception\ParticipationValidationException;
 use OCA\Decidiq\Exception\ParticipationWindowClosedException;
-use OCA\Decidiq\Exception\PlannedAgendaReportException;
 use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
 use OCA\Decidiq\Exception\TeamsMeetingRefusedException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -46,7 +45,6 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Decidiq\Exception\ChangeRecommendationRefusedException::class)]
 #[CoversClass(\OCA\Decidiq\Exception\ConsultationResponseRefusedException::class)]
-#[CoversClass(\OCA\Decidiq\Exception\PlannedAgendaReportException::class)]
 #[CoversClass(\OCA\Decidiq\Exception\SpeakingRequestRefusedException::class)]
 #[CoversClass(\OCA\Decidiq\Exception\TeamsMeetingRefusedException::class)]
 #[CoversClass(\OCA\Decidiq\Exception\AccessDeniedException::class)]
@@ -70,7 +68,6 @@ class StatusCarryingRefusalsTest extends TestCase {
 	public function testEachRefusalHasItsDefaultStatus(): void {
 		self::assertSame(409, (new ChangeRecommendationRefusedException(message: 'm'))->getStatus());
 		self::assertSame(409, (new ConsultationResponseRefusedException(message: 'm'))->getStatus());
-		self::assertSame(422, (new PlannedAgendaReportException(message: 'm'))->getStatus());
 		self::assertSame(422, (new SpeakingRequestRefusedException(message: 'm'))->getStatus());
 		self::assertSame(409, (new TeamsMeetingRefusedException(message: 'm'))->getStatus());
 	}//end testEachRefusalHasItsDefaultStatus()
@@ -84,35 +81,19 @@ class StatusCarryingRefusalsTest extends TestCase {
 		$refusals = [
 			new ChangeRecommendationRefusedException(message: 'Change', status: 403),
 			new ConsultationResponseRefusedException(message: 'Consultation', status: 404),
-			new PlannedAgendaReportException(message: 'Agenda', status: 404),
 			new SpeakingRequestRefusedException(message: 'Speaking', status: 403),
 			new TeamsMeetingRefusedException(message: 'Teams', status: 502),
 		];
 
-		self::assertSame([403, 404, 404, 403, 502], array_map(static fn ($e): int => $e->getStatus(), $refusals));
+		self::assertSame([403, 404, 403, 502], array_map(static fn ($e): int => $e->getStatus(), $refusals));
 		self::assertSame(
-			['Change', 'Consultation', 'Agenda', 'Speaking', 'Teams'],
+			['Change', 'Consultation', 'Speaking', 'Teams'],
 			array_map(static fn ($e): string => $e->getMessage(), $refusals)
 		);
 		foreach ($refusals as $refusal) {
 			self::assertInstanceOf(RuntimeException::class, $refusal);
 		}
 	}//end testAGivenStatusIsAnsweredAndTheMessageKept()
-
-	/**
-	 * The planned agenda report carries its status as the code and chains the cause.
-	 *
-	 * @return void
-	 */
-	public function testThePlannedAgendaReportCarriesCodeAndCause(): void {
-		$cause  = new RuntimeException('upstream down');
-		$report = new PlannedAgendaReportException(message: 'Report failed', status: 503, previous: $cause);
-
-		self::assertSame(503, $report->getCode());
-		self::assertSame($cause, $report->getPrevious());
-		self::assertSame(422, (new PlannedAgendaReportException(message: 'm'))->getCode());
-		self::assertNull((new PlannedAgendaReportException(message: 'm'))->getPrevious());
-	}//end testThePlannedAgendaReportCarriesCodeAndCause()
 
 	/**
 	 * The refusals that keep their status in a property leave the code at zero.
