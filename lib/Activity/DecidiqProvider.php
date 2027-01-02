@@ -71,6 +71,13 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	public const SUBJECT_VOTE_INITIATED = 'vote_initiated';
 
 	/**
+	 * Subject identifier: a participant cast a vote in a voting round.
+	 *
+	 * @var string
+	 */
+	public const SUBJECT_VOTE_CAST = 'vote_cast';
+
+	/**
 	 * Subject identifier: a resolution concluded as adopted.
 	 *
 	 * @var string
@@ -126,7 +133,7 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 		$link = $this->buildDeepLink(params: $params);
 
 		$event->setParsedSubject($plain);
-		$event->setRichSubject($rich, $this->richParameters(params: $params, link: $link));
+		$event->setRichSubject($rich, $this->richParameters(params: $params, link: $link) + self::actorParameter(event: $event));
 
 		if ($link !== '') {
 			$event->setLink($link);
@@ -174,6 +181,7 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 				$l10n->t('Voting opened on "%1$s"', [$title]),
 				$l10n->t('Voting opened on {object}'),
 			],
+			self::SUBJECT_VOTE_CAST => self::voteCastLines(l10n: $l10n, event: $event),
 			self::SUBJECT_RESOLUTION_ADOPTED => [
 				$l10n->t('Resolution "%1$s" was adopted', [$title]),
 				$l10n->t('Resolution {object} was adopted'),
@@ -184,6 +192,34 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 			),
 		};// End match.
 	}//end subjectLines()
+
+	/**
+	 * The plain and the rich line of a cast vote: who voted on what, and the value when the round is open.
+	 *
+	 * @param IL10N  $l10n  The translator for the reader's language
+	 * @param IEvent $event The event; its status parameter carries the vote value, empty for a secret round
+	 *
+	 * @return array{0: string, 1: string} The plain and the rich line.
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	private static function voteCastLines(IL10N $l10n, IEvent $event): array {
+		$params = $event->getSubjectParameters();
+		$title = (string)($params['title'] ?? '');
+		$value = (string)($params['status'] ?? '');
+		$actor = $event->getAuthor();
+		if ($value === '') {
+			return [
+				$l10n->t('%1$s cast a vote on "%2$s"', [$actor, $title]),
+				$l10n->t('{user} cast a vote on {object}'),
+			];
+		}
+
+		return [
+			$l10n->t('%1$s voted "%3$s" on "%2$s"', [$actor, $title, $value]),
+			$l10n->t('{user} voted "%1$s" on {object}', [$value]),
+		];
+	}//end voteCastLines()
 
 	/**
 	 * The plain and the rich line of a forwarded motion: "Motie ... doorgestuurd naar <body>".
@@ -204,6 +240,23 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 			$l10n->t('Motion {object} was forwarded to %1$s', [$body]),
 		];
 	}//end forwardedLines()
+
+	/**
+	 * The rich subject's `user` parameter for a cast vote: the acting user.
+	 *
+	 * @param IEvent $event The event
+	 *
+	 * @return array<string, array<string, string>> The parameter, or none for any other subject.
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	private static function actorParameter(IEvent $event): array {
+		if ($event->getSubject() !== self::SUBJECT_VOTE_CAST || $event->getAuthor() === '') {
+			return [];
+		}
+
+		return ['user' => ['type' => 'user', 'id' => $event->getAuthor(), 'name' => $event->getAuthor()]];
+	}//end actorParameter()
 
 	/**
 	 * The rich subject's `object` parameter: the highlighted record and its link.

@@ -144,6 +144,44 @@ class VoteCastGoldenTest extends TestCase {
 	}//end testEveryCastMatchesTheRecording()
 
 	/**
+	 * A saved vote is logged to the activity feed once, with the round it was cast in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	public function testACastVoteIsLoggedToTheActivityFeedOnce(): void {
+		$activity = $this->createMock(\OCA\Decidiq\Service\VoteCastActivity::class);
+		$seen = [];
+		$activity->expects(self::once())->method('publish')->willReturnCallback(
+			function (array $round, array $vote) use (&$seen): void {
+				$seen = ['round' => $round['id'] ?? null, 'value' => $vote['value'] ?? null];
+			}
+		);
+		$caster = $this->caster(store: new ArrayObject($this->store()), activity: $activity);
+
+		$this->castVoteOn($this->facade(caster: $caster), votingRoundId: 'round-open', participantId: 'p-1', value: 'for', isProxy: false, delegatorId: null, callerUid: 'alice');
+
+		self::assertSame(['round' => 'round-open', 'value' => 'for'], $seen);
+	}//end testACastVoteIsLoggedToTheActivityFeedOnce()
+
+	/**
+	 * A refused ballot is not logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md
+	 */
+	public function testARefusedBallotIsNotLogged(): void {
+		$activity = $this->createMock(\OCA\Decidiq\Service\VoteCastActivity::class);
+		$activity->expects(self::never())->method('publish');
+		$caster = $this->caster(store: new ArrayObject($this->store()), activity: $activity);
+
+		$this->expectException(RuntimeException::class);
+		$this->castVoteOn($this->facade(caster: $caster), votingRoundId: 'round-closed', participantId: 'p-1', value: 'for', isProxy: false, delegatorId: null, callerUid: 'alice');
+	}//end testARefusedBallotIsNotLogged()
+
+	/**
 	 * The cases: the facade's named arguments, or a paper recording.
 	 *
 	 * @return array<string, array<string, mixed>>
@@ -254,11 +292,12 @@ class VoteCastGoldenTest extends TestCase {
 	/**
 	 * The casting service over the store, with every collaborator recording.
 	 *
-	 * @param ArrayObject $store The seeded objects
+	 * @param ArrayObject                                   $store    The seeded objects
+	 * @param \OCA\Decidiq\Service\VoteCastActivity|null $activity The activity log of a cast vote, when the test watches it
 	 *
 	 * @return VoteCastingService
 	 */
-	private function caster(ArrayObject $store): VoteCastingService {
+	private function caster(ArrayObject $store, ?\OCA\Decidiq\Service\VoteCastActivity $activity=null): VoteCastingService {
 		$objects = $this->objectService(store: $store);
 
 		$prefs = $this->createMock(NotificationPreferenceService::class);
@@ -319,6 +358,7 @@ class VoteCastGoldenTest extends TestCase {
 			objectService: $objects,
 			container: $container,
 			recusal: $recusal,
+			activity: $activity,
 		);
 	}//end caster()
 
