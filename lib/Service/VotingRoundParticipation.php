@@ -52,8 +52,6 @@ class VotingRoundParticipation {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service
 	 * @param ContainerInterface     $container DI container (lazy-loads OpenRegister's notification service)
 	 * @param LoggerInterface        $logger    The logger
-	 * @param IFactory               $l10nFactory Translates the reminder into each member's language
-	 * @param IConfig                $config    Reads each member's language
 	 *
 	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 	 */
@@ -63,8 +61,6 @@ class VotingRoundParticipation {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly IFactory $l10nFactory,
-		private readonly IConfig $config,
 	) {
 	}//end __construct()
 
@@ -172,8 +168,8 @@ class VotingRoundParticipation {
 	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 	 */
 	private function notice(string $votingRoundId, string $uid): array {
-		$language = $this->config->getUserValue($uid, 'core', 'lang', '');
-		$l10n     = $this->l10nFactory->get(AppIdentity::APP_ID, $this->languageOrNull(language: $language));
+		$language = $this->container->get(IConfig::class)->getUserValue($uid, 'core', 'lang', '');
+		$l10n     = $this->container->get(IFactory::class)->get(AppIdentity::APP_ID, $this->languageOrNull(language: $language));
 
 		return [
 			'title'    => $l10n->t('Your vote is still open'),

@@ -157,7 +157,12 @@ class VotingRoundParticipationTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			fn (string $id): object => ($id === 'OpenRegisterNotificationService') ? $this->notifications : new \stdClass()
+			fn (string $id): object => match ($id) {
+				'OpenRegisterNotificationService' => $this->notifications,
+				IConfig::class => $config,
+				IFactory::class => $this->l10nFactory,
+				default => new \stdClass(),
+			}
 		);
 
 		$this->service = new VotingRoundParticipation(
@@ -166,8 +171,6 @@ class VotingRoundParticipationTest extends TestCase {
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			container: $container,
 			logger: $this->createMock(LoggerInterface::class),
-			l10nFactory: $this->l10nFactory,
-			config: $config,
 		);
 	}//end setUp()
 
