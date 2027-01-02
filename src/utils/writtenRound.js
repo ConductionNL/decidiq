@@ -11,6 +11,7 @@
  */
 
 import axios from '@nextcloud/axios'
+import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 
 /** The answers a member can give; `objection` is "discuss this in a meeting". */
@@ -252,6 +253,17 @@ export async function answerWrittenRound(roundId, value) {
 		{ value },
 	)
 	return data
+}
+
+/**
+ * Tell the page an answer was saved. The answer lands on the round, not on the
+ * decision, so the "What now?" card reads the member's own answer again on the
+ * page refresh rather than on a change of the decision.
+ *
+ * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md#scenario-req-wrs-007-s5-the-page-tells-the-member-what-to-do-during-a-round
+ */
+export function announceAnswer() {
+	emit('cn:page:refresh', {})
 }
 
 /**

@@ -5,16 +5,21 @@
  * @spec openspec/specs/written-resolution/spec.md
  */
 
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn(), get: vi.fn() } }))
+vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (path, params = {}) =>
 		path.replace(/\{(\w+)\}/g, (_, key) => params[key]),
 }))
 
 const { default: axios } = await import('@nextcloud/axios')
+const { emit } = await import('@nextcloud/event-bus')
 const {
+	announceAnswer,
 	answerWrittenRound,
 	canPutInWriting,
 	fetchAnswerLinks,
@@ -256,5 +261,26 @@ describe('answer links (REQ-WRS-008)', () => {
 		expect(opensAnswerPanel({ query: { answer: '0' } })).toBe(false)
 		expect(opensAnswerPanel({ query: {} })).toBe(false)
 		expect(opensAnswerPanel(undefined)).toBe(false)
+	})
+})
+
+describe('a saved answer reaches the "What now?" card (REQ-WRS-007-S5)', () => {
+	it('refreshes the page, so the card reads the own answer again', () => {
+		emit.mockReset()
+		announceAnswer()
+		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
+	})
+
+	it('is announced by the widget after the answer is stored, not before', () => {
+		const source = readFileSync(
+			fileURLToPath(new URL('../../src/components/tabs/WrittenResolutionTab.vue', import.meta.url)),
+			'utf8',
+		)
+		const answerWith = source.slice(source.indexOf('async answerWith('))
+		const saved = answerWith.indexOf('await answerWrittenRound(')
+		const announced = answerWith.indexOf('announceAnswer()')
+		expect(saved).toBeGreaterThan(-1)
+		expect(announced).toBeGreaterThan(saved)
+		expect(announced).toBeLessThan(answerWith.indexOf('catch ('))
 	})
 })
