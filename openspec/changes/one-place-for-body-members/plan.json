@@ -1,0 +1,17 @@
+{
+  "change": "one-place-for-body-members",
+  "project": "decidiq",
+  "repo": "ConductionNL/decidiq",
+  "base_branch": "main",
+  "tracking_issue": 3652,
+  "feature_branch": "feature/3652/one-place-for-body-members",
+  "created": "2026-12-31",
+  "tasks": [
+    {"id": 1, "title": "1. Match the board for the body's members page", "status": "pending"},
+    {"id": 2, "title": "2. Register: body required on Membership and Participant", "status": "pending"},
+    {"id": 3, "title": "3. Add-member dialog with account and role, link-account action, Body picker fix", "status": "pending"},
+    {"id": 4, "title": "4. GovernanceRoleScopeProjector reads memberships", "status": "pending"},
+    {"id": 5, "title": "5. Repair step for existing participant roles", "status": "pending"},
+    {"id": 6, "title": "6. PHPUnit, Newman and Playwright", "status": "pending"}
+  ]
+}

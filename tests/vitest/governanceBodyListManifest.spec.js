@@ -29,12 +29,19 @@ describe('governance body list (governance-body-crud)', () => {
 	})
 
 	it('shows name, bodyType, domain and termEnd as its columns', () => {
-		expect(page.config.columns.map((c) => c.key)).toEqual(['name', 'bodyType', 'domain', 'termEnd'])
+		expect(page.config.columns.map((c) => c.key)).toEqual([
+			'name',
+			'bodyType',
+			'domain',
+			'termEnd',
+		])
 	})
 
 	it('only filters by body types the schema declares', () => {
 		const declared = schema.properties.bodyType.enum
-		const filtered = page.config.quickFilters.flatMap((q) => q.filter.bodyType ?? [])
+		const filtered = page.config.quickFilters.flatMap(
+			(q) => q.filter.bodyType ?? [],
+		)
 		expect(filtered.length).toBeGreaterThan(0)
 		for (const type of filtered) {
 			expect(declared).toContain(type)
@@ -42,11 +49,15 @@ describe('governance body list (governance-body-crud)', () => {
 	})
 
 	it('never lists one body type under two lenses', () => {
-		const filtered = page.config.quickFilters.flatMap((q) => q.filter.bodyType ?? [])
+		const filtered = page.config.quickFilters.flatMap(
+			(q) => q.filter.bodyType ?? [],
+		)
 		expect(new Set(filtered).size).toBe(filtered.length)
 	})
 
 	it('keeps name, bodyType and domain required so an incomplete body is not saved', () => {
-		expect(schema.required).toEqual(expect.arrayContaining(['name', 'bodyType', 'domain']))
+		expect(schema.required).toEqual(
+			expect.arrayContaining(['name', 'bodyType', 'domain']),
+		)
 	})
 })

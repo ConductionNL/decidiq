@@ -239,6 +239,33 @@ final class MeetingSeriesMaintenanceTest extends TestCase {
 	}//end testChangingTheFrequencyKeepsClosedInstancesAndReplacesTheRest()
 
 	/**
+	 * REQ-MSR-007: a changed pattern regenerates the meetings at the series'
+	 * local start time across the October clock change, and every new meeting
+	 * carries the template's timezone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function testAChangedPatternKeepsTheLocalStartTimeOfTheSeriesTimezone(): void {
+		$this->monthlySeries(states: ['m1' => 'closed']);
+		$this->meetings['m1']['timezone'] = 'Europe/Amsterdam';
+
+		$result = $this->maintenance()->changePattern(change: new MeetingSeriesChange(meetingId: 'm1', pattern: ['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-11-05'], actor: 'secretary'));
+
+		$this->assertTrue($result['success'], $result['message']);
+		$new = array_values(array_filter($this->meetings, static fn (array $m): bool => str_starts_with($m['id'], 'new-')));
+		$dates = array_map(static fn (array $m): string => $m['scheduledDate'], $new);
+		$this->assertContains('2026-10-22T19:30:00+02:00', $dates, 'Before the change: summer offset.');
+		$this->assertContains('2026-10-29T19:30:00+01:00', $dates, 'After the change: still 19:30 local, winter offset.');
+		$this->assertContains('2026-11-05T19:30:00+01:00', $dates);
+		foreach ($new as $meeting) {
+			$this->assertSame('19:30:00', substr($meeting['scheduledDate'], 11, 8));
+			$this->assertSame('Europe/Amsterdam', $meeting['timezone'], 'The writer copies the series timezone.');
+		}
+	}//end testAChangedPatternKeepsTheLocalStartTimeOfTheSeriesTimezone()
+
+	/**
 	 * A new date on the day of a kept instance gets no second meeting, and a
 	 * bad pattern changes nothing.
 	 *
@@ -354,4 +381,93 @@ final class MeetingSeriesMaintenanceTest extends TestCase {
 		$this->assertSame([], $this->deleted);
 		$this->assertSame($before, $this->meetings);
 	}//end testAnInstanceThatIsNotTheTemplateCannotChangeThePattern()
+
+	/**
+	 * Two bodies that share the old series id "mt-overleg-2027": body A's
+	 * weekly series (a1 template, a2..a4) and body B's (b1 template opened, b2, b3).
+	 *
+	 * @return void
+	 */
+	private function twoBodiesOneSeriesName(): void {
+		foreach (['a' => 'body-a', 'b' => 'body-b'] as $prefix => $body) {
+			$count = 4;
+			if ($prefix === 'b') {
+				$count = 3;
+			}
+
+			for ($i = 1; $i <= $count; $i++) {
+				$this->meetings[$prefix . $i] = [
+					'id' => $prefix . $i,
+					'title' => 'MT-overleg',
+					'series' => 'mt-overleg-2027',
+					'governanceBody' => $body,
+					'scheduledDate' => sprintf('2027-01-%02dT10:00:00Z', ((($i - 1) * 7) + 4)),
+					'lifecycle' => 'scheduled',
+				];
+			}
+
+			$this->meetings[$prefix . '1']['seriesPattern'] = ['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-01-25'];
+		}
+
+		$this->meetings['b1']['lifecycle'] = 'opened';
+	}//end twoBodiesOneSeriesName()
+
+	/**
+	 * Two bodies with the same series name are listed as two series.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-004-list-meetings-grouped-by-series
+	 */
+	public function testTwoBodiesWithTheSameSeriesNameAreListedApart(): void {
+		$this->twoBodiesOneSeriesName();
+
+		$groups = $this->maintenance()->groupBySeries();
+
+		$this->assertCount(2, $groups);
+		$this->assertSame(['mt-overleg-2027', 'mt-overleg-2027'], array_column($groups, 'series'));
+		$this->assertSame(['body-a', 'body-b'], array_column($groups, 'governanceBody'));
+		$this->assertSame([4, 3], array_column($groups, 'count'));
+	}//end testTwoBodiesWithTheSameSeriesNameAreListedApart()
+
+	/**
+	 * Cancelling body A's series leaves body B's meetings as they were.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-005-delete-a-meeting-series
+	 */
+	public function testCancellingOneBodysSeriesLeavesTheOtherBodysSeries(): void {
+		$this->twoBodiesOneSeriesName();
+
+		$result = $this->maintenance()->cancelSeries(meetingId: 'a2', actor: 'secretary');
+
+		$this->assertSame(4, $result['cancelled']);
+		$this->assertSame(0, $result['kept'], 'Body B\'s opened meeting is not counted as kept in A\'s series.');
+		$this->assertSame(['a1', 'a2', 'a3', 'a4'], $this->cancelled);
+		$this->assertSame(['opened', 'scheduled', 'scheduled'], [$this->meetings['b1']['lifecycle'], $this->meetings['b2']['lifecycle'], $this->meetings['b3']['lifecycle']]);
+	}//end testCancellingOneBodysSeriesLeavesTheOtherBodysSeries()
+
+	/**
+	 * Changing body A's pattern replaces only A's meetings that have not started.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-003-edit-the-series-template
+	 */
+	public function testChangingOneBodysPatternLeavesTheOtherBodysMeetings(): void {
+		$this->twoBodiesOneSeriesName();
+
+		$result = $this->maintenance()->changePattern(change: new MeetingSeriesChange(meetingId: 'a1', pattern: ['frequency' => 'weekly', 'interval' => 2, 'until' => '2027-01-25'], actor: 'secretary'));
+
+		$this->assertTrue($result['success'], $result['message']);
+		$this->assertSame(['a2', 'a3', 'a4'], $this->deleted);
+		$this->assertSame(0, $result['kept']);
+		foreach (['b1', 'b2', 'b3'] as $id) {
+			$this->assertArrayHasKey($id, $this->meetings);
+		}
+
+		$new = array_filter($this->meetings, static fn (array $m): bool => str_starts_with($m['id'], 'new-'));
+		$this->assertSame(['body-a'], array_values(array_unique(array_column($new, 'governanceBody'))));
+	}//end testChangingOneBodysPatternLeavesTheOtherBodysMeetings()
 }//end class

@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "S'incorporen en els propers (dies, 0–30)",
         "Must be between {min} and {max}": "Ha d'estar entre {min} i {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "%1$s ha votat sobre \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s ha votat \"%3$s\" sobre \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Valor per defecte de l'indicador públic de les reunions NOVES d'aquest òrgan (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' fa pública una reunió creada sense valor isPublic; 'staff' o l'absència de valor la deixa només per al personal. Un valor que el personal introdueixi a la reunió preval sempre; les reunions existents no es modifiquen.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quants dels trajectes d'aquest punt encara són planificats o ajornats. OpenRegister ho materialitza a partir de x-openregister-aggregate-refs i x-openregister-calculations en desar el tema; PlannedAgendaTopicRefreshListener torna a desar el tema quan canvia un dels seus trajectes.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quants trajectes anomenen aquest punt com el seu tema. OpenRegister ho materialitza a partir de x-openregister-aggregate-refs i x-openregister-calculations en desar el tema; PlannedAgendaTopicRefreshListener torna a desar el tema quan canvia un dels seus trajectes.",
@@ -3033,6 +3035,8 @@ OC.L10N.register(
         "_{count} transition_::_{count} transitions_": ["{count} transició","{count} transicions"],
         "{count} transition": "{count} transició",
         "{count} transitions": "{count} transicions",
+        "{user} cast a vote on {object}": "{user} ha votat sobre {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} ha votat \"%1$s\" sobre {object}",
         "{verb} by {actor}": "{verb} per {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} per {actor}, en nom de {onBehalfOf}",
         "{who} (under a condition)": "{who} (amb una condició)",
@@ -5481,7 +5485,16 @@ OC.L10N.register(
         "Reason for forwarding": "Motiu de la tramesa",
         "Forward": "Trametre",
         "The motion could not be forwarded.": "No s'ha pogut trametre la moció.",
-        "Forwarding": "Tramesa"
+        "Forwarding": "Tramesa",
+        "Remove item?": "Voleu suprimir el punt?",
+        "Agenda item {n}": "Punt de l'ordre del dia {n}",
+        "The other items are renumbered.": "Els altres punts es tornen a numerar.",
+        "Add": "Afegeix",
+        "Duration (minutes)": "Durada (minuts)",
+        "Explanation (optional)": "Explicació (opcional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "El punt es col·loca al final com a número {n} i es pot tractar de seguida.",
+        "by {name}": "de {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "El punt l'ha presentat {name}. Els altres punts es tornen a numerar."
     },
     "nplurals=2; plural=(n != 1);"
 )

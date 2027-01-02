@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Jibdew fil-(jiem, 0–30) li ġejjin",
         "Must be between {min} and {max}": "Għandu jkun bejn {min} u {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "%1$s ivvota dwar \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s ivvota \"%3$s\" dwar \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Il-valur awtomatiku tal-bandiera pubblika għal laqgħat ĠODDA ta' dan il-korp (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' jagħmel pubblika laqgħa maħluqa mingħajr valur isPublic, 'staff' jew nuqqas ta' valur iħalliha viżibbli biss għall-persunal. Valur li l-persunal jidħol fil-laqgħa dejjem jirbaħ; il-laqgħat eżistenti ma jinbidlux.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kemm mill-proċeduri ta' dan il-punt għadhom ippjanati jew posposti. Jiġi kkalkulat minn OpenRegister minn x-openregister-aggregate-refs u x-openregister-calculations meta s-suġġett jinħażen; PlannedAgendaTopicRefreshListener jerġa' jaħżen is-suġġett meta waħda mill-proċeduri tiegħu tinbidel.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kemm proċeduri jsemmu dan il-punt bħala s-suġġett tagħhom. Jiġi kkalkulat minn OpenRegister minn x-openregister-aggregate-refs u x-openregister-calculations meta s-suġġett jinħażen; PlannedAgendaTopicRefreshListener jerġa' jaħżen is-suġġett meta waħda mill-proċeduri tiegħu tinbidel.",
@@ -1562,6 +1564,8 @@ OC.L10N.register(
         "Everyone": "Kulħadd",
         "Signed-in users": "Utenti li daħlu",
         "Nobody": "Ħadd",
+        "{user} cast a vote on {object}": "{user} ivvota dwar {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} ivvota \"%1$s\" dwar {object}",
         "{who} (under a condition)": "{who} (b'kundizzjoni)",
         "Subscriptions": "Abbonamenti",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Kun af dwar aġendi, dokumenti, deċiżjonijiet u minuti ġodda u mibdula tal-korpi li ssegwi, minnufih jew bħala sommarju ta' kuljum jew ta' kull ġimgħa.",
@@ -5487,7 +5491,16 @@ OC.L10N.register(
         "Reason for forwarding": "Raġuni għall-bgħit",
         "Forward": "Ibgħat",
         "The motion could not be forwarded.": "Il-mozzjoni ma setgħetx tintbagħat.",
-        "Forwarding": "Bgħit"
+        "Forwarding": "Bgħit",
+        "Remove item?": "Tneħħi l-punt?",
+        "Agenda item {n}": "Punt tal-aġenda {n}",
+        "The other items are renumbered.": "Il-punti l-oħra jiġu nnumerati mill-ġdid.",
+        "Add": "Żid",
+        "Duration (minutes)": "Tul (minuti)",
+        "Explanation (optional)": "Spjegazzjoni (mhux obbligatorja)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Il-punt jiżdied fl-aħħar bħala numru {n} u jista’ jiġi diskuss mill-ewwel.",
+        "by {name}": "minn {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Il-punt tressaq minn {name}. Il-punti l-oħra jiġu nnumerati mill-ġdid."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

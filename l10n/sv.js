@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Börjar under de kommande (dagar, 0–30)",
         "Must be between {min} and {max}": "Måste vara mellan {min} och {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "%1$s har röstat om \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s har röstat \"%3$s\" om \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Standardvärde för offentlig-flaggan på NYA möten i det här organet (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' gör ett möte som skapats utan isPublic-värde offentligt, 'staff' eller inget värde gör att det bara är synligt för personal. Ett värde som personal anger på mötet gäller alltid; befintliga möten ändras inte.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hur många av den här punktens spår som fortfarande är planerade eller uppskjutna. Beräknas av OpenRegister utifrån x-openregister-aggregate-refs och x-openregister-calculations när ämnet sparas; PlannedAgendaTopicRefreshListener sparar ämnet igen när ett av dess spår ändras.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hur många spår som anger den här punkten som sitt ämne. Beräknas av OpenRegister utifrån x-openregister-aggregate-refs och x-openregister-calculations när ämnet sparas; PlannedAgendaTopicRefreshListener sparar ämnet igen när ett av dess spår ändras.",
@@ -3033,6 +3035,8 @@ OC.L10N.register(
         "_{count} transition_::_{count} transitions_": ["{count} övergång","{count} övergångar"],
         "{count} transition": "{count} övergång",
         "{count} transitions": "{count} övergångar",
+        "{user} cast a vote on {object}": "{user} har röstat om {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} har röstat \"%1$s\" om {object}",
         "{verb} by {actor}": "{verb} av {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} av {actor}, för {onBehalfOf}",
         "{who} (under a condition)": "{who} (under ett villkor)",
@@ -5481,7 +5485,16 @@ OC.L10N.register(
         "Reason for forwarding": "Skäl för vidarebefordran",
         "Forward": "Vidarebefordra",
         "The motion could not be forwarded.": "Motionen kunde inte vidarebefordras.",
-        "Forwarding": "Vidarebefordran"
+        "Forwarding": "Vidarebefordran",
+        "Remove item?": "Ta bort punkten?",
+        "Agenda item {n}": "Dagordningspunkt {n}",
+        "The other items are renumbered.": "Övriga punkter numreras om.",
+        "Add": "Lägg till",
+        "Duration (minutes)": "Längd (minuter)",
+        "Explanation (optional)": "Förklaring (valfritt)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punkten hamnar sist som nummer {n} och kan tas upp direkt.",
+        "by {name}": "av {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Punkten lämnades in av {name}. Övriga punkter numreras om."
     },
     "nplurals=2; plural=(n != 1);"
 )

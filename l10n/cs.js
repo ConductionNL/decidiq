@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Nastoupí během příštích (dní, 0–30)",
         "Must be between {min} and {max}": "Musí být mezi {min} a {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "Hlas od %1$s k \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Hlas od %1$s k \"%2$s\": \"%3$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Výchozí hodnota příznaku veřejnosti pro NOVÁ jednání tohoto orgánu (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' zveřejní jednání vytvořené bez hodnoty isPublic, 'staff' nebo chybějící hodnota ho ponechá viditelné jen pro zaměstnance. Hodnota, kterou zaměstnanci zadají u jednání, má vždy přednost; stávající jednání se nemění.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kolik postupů této položky je stále naplánováno nebo odloženo. Vypočítává OpenRegister z x-openregister-aggregate-refs a x-openregister-calculations při uložení tématu; PlannedAgendaTopicRefreshListener téma znovu uloží, když se změní některý z jeho postupů.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kolik postupů uvádí tuto položku jako své téma. Vypočítává OpenRegister z x-openregister-aggregate-refs a x-openregister-calculations při uložení tématu; PlannedAgendaTopicRefreshListener téma znovu uloží, když se změní některý z jeho postupů.",
@@ -3033,6 +3035,8 @@ OC.L10N.register(
         "_{count} transition_::_{count} transitions_": ["{count} přechod","{count} přechody","{count} přechodů"],
         "{count} transition": "{count} přechod",
         "{count} transitions": "{count} přechodů",
+        "{user} cast a vote on {object}": "Hlas od {user} k {object}",
+        "{user} voted \"%1$s\" on {object}": "Hlas od {user} k {object}: \"%1$s\"",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor}, jménem {onBehalfOf}",
         "{who} (under a condition)": "{who} (s podmínkou)",
@@ -5481,7 +5485,16 @@ OC.L10N.register(
         "Reason for forwarding": "Důvod postoupení",
         "Forward": "Postoupit",
         "The motion could not be forwarded.": "Návrh se nepodařilo postoupit.",
-        "Forwarding": "Postoupení"
+        "Forwarding": "Postoupení",
+        "Remove item?": "Odebrat bod?",
+        "Agenda item {n}": "Bod programu {n}",
+        "The other items are renumbered.": "Ostatní body se přečíslují.",
+        "Add": "Přidat",
+        "Duration (minutes)": "Doba trvání (minuty)",
+        "Explanation (optional)": "Vysvětlení (nepovinné)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Bod se přidá na konec jako číslo {n} a lze jej hned projednat.",
+        "by {name}": "od {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Bod podal(a) {name}. Ostatní body se přečíslují."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -80,6 +80,19 @@ class VotingReminderAudience {
 	}//end pendingUserIds()
 
 	/**
+	 * Nextcloud UIDs of every member the round was opened to.
+	 *
+	 * @param array<string, mixed> $round Round payload
+	 *
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+	 *
+	 * @return string[]
+	 */
+	public function memberUserIds(array $round): array {
+		return $this->resolveParticipantUserIds(round: $round);
+	}//end memberUserIds()
+
+	/**
 	 * Nextcloud UIDs of participants whose ballot in this round is on file.
 	 *
 	 * Votes link to their round through a structured `relations` entry, the

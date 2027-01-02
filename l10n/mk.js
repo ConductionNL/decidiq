@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Започнуваат во следните (дена, 0–30)",
         "Must be between {min} and {max}": "Мора да биде помеѓу {min} и {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "Глас од %1$s за \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Глас од %1$s за \"%2$s\": \"%3$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Стандардна вредност на знамето за јавност за НОВИТЕ седници на овој орган (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' ја прави јавна седницата создадена без вредност за isPublic, а 'staff' или отсуството на вредност ја оставаат видлива само за вработените. Вредност што вработените ја внесуваат на седницата секогаш има предност; постојните седници не се менуваат.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Колку од постапките на оваа точка сѐ уште се планирани или одложени. Се пресметува од OpenRegister од x-openregister-aggregate-refs и x-openregister-calculations при зачувување на темата; PlannedAgendaTopicRefreshListener ја зачувува темата повторно кога ќе се промени некоја од нејзините постапки.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Колку постапки ја наведуваат оваа точка како своја тема. Се пресметува од OpenRegister од x-openregister-aggregate-refs и x-openregister-calculations при зачувување на темата; PlannedAgendaTopicRefreshListener ја зачувува темата повторно кога ќе се промени некоја од нејзините постапки.",
@@ -3033,6 +3035,8 @@ OC.L10N.register(
         "_{count} transition_::_{count} transitions_": ["{count} премин","{count} премини"],
         "{count} transition": "{count} премин",
         "{count} transitions": "{count} премини",
+        "{user} cast a vote on {object}": "Глас од {user} за {object}",
+        "{user} voted \"%1$s\" on {object}": "Глас од {user} за {object}: \"%1$s\"",
         "{verb} by {actor}": "{verb} од {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} од {actor}, во име на {onBehalfOf}",
         "{who} (under a condition)": "{who} (под услов)",
@@ -5481,7 +5485,16 @@ OC.L10N.register(
         "Reason for forwarding": "Причина за препраќање",
         "Forward": "Препрати",
         "The motion could not be forwarded.": "Предлогот не можеше да се препрати.",
-        "Forwarding": "Препраќање"
+        "Forwarding": "Препраќање",
+        "Remove item?": "Да се отстрани точката?",
+        "Agenda item {n}": "Точка од дневниот ред {n}",
+        "The other items are renumbered.": "Другите точки се пренумерираат.",
+        "Add": "Додај",
+        "Duration (minutes)": "Траење (минути)",
+        "Explanation (optional)": "Објаснување (незадолжително)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Точката се додава на дното како број {n} и веднаш може да се разгледа.",
+        "by {name}": "од {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Точката ја поднесе {name}. Другите точки се пренумерираат."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

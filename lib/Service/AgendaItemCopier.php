@@ -42,7 +42,7 @@ final class AgendaItemCopier {
 	 *
 	 * @var string[]
 	 */
-	public const KEPT_FIELDS = ['title', 'itemType', 'description', 'estimatedDuration', 'type', 'typeFields', 'isFormality'];
+	public const KEPT_FIELDS = ['title', 'itemType', 'description', 'estimatedDuration', 'type', 'typeFields', 'isFormality', 'links'];
 
 	/**
 	 * The new items, in the earlier order, numbered from $startAt, for the
@@ -71,6 +71,34 @@ final class AgendaItemCopier {
 		return $payloads;
 
 	}//end payloads()
+
+	/**
+	 * The new items for a meeting from the entries of an agenda template, in
+	 * the template's order, each flagged recurring.
+	 *
+	 * @param array<int, mixed> $entries     The template's `items`
+	 * @param string            $toMeetingId The meeting that gets the copies
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function standingPayloads(array $entries, string $toMeetingId): array {
+		$payloads = [];
+		$order = 1;
+		foreach ($entries as $entry) {
+			$data = $this->data(item: $entry);
+			if (trim((string)($data['title'] ?? '')) === '') {
+				continue;
+			}
+
+			$payloads[] = ($this->copyOf(data: $data, toMeetingId: $toMeetingId, order: $order) + ['isRecurring' => true]);
+			$order++;
+		}
+
+		return $payloads;
+
+	}//end standingPayloads()
 
 	/**
 	 * The titled items that belong to the source meeting, as arrays.

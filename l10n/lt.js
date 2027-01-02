@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Pradės per artimiausias (dienos, 0–30)",
         "Must be between {min} and {max}": "Turi būti tarp {min} ir {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "%1$s balsavo dėl \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s balsavo dėl \"%2$s\": \"%3$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Šios institucijos NAUJŲ posėdžių viešumo žymos numatytoji reikšmė (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' padaro viešą posėdį, sukurtą be isPublic reikšmės, o 'staff' arba reikšmės nebuvimas palieka jį matomą tik darbuotojams. Darbuotojų posėdyje įvesta reikšmė visada turi pirmenybę; esami posėdžiai nekeičiami.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kiek šio klausimo procedūrų dar yra suplanuotos arba atidėtos. OpenRegister tai apskaičiuoja iš x-openregister-aggregate-refs ir x-openregister-calculations, kai tema išsaugoma; PlannedAgendaTopicRefreshListener temą išsaugo iš naujo, kai pasikeičia viena iš jos procedūrų.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kiek procedūrų šį klausimą nurodo kaip savo temą. OpenRegister tai apskaičiuoja iš x-openregister-aggregate-refs ir x-openregister-calculations, kai tema išsaugoma; PlannedAgendaTopicRefreshListener temą išsaugo iš naujo, kai pasikeičia viena iš jos procedūrų.",
@@ -1562,6 +1564,8 @@ OC.L10N.register(
         "Everyone": "Visi",
         "Signed-in users": "Prisijungę naudotojai",
         "Nobody": "Niekas",
+        "{user} cast a vote on {object}": "{user} balsavo dėl {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} balsavo dėl {object}: \"%1$s\"",
         "{who} (under a condition)": "{who} (su sąlyga)",
         "Subscriptions": "Prenumeratos",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Sužinokite apie naujas ir pakeistas stebimų organų darbotvarkes, dokumentus, sprendimus ir protokolus iš karto arba kaip dienos ar savaitės suvestinę.",
@@ -5487,7 +5491,16 @@ OC.L10N.register(
         "Reason for forwarding": "Perdavimo priežastis",
         "Forward": "Perduoti",
         "The motion could not be forwarded.": "Pasiūlymo perduoti nepavyko.",
-        "Forwarding": "Perdavimas"
+        "Forwarding": "Perdavimas",
+        "Remove item?": "Pašalinti punktą?",
+        "Agenda item {n}": "Darbotvarkės punktas {n}",
+        "The other items are renumbered.": "Kiti punktai pernumeruojami.",
+        "Add": "Pridėti",
+        "Duration (minutes)": "Trukmė (minutės)",
+        "Explanation (optional)": "Paaiškinimas (neprivaloma)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punktas pridedamas pabaigoje numeriu {n} ir gali būti iš karto svarstomas.",
+        "by {name}": "pateikė {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Punktą pateikė {name}. Kiti punktai pernumeruojami."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

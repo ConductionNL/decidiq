@@ -21,7 +21,7 @@ const read = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'))
 const fragment = read('src/manifest.d/governing-documents-register.json')
 const manifest = read('src/manifest.json')
 
-function timelineWidgets () {
+function timelineWidgets() {
 	const found = []
 	const walk = (node) => {
 		if (Array.isArray(node)) {
@@ -47,7 +47,11 @@ describe('verordeningenregister version timeline (REQ-VOR-009)', () => {
 
 		const ordered = sortVersionsByEffectiveDate(versions, 'effectiveDate')
 
-		expect(ordered.map((v) => v.id)).toEqual(['v-2024-jan', 'v-2024-jun', 'v-2025'])
+		expect(ordered.map((v) => v.id)).toEqual([
+			'v-2024-jan',
+			'v-2024-jun',
+			'v-2025',
+		])
 	})
 
 	it('reads the effective-date field the manifest names for its versions', () => {

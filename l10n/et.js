@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Alustab järgmise (päeva, 0–30) jooksul",
         "Must be between {min} and {max}": "Peab olema vahemikus {min} kuni {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "%1$s hääletas teemal \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s hääletas teemal \"%2$s\": \"%3$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "NÄITE selle organi UUTE koosolekute avalikkuse lipu vaikeväärtus (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' muudab ilma isPublic väärtuseta loodud koosoleku avalikuks, 'staff' või väärtuse puudumine jätab selle nähtavaks ainult töötajatele. Väärtus, mille töötajad koosolekul sisestavad, on alati ülimuslik; olemasolevaid koosolekuid ei muudeta.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Mitu selle punkti menetlust on veel planeeritud või edasi lükatud. OpenRegister arvutab selle välja x-openregister-aggregate-refs ja x-openregister-calculations põhjal teema salvestamisel; PlannedAgendaTopicRefreshListener salvestab teema uuesti, kui mõni selle menetlus muutub.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Mitu menetlust nimetab selle punkti oma teemaks. OpenRegister arvutab selle välja x-openregister-aggregate-refs ja x-openregister-calculations põhjal teema salvestamisel; PlannedAgendaTopicRefreshListener salvestab teema uuesti, kui mõni selle menetlus muutub.",
@@ -1562,6 +1564,8 @@ OC.L10N.register(
         "Everyone": "Kõik",
         "Signed-in users": "Sisselogitud kasutajad",
         "Nobody": "Mitte keegi",
+        "{user} cast a vote on {object}": "{user} hääletas teemal {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} hääletas teemal {object}: \"%1$s\"",
         "{who} (under a condition)": "{who} (tingimusel)",
         "Subscriptions": "Tellimused",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Saate teada jälgitavate organite uutest ja muudetud päevakordadest, dokumentidest, otsustest ja protokollidest kohe või päeva- või nädalakokkuvõttena.",
@@ -5487,7 +5491,16 @@ OC.L10N.register(
         "Reason for forwarding": "Edastamise põhjus",
         "Forward": "Edasta",
         "The motion could not be forwarded.": "Ettepanekut ei õnnestunud edastada.",
-        "Forwarding": "Edastamine"
+        "Forwarding": "Edastamine",
+        "Remove item?": "Kas eemaldada punkt?",
+        "Agenda item {n}": "Päevakorra punkt {n}",
+        "The other items are renumbered.": "Ülejäänud punktid nummerdatakse ümber.",
+        "Add": "Lisa",
+        "Duration (minutes)": "Kestus (minutid)",
+        "Explanation (optional)": "Selgitus (valikuline)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punkt lisatakse lõppu numbriga {n} ja seda saab kohe arutada.",
+        "by {name}": "esitaja {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Punkti esitas {name}. Ülejäänud punktid nummerdatakse ümber."
     },
     "nplurals=2; plural=(n != 1);"
 )

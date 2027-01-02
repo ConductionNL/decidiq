@@ -56,6 +56,13 @@
 				v-model="until"
 				type="date"
 				:label="t('decidiq', 'Until (inclusive)')" />
+			<NcSelect
+				v-model="standingAgenda"
+				:inputLabel="t('decidiq', 'Standing agenda')"
+				:options="agendaTemplateOptions"
+				label="name"
+				data-testid="series-standing-agenda"
+				:placeholder="t('decidiq', 'No standing agenda')" />
 			<NcTextField
 				v-model="exceptions"
 				:label="t('decidiq', 'Exception dates')"
@@ -105,6 +112,15 @@
 			</NcButton>
 		</form>
 
+		<NcButton
+			v-if="meeting && meeting.seriesPattern"
+			variant="secondary"
+			data-testid="series-save-standing-agenda"
+			:disabled="savingStandingAgenda || !agendaTemplatesLoaded || (!standingAgenda && !meeting.standingAgenda)"
+			@click="saveStandingAgenda">
+			{{ standingAgenda ? t('decidiq', 'Save standing agenda') : t('decidiq', 'Remove standing agenda') }}
+		</NcButton>
+
 		<!-- Existing instances -->
 		<div v-if="meeting && meeting.series" class="series-instances">
 			<h4>
@@ -130,8 +146,29 @@ import { CnDataTable, CnNoteCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { expandRecurrence } from '../../services/agendaRules.js'
+import { seriesMembers } from '../../utils/seriesIdentity.js'
 import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
+
+/**
+ * The id of a related object, whether the field holds the id or the object.
+ *
+ * @param {string|object|null|undefined} ref The field's value.
+ * @return {string} The id, or '' when the field is empty.
+ */
+function idOf(ref) {
+	if (!ref) return ''
+	return typeof ref === 'object' ? ref.id || ref['@self']?.id || '' : ref
+}
+
+/**
+ * The standing-agenda part of the tab's state.
+ *
+ * @return {object} The agenda templates, the chosen one and the saving flag.
+ */
+function standingAgendaState() {
+	return { agendaTemplates: [], agendaTemplatesLoaded: false, standingAgenda: null, savingStandingAgenda: false }
+}
 
 export default {
 	name: 'MeetingSeriesTab',
@@ -150,6 +187,7 @@ export default {
 			interval: '1',
 			until: '',
 			exceptions: '',
+			...standingAgendaState(),
 		}
 	},
 
@@ -157,6 +195,14 @@ export default {
 		/** @spec openspec/specs/meeting-management/spec.md */
 		frequencyOptions() {
 			return ['daily', 'weekly', 'monthly']
+		},
+
+		/** @spec openspec/specs/meeting-series/spec.md */
+		agendaTemplateOptions() {
+			return this.agendaTemplates.map((tpl) => ({
+				id: tpl.id,
+				name: tpl.name || tpl.id,
+			}))
 		},
 
 		/** @spec openspec/specs/meeting-management/spec.md */
@@ -202,12 +248,87 @@ export default {
 			try {
 				const store = ensureRelationType('meeting')
 				this.meeting = await store.fetchObject('meeting', this.objectId)
+				await this.loadAgendaTemplatesOrReport()
 				await this.loadInstances()
 			} catch (e) {
-				this.error =
-					e?.message || this.t('decidiq', 'Failed to load the meeting.')
+				this.error = e?.message || this.t('decidiq', 'Failed to load the meeting.')
 			} finally {
 				this.loading = false
+			}
+		},
+
+		/**
+		 * The agenda template the meeting's type names, offered when the series has none yet.
+		 *
+		 * @return {Promise<string>} The template id, or '' when the type names none.
+		 * @spec openspec/specs/meeting-series/spec.md
+		 */
+		async typeDefaultTemplate() {
+			const typeId = idOf(this.meeting?.type)
+			if (!typeId) return ''
+			const type = await ensureRelationType('meeting-type').fetchObject('meeting-type', typeId)
+			return idOf(type?.defaultAgendaTemplate)
+		},
+
+		/**
+		 * Load the agenda templates without letting a failure hide the series' meetings.
+		 *
+		 * @spec openspec/specs/meeting-series/spec.md
+		 */
+		async loadAgendaTemplatesOrReport() {
+			this.agendaTemplatesLoaded = false
+			try {
+				await this.loadAgendaTemplates()
+				this.agendaTemplatesLoaded = true
+			} catch {
+				this.agendaTemplates = []
+				this.standingAgenda = null
+				this.error = this.t('decidiq', 'The agenda templates could not be loaded.')
+			}
+		},
+
+		/** @spec openspec/specs/meeting-series/spec.md */
+		async loadAgendaTemplates() {
+			const store = ensureRelationType('agenda-template')
+			const rows = await store.fetchCollection('agenda-template', { _limit: 100 })
+			this.agendaTemplates = rows || []
+			const named = this.meeting?.standingAgenda || (await this.typeDefaultTemplate())
+			this.standingAgenda =
+				this.agendaTemplateOptions.find((tpl) => tpl.id === named) || null
+		},
+
+		/**
+		 * Send a request to the meeting's series route.
+		 *
+		 * @param {string} method The HTTP method.
+		 * @param {object} body The JSON body.
+		 * @return {Promise<object>} The answer's payload.
+		 * @throws {Error} When the route refuses the request; its message is the route's, or empty.
+		 * @spec openspec/specs/meeting-series/spec.md
+		 */
+		async sendSeries(method, body) {
+			const url = generateUrl(`/apps/decidiq/api/meetings/${this.objectId}/series`)
+			const headers = { 'Content-Type': 'application/json', Accept: 'application/json', requesttoken: OC.requestToken }
+			const response = await fetch(url, { method, headers, body: JSON.stringify(body) })
+			const payload = await response.json()
+			if (!response.ok || payload?.success === false) throw new Error(payload?.message || '')
+			return payload
+		},
+
+		/** @spec openspec/specs/meeting-series/spec.md */
+		async saveStandingAgenda() {
+			this.savingStandingAgenda = true
+			this.error = ''
+			this.successMessage = ''
+			try {
+				const id = this.standingAgenda?.id || ''
+				const payload = await this.sendSeries('PUT', id ? { standingAgenda: id } : { clearStandingAgenda: true })
+				this.meeting = { ...this.meeting, standingAgenda: id }
+				this.successMessage = payload.message
+			} catch (e) {
+				this.error = e?.message || this.t('decidiq', 'The standing agenda was not saved.')
+			} finally {
+				this.savingStandingAgenda = false
 			}
 		},
 
@@ -222,8 +343,7 @@ export default {
 				series: this.meeting.series,
 				_limit: 100,
 			})
-			this.instances = (rows || [])
-				.slice()
+			this.instances = seriesMembers(rows, this.meeting)
 				.sort((a, b) =>
 					String(a.scheduledDate || '').localeCompare(
 						String(b.scheduledDate || ''),
@@ -233,36 +353,16 @@ export default {
 
 		/** @spec openspec/specs/meeting-management/spec.md */
 		async generate() {
+			const failure = this.t('decidiq', 'Series generation failed.')
 			this.generating = true
 			this.error = ''
 			this.successMessage = ''
 			try {
-				const response = await fetch(
-					generateUrl(
-						`/apps/decidiq/api/meetings/${this.objectId}/series`,
-					),
-					{
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json',
-							Accept: 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({ pattern: this.pattern }),
-					},
-				)
-				const payload = await response.json()
-				if (!response.ok || payload?.success === false) {
-					this.error =
-						payload?.message
-						|| this.t('decidiq', 'Series generation failed.')
-					return
-				}
-				this.successMessage = payload.message
+				const body = { pattern: this.pattern, standingAgenda: this.standingAgenda?.id || '' }
+				this.successMessage = (await this.sendSeries('POST', body)).message
 				await this.refresh()
 			} catch (e) {
-				this.error =
-					e?.message || this.t('decidiq', 'Series generation failed.')
+				this.error = e?.message || failure
 			} finally {
 				this.generating = false
 			}

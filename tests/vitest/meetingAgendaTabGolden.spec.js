@@ -17,10 +17,12 @@ import * as jsonRequests from '../../src/components/tabs/jsonRequests.js'
 import * as agendaRules from '../../src/services/agendaRules.js'
 import * as agendaCopy from '../../src/utils/agendaCopy.js'
 import * as agendaItemTypeFields from '../../src/utils/agendaItemTypeFields.js'
+import * as agendaProposals from '../../src/utils/agendaProposals.js'
 import * as agendaPublication from '../../src/utils/agendaPublication.js'
 import * as closedAgendaPlaceholders from '../../src/utils/closedAgendaPlaceholders.js'
 import * as documentAccessibility from '../../src/utils/documentAccessibility.js'
 import * as formalities from '../../src/utils/formalities.js'
+import * as requestHeaders from '../../src/utils/requestHeaders.js'
 import * as saveOrThrowModule from '../../src/utils/saveOrThrow.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
@@ -40,6 +42,7 @@ const ICONS = [
 	'Plus',
 	'Presentation',
 	'TrashCanOutline',
+	'Undo',
 ]
 
 const STATE_KEYS = [
@@ -100,19 +103,23 @@ function tab(answers) {
 			CnNoteCard: {},
 			CnRowActions: {},
 		},
+		'@nextcloud/auth': { getCurrentUser: () => ({ uid: 'admin' }) },
 		'@nextcloud/router': { generateUrl },
 		'@nextcloud/vue': { NcButton: {} },
 		'../../dialogs/AccessibilityGateDialog.vue': { default: {} },
 		'../../dialogs/AgendaCopyDialog.vue': { default: {} },
+		'../../dialogs/ProposeAgendaItemDialog.vue': { default: {} },
 		'../AgendaItemTypeFields.vue': { default: {} },
 		'../../services/agendaRules.js': agendaRules,
 		'../../utils/agendaCopy.js': agendaCopy,
 		'../../utils/agendaItemTypeFields.js': agendaItemTypeFields,
+		'../../utils/agendaProposals.js': agendaProposals,
 		'../../utils/agendaPublication.js': agendaPublication,
 		'../../utils/documentAccessibility.js': documentAccessibility,
 		'../../utils/formalities.js': formalities,
 		'../../utils/annotations.js': { countOf: () => 0 },
 		'../../utils/closedAgendaPlaceholders.js': closedAgendaPlaceholders,
+		'../../utils/requestHeaders.js': requestHeaders,
 		'../../store/annotation.js': {
 			useAnnotationStore: () => ({ loadCounts: async () => ({}) }),
 		},

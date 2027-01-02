@@ -22,6 +22,7 @@ const STRIP = 'body-panels'
 const VISIBLE = ['Overview', 'Members', 'Meetings', 'Documents', 'History']
 const VISIBLE_NL = ['Overzicht', 'Leden', 'Vergaderingen', 'Documenten', 'Historie']
 const OVERFLOW = [
+	'Governance configuration',
 	'Process template',
 	'Efficiency',
 	'Recording retention',

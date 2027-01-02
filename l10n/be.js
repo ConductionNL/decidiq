@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Пачнуць у бліжэйшыя (дзён, 0–30)",
         "Must be between {min} and {max}": "Павінна быць ад {min} да {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "Голас ад %1$s па \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Голас ад %1$s па \"%2$s\": \"%3$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Прадвызначанае значэнне сцяга публічнасці для НОВЫХ пасяджэнняў гэтага органа (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' робіць публічным пасяджэнне, створанае без значэння isPublic, а 'staff' або адсутнасць значэння пакідае яго бачным толькі супрацоўнікам. Значэнне, якое супрацоўнікі ўводзяць на пасяджэнні, заўсёды мае прыярытэт; існуючыя пасяджэнні не змяняюцца.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Колькі працэдур гэтага пункта яшчэ запланавана або адкладзена. Вылічаецца OpenRegister з x-openregister-aggregate-refs і x-openregister-calculations пры захаванні тэмы; PlannedAgendaTopicRefreshListener паўторна захоўвае тэму, калі змяняецца адна з яе працэдур.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Колькі працэдур называюць гэты пункт сваёй тэмай. Вылічаецца OpenRegister з x-openregister-aggregate-refs і x-openregister-calculations пры захаванні тэмы; PlannedAgendaTopicRefreshListener паўторна захоўвае тэму, калі змяняецца адна з яе працэдур.",
@@ -3033,6 +3035,8 @@ OC.L10N.register(
         "_{count} transition_::_{count} transitions_": ["{count} пераход","{count} пераходы","{count} пераходаў"],
         "{count} transition": "{count} пераход",
         "{count} transitions": "{count} пераходаў",
+        "{user} cast a vote on {object}": "Голас ад {user} па {object}",
+        "{user} voted \"%1$s\" on {object}": "Голас ад {user} па {object}: \"%1$s\"",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor}, ад імя {onBehalfOf}",
         "{who} (under a condition)": "{who} (з умовай)",
@@ -5481,7 +5485,16 @@ OC.L10N.register(
         "Reason for forwarding": "Прычына перадачы",
         "Forward": "Перадаць",
         "The motion could not be forwarded.": "Не ўдалося перадаць прапанову.",
-        "Forwarding": "Перадача"
+        "Forwarding": "Перадача",
+        "Remove item?": "Выдаліць пункт?",
+        "Agenda item {n}": "Пункт парадку дня {n}",
+        "The other items are renumbered.": "Астатнія пункты будуць перанумараваны.",
+        "Add": "Дадаць",
+        "Duration (minutes)": "Працягласць (хвіліны)",
+        "Explanation (optional)": "Тлумачэнне (неабавязкова)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Пункт дадаецца ўнізе пад нумарам {n}, і яго можна адразу разгледзець.",
+        "by {name}": "ад {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Пункт падаў(-ла) {name}. Астатнія пункты будуць перанумараваны."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

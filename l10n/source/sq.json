@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s votoi për \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s votoi \"%3$s\" për \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Vlera e paracaktuar e shenjës publike për mbledhjet E REJA të këtij organi (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' e bën publike një mbledhje të krijuar pa vlerë isPublic, 'staff' ose mungesa e vlerës e lë të dukshme vetëm për stafin. Një vlerë që stafi e fut te mbledhja ka gjithmonë përparësi; mbledhjet ekzistuese nuk ndryshohen.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Sa nga procedurat e kësaj pike janë ende të planifikuara ose të shtyra. Llogaritet nga OpenRegister nga x-openregister-aggregate-refs dhe x-openregister-calculations kur ruhet tema; PlannedAgendaTopicRefreshListener e ruan sërish temën kur ndryshon një nga procedurat e saj.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Sa procedura e përmendin këtë pikë si temë të tyre. Llogaritet nga OpenRegister nga x-openregister-aggregate-refs dhe x-openregister-calculations kur ruhet tema; PlannedAgendaTopicRefreshListener e ruan sërish temën kur ndryshon një nga procedurat e saj.",
@@ -1582,6 +1584,8 @@
         "Everyone": "Të gjithë",
         "Signed-in users": "Përdoruesit e identifikuar",
         "Nobody": "Askush",
+        "{user} cast a vote on {object}": "{user} votoi për {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} votoi \"%1$s\" për {object}",
         "{who} (under a condition)": "{who} (me një kusht)",
         "Subscriptions": "Abonimet",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Njihuni me rendet e ditës, dokumentet, vendimet dhe procesverbalet e reja ose të ndryshuara të organeve që ndiqni, menjëherë ose si përmbledhje ditore ose javore.",
@@ -5552,7 +5556,16 @@
         "Reason for forwarding": "Arsyeja e përcjelljes",
         "Forward": "Përcill",
         "The motion could not be forwarded.": "Mocioni nuk mund të përcillej.",
-        "Forwarding": "Përcjellja"
+        "Forwarding": "Përcjellja",
+        "Remove item?": "Të hiqet pika?",
+        "Agenda item {n}": "Pika {n} e rendit të ditës",
+        "The other items are renumbered.": "Pikat e tjera rinumërohen.",
+        "Add": "Shto",
+        "Duration (minutes)": "Kohëzgjatja (minuta)",
+        "Explanation (optional)": "Shpjegim (opsional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Pika shtohet në fund si numri {n} dhe mund të shqyrtohet menjëherë.",
+        "by {name}": "nga {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Pikën e paraqiti {name}. Pikat e tjera rinumërohen."
     },
     "plurals": null
 }

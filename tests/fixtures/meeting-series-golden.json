@@ -93,6 +93,9 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "container": "OCP\\IConfig"
             }
         ]
     },
@@ -114,6 +117,9 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "container": "OCP\\IConfig"
             }
         ]
     },
@@ -134,6 +140,16 @@
                     "id": "tpl",
                     "register": "decidiq",
                     "schema": "meeting"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
                 }
             }
         ]
@@ -156,6 +172,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
             }
         ]
     },
@@ -176,6 +202,16 @@
                     "id": "tpl",
                     "register": "decidiq",
                     "schema": "meeting"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
                 }
             }
         ]
@@ -198,6 +234,16 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
             }
         ]
     },
@@ -219,56 +265,69 @@
                     "register": "decidiq",
                     "schema": "meeting"
                 }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
             }
         ]
     },
     "weekly": {
         "returns": {
             "success": true,
-            "series": "gemeenteraad-delft-2026",
+            "series": "gemeenteraad-delft-2026-tpl",
             "instances": [
                 {
                     "viaJson": true,
                     "id": "saved-2",
                     "scheduledDate": "2026-05-21T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-3",
                     "scheduledDate": "2026-06-04T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-4",
                     "scheduledDate": "2026-06-18T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 }
             ],
             "truncated": false,
-            "message": "Generated 3 meeting instance(s) in series gemeenteraad-delft-2026."
+            "message": "Generated 3 meeting instance(s) in series gemeenteraad-delft-2026-tpl."
         },
         "calls": [
             {
@@ -279,6 +338,16 @@
                     "id": "tpl",
                     "register": "decidiq",
                     "schema": "meeting"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
                 }
             },
             {
@@ -294,7 +363,8 @@
                         "quorumRequired": 0,
                         "isPublic": false,
                         "notes": "not copied",
-                        "series": "gemeenteraad-delft-2026",
+                        "timezone": "Europe/Amsterdam",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "seriesPattern": {
                             "frequency": "weekly",
                             "interval": 2,
@@ -314,13 +384,14 @@
                     "object": {
                         "scheduledDate": "2026-05-21T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -331,13 +402,14 @@
                     "object": {
                         "scheduledDate": "2026-06-04T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -348,13 +420,14 @@
                     "object": {
                         "scheduledDate": "2026-06-18T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -378,7 +451,7 @@
                         "tpl"
                     ],
                     "payload": {
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "instances": 3,
                         "truncated": false
                     }
@@ -390,7 +463,7 @@
                     "Decidiq: meeting series generated",
                     {
                         "meetingId": "tpl",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "instances": 3
                     }
                 ]
@@ -413,7 +486,8 @@
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
@@ -426,7 +500,8 @@
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
@@ -439,7 +514,8 @@
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
@@ -452,7 +528,8 @@
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 }
             ],
             "truncated": false,
@@ -470,6 +547,16 @@
                 }
             },
             {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
                 "saveObject": {
                     "object": {
                         "series": "raad-2026",
@@ -483,6 +570,7 @@
                         "quorumRequired": 0,
                         "isPublic": false,
                         "notes": "not copied",
+                        "timezone": "Europe/Amsterdam",
                         "seriesPattern": {
                             "frequency": "monthly",
                             "interval": 1,
@@ -505,7 +593,8 @@
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -522,7 +611,8 @@
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -539,7 +629,8 @@
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -556,7 +647,8 @@
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -702,37 +794,39 @@
     "title-symbols": {
         "returns": {
             "success": true,
-            "series": "meeting-2026",
+            "series": "meeting-2026-tpl",
             "instances": [
                 {
                     "viaJson": true,
                     "id": "saved-2",
                     "scheduledDate": "2026-04-26T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "meeting-2026",
+                    "series": "meeting-2026-tpl",
                     "title": "!!!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-3",
                     "scheduledDate": "2026-04-29T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "meeting-2026",
+                    "series": "meeting-2026-tpl",
                     "title": "!!!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 }
             ],
             "truncated": false,
-            "message": "Generated 2 meeting instance(s) in series meeting-2026."
+            "message": "Generated 2 meeting instance(s) in series meeting-2026-tpl."
         },
         "calls": [
             {
@@ -743,6 +837,16 @@
                     "id": "tpl",
                     "register": "decidiq",
                     "schema": "meeting"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
                 }
             },
             {
@@ -758,7 +862,8 @@
                         "quorumRequired": 0,
                         "isPublic": false,
                         "notes": "not copied",
-                        "series": "meeting-2026",
+                        "timezone": "Europe/Amsterdam",
+                        "series": "meeting-2026-tpl",
                         "seriesPattern": {
                             "frequency": "daily",
                             "interval": 3,
@@ -775,13 +880,14 @@
                     "object": {
                         "scheduledDate": "2026-04-26T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "meeting-2026",
+                        "series": "meeting-2026-tpl",
                         "title": "!!!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -792,13 +898,14 @@
                     "object": {
                         "scheduledDate": "2026-04-29T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "meeting-2026",
+                        "series": "meeting-2026-tpl",
                         "title": "!!!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -822,7 +929,7 @@
                         "tpl"
                     ],
                     "payload": {
-                        "series": "meeting-2026",
+                        "series": "meeting-2026-tpl",
                         "instances": 2,
                         "truncated": false
                     }
@@ -834,7 +941,7 @@
                     "Decidiq: meeting series generated",
                     {
                         "meetingId": "tpl",
-                        "series": "meeting-2026",
+                        "series": "meeting-2026-tpl",
                         "instances": 2
                     }
                 ]
@@ -844,35 +951,37 @@
     "no-title": {
         "returns": {
             "success": true,
-            "series": "meeting-2026",
+            "series": "meeting-2026-tpl",
             "instances": [
                 {
                     "viaJson": true,
                     "id": "saved-2",
                     "scheduledDate": "2026-04-24T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "meeting-2026",
+                    "series": "meeting-2026-tpl",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-3",
                     "scheduledDate": "2026-04-25T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "meeting-2026",
+                    "series": "meeting-2026-tpl",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 }
             ],
             "truncated": false,
-            "message": "Generated 2 meeting instance(s) in series meeting-2026."
+            "message": "Generated 2 meeting instance(s) in series meeting-2026-tpl."
         },
         "calls": [
             {
@@ -883,6 +992,16 @@
                     "id": "tpl",
                     "register": "decidiq",
                     "schema": "meeting"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
                 }
             },
             {
@@ -897,7 +1016,8 @@
                         "quorumRequired": 0,
                         "isPublic": false,
                         "notes": "not copied",
-                        "series": "meeting-2026",
+                        "timezone": "Europe/Amsterdam",
+                        "series": "meeting-2026-tpl",
                         "seriesPattern": {
                             "frequency": "daily",
                             "until": "2026-04-25"
@@ -913,12 +1033,13 @@
                     "object": {
                         "scheduledDate": "2026-04-24T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "meeting-2026",
+                        "series": "meeting-2026-tpl",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -929,12 +1050,13 @@
                     "object": {
                         "scheduledDate": "2026-04-25T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "meeting-2026",
+                        "series": "meeting-2026-tpl",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -958,7 +1080,7 @@
                         "tpl"
                     ],
                     "payload": {
-                        "series": "meeting-2026",
+                        "series": "meeting-2026-tpl",
                         "instances": 2,
                         "truncated": false
                     }
@@ -970,7 +1092,7 @@
                     "Decidiq: meeting series generated",
                     {
                         "meetingId": "tpl",
-                        "series": "meeting-2026",
+                        "series": "meeting-2026-tpl",
                         "instances": 2
                     }
                 ]
@@ -980,63 +1102,67 @@
     "monthly-items": {
         "returns": {
             "success": true,
-            "series": "gemeenteraad-delft-2026",
+            "series": "gemeenteraad-delft-2026-tpl",
             "instances": [
                 {
                     "viaJson": true,
                     "id": "saved-2",
                     "scheduledDate": "2026-05-23T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-3",
                     "scheduledDate": "2026-06-23T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-4",
                     "scheduledDate": "2026-07-23T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-5",
                     "scheduledDate": "2026-08-23T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 }
             ],
             "truncated": false,
-            "message": "Generated 4 meeting instance(s) in series gemeenteraad-delft-2026."
+            "message": "Generated 4 meeting instance(s) in series gemeenteraad-delft-2026-tpl."
         },
         "calls": [
             {
@@ -1047,6 +1173,16 @@
                     "id": "tpl",
                     "register": "decidiq",
                     "schema": "meeting"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
                 }
             },
             {
@@ -1062,7 +1198,8 @@
                         "quorumRequired": 0,
                         "isPublic": false,
                         "notes": "not copied",
-                        "series": "gemeenteraad-delft-2026",
+                        "timezone": "Europe/Amsterdam",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "seriesPattern": {
                             "frequency": "monthly",
                             "interval": 1,
@@ -1079,13 +1216,14 @@
                     "object": {
                         "scheduledDate": "2026-05-23T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -1096,13 +1234,14 @@
                     "object": {
                         "scheduledDate": "2026-06-23T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -1113,13 +1252,14 @@
                     "object": {
                         "scheduledDate": "2026-07-23T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -1130,13 +1270,14 @@
                     "object": {
                         "scheduledDate": "2026-08-23T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -1260,7 +1401,7 @@
                         "tpl"
                     ],
                     "payload": {
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "instances": 4,
                         "truncated": false
                     }
@@ -1272,7 +1413,7 @@
                     "Decidiq: meeting series generated",
                     {
                         "meetingId": "tpl",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "instances": 4
                     }
                 ]
@@ -1282,7 +1423,7 @@
     "stamp-throws": {
         "returns": {
             "success": false,
-            "series": "gemeenteraad-delft-2026",
+            "series": "gemeenteraad-delft-2026-tpl",
             "instances": [],
             "truncated": false,
             "message": "Failed to generate series instances."
@@ -1299,6 +1440,16 @@
                 }
             },
             {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
                 "saveObject": {
                     "object": {
                         "id": "tpl",
@@ -1311,7 +1462,8 @@
                         "quorumRequired": 0,
                         "isPublic": false,
                         "notes": "not copied",
-                        "series": "gemeenteraad-delft-2026",
+                        "timezone": "Europe/Amsterdam",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "seriesPattern": {
                             "frequency": "monthly",
                             "interval": 1,
@@ -1338,7 +1490,7 @@
     "instance-throws": {
         "returns": {
             "success": false,
-            "series": "gemeenteraad-delft-2026",
+            "series": "gemeenteraad-delft-2026-tpl",
             "instances": [],
             "truncated": false,
             "message": "Failed to generate series instances."
@@ -1355,6 +1507,16 @@
                 }
             },
             {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
                 "saveObject": {
                     "object": {
                         "id": "tpl",
@@ -1367,7 +1529,8 @@
                         "quorumRequired": 0,
                         "isPublic": false,
                         "notes": "not copied",
-                        "series": "gemeenteraad-delft-2026",
+                        "timezone": "Europe/Amsterdam",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "seriesPattern": {
                             "frequency": "monthly",
                             "interval": 1,
@@ -1384,13 +1547,14 @@
                     "object": {
                         "scheduledDate": "2026-05-23T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -1401,13 +1565,14 @@
                     "object": {
                         "scheduledDate": "2026-06-23T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -1428,7 +1593,7 @@
     "items-uuid-ids": {
         "returns": {
             "success": true,
-            "series": "gemeenteraad-delft-2026",
+            "series": "gemeenteraad-delft-2026-tpl",
             "instances": [
                 {
                     "viaJson": true,
@@ -1437,13 +1602,14 @@
                     },
                     "scheduledDate": "2026-04-24T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
@@ -1452,17 +1618,18 @@
                     },
                     "scheduledDate": "2026-04-25T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 }
             ],
             "truncated": false,
-            "message": "Generated 2 meeting instance(s) in series gemeenteraad-delft-2026."
+            "message": "Generated 2 meeting instance(s) in series gemeenteraad-delft-2026-tpl."
         },
         "calls": [
             {
@@ -1473,6 +1640,16 @@
                     "id": "tpl",
                     "register": "decidiq",
                     "schema": "meeting"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
                 }
             },
             {
@@ -1488,7 +1665,8 @@
                         "quorumRequired": 0,
                         "isPublic": false,
                         "notes": "not copied",
-                        "series": "gemeenteraad-delft-2026",
+                        "timezone": "Europe/Amsterdam",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "seriesPattern": {
                             "frequency": "daily",
                             "until": "2026-04-25"
@@ -1504,13 +1682,14 @@
                     "object": {
                         "scheduledDate": "2026-04-24T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -1521,13 +1700,14 @@
                     "object": {
                         "scheduledDate": "2026-04-25T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -1601,7 +1781,7 @@
                         "tpl"
                     ],
                     "payload": {
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "instances": 2,
                         "truncated": false
                     }
@@ -1613,7 +1793,7 @@
                     "Decidiq: meeting series generated",
                     {
                         "meetingId": "tpl",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "instances": 2
                     }
                 ]
@@ -1623,7 +1803,7 @@
     "agenda-throws": {
         "returns": {
             "success": false,
-            "series": "gemeenteraad-delft-2026",
+            "series": "gemeenteraad-delft-2026-tpl",
             "instances": [],
             "truncated": false,
             "message": "Failed to generate series instances."
@@ -1640,6 +1820,16 @@
                 }
             },
             {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
+                }
+            },
+            {
                 "saveObject": {
                     "object": {
                         "id": "tpl",
@@ -1652,7 +1842,8 @@
                         "quorumRequired": 0,
                         "isPublic": false,
                         "notes": "not copied",
-                        "series": "gemeenteraad-delft-2026",
+                        "timezone": "Europe/Amsterdam",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "seriesPattern": {
                             "frequency": "daily",
                             "until": "2026-04-24"
@@ -1668,13 +1859,14 @@
                     "object": {
                         "scheduledDate": "2026-04-24T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -1705,674 +1897,725 @@
     "truncated": {
         "returns": {
             "success": true,
-            "series": "gemeenteraad-delft-2026",
+            "series": "gemeenteraad-delft-2026-tpl",
             "instances": [
                 {
                     "viaJson": true,
                     "id": "saved-2",
                     "scheduledDate": "2026-04-24T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-3",
                     "scheduledDate": "2026-04-25T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-4",
                     "scheduledDate": "2026-04-26T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-5",
                     "scheduledDate": "2026-04-27T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-6",
                     "scheduledDate": "2026-04-28T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-7",
                     "scheduledDate": "2026-04-29T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-8",
                     "scheduledDate": "2026-04-30T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-9",
                     "scheduledDate": "2026-05-01T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-10",
                     "scheduledDate": "2026-05-02T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-11",
                     "scheduledDate": "2026-05-03T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-12",
                     "scheduledDate": "2026-05-04T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-13",
                     "scheduledDate": "2026-05-05T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-14",
                     "scheduledDate": "2026-05-06T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-15",
                     "scheduledDate": "2026-05-07T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-16",
                     "scheduledDate": "2026-05-08T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-17",
                     "scheduledDate": "2026-05-09T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-18",
                     "scheduledDate": "2026-05-10T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-19",
                     "scheduledDate": "2026-05-11T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-20",
                     "scheduledDate": "2026-05-12T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-21",
                     "scheduledDate": "2026-05-13T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-22",
                     "scheduledDate": "2026-05-14T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-23",
                     "scheduledDate": "2026-05-15T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-24",
                     "scheduledDate": "2026-05-16T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-25",
                     "scheduledDate": "2026-05-17T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-26",
                     "scheduledDate": "2026-05-18T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-27",
                     "scheduledDate": "2026-05-19T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-28",
                     "scheduledDate": "2026-05-20T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-29",
                     "scheduledDate": "2026-05-21T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-30",
                     "scheduledDate": "2026-05-22T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-31",
                     "scheduledDate": "2026-05-23T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-32",
                     "scheduledDate": "2026-05-24T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-33",
                     "scheduledDate": "2026-05-25T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-34",
                     "scheduledDate": "2026-05-26T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-35",
                     "scheduledDate": "2026-05-27T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-36",
                     "scheduledDate": "2026-05-28T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-37",
                     "scheduledDate": "2026-05-29T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-38",
                     "scheduledDate": "2026-05-30T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-39",
                     "scheduledDate": "2026-05-31T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-40",
                     "scheduledDate": "2026-06-01T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-41",
                     "scheduledDate": "2026-06-02T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-42",
                     "scheduledDate": "2026-06-03T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-43",
                     "scheduledDate": "2026-06-04T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-44",
                     "scheduledDate": "2026-06-05T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-45",
                     "scheduledDate": "2026-06-06T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-46",
                     "scheduledDate": "2026-06-07T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-47",
                     "scheduledDate": "2026-06-08T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-48",
                     "scheduledDate": "2026-06-09T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-49",
                     "scheduledDate": "2026-06-10T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-50",
                     "scheduledDate": "2026-06-11T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-51",
                     "scheduledDate": "2026-06-12T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 },
                 {
                     "viaJson": true,
                     "id": "saved-52",
                     "scheduledDate": "2026-06-13T19:30:00+02:00",
                     "lifecycle": "scheduled",
-                    "series": "gemeenteraad-delft-2026",
+                    "series": "gemeenteraad-delft-2026-tpl",
                     "title": "Gemeenteraad Delft!",
                     "meetingType": "council",
                     "location": "Raadzaal",
                     "governanceBody": "body-1",
                     "quorumRequired": 0,
-                    "isPublic": false
+                    "isPublic": false,
+                    "timezone": "Europe/Amsterdam"
                 }
             ],
             "truncated": true,
-            "message": "Generated 51 meeting instance(s) in series gemeenteraad-delft-2026."
+            "message": "Generated 51 meeting instance(s) in series gemeenteraad-delft-2026-tpl."
         },
         "calls": [
             {
@@ -2383,6 +2626,16 @@
                     "id": "tpl",
                     "register": "decidiq",
                     "schema": "meeting"
+                }
+            },
+            {
+                "container": "OCP\\IConfig"
+            },
+            {
+                "find": {
+                    "id": "body-1",
+                    "register": "decidiq",
+                    "schema": "governance-body"
                 }
             },
             {
@@ -2408,7 +2661,8 @@
                         "quorumRequired": 0,
                         "isPublic": false,
                         "notes": "not copied",
-                        "series": "gemeenteraad-delft-2026",
+                        "timezone": "Europe/Amsterdam",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "seriesPattern": {
                             "frequency": "daily",
                             "until": "2026-12-31"
@@ -2424,13 +2678,14 @@
                     "object": {
                         "scheduledDate": "2026-04-24T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2441,13 +2696,14 @@
                     "object": {
                         "scheduledDate": "2026-04-25T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2458,13 +2714,14 @@
                     "object": {
                         "scheduledDate": "2026-04-26T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2475,13 +2732,14 @@
                     "object": {
                         "scheduledDate": "2026-04-27T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2492,13 +2750,14 @@
                     "object": {
                         "scheduledDate": "2026-04-28T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2509,13 +2768,14 @@
                     "object": {
                         "scheduledDate": "2026-04-29T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2526,13 +2786,14 @@
                     "object": {
                         "scheduledDate": "2026-04-30T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2543,13 +2804,14 @@
                     "object": {
                         "scheduledDate": "2026-05-01T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2560,13 +2822,14 @@
                     "object": {
                         "scheduledDate": "2026-05-02T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2577,13 +2840,14 @@
                     "object": {
                         "scheduledDate": "2026-05-03T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2594,13 +2858,14 @@
                     "object": {
                         "scheduledDate": "2026-05-04T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2611,13 +2876,14 @@
                     "object": {
                         "scheduledDate": "2026-05-05T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2628,13 +2894,14 @@
                     "object": {
                         "scheduledDate": "2026-05-06T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2645,13 +2912,14 @@
                     "object": {
                         "scheduledDate": "2026-05-07T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2662,13 +2930,14 @@
                     "object": {
                         "scheduledDate": "2026-05-08T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2679,13 +2948,14 @@
                     "object": {
                         "scheduledDate": "2026-05-09T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2696,13 +2966,14 @@
                     "object": {
                         "scheduledDate": "2026-05-10T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2713,13 +2984,14 @@
                     "object": {
                         "scheduledDate": "2026-05-11T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2730,13 +3002,14 @@
                     "object": {
                         "scheduledDate": "2026-05-12T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2747,13 +3020,14 @@
                     "object": {
                         "scheduledDate": "2026-05-13T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2764,13 +3038,14 @@
                     "object": {
                         "scheduledDate": "2026-05-14T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2781,13 +3056,14 @@
                     "object": {
                         "scheduledDate": "2026-05-15T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2798,13 +3074,14 @@
                     "object": {
                         "scheduledDate": "2026-05-16T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2815,13 +3092,14 @@
                     "object": {
                         "scheduledDate": "2026-05-17T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2832,13 +3110,14 @@
                     "object": {
                         "scheduledDate": "2026-05-18T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2849,13 +3128,14 @@
                     "object": {
                         "scheduledDate": "2026-05-19T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2866,13 +3146,14 @@
                     "object": {
                         "scheduledDate": "2026-05-20T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2883,13 +3164,14 @@
                     "object": {
                         "scheduledDate": "2026-05-21T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2900,13 +3182,14 @@
                     "object": {
                         "scheduledDate": "2026-05-22T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2917,13 +3200,14 @@
                     "object": {
                         "scheduledDate": "2026-05-23T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2934,13 +3218,14 @@
                     "object": {
                         "scheduledDate": "2026-05-24T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2951,13 +3236,14 @@
                     "object": {
                         "scheduledDate": "2026-05-25T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2968,13 +3254,14 @@
                     "object": {
                         "scheduledDate": "2026-05-26T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -2985,13 +3272,14 @@
                     "object": {
                         "scheduledDate": "2026-05-27T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3002,13 +3290,14 @@
                     "object": {
                         "scheduledDate": "2026-05-28T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3019,13 +3308,14 @@
                     "object": {
                         "scheduledDate": "2026-05-29T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3036,13 +3326,14 @@
                     "object": {
                         "scheduledDate": "2026-05-30T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3053,13 +3344,14 @@
                     "object": {
                         "scheduledDate": "2026-05-31T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3070,13 +3362,14 @@
                     "object": {
                         "scheduledDate": "2026-06-01T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3087,13 +3380,14 @@
                     "object": {
                         "scheduledDate": "2026-06-02T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3104,13 +3398,14 @@
                     "object": {
                         "scheduledDate": "2026-06-03T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3121,13 +3416,14 @@
                     "object": {
                         "scheduledDate": "2026-06-04T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3138,13 +3434,14 @@
                     "object": {
                         "scheduledDate": "2026-06-05T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3155,13 +3452,14 @@
                     "object": {
                         "scheduledDate": "2026-06-06T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3172,13 +3470,14 @@
                     "object": {
                         "scheduledDate": "2026-06-07T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3189,13 +3488,14 @@
                     "object": {
                         "scheduledDate": "2026-06-08T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3206,13 +3506,14 @@
                     "object": {
                         "scheduledDate": "2026-06-09T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3223,13 +3524,14 @@
                     "object": {
                         "scheduledDate": "2026-06-10T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3240,13 +3542,14 @@
                     "object": {
                         "scheduledDate": "2026-06-11T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3257,13 +3560,14 @@
                     "object": {
                         "scheduledDate": "2026-06-12T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3274,13 +3578,14 @@
                     "object": {
                         "scheduledDate": "2026-06-13T19:30:00+02:00",
                         "lifecycle": "scheduled",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "title": "Gemeenteraad Delft!",
                         "meetingType": "council",
                         "location": "Raadzaal",
                         "governanceBody": "body-1",
                         "quorumRequired": 0,
-                        "isPublic": false
+                        "isPublic": false,
+                        "timezone": "Europe/Amsterdam"
                     },
                     "register": "decidiq",
                     "schema": "meeting"
@@ -3304,7 +3609,7 @@
                         "tpl"
                     ],
                     "payload": {
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "instances": 51,
                         "truncated": true
                     }
@@ -3316,7 +3621,7 @@
                     "Decidiq: meeting series generated",
                     {
                         "meetingId": "tpl",
-                        "series": "gemeenteraad-delft-2026",
+                        "series": "gemeenteraad-delft-2026-tpl",
                         "instances": 51
                     }
                 ]

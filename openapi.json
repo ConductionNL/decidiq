@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Decidiq",
-        "version": "1.3.0-beta.1",
+        "version": "1.3.0-beta.5",
         "description": "The JSON API of Decidiq, the decision-making app for Nextcloud: governance bodies and their meetings, agendas, motions and amendments, voting rounds, minutes, decisions and action items, publication and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Decidiq adds on top, including its public REST surface under /api/v1/{resource}.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -292,6 +292,10 @@
             "description": "Read-only views of an open voting round for the voting panel."
         },
         {
+            "name": "written-round-links",
+            "description": "The personal answer links of a written round, for the signatories of its body."
+        },
+        {
             "name": "voting-round-proxies",
             "description": "The proxies a signed-in user holds and has given on a voting round."
         },
@@ -301,6 +305,81 @@
         }
     ],
     "paths": {
+        "/portal/written-rounds/answer": {
+            "post": {
+                "operationId": "written-round-portal-answer",
+                "summary": "Answer a written round through the portal",
+                "description": "Store a member's answer to a written round, forwarded by the portal for the member's own link. Needs the portal's signed X-Portal-Subject assertion; the vote is stored only when the asserted Nextcloud account is the member the link was issued to.",
+                "tags": [
+                    "written-round-links"
+                ],
+                "parameters": [
+                    {
+                        "name": "X-Portal-Subject",
+                        "in": "header",
+                        "required": true,
+                        "description": "The portal's signed assertion of the signed-in member.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "roundId",
+                                    "token",
+                                    "value"
+                                ],
+                                "properties": {
+                                    "roundId": {
+                                        "type": "string",
+                                        "description": "The written round."
+                                    },
+                                    "token": {
+                                        "type": "string",
+                                        "description": "The token of the member's link."
+                                    },
+                                    "value": {
+                                        "type": "string",
+                                        "description": "The answer."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The answer is stored; the body holds the vote and the round.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/agenda-items/{id}/bob-phase": {
             "put": {
                 "operationId": "agenda-advance-bob-phase",
@@ -618,6 +697,51 @@
                 }
             }
         },
+        "/agendas/{meetingId}/export": {
+            "get": {
+                "operationId": "agenda-export-csv",
+                "summary": "Export a meeting's agenda as CSV",
+                "description": "Export the agenda of a meeting, with the file names of its papers, as a CSV file offered as a download named agenda-{meetingId}.csv; nothing is stored. Only the meeting's chair or secretary, or an administrator, may export it. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The agenda as CSV.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/agendas/{meetingId}/hamerstukken": {
             "post": {
                 "operationId": "agenda-process-hamerstukken",
@@ -656,6 +780,150 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/agendas/{meetingId}/items": {
+            "post": {
+                "operationId": "agenda-item-submission-create",
+                "summary": "Add an item to a meeting that has not opened",
+                "description": "An active member of the meeting's body adds an item while the meeting is draft or scheduled. With the body's agendaSubmission direct the item joins the agenda after the last item; with proposal, or unset, it is stored with status proposed for the chair. The submitter is the signed-in user, never a request field. Refused with 403 once the meeting has opened (\"The meeting has started; ask the chair to add the item\") and for a user without an active membership of the body. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "title"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "itemType": {
+                                        "type": "string",
+                                        "enum": [
+                                            "informational",
+                                            "discussion",
+                                            "decision"
+                                        ]
+                                    },
+                                    "estimatedDuration": {
+                                        "type": "number",
+                                        "description": "Minutes; a positive number is stored rounded up to whole minutes, anything else is left out."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The stored agenda item.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/agendas/{meetingId}/items/{itemId}": {
+            "delete": {
+                "operationId": "agenda-item-submission-destroy",
+                "summary": "Withdraw your own item before the meeting opens",
+                "description": "The member who added the item removes it while the meeting is draft or scheduled; the remaining agenda items are renumbered. Refused with 403 for someone else's item and once the meeting has opened. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the AgendaItem.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The item was withdrawn.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "withdrawn": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -3600,6 +3868,157 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "meeting-series-update",
+                "summary": "Change the pattern of a meeting series",
+                "description": "Change the recurrence pattern of the series a template meeting belongs to. Expects JSON body: { \"pattern\": { \"frequency\": \"daily|weekly|monthly\", \"interval\": 1, \"until\": \"YYYY-MM-DD\", \"exceptions\": [\"YYYY-MM-DD\"] } }; a missing or empty pattern is refused with 422. Only the chair or secretary of the meeting's body may change a series. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "meeting"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the template meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "pattern": {
+                                        "type": "object",
+                                        "description": "The new recurrence pattern: frequency, interval, until and exceptions."
+                                    }
+                                },
+                                "required": [
+                                    "pattern"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The series was changed.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "What the change did: the counts, the series name and a message.",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "description": "Whether the change was made."
+                                        },
+                                        "series": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "The series name."
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "description": "A short account of what changed."
+                                        }
+                                    },
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "meeting-series-destroy",
+                "summary": "Cancel a whole meeting series",
+                "description": "Cancel every meeting of the series that has not started, the template meeting included. Meetings that were opened or closed stay as they are. Only the chair or secretary of the meeting's body may cancel a series. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "meeting"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of a meeting of the series.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The series was cancelled.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "How many meetings were cancelled, kept and failed.",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "description": "Whether the cancel succeeded."
+                                        },
+                                        "cancelled": {
+                                            "type": "integer",
+                                            "description": "Meetings cancelled."
+                                        },
+                                        "kept": {
+                                            "type": "integer",
+                                            "description": "Meetings left as they were."
+                                        },
+                                        "failed": {
+                                            "type": "integer",
+                                            "description": "Meetings that could not be cancelled."
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "description": "A short account of what changed."
+                                        }
+                                    },
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     },
                     "422": {
                         "$ref": "#/components/responses/Problem422"
@@ -7649,6 +8068,90 @@
                 }
             }
         },
+        "/decisions/{id}/written-round/own-answer": {
+            "get": {
+                "operationId": "written-round-own-answer-show",
+                "summary": "The member's own answer on a decision's open written round",
+                "description": "Whether the decision has an open written round, whether the signed-in user is in its electorate, their latest answer and the round's deadline (REQ-WRS-007-S5). Only the caller's own answer is read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "written-round-links"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The decision UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/voting-rounds/{id}/answer-links": {
+            "get": {
+                "operationId": "written-round-links-index",
+                "summary": "The personal answer links of a written round",
+                "description": "Every member's in-app link and portal answer link of a written round, with each member's answer so far and whether the round is still open (REQ-WRS-008). Only the chair, vice-chair or secretary of the round's body sees the list, because it carries every member's portal link. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "written-round-links"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/voting-rounds/{id}/cast": {
             "post": {
                 "operationId": "voting-cast",
@@ -9862,6 +10365,369 @@
                     },
                     "409": {
                         "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/voting-rounds/{id}/projection": {
+            "post": {
+                "operationId": "projection-publish",
+                "summary": "Show a voting round on the public projector page",
+                "description": "Mark a voting round as shown on the public projector page, whose live results come from the public-state endpoint. Only the chair or secretary of the round's meeting may do this. A secret or unknown round answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "projection"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The round is shown on the projector.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "projectionPublished": {
+                                            "type": "boolean",
+                                            "description": "True once the round is shown on the projector page."
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/agendas/{meetingId}/items": {
+            "post": {
+                "operationId": "liveAgendaItem-create",
+                "summary": "Add an item to the agenda of a meeting in session",
+                "description": "Add an item after the last one while the meeting is opened. Chair, secretary or admin of the meeting only; a member gets 403. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "description": "The item's title."
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "description": "The item's description."
+                                    },
+                                    "itemType": {
+                                        "type": "string",
+                                        "description": "The item's type."
+                                    },
+                                    "estimatedDuration": {
+                                        "description": "The estimated duration."
+                                    },
+                                    "public": {
+                                        "type": "boolean",
+                                        "description": "Whether the item is public."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The item was added.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/agendas/{meetingId}/items/{itemId}": {
+            "patch": {
+                "operationId": "liveAgendaItem-update",
+                "summary": "Change an agenda item of the meeting",
+                "description": "Change the title, description, type, estimated duration or public flag of any item of the meeting, whoever created it. Chair, secretary or admin of the meeting only; a member gets 403. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the agenda item.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "description": "The item's title."
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "description": "The item's description."
+                                    },
+                                    "itemType": {
+                                        "type": "string",
+                                        "description": "The item's type."
+                                    },
+                                    "estimatedDuration": {
+                                        "description": "The estimated duration."
+                                    },
+                                    "public": {
+                                        "type": "boolean",
+                                        "description": "Whether the item is public."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "liveAgendaItem-destroy",
+                "summary": "Remove an agenda item and renumber the rest",
+                "description": "Remove any item of the meeting while it is opened and number the rest 1..n. Chair, secretary or admin of the meeting only; a member gets 403. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the agenda item.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/agendas/{meetingId}/items/{itemId}/proposal": {
+            "put": {
+                "operationId": "liveAgendaItem-proposal",
+                "summary": "Accept or reject a proposed agenda item",
+                "description": "Accept a waiting proposal of the meeting, which puts it after the last item on the agenda, or reject it, which marks it rejected and sends the proposer an in-app notice with the reason. Chair, secretary or admin of the meeting only; a member gets 403. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the agenda item.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "decision"
+                                ],
+                                "properties": {
+                                    "decision": {
+                                        "type": "string",
+                                        "enum": [
+                                            "accept",
+                                            "reject"
+                                        ],
+                                        "description": "Accept or reject the proposal."
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "description": "Why the proposal is rejected; passed on to the proposer."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"

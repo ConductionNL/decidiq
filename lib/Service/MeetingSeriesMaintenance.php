@@ -35,6 +35,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -97,13 +98,104 @@ class MeetingSeriesMaintenance {
 			return $this->refusal(message: $dates);
 		}
 
-		$split = $this->split(instances: $this->instancesOf(series: $series['name']), templateId: $change->meetingId);
+		$split = $this->split(instances: $this->instancesOf(series: $series['name'], body: $series['body']), templateId: $change->meetingId);
 		$run = $this->run(series: $series, change: $change) + ['expansion' => $this->freeDates(dates: $dates, kept: $split['kept'])];
 		$counts = ['kept' => count($split['kept']), 'removed' => $this->removeAll(meetings: $split['open']), 'created' => $this->regenerate(run: $run)];
 		$this->audit(what: ['series-pattern-changed', $change->actor, $change->meetingId, $series['name']], counts: $counts);
 
 		return $counts + ['success' => true, 'series' => $series['name'], 'message' => $this->changedMessage(counts: $counts)];
 	}//end changePattern()
+
+	/**
+	 * Name the series' standing agenda: it is saved on the template, and every
+	 * meeting that has not started gets the items it lacks, once.
+	 *
+	 * @param MeetingSeriesChange $change The template meeting, the agenda template to use (`standingAgenda`) and the actor.
+	 *
+	 * @return array{success: bool, series: string|null, updated: int, added: int, message: string}
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function changeStandingAgenda(MeetingSeriesChange $change): array {
+		$series = $this->templateSeriesOf(meetingId: $change->meetingId);
+		if ($series['failure'] !== null) {
+			return ['success' => false, 'series' => null, 'updated' => 0, 'added' => 0, 'message' => $series['failure']];
+		}
+
+		if ($this->agendaTemplateExists(uuid: $change->standingAgenda) === false) {
+			return ['success' => false, 'series' => null, 'updated' => 0, 'added' => 0, 'message' => 'No agenda template has that id.'];
+		}
+
+		$counts = $this->saveStandingAgenda(series: $series, change: $change);
+
+		return $counts + [
+			'success' => true,
+			'series' => $series['name'],
+			'message' => sprintf('Added %d item(s) to %d meeting(s) that had not started.', $counts['added'], $counts['updated']),
+		];
+	}//end changeStandingAgenda()
+
+	/**
+	 * Take the standing agenda off the series. Meetings keep the items they already have; meetings
+	 * added later copy the first meeting's agenda again.
+	 *
+	 * @param MeetingSeriesChange $change The template meeting and the actor.
+	 *
+	 * @return array{success: bool, series: string|null, updated: int, added: int, message: string}
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function clearStandingAgenda(MeetingSeriesChange $change): array {
+		$series = $this->templateSeriesOf(meetingId: $change->meetingId);
+		if ($series['failure'] !== null) {
+			return ['success' => false, 'series' => null, 'updated' => 0, 'added' => 0, 'message' => $series['failure']];
+		}
+
+		$template = array_merge($series['template'], ['standingAgenda' => '']);
+		$target = new ObjectFindTarget(register: 'decidiq', schema: 'meeting');
+		$this->objectService->saveObject(object: $template, options: new ObjectSaveOptions(target: $target, uuid: $change->meetingId));
+		$this->audit(what: ['series-standing-agenda-cleared', $change->actor, $change->meetingId, $series['name']], counts: ['updated' => 0, 'added' => 0]);
+
+		return ['success' => true, 'series' => $series['name'], 'updated' => 0, 'added' => 0, 'message' => 'The series no longer has a standing agenda.'];
+	}//end clearStandingAgenda()
+
+	/**
+	 * Whether an agenda template with this id exists, so a mistyped id is refused instead of saved.
+	 *
+	 * @param string $uuid The agenda template's id
+	 *
+	 * @return bool True when the template is found
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function agendaTemplateExists(string $uuid): bool {
+		return is_object($this->objectService->find(id: $uuid, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-template')));
+
+	}//end agendaTemplateExists()
+
+	/**
+	 * Save the standing agenda on the template and complete the meetings that have not started.
+	 *
+	 * @param array<string, mixed> $series The template series (template, name)
+	 * @param MeetingSeriesChange  $change The change naming the standing agenda
+	 *
+	 * @return array{updated: int, added: int}
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function saveStandingAgenda(array $series, MeetingSeriesChange $change): array {
+		$template = array_merge($series['template'], ['standingAgenda' => $change->standingAgenda]);
+		$target = new ObjectFindTarget(register: 'decidiq', schema: 'meeting');
+		$this->objectService->saveObject(object: $template, options: new ObjectSaveOptions(target: $target, uuid: $change->meetingId));
+		$open = $this->split(instances: $this->instancesOf(series: $series['name'], body: $series['body']), templateId: '')['open'];
+		$run = ['meetingId' => $change->meetingId, 'objectService' => $this->objectService, 'template' => $template, 'series' => $series['name']];
+
+		$counts = ['updated' => count($open), 'added' => (new MeetingSeriesWriter())->completeStandingAgenda(run: $run, instances: $open)];
+		$this->audit(what: ['series-standing-agenda-changed', $change->actor, $change->meetingId, $series['name']], counts: $counts);
+
+		return $counts;
+
+	}//end saveStandingAgenda()
 
 	/**
 	 * Cancel a whole series: every instance that has not started, the template
@@ -122,7 +214,7 @@ class MeetingSeriesMaintenance {
 			return ['success' => false, 'series' => null, 'cancelled' => 0, 'kept' => 0, 'failed' => 0, 'message' => $series['failure']];
 		}
 
-		$split = $this->split(instances: $this->instancesOf(series: $series['name']), templateId: '');
+		$split = $this->split(instances: $this->instancesOf(series: $series['name'], body: $series['body']), templateId: '');
 		$cancelled = $this->cancelAll(meetings: $split['open'], actor: $actor);
 		$counts = ['cancelled' => $cancelled, 'kept' => count($split['kept']), 'failed' => (count($split['open']) - $cancelled)];
 		$this->audit(what: ['series-cancelled', $actor, $meetingId, $series['name']], counts: $counts);
@@ -137,27 +229,26 @@ class MeetingSeriesMaintenance {
 	/**
 	 * The meetings the caller can read, grouped by series, with instance counts.
 	 *
-	 * Meetings without a series are not listed. Meetings in a group are
-	 * ordered by date, so groups come in the order of their first meeting.
+	 * Meetings without a series are not listed. A series is its id and its
+	 * governance body, so two bodies that share an old series id are two
+	 * groups. Meetings in a group are ordered by date, so groups come in the
+	 * order of their first meeting.
 	 *
-	 * @return array<int, array{series: string, count: int, meetings: array<int, array<string, mixed>>}>
+	 * @return array<int, array{series: string, governanceBody: string, count: int, meetings: array<int, array<string, mixed>>}>
 	 *
 	 * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md#requirement-req-msr-004-list-meetings-grouped-by-series
 	 */
 	public function groupBySeries(): array {
 		$rows = $this->objectService->findAll(['filters' => ['register' => 'decidiq', 'schema' => 'meeting'], 'limit' => self::READ_LIMIT]);
 
-		$groups = [];
-		foreach ($this->byDate(meetings: $this->payloads(rows: $rows)) as $meeting) {
-			$name = (string)($meeting['series'] ?? '');
-			if ($name !== '') {
-				$groups[$name][] = $meeting;
-			}
-		}
-
 		$result = [];
-		foreach ($groups as $name => $meetings) {
-			$result[] = ['series' => $name, 'count' => count($meetings), 'meetings' => $meetings];
+		foreach ((new SeriesIdentity())->group(meetings: $this->byDate(meetings: $this->payloads(rows: $rows))) as $group) {
+			$result[] = [
+				'series' => $group['series'],
+				'governanceBody' => $group['body'],
+				'count' => count($group['meetings']),
+				'meetings' => $group['meetings'],
+			];
 		}
 
 		return $result;
@@ -172,7 +263,7 @@ class MeetingSeriesMaintenance {
 	 *
 	 * @param string $meetingId The meeting.
 	 *
-	 * @return array{failure: string|null, name: string, template: array<string, mixed>}
+	 * @return array{failure: string|null, name: string, body: string, template: array<string, mixed>}
 	 */
 	private function templateSeriesOf(string $meetingId): array {
 		$series = $this->seriesOf(meetingId: $meetingId);
@@ -188,20 +279,20 @@ class MeetingSeriesMaintenance {
 	 *
 	 * @param string $meetingId The meeting.
 	 *
-	 * @return array{failure: string|null, name: string, template: array<string, mixed>}
+	 * @return array{failure: string|null, name: string, body: string, template: array<string, mixed>}
 	 */
 	private function seriesOf(string $meetingId): array {
 		$template = $this->load(meetingId: $meetingId);
 		if (is_string($template) === true) {
-			return ['failure' => $template, 'name' => '', 'template' => []];
+			return ['failure' => $template, 'name' => '', 'body' => '', 'template' => []];
 		}
 
 		$name = (string)($template['series'] ?? '');
 		if ($name === '') {
-			return ['failure' => 'This meeting is not part of a series.', 'name' => '', 'template' => []];
+			return ['failure' => 'This meeting is not part of a series.', 'name' => '', 'body' => '', 'template' => []];
 		}
 
-		return ['failure' => null, 'name' => $name, 'template' => $template];
+		return ['failure' => null, 'name' => $name, 'body' => (new SeriesIdentity())->bodyOf(meeting: $template), 'template' => $template];
 	}//end seriesOf()
 
 	/**
@@ -239,7 +330,10 @@ class MeetingSeriesMaintenance {
 	 */
 	private function plannedDates(array $template, array $pattern): array|string {
 		try {
-			return $this->seriesService->expandPattern(startDate: (string)($template['scheduledDate'] ?? ''), pattern: $pattern);
+			return $this->seriesService->expandPattern(
+				startDate: (string)($template['scheduledDate'] ?? ''),
+				pattern: ($pattern + ['timezone' => ($template['timezone'] ?? '')])
+			);
 		} catch (InvalidArgumentException $e) {
 			return $e->getMessage();
 		}
@@ -267,7 +361,7 @@ class MeetingSeriesMaintenance {
 	/**
 	 * The writer run for a pattern change.
 	 *
-	 * @param array{failure: string|null, name: string, template: array<string, mixed>} $series The series.
+	 * @param array{failure: string|null, name: string, body: string, template: array<string, mixed>} $series The series.
 	 * @param MeetingSeriesChange                                                       $change The change.
 	 *
 	 * @return array<string, mixed>
@@ -301,19 +395,25 @@ class MeetingSeriesMaintenance {
 	}//end regenerate()
 
 	/**
-	 * The meetings of a series.
+	 * The meetings of a series: its id and, when it has one, its governance body.
 	 *
 	 * @param string $series The series identifier.
+	 * @param string $body   The series' governance body, or '' to match on the id alone.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function instancesOf(string $series): array {
+	private function instancesOf(string $series, string $body = ''): array {
 		$rows = $this->objectService->findAll(
 			['filters' => ['register' => 'decidiq', 'schema' => 'meeting', 'series' => $series], 'limit' => self::READ_LIMIT]
 		);
 
+		$identity = new SeriesIdentity();
+
 		return array_values(
-			array_filter($this->payloads(rows: $rows), static fn (array $meeting): bool => (string)($meeting['series'] ?? '') === $series)
+			array_filter(
+				$this->payloads(rows: $rows),
+				static fn (array $meeting): bool => $identity->belongsTo(meeting: $meeting, series: ['name' => $series, 'body' => $body])
+			)
 		);
 	}//end instancesOf()
 

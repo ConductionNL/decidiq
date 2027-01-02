@@ -766,6 +766,57 @@
 					}
 				},
 				"nextStep": {
+					"variants": [
+						{
+							"when": {
+								"field": "writtenRoundState",
+								"op": "eq",
+								"value": "open"
+							},
+							"stages": {
+								"proposed": {
+									"title": "What now? It is being decided in writing",
+									"source": {
+										"url": "/apps/decidiq/api/decisions/@objectId/written-round/own-answer"
+									},
+									"after": [
+										"Then: the round closes on {writtenRoundDeadline|datetime}",
+										"Then: the round closes at its deadline"
+									],
+									"checklist": [
+										{
+											"label": "Answer the written round",
+											"hint": [
+												"You answered: {@source.answerLabel}",
+												"Every member answers for, against or abstain"
+											],
+											"doneField": "@source.answered"
+										}
+									]
+								},
+								"deliberating": {
+									"title": "What now? It is being decided in writing",
+									"source": {
+										"url": "/apps/decidiq/api/decisions/@objectId/written-round/own-answer"
+									},
+									"after": [
+										"Then: the round closes on {writtenRoundDeadline|datetime}",
+										"Then: the round closes at its deadline"
+									],
+									"checklist": [
+										{
+											"label": "Answer the written round",
+											"hint": [
+												"You answered: {@source.answerLabel}",
+												"Every member answers for, against or abstain"
+											],
+											"doneField": "@source.answered"
+										}
+									]
+								}
+							}
+						}
+					],
 					"stages": {
 						"draft": {
 							"title": "What now? Finish the proposal",
@@ -978,9 +1029,18 @@
 							"action": "deliberate"
 						},
 						"visibleWhen": {
-							"field": "lifecycle",
-							"op": "eq",
-							"value": "proposed"
+							"all": [
+								{
+									"field": "lifecycle",
+									"op": "eq",
+									"value": "proposed"
+								},
+								{
+									"field": "writtenRoundState",
+									"op": "neq",
+									"value": "open"
+								}
+							]
 						},
 						"successMessage": "Deliberation has started."
 					},
@@ -996,9 +1056,18 @@
 							"action": "openVoting"
 						},
 						"visibleWhen": {
-							"field": "lifecycle",
-							"op": "eq",
-							"value": "deliberating"
+							"all": [
+								{
+									"field": "lifecycle",
+									"op": "eq",
+									"value": "deliberating"
+								},
+								{
+									"field": "writtenRoundState",
+									"op": "neq",
+									"value": "open"
+								}
+							]
 						},
 						"confirm": true,
 						"successMessage": "Voting is open."
@@ -1115,6 +1184,10 @@
 						"content": {
 							"sections": [
 								{
+									"label": "Written round",
+									"widgetId": "decision-answer-prompt"
+								},
+								{
 									"label": "Urgency",
 									"widgetId": "decision-urgency"
 								},
@@ -1210,6 +1283,12 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "decision-answer-prompt",
+						"type": "WrittenRoundAnswerPrompt",
+						"title": "Written round",
+						"icon": "VoteOutline"
 					},
 					{
 						"id": "decision-steps",
@@ -2792,7 +2871,8 @@
 						"gridY": 28,
 						"gridWidth": 12,
 						"gridHeight": 4,
-						"showTitle": true
+						"showTitle": true,
+						"hidden": true
 					},
 					{
 						"_note": "Moved down from gridY=14 to make room for the spec'd Row 5 (minutes-in-review + governance-health, which together span all 12 columns at gridY=14). This KPI is an addition from the toezeggingen change and is not part of the five-row v2 layout in openspec/specs/dashboard/spec.md, so it gets its own band below it rather than displacing a spec'd widget.",
@@ -2812,7 +2892,8 @@
 						"gridY": 32,
 						"gridWidth": 12,
 						"gridHeight": 4,
-						"showTitle": true
+						"showTitle": true,
+						"hidden": true
 					},
 					{
 						"id": "14",
@@ -2862,7 +2943,8 @@
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "21",
@@ -2872,7 +2954,8 @@
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "22",
@@ -2882,7 +2965,8 @@
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "23",
@@ -2892,7 +2976,8 @@
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "24",
@@ -2902,7 +2987,8 @@
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "18",
@@ -2912,7 +2998,8 @@
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "19",
@@ -2922,7 +3009,8 @@
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "20",
@@ -2931,7 +3019,8 @@
 						"gridY": 42,
 						"gridWidth": 6,
 						"gridHeight": 2,
-						"showTitle": true
+						"showTitle": true,
+						"hidden": true
 					}
 				],
 				"showHeader": false,
@@ -3225,6 +3314,9 @@
 					"body-composition": {
 						"type": "GovernanceBodyCompositionTab"
 					},
+					"body-configuration": {
+						"type": "GovernanceBodyConfigurationTab"
+					},
 					"body-evaluations": {
 						"type": "GovernanceBodyEvaluationsTab"
 					},
@@ -3272,6 +3364,11 @@
 								{
 									"widgetId": "body-history",
 									"label": "History"
+								},
+								{
+									"widgetId": "body-configuration",
+									"label": "Governance configuration",
+									"overflow": true
 								},
 								{
 									"widgetId": "body-template",
@@ -3487,6 +3584,9 @@
 					"agenda-phase": {
 						"type": "AgendaItemPhaseTab"
 					},
+					"agenda-links": {
+						"type": "AgendaItemLinksTab"
+					},
 					"agenda-case": {
 						"type": "AgendaItemCaseTab"
 					},
@@ -3541,6 +3641,10 @@
 								{
 									"label": "Agenda item",
 									"widgetId": "agenda-data"
+								},
+								{
+									"label": "Links",
+									"widgetId": "agenda-links"
 								},
 								{
 									"label": "Type-specific fields",

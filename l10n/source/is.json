@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s greiddi atkvæði um \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s greiddi atkvæði \"%3$s\" um \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Sjálfgildi opinbera-merkisins fyrir NÝJA fundi þessarar stjórnar (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' gerir fund sem stofnaður er án isPublic-gildis opinberan, 'staff' eða ekkert gildi skilur hann eftir sýnilegan starfsfólki einu. Gildi sem starfsfólk skráir á fundinn gildir alltaf; núverandi fundum er ekki breytt.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hversu mörg ferli þessa liðar eru enn áætluð eða frestað. OpenRegister reiknar þetta út frá x-openregister-aggregate-refs og x-openregister-calculations þegar efnið er vistað; PlannedAgendaTopicRefreshListener vistar efnið aftur þegar eitt ferla þess breytist.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hversu mörg ferli nefna þennan lið sem efni sitt. OpenRegister reiknar þetta út frá x-openregister-aggregate-refs og x-openregister-calculations þegar efnið er vistað; PlannedAgendaTopicRefreshListener vistar efnið aftur þegar eitt ferla þess breytist.",
@@ -1582,6 +1584,8 @@
         "Everyone": "Allir",
         "Signed-in users": "Innskráðir notendur",
         "Nobody": "Enginn",
+        "{user} cast a vote on {object}": "{user} greiddi atkvæði um {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} greiddi atkvæði \"%1$s\" um {object}",
         "{who} (under a condition)": "{who} (með skilyrði)",
         "Subscriptions": "Áskriftir",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Fáðu að vita um nýjar og breyttar dagskrár, gögn, ákvarðanir og fundargerðir þeirra stofnana sem þú fylgist með, strax eða sem daglegt eða vikulegt yfirlit.",
@@ -5552,7 +5556,16 @@
         "Reason for forwarding": "Ástæða fyrir áframsendingu",
         "Forward": "Senda áfram",
         "The motion could not be forwarded.": "Ekki tókst að senda tillöguna áfram.",
-        "Forwarding": "Áframsending"
+        "Forwarding": "Áframsending",
+        "Remove item?": "Fjarlægja lið?",
+        "Agenda item {n}": "Dagskrárliður {n}",
+        "The other items are renumbered.": "Hinir liðirnir eru endurnúmeraðir.",
+        "Add": "Bæta við",
+        "Duration (minutes)": "Lengd (mínútur)",
+        "Explanation (optional)": "Skýring (valkvætt)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Liðurinn fer neðst sem númer {n} og má taka hann fyrir strax.",
+        "by {name}": "frá {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "{name} lagði liðinn fram. Hinir liðirnir eru endurnúmeraðir."
     },
     "plurals": null
 }

@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "A következő (nap, 0–30) során kezdenek",
         "Must be between {min} and {max}": "{min} és {max} között kell lennie",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "%1$s szavazott: \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s szavazata (\"%3$s\"): \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "A testület ÚJ üléseinek nyilvánossági jelzője alapértéke (p3-citizen-participation, 'Governance body sets default publication policy'): a 'public' nyilvánossá teszi az isPublic érték nélkül létrehozott ülést, a 'staff' vagy az érték hiánya csak a munkatársak számára látható marad. A munkatársak által az ülésen megadott érték mindig elsőbbséget élvez; a meglévő üléseket nem módosítja.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Ennek a napirendi pontnak hány eljárása van még tervezett vagy elhalasztott állapotban. Az OpenRegister számítja ki az x-openregister-aggregate-refs és x-openregister-calculations alapján a téma mentésekor; a PlannedAgendaTopicRefreshListener újra elmenti a témát, ha valamelyik eljárása megváltozik.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hány eljárás nevezi meg ezt a napirendi pontot témájaként. Az OpenRegister számítja ki az x-openregister-aggregate-refs és x-openregister-calculations alapján a téma mentésekor; a PlannedAgendaTopicRefreshListener újra elmenti a témát, ha valamelyik eljárása megváltozik.",
@@ -1562,6 +1564,8 @@ OC.L10N.register(
         "Everyone": "Mindenki",
         "Signed-in users": "Bejelentkezett felhasználók",
         "Nobody": "Senki",
+        "{user} cast a vote on {object}": "{user} szavazott: {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} szavazata (\"%1$s\"): {object}",
         "{who} (under a condition)": "{who} (feltétellel)",
         "Subscriptions": "Feliratkozások",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Értesüljön a követett testületek új és módosított napirendjeiről, anyagairól, döntéseiről és jegyzőkönyveiről azonnal, vagy napi vagy heti összefoglalóban.",
@@ -5487,7 +5491,16 @@ OC.L10N.register(
         "Reason for forwarding": "A továbbítás oka",
         "Forward": "Továbbítás",
         "The motion could not be forwarded.": "Az indítványt nem sikerült továbbítani.",
-        "Forwarding": "Továbbítás"
+        "Forwarding": "Továbbítás",
+        "Remove item?": "Eltávolítja a pontot?",
+        "Agenda item {n}": "{n}. napirendi pont",
+        "The other items are renumbered.": "A többi pont új sorszámot kap.",
+        "Add": "Hozzáadás",
+        "Duration (minutes)": "Időtartam (perc)",
+        "Explanation (optional)": "Magyarázat (nem kötelező)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "A pont a lista végére kerül {n}. sorszámmal, és azonnal tárgyalható.",
+        "by {name}": "beküldő: {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "A pontot {name} nyújtotta be. A többi pont új sorszámot kap."
     },
     "nplurals=2; plural=(n != 1);"
 )

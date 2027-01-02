@@ -49,12 +49,15 @@ let calls
 function panel(answer) {
 	const component = loadSfcScript(FILE, {
 		'@conduction/nextcloud-vue': { CnDetailCard: {}, CnStatusBadge: {} },
+		'@nextcloud/dialogs': { showError: () => {}, showSuccess: () => {} },
 		'@nextcloud/router': { generateUrl: (u) => `/nc${u}` },
 		'@nextcloud/vue': { NcButton: {}, NcSelect: {}, NcTextField: {} },
 		'../dialogs/RecordVotesDialog.vue': { default: {} },
 		'../modals/RecordedVotesModal.vue': { default: {} },
 		'./RankedBallot.vue': { default: {} },
 		'./RankedResultsCard.vue': { default: {} },
+		'./VotingDistribution.vue': { default: {} },
+		'./VotingRecountBanner.vue': { default: {} },
 		'../store/store.js': { useObjectStore: () => ({}) },
 		'../utils/conflicts.js': { eligibleCount: () => 0 },
 		'../utils/namedVotes.js': {
@@ -62,6 +65,7 @@ function panel(answer) {
 		},
 		'../utils/objectRelations.js': objectRelations,
 		'../utils/proxyVoting.js': proxyVoting,
+		'../utils/recountNote.js': { isDisputed: (round) => round?.result === 'disputed' },
 		'../utils/rankedBallot.js': rankedBallot,
 		'../utils/votingMethods.js': votingMethods,
 		'../utils/votingPermissions.js': votingPermissions,

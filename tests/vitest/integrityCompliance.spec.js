@@ -259,71 +259,6 @@ describe('complianceRows (compliance panel)', () => {
 	})
 })
 
-describe('OverdueReviewsKpiWidget', () => {
-	const FILE = resolve(
-		ROOT,
-		'src/views/dashboard/widgets/OverdueReviewsKpiWidget.vue',
-	)
-
-	function load(answer) {
-		const stores = recordingStores(answer)
-		const component = loadSfcScript(FILE, {
-			'@conduction/nextcloud-vue': { CnStatsBlock: {} },
-			'vue-material-design-icons/BriefcaseClockOutline.vue': { default: {} },
-			'../../../components/tabs/useRelationStore.js': {
-				ensureRelationType: stores.ensureRelationType,
-			},
-			'../../../utils/integrityCompliance.js': compliance,
-			'./dashboardRefreshMixin.js': { default: {} },
-		})
-		const vm = instanceOf(component, {})
-		vm.loading = false
-		vm.error = null
-		return { component, vm, calls: stores.calls }
-	}
-
-	it('fetches the positions that have not ended in one list query', async () => {
-		const { vm, calls } = load(() => [{ id: 'x' }])
-		await vm.load()
-		expect(calls).toEqual([
-			{
-				fn: 'fetchCollection',
-				type: 'ancillary-position',
-				schema: 'ancillary-position',
-				params: {
-					lifecycle: ['reported', 'public', 'internal'],
-					_limit: 500,
-				},
-			},
-		])
-		expect(vm.positions).toEqual([{ id: 'x' }])
-		expect(vm.loading).toBe(false)
-	})
-
-	it('counts the overdue positions and warns while there are any', () => {
-		const { component, vm } = load(() => [])
-		vm.positions = [
-			{ lifecycle: 'public', reviewedAt: '2000-01-01' },
-			{ lifecycle: 'public', reviewedAt: new Date().toISOString() },
-		]
-		const count = component.computed.count.call(vm)
-		expect(count).toBe(1)
-		expect(component.computed.variant.call({ count })).toBe('warning')
-		expect(component.computed.variant.call({ count: 0 })).toBe('default')
-		expect(component.computed.route.call(vm)).toEqual(overdueReviewsRoute())
-	})
-
-	it('shows the error and no positions when the fetch fails', async () => {
-		const { vm } = load(() => {
-			throw new Error('down')
-		})
-		await vm.load()
-		expect(vm.error).toBeInstanceOf(Error)
-		expect(vm.positions).toEqual([])
-		expect(vm.loading).toBe(false)
-	})
-})
-
 describe('AncillaryCompliancePanel', () => {
 	const FILE = resolve(ROOT, 'src/components/AncillaryCompliancePanel.vue')
 
@@ -453,23 +388,33 @@ describe('manifest wiring', () => {
 	const fragment = JSON.parse(read('src/manifest.d/interests-and-integrity.json'))
 	const registry = read('src/registry.js')
 
-	it('puts the KPI on the dashboard as a self-fetching custom widget', () => {
+	it('puts the KPI on the dashboard as a card the meeting-kpis report template feeds', () => {
 		const dashboard = manifest.pages.find((p) => p.id === 'Dashboard')
 		const widget = dashboard.config.widgets.find(
 			(w) => w.id === 'overdue-reviews-kpi',
 		)
-		expect(widget.type).toBe('custom')
+		expect(widget.type).toBe('stats-block')
+		const [entry] = widget.content.entries
+		expect(entry.endpointSource).toMatchObject({
+			url: '/apps/openregister/api/reports/generate',
+			method: 'POST',
+			params: { templateId: 'meeting-kpis', format: 'json' },
+			responsePath: 'sections',
+		})
+		expect(entry.valueField).toBe('3.groups.0.value')
+		expect(entry.route).toEqual({
+			name: 'AncillaryPositions',
+			query: {
+				lifecycle: [...compliance.OPEN_STATES],
+				'reviewedAt[lt]': '@today-365d',
+			},
+		})
 		expect(
 			dashboard.config.layout.some(
 				(l) => l.widgetId === 'overdue-reviews-kpi',
 			),
 		).toBe(true)
-		expect(dashboard.slots['widget-overdue-reviews-kpi']).toBe(
-			'OverdueReviewsKpiWidget',
-		)
-		expect(registry).toMatch(
-			/OverdueReviewsKpiWidget: widget\(OverdueReviewsKpiWidget/,
-		)
+		expect(dashboard.slots['widget-overdue-reviews-kpi']).toBeUndefined()
 	})
 
 	it('mounts the compliance panel above the ancillary-positions index', () => {

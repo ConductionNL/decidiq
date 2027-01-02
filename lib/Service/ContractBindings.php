@@ -29,6 +29,7 @@ use OCA\Decidiq\Kernel\Contracts\AgendaServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ALVMinutesServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalActionStateRepairInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalConclusionAnnouncerInterface;
+use OCA\Decidiq\Kernel\Contracts\SeriesTimezoneRepairInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ArchivalDossierServiceInterface;
@@ -48,6 +49,7 @@ use OCA\Decidiq\Kernel\Contracts\ChangeRecommendationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\CitizenAdviceServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\CommitmentProgressServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ConfidentialPapersInterface;
+use OCA\Decidiq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Decidiq\Kernel\Contracts\ConflictOfInterestServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\CurrentAgendaItemServiceInterface;
@@ -151,6 +153,7 @@ use OCA\Decidiq\Kernel\Contracts\VotingDeadlineReminderServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingErrorResponderInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingOpenRequestHandlerInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingRecordServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\VotingRecountServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingRoundGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\WrittenRoundCloserInterface;
@@ -161,6 +164,7 @@ use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRelease;
 use OCA\Decidiq\Service\Records\DestructionCertificateRenderer;
 use OCA\Decidiq\Service\Records\DossierCategory;
 use OCA\Decidiq\Service\Records\DossierDisposition;
+use OCA\Decidiq\Portal\PortalAssertionVerifier;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -194,6 +198,7 @@ final class ContractBindings {
 		AgendaAuthorizationGuardInterface::class => AgendaAuthorizationGuard::class,
 		AgendaServiceInterface::class => AgendaService::class,
 		ApprovalActionStateRepairInterface::class => ApprovalActionStateRepair::class,
+		SeriesTimezoneRepairInterface::class => SeriesTimezoneRepair::class,
 		ApprovalRouteCommandServiceInterface::class => ApprovalRouteCommandService::class,
 		ApprovalConclusionAnnouncerInterface::class => ApprovalRouteConclusionAnnouncer::class,
 		ApprovalRouteServiceInterface::class => ApprovalRouteService::class,
@@ -284,6 +289,7 @@ final class ContractBindings {
 		ParticipationPublicationServiceInterface::class => ParticipationPublicationService::class,
 		ParticipationResponderInterface::class => ParticipationResponder::class,
 		PlanningCycleGeneratorInterface::class => PlanningCycleGenerator::class,
+		PortalAssertionVerifierInterface::class => PortalAssertionVerifier::class,
 		ProcessTemplateServiceInterface::class => ProcessTemplateService::class,
 		ProofPackageServiceInterface::class => ProofPackageService::class,
 		ProxyDelegationServiceInterface::class => ProxyDelegationService::class,
@@ -317,6 +323,7 @@ final class ContractBindings {
 		VotingErrorResponderInterface::class => VotingErrorResponder::class,
 		VotingOpenRequestHandlerInterface::class => VotingOpenRequestHandler::class,
 		VotingRecordServiceInterface::class => VotingRecordService::class,
+		VotingRecountServiceInterface::class => VotingRecountService::class,
 		VotingRoundGuardInterface::class => VotingRoundGuard::class,
 		VotingServiceInterface::class => VotingService::class,
 		WrittenRoundCloserInterface::class => WrittenRoundCloser::class,

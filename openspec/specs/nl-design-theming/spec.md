@@ -15,7 +15,7 @@ Every component in Decidiq SHALL reference only Nextcloud CSS variables (e.g. `v
 #### Scenario: Colour audit passes
 - **WHEN** a CSS linting rule scans all `*.vue` and `*.css` files
 - **THEN** no hardcoded colour values or `--nldesign-*` references are found outside `nl-design.css`
-@e2e exclude not met today: a scan of the `<style>` blocks of src/**/*.vue and *.css finds hex colours in about 50 places (MeetingCalendarView, MeetingSessionsTab, the dashboard widgets, dashboardListWidget.css and others) and a `--nldesign-` property in src/integrations/CnDecisionsTab.vue, so a test that asserts the scenario would fail; it waits for those styles to move to Nextcloud variables
+@e2e exclude covered by tests/vitest/colourAudit.spec.js 'finds no hex, rgb(), hsl() value or --nldesign-* reference outside nl-design.css' (vitest): it scans the `<style>` blocks of src/**/*.vue and the *.css files and fails on a new hardcoded colour; the one exempt line is `--nldesign-component-paragraph-font-size` in src/integrations/CnDecisionsTab.vue, which stays because that tab is mounted on other apps' pages that never load nl-design.css
 
 ---
 

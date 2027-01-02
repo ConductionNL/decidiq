@@ -36,6 +36,7 @@ import registry from './registry.js'
 import { initializeStores } from './store/store.js'
 import { permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
 import { currentPermissions } from './utils/permissions.js'
+import { readRequestHeaders } from './utils/requestHeaders.js'
 import {
 	buildProfiledManifest,
 	navTheming,
@@ -44,6 +45,7 @@ import {
 	STRUCTURE_SETTING,
 } from './utils/structureProfile.js'
 import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
+import { answerLinkTarget } from './utils/writtenRound.js'
 
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
 // Library CSS: templates/index.php links css/nextcloud-vue.css (LibraryStylesheetCopy in
@@ -211,6 +213,9 @@ const router = createRouter({
 // first page that declares one is gated on arrival rather than silently not.
 router.beforeEach((to) => permissionGuard(to, permissions))
 
+// A member's in-app answer link (`?answer=1`) opens the tab with the answer buttons.
+router.beforeEach((to) => answerLinkTarget(to))
+
 /**
  * User-settings spec — "Set default landing page": when the user lands on the
  * app root (`/`) and has configured a non-dashboard default view, replace the
@@ -228,7 +233,7 @@ function applyDefaultViewPreference() {
 	const controller = new AbortController()
 	const timer = setTimeout(() => controller.abort(), 3000)
 	fetch(generateUrl('/apps/decidiq/api/preferences/default-view'), {
-		headers: { Accept: 'application/json' },
+		headers: readRequestHeaders(),
 		signal: controller.signal,
 	})
 		.then((response) => (response.ok ? response.json() : null))

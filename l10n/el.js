@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Ξεκινούν τις επόμενες (ημέρες, 0–30)",
         "Must be between {min} and {max}": "Πρέπει να είναι μεταξύ {min} και {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "Ο/Η %1$s ψήφισε για \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Ο/Η %1$s ψήφισε \"%3$s\" για \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Προεπιλογή της σημαίας δημοσιότητας για τις ΝΕΕΣ συνεδριάσεις αυτού του οργάνου (p3-citizen-participation, 'Governance body sets default publication policy'): το 'public' κάνει δημόσια μια συνεδρίαση που δημιουργήθηκε χωρίς τιμή isPublic, ενώ το 'staff' ή η απουσία τιμής την αφήνει ορατή μόνο στο προσωπικό. Μια τιμή που εισάγει το προσωπικό στη συνεδρίαση υπερισχύει πάντα· οι υπάρχουσες συνεδριάσεις δεν αλλάζουν.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Πόσες από τις διαδικασίες αυτού του σημείου είναι ακόμη προγραμματισμένες ή αναβληθείσες. Υπολογίζεται από το OpenRegister από τα x-openregister-aggregate-refs και x-openregister-calculations κατά την αποθήκευση του θέματος· το PlannedAgendaTopicRefreshListener αποθηκεύει ξανά το θέμα όταν αλλάζει μία από τις διαδικασίες του.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Πόσες διαδικασίες ορίζουν αυτό το σημείο ως θέμα τους. Υπολογίζεται από το OpenRegister από τα x-openregister-aggregate-refs και x-openregister-calculations κατά την αποθήκευση του θέματος· το PlannedAgendaTopicRefreshListener αποθηκεύει ξανά το θέμα όταν αλλάζει μία από τις διαδικασίες του.",
@@ -1562,6 +1564,8 @@ OC.L10N.register(
         "Everyone": "Όλοι",
         "Signed-in users": "Συνδεδεμένοι χρήστες",
         "Nobody": "Κανείς",
+        "{user} cast a vote on {object}": "Ο/Η {user} ψήφισε για {object}",
+        "{user} voted \"%1$s\" on {object}": "Ο/Η {user} ψήφισε \"%1$s\" για {object}",
         "{who} (under a condition)": "{who} (υπό προϋπόθεση)",
         "Subscriptions": "Συνδρομές",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Μάθετε για νέες και αλλαγμένες ημερήσιες διατάξεις, έγγραφα, αποφάσεις και πρακτικά των οργάνων που ακολουθείτε, αμέσως ή ως ημερήσια ή εβδομαδιαία σύνοψη.",
@@ -5487,7 +5491,16 @@ OC.L10N.register(
         "Reason for forwarding": "Λόγος διαβίβασης",
         "Forward": "Διαβίβαση",
         "The motion could not be forwarded.": "Δεν ήταν δυνατή η διαβίβαση της πρότασης.",
-        "Forwarding": "Διαβίβαση"
+        "Forwarding": "Διαβίβαση",
+        "Remove item?": "Αφαίρεση θέματος;",
+        "Agenda item {n}": "Θέμα ημερήσιας διάταξης {n}",
+        "The other items are renumbered.": "Τα υπόλοιπα θέματα αριθμούνται ξανά.",
+        "Add": "Προσθήκη",
+        "Duration (minutes)": "Διάρκεια (λεπτά)",
+        "Explanation (optional)": "Επεξήγηση (προαιρετικά)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Το θέμα μπαίνει στο τέλος ως αριθμός {n} και μπορεί να συζητηθεί αμέσως.",
+        "by {name}": "από {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Το θέμα υποβλήθηκε από {name}. Τα υπόλοιπα θέματα αριθμούνται ξανά."
     },
     "nplurals=2; plural=(n != 1);"
 )

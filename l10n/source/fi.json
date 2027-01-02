@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s äänesti kohteesta \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s äänesti \"%3$s\" kohteessa \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Tämän toimielimen UUSIEN kokousten julkisuuslipun oletusarvo (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' tekee ilman isPublic-arvoa luodusta kokouksesta julkisen, 'staff' tai arvon puuttuminen jättää sen vain henkilöstön nähtäväksi. Arvo, jonka henkilöstö syöttää kokoukselle, on aina etusijalla; olemassa olevia kokouksia ei muuteta.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kuinka monta tämän kohdan käsittelyä on vielä suunniteltu tai lykätty. OpenRegister laskee sen arvoista x-openregister-aggregate-refs ja x-openregister-calculations, kun aihe tallennetaan; PlannedAgendaTopicRefreshListener tallentaa aiheen uudelleen, kun jokin sen käsittelyistä muuttuu.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kuinka monta käsittelyä nimeää tämän kohdan aiheekseen. OpenRegister laskee sen arvoista x-openregister-aggregate-refs ja x-openregister-calculations, kun aihe tallennetaan; PlannedAgendaTopicRefreshListener tallentaa aiheen uudelleen, kun jokin sen käsittelyistä muuttuu.",
@@ -1582,6 +1584,8 @@
         "Everyone": "Kaikki",
         "Signed-in users": "Kirjautuneet käyttäjät",
         "Nobody": "Ei kukaan",
+        "{user} cast a vote on {object}": "{user} äänesti kohteesta {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} äänesti \"%1$s\" kohteessa {object}",
         "{who} (under a condition)": "{who} (ehdolla)",
         "Subscriptions": "Tilaukset",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Kuule seuraamiesi toimielinten uusista ja muuttuneista esityslistoista, asiakirjoista, päätöksistä ja pöytäkirjoista heti tai päivittäisenä tai viikoittaisena koosteena.",
@@ -5552,7 +5556,16 @@
         "Reason for forwarding": "Välittämisen syy",
         "Forward": "Välitä",
         "The motion could not be forwarded.": "Aloitetta ei voitu välittää.",
-        "Forwarding": "Välittäminen"
+        "Forwarding": "Välittäminen",
+        "Remove item?": "Poistetaanko kohta?",
+        "Agenda item {n}": "Esityslistan kohta {n}",
+        "The other items are renumbered.": "Muut kohdat numeroidaan uudelleen.",
+        "Add": "Lisää",
+        "Duration (minutes)": "Kesto (minuuttia)",
+        "Explanation (optional)": "Selitys (valinnainen)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Kohta lisätään loppuun numerolla {n}, ja sen voi ottaa käsittelyyn heti.",
+        "by {name}": "ehdottaja {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Kohdan ehdotti {name}. Muut kohdat numeroidaan uudelleen."
     },
     "plurals": null
 }

@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Önümüzdeki (gün, 0–30) içinde başlayacaklar",
         "Must be between {min} and {max}": "{min} ile {max} arasında olmalıdır",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "%1$s \"%2$s\" için oy kullandı",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s \"%2$s\" için \"%3$s\" oyu kullandı",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Bu organın YENİ toplantıları için herkese açık bayrağının varsayılan değeri (p3-citizen-participation, 'Governance body sets default publication policy'): 'public', isPublic değeri olmadan oluşturulan bir toplantıyı herkese açık yapar; 'staff' veya değer olmaması onu yalnızca personele görünür bırakır. Personelin toplantıda girdiği değer her zaman önceliklidir; mevcut toplantılar değiştirilmez.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Bu maddenin kaç sürecinin hâlâ planlı veya ertelenmiş olduğu. Konu kaydedildiğinde OpenRegister tarafından x-openregister-aggregate-refs ve x-openregister-calculations üzerinden hesaplanır; süreçlerinden biri değiştiğinde PlannedAgendaTopicRefreshListener konuyu yeniden kaydeder.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kaç sürecin bu maddeyi konusu olarak belirttiği. Konu kaydedildiğinde OpenRegister tarafından x-openregister-aggregate-refs ve x-openregister-calculations üzerinden hesaplanır; süreçlerinden biri değiştiğinde PlannedAgendaTopicRefreshListener konuyu yeniden kaydeder.",
@@ -1562,6 +1564,8 @@ OC.L10N.register(
         "Everyone": "Herkes",
         "Signed-in users": "Oturum açmış kullanıcılar",
         "Nobody": "Hiç kimse",
+        "{user} cast a vote on {object}": "{user} {object} için oy kullandı",
+        "{user} voted \"%1$s\" on {object}": "{user} {object} için \"%1$s\" oyu kullandı",
         "{who} (under a condition)": "{who} (bir koşulla)",
         "Subscriptions": "Abonelikler",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Takip ettiğiniz kurulların yeni ve değişen gündemlerinden, belgelerinden, kararlarından ve tutanaklarından hemen ya da günlük veya haftalık özet olarak haberdar olun.",
@@ -5487,7 +5491,16 @@ OC.L10N.register(
         "Reason for forwarding": "İletme gerekçesi",
         "Forward": "İlet",
         "The motion could not be forwarded.": "Önerge iletilemedi.",
-        "Forwarding": "İletme"
+        "Forwarding": "İletme",
+        "Remove item?": "Madde kaldırılsın mı?",
+        "Agenda item {n}": "Gündem maddesi {n}",
+        "The other items are renumbered.": "Diğer maddeler yeniden numaralandırılır.",
+        "Add": "Ekle",
+        "Duration (minutes)": "Süre (dakika)",
+        "Explanation (optional)": "Açıklama (isteğe bağlı)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Madde {n} numarasıyla en sona eklenir ve hemen görüşülebilir.",
+        "by {name}": "{name} tarafından",
+        "The item was submitted by {name}. The other items are renumbered.": "Maddeyi {name} sundu. Diğer maddeler yeniden numaralandırılır."
     },
     "nplurals=1; plural=0;"
 )

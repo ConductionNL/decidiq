@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Začnejo v naslednjih (dneh, 0–30)",
         "Must be between {min} and {max}": "Mora biti med {min} in {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "Glas od %1$s o \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Glas od %1$s o \"%2$s\": \"%3$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Privzeta vrednost zastavice javnosti za NOVE seje tega organa (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' naredi javno sejo, ustvarjeno brez vrednosti isPublic, 'staff' ali manjkajoča vrednost pa jo pusti vidno samo zaposlenim. Vrednost, ki jo zaposleni vnesejo na seji, ima vedno prednost; obstoječe seje se ne spreminjajo.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Koliko postopkov te točke je še načrtovanih ali preloženih. OpenRegister ga izračuna iz x-openregister-aggregate-refs in x-openregister-calculations ob shranjevanju teme; PlannedAgendaTopicRefreshListener temo znova shrani, ko se spremeni eden od njenih postopkov.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Koliko postopkov to točko navaja kot svojo temo. OpenRegister ga izračuna iz x-openregister-aggregate-refs in x-openregister-calculations ob shranjevanju teme; PlannedAgendaTopicRefreshListener temo znova shrani, ko se spremeni eden od njenih postopkov.",
@@ -3033,6 +3035,8 @@ OC.L10N.register(
         "_{count} transition_::_{count} transitions_": ["{count} prehod","{count} prehoda","{count} prehodi","{count} prehodov"],
         "{count} transition": "{count} prehod",
         "{count} transitions": "{count} prehodov",
+        "{user} cast a vote on {object}": "Glas od {user} o {object}",
+        "{user} voted \"%1$s\" on {object}": "Glas od {user} o {object}: \"%1$s\"",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor}, v imenu {onBehalfOf}",
         "{who} (under a condition)": "{who} (pod pogojem)",
@@ -5481,7 +5485,16 @@ OC.L10N.register(
         "Reason for forwarding": "Razlog za posredovanje",
         "Forward": "Posreduj",
         "The motion could not be forwarded.": "Predloga ni bilo mogoče posredovati.",
-        "Forwarding": "Posredovanje"
+        "Forwarding": "Posredovanje",
+        "Remove item?": "Odstranim točko?",
+        "Agenda item {n}": "Točka dnevnega reda {n}",
+        "The other items are renumbered.": "Ostale točke se preštevilčijo.",
+        "Add": "Dodaj",
+        "Duration (minutes)": "Trajanje (minute)",
+        "Explanation (optional)": "Pojasnilo (neobvezno)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Točka se doda na konec kot številka {n} in jo je mogoče takoj obravnavati.",
+        "by {name}": "od {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Točko je vložil(a) {name}. Ostale točke se preštevilčijo."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

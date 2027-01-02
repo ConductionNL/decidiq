@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s a votat la \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s a votat \"%3$s\" la \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Valoarea implicită a indicatorului public pentru ședințele NOI ale acestui organ (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' face publică o ședință creată fără valoare isPublic, 'staff' sau lipsa valorii o lasă vizibilă doar personalului. O valoare introdusă de personal în ședință are mereu prioritate; ședințele existente nu se modifică.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Câte dintre procedurile acestui punct sunt încă planificate sau amânate. Calculat de OpenRegister din x-openregister-aggregate-refs și x-openregister-calculations la salvarea subiectului; PlannedAgendaTopicRefreshListener salvează din nou subiectul când se schimbă una dintre procedurile sale.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Câte proceduri indică acest punct drept subiect al lor. Calculat de OpenRegister din x-openregister-aggregate-refs și x-openregister-calculations la salvarea subiectului; PlannedAgendaTopicRefreshListener salvează din nou subiectul când se schimbă una dintre procedurile sale.",
@@ -1593,6 +1595,8 @@
         "Everyone": "Toată lumea",
         "Signed-in users": "Utilizatori conectați",
         "Nobody": "Nimeni",
+        "{user} cast a vote on {object}": "{user} a votat la {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} a votat \"%1$s\" la {object}",
         "{who} (under a condition)": "{who} (cu o condiție)",
         "Subscriptions": "Abonamente",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Aflați despre ordini de zi, documente, decizii și procese-verbale noi sau modificate ale organelor pe care le urmăriți, imediat sau ca rezumat zilnic sau săptămânal.",
@@ -5578,7 +5582,16 @@
         "Reason for forwarding": "Motivul transmiterii",
         "Forward": "Transmite",
         "The motion could not be forwarded.": "Moțiunea nu a putut fi transmisă.",
-        "Forwarding": "Transmitere"
+        "Forwarding": "Transmitere",
+        "Remove item?": "Eliminați punctul?",
+        "Agenda item {n}": "Punctul {n} de pe agendă",
+        "The other items are renumbered.": "Celelalte puncte sunt renumerotate.",
+        "Add": "Adaugă",
+        "Duration (minutes)": "Durată (minute)",
+        "Explanation (optional)": "Explicație (opțional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punctul este adăugat la final cu numărul {n} și poate fi discutat imediat.",
+        "by {name}": "de {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Punctul a fost propus de {name}. Celelalte puncte sunt renumerotate."
     },
     "plurals": null
 }

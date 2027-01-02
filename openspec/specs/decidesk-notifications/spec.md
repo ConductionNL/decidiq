@@ -38,13 +38,13 @@ Because `ActionItem.assignee`, `Motion.proposer`, and `Participant` hold partici
 
 With no named lifecycle transition actions on the schemas, status-change rules MUST be expressed via `created` (object first appears in target state) or `scheduled` (filtered on lifecycle/status), and the precise lifecycle-entered form MUST be documented as deferred to `notification-updated-field-change-condition`.
 
-#### Scenario: Motion submitted approximated by created
-@e2e exclude not shipped, so nothing to assert: the Motion schema in `lib/Settings/decidesk_register.json` and its `register.d` fragments carries no `x-openregister-notifications` rule, so no `motionSubmitted` rule exists to use `trigger.type: "created"` (the archived change lists the task as done); a build story has to declare the rule, and its test drops this line
+#### Scenario: A submitted motion is announced by decisionProposed
 
-- **GIVEN** motions enter at lifecycle `submitted` and no `submit` transition action is defined
-- **WHEN** the motionSubmitted rule is declared
-- **THEN** it uses `trigger.type: "created"`
-- **AND** the proposal's Caveats note the lifecycle-entered form is deferred
+- **GIVEN** a motion is a `Decision` object (`decisionType` motion) whose lifecycle starts at `draft` and moves to `proposed` when it is submitted
+- **WHEN** the motion's lifecycle becomes `proposed`
+- **THEN** the `decisionProposed` rule on `Decision` (`trigger.type: "updated"`, lifecycle equals `proposed`) sends the notice to the object's readers and the `decidesk-members` group
+- **AND** no separate `motionSubmitted` rule exists, because a `created` rule would also fire for drafts and for decisions that are not motions
+- @e2e exclude configuration-only scenario: the rule is declared in `lib/Settings/decidesk_register.json` and has no page of its own; covered by tests/Unit/Settings/PushNotificationRulesRegisterTest.php testDecisionProposedAnnouncesASubmittedMotion
 
 ### Requirement: REQ-ACN-001 Every notice decidiq sends can be shown
 

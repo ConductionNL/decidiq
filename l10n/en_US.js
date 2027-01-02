@@ -52,6 +52,7 @@ OC.L10N.register(
         "_{on} of %n is in the menu_::_{on} of %n are in the menu_": ["{on} of %n is in the menu","{on} of %n are in the menu"],
         "_%n feature_::_%n features_": ["%n feature","%n features"],
         "_within %n day_::_within %n days_": ["within %n day","within %n days"],
+        "_%n action completed._::_%n actions completed._": ["%n action completed.","%n actions completed."],
         "_%n other_::_%n others_": ["%n other","%n others"],
         "_{names} has no location, so it is not on the map._::_{names} have no location, so they are not on the map._": ["{names} has no location, so it is not on the map.","{names} have no location, so they are not on the map."],
         "_in %n day_::_in %n days_": ["in %n day","in %n days"],
@@ -87,6 +88,8 @@ OC.L10N.register(
         "_{shown} of {total} call_::_{shown} of {total} calls_": ["{shown} of {total} call","{shown} of {total} calls"],
         "_{count} package · {installed} installed_::_{count} packages · {installed} installed_": ["{count} package · {installed} installed","{count} packages · {installed} installed"],
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "%1$s cast a vote on \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s voted \"%3$s\" on \"%2$s\"",
         "sign-off route": "sign-off route",
         "#": "#",
         "+ Action item": "+ Action item",
@@ -3437,6 +3440,8 @@ OC.L10N.register(
         "{n} open action items": "{n} open action items",
         "{responded} of {invited} responded": "{responded} of {invited} responded",
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} sent, {failed} failed, {pending} waiting",
+        "{user} cast a vote on {object}": "{user} cast a vote on {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} voted \"%1$s\" on {object}",
         "{verb} by {actor}": "{verb} by {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} by {actor}, on behalf of {onBehalfOf}",
         "{who} (under a condition)": "{who} (under a condition)",
@@ -5424,7 +5429,16 @@ OC.L10N.register(
         "Reason for forwarding": "Reason for forwarding",
         "Forward": "Forward",
         "The motion could not be forwarded.": "The motion could not be forwarded.",
-        "Forwarding": "Forwarding"
+        "Forwarding": "Forwarding",
+        "Remove item?": "Remove item?",
+        "Agenda item {n}": "Agenda item {n}",
+        "The other items are renumbered.": "The other items are renumbered.",
+        "Add": "Add",
+        "Duration (minutes)": "Duration (minutes)",
+        "Explanation (optional)": "Explanation (optional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "The item goes to the bottom as number {n} and can be taken up at once.",
+        "by {name}": "by {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "The item was submitted by {name}. The other items are renumbered."
     },
     "nplurals=2; plural=(n != 1);"
 )

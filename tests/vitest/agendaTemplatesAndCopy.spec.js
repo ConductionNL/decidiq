@@ -131,6 +131,35 @@ describe('Copy from a meeting', () => {
 		expect(validItem({ ...items[0], orderNumber: 'vijf' })).toBe(false)
 	})
 
+	it('keeps the links of a copied item (REQ-AIL-007)', () => {
+		const links = [
+			{
+				label: 'Incidents dashboard',
+				path: '/apps/launchpad/board/7',
+				newTab: false,
+			},
+		]
+		const [copy] = itemsFromMeeting(
+			[
+				{
+					id: 'i-9',
+					meeting: EARLIER,
+					title: 'Incidents',
+					itemType: 'discussion',
+					orderNumber: 1,
+					links,
+				},
+			],
+			{
+				fromMeetingId: EARLIER,
+				meetingId: MEETING,
+				startAt: 1,
+				pickedIds: [],
+			},
+		)
+		expect(copy.links).toEqual(links)
+	})
+
 	it('copies the whole agenda when nothing is picked', () => {
 		expect(
 			itemsFromMeeting(earlier, {

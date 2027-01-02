@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Começam nos próximos (dias, 0–30)",
         "Must be between {min} and {max}": "Deve estar entre {min} e {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "%1$s votou sobre \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s votou \"%3$s\" sobre \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Valor predefinido do indicador público das NOVAS reuniões deste órgão (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' torna pública uma reunião criada sem valor isPublic; 'staff' ou a ausência de valor deixa-a visível apenas ao pessoal. Um valor que o pessoal introduza na reunião prevalece sempre; as reuniões existentes não são alteradas.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quantos dos percursos deste ponto ainda estão planeados ou adiados. Materializado pelo OpenRegister a partir de x-openregister-aggregate-refs e x-openregister-calculations quando o tema é guardado; o PlannedAgendaTopicRefreshListener volta a guardar o tema quando um dos seus percursos muda.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quantos percursos indicam este ponto como o seu tema. Materializado pelo OpenRegister a partir de x-openregister-aggregate-refs e x-openregister-calculations quando o tema é guardado; o PlannedAgendaTopicRefreshListener volta a guardar o tema quando um dos seus percursos muda.",
@@ -1562,6 +1564,8 @@ OC.L10N.register(
         "Everyone": "Todos",
         "Signed-in users": "Utilizadores com sessão iniciada",
         "Nobody": "Ninguém",
+        "{user} cast a vote on {object}": "{user} votou sobre {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} votou \"%1$s\" sobre {object}",
         "{who} (under a condition)": "{who} (sob uma condição)",
         "Subscriptions": "Subscrições",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Saiba de ordens de trabalhos, documentos, decisões e atas novos ou alterados dos órgãos que segue, de imediato ou num resumo diário ou semanal.",
@@ -5487,7 +5491,16 @@ OC.L10N.register(
         "Reason for forwarding": "Motivo do encaminhamento",
         "Forward": "Encaminhar",
         "The motion could not be forwarded.": "Não foi possível encaminhar a moção.",
-        "Forwarding": "Encaminhamento"
+        "Forwarding": "Encaminhamento",
+        "Remove item?": "Remover o item?",
+        "Agenda item {n}": "Item de agenda {n}",
+        "The other items are renumbered.": "Os restantes itens são renumerados.",
+        "Add": "Adicionar",
+        "Duration (minutes)": "Duração (minutos)",
+        "Explanation (optional)": "Explicação (opcional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "O item fica no fim como número {n} e pode ser tratado de imediato.",
+        "by {name}": "de {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "O item foi submetido por {name}. Os restantes itens são renumerados."
     },
     "nplurals=2; plural=(n != 1);"
 )

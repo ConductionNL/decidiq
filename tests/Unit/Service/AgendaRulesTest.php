@@ -77,4 +77,21 @@ class AgendaRulesTest extends TestCase {
 		$this->assertCount(1, $meeting['agendaVersions']);
 		$this->assertSame(3, $meeting['agendaVersions'][0]['version']);
 	}//end testAMalformedVersionListStartsOver()
+
+	/**
+	 * REQ-AIL-006-S1: the version a published agenda records leaves an item's
+	 * links out, address and label alike.
+	 *
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 *
+	 * @return void
+	 */
+	public function testAPublishedVersionLeavesLinksOut(): void {
+		$item    = ['id' => 'i-1', 'title' => 'Budget follow-up', 'orderNumber' => 1, 'links' => [['label' => 'Finance dashboard', 'path' => '/apps/launchpad/board/3', 'newTab' => false]]];
+		$meeting = (new AgendaRules())->withNewAgendaVersion(meetingData: [], items: [$item]);
+
+		$this->assertSame([['id' => 'i-1', 'title' => 'Budget follow-up', 'orderNumber' => 1]], $meeting['agendaVersions'][0]['items']);
+		$this->assertStringNotContainsString('Finance dashboard', (string) json_encode($meeting));
+		$this->assertStringNotContainsString('/apps/launchpad/board/3', (string) json_encode($meeting, JSON_UNESCAPED_SLASHES));
+	}//end testAPublishedVersionLeavesLinksOut()
 }//end class

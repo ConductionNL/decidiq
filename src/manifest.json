@@ -203,15 +203,18 @@
 			"config": {
 				"widgets": [
 					{
-						"_note": "openspec/specs/dashboard/spec.md REQ 'KPI Cards' specifies all FOUR Row-1 cards as type 'custom' with a bespoke slot component (ActiveDecisionsKpiWidget / UpcomingMeetingsKpiWidget / PendingVotesKpiWidget / OverdueActionsKpiWidget). Only pending-votes-kpi was ever wired that way; the other three were left as declarative 'stat' widgets, so their .vue files were never mounted and the data-testids the spec asserts (active-decisions-kpi, upcoming-meetings-kpi, overdue-actions-kpi) existed nowhere in the DOM. Declarative 'stat' was also the wrong engine for these counts: as the open-toezeggingen-overdue note below records, OpenRegister's aggregation endpoint honours only scalar-equality filters, so the multi-value and relative-date filters these three declared could not be evaluated. The custom widgets self-fetch and compute client-side.",
 						"id": "active-decisions",
-						"type": "custom",
-						"title": "Decisions"
+						"type": "stats-block",
+						"title": "Decisions",
+						"_note": "meeting-kpis-on-engine: the count is section 0 (active-decisions) of the meeting-kpis report template, rendered by the OpenRegister report engine. The three engine-backed cards send the same request, so the widget fetches the template once for the row.",
+						"content": { "entries": [{ "title": "Decisions", "icon": "Gavel", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "0.groups.0.value", "route": { "name": "Decisions" } }] }
 					},
 					{
 						"id": "upcoming-meetings-kpi",
-						"type": "custom",
-						"title": "Upcoming meetings"
+						"type": "stats-block",
+						"title": "Upcoming meetings",
+						"_note": "meeting-kpis-on-engine: section 1 (upcoming-meetings) of the meeting-kpis report template.",
+						"content": { "entries": [{ "title": "Upcoming meetings", "icon": "CalendarClock", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "1.groups.0.value", "route": { "name": "Meetings" } }] }
 					},
 					{
 						"id": "pending-votes-kpi",
@@ -220,8 +223,10 @@
 					},
 					{
 						"id": "overdue-actions-kpi",
-						"type": "custom",
-						"title": "Open action items"
+						"type": "stats-block",
+						"title": "Open action items",
+						"_note": "meeting-kpis-on-engine: section 2 (overdue-actions) of the meeting-kpis report template. An action item with no taskStatus is not counted; the change's design names that difference.",
+						"content": { "entries": [{ "title": "Overdue action items", "icon": "AlertOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "2.groups.0.value", "route": { "name": "ActionItems" } }] }
 					},
 					{
 						"id": "awaiting-ratification-kpi",
@@ -336,10 +341,11 @@
 						"title": "Incoming documents"
 					},
 					{
-						"_note": "interests-and-integrity REQ-INT-010 / design D7: 'Nevenfuncties zonder actuele review'. Counts other positions that have not ended whose review (or declaration, when never reviewed) is more than 12 months old. A declarative 'stat' widget cannot express this: OpenRegister's aggregation endpoint honours only scalar-equality filters and leaves a relative-date filter unapplied, which would show a wrong count. Per the design's KPI fallback it is a custom widget (OverdueReviewsKpiWidget) that self-fetches the positions that have not ended and counts client-side, like the Row-1 KPI cards; it deep-links to AncillaryPositions filtered to reviewedAt before @today-365d.",
+						"_note": "interests-and-integrity REQ-INT-010 / design D7: 'Nevenfuncties zonder actuele review'. meeting-kpis-on-engine: the count is section 3 (overdue-reviews) of the meeting-kpis report template: open positions with no review and no declaration, or whose last one is more than 8760 hours (365 days) old. It deep-links to AncillaryPositions filtered to reviewedAt before @today-365d, as before.",
 						"id": "overdue-reviews-kpi",
-						"type": "custom",
-						"title": "Other positions without a current review"
+						"type": "stats-block",
+						"title": "Other positions without a current review",
+						"content": { "entries": [{ "title": "Other positions without a current review", "icon": "AccountClockOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "dateRange": { "from": "@today", "to": "@today" }, "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "3.groups.0.value", "route": { "name": "AncillaryPositions", "query": { "lifecycle": ["reported", "public", "internal"], "reviewedAt[lt]": "@today-365d" } } }] }
 					},
 					{
 						"_note": "member-onboarding Task 4 (REQ-MOB-011). The overdue-steps cut needs an array predicate over steps[].dueDate against now, which the widget filter DSL does not have; per the task's documented fallback this KPI counts the records that are not finished (started or in-execution) and routes to the index pre-filtered to the same set, where each record shows its overdue steps. It never claims to count overdue steps.",
@@ -572,15 +578,6 @@
 						"showTitle": true
 					},
 					{
-						"id": "11",
-						"widgetId": "governance-health",
-						"gridX": 0,
-						"gridY": 16,
-						"gridWidth": 12,
-						"gridHeight": 4,
-						"showTitle": true
-					},
-					{
 						"_note": "Moved down from gridY=14 to make room for the spec'd Row 5 (minutes-in-review + governance-health, which together span all 12 columns at gridY=14). This KPI is an addition from the toezeggingen change and is not part of the five-row v2 layout in openspec/specs/dashboard/spec.md, so it gets its own band below it rather than displacing a spec'd widget.",
 						"id": "12",
 						"widgetId": "open-commitments-overdue",
@@ -592,19 +589,10 @@
 						"dateChip": false
 					},
 					{
-						"id": "13",
-						"widgetId": "incoming-documents",
-						"gridX": 0,
-						"gridY": 20,
-						"gridWidth": 12,
-						"gridHeight": 4,
-						"showTitle": true
-					},
-					{
 						"id": "14",
 						"widgetId": "overdue-reviews-kpi",
 						"gridX": 0,
-						"gridY": 24,
+						"gridY": 16,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
@@ -614,7 +602,7 @@
 						"id": "15",
 						"widgetId": "overdue-planned-agenda",
 						"gridX": 3,
-						"gridY": 24,
+						"gridY": 16,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
@@ -624,7 +612,7 @@
 						"id": "16",
 						"widgetId": "open-wor-consultations",
 						"gridX": 6,
-						"gridY": 24,
+						"gridY": 16,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
@@ -634,99 +622,126 @@
 						"id": "17",
 						"widgetId": "wor-response-overdue",
 						"gridX": 9,
-						"gridY": 24,
+						"gridY": 16,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
 						"dateChip": false
+					},
+					{
+						"id": "11",
+						"widgetId": "governance-health",
+						"gridX": 0,
+						"gridY": 18,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"showTitle": true,
+						"hidden": true
+					},
+					{
+						"id": "13",
+						"widgetId": "incoming-documents",
+						"gridX": 0,
+						"gridY": 22,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"showTitle": true,
+						"hidden": true
 					},
 					{
 						"id": "urgency-kpi",
 						"widgetId": "awaiting-ratification-kpi",
 						"gridX": 0,
-						"gridY": 26,
+						"gridY": 28,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "18",
 						"widgetId": "onboarding-open",
 						"gridX": 0,
-						"gridY": 30,
+						"gridY": 32,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "19",
 						"widgetId": "offboarding-open",
 						"gridX": 3,
-						"gridY": 30,
+						"gridY": 32,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "20",
 						"widgetId": "member-pathways-by-status",
 						"gridX": 6,
-						"gridY": 30,
+						"gridY": 32,
 						"gridWidth": 6,
 						"gridHeight": 2,
-						"showTitle": true
+						"showTitle": true,
+						"hidden": true
 					},
 					{
 						"id": "21",
 						"widgetId": "confidentiality-in-force",
 						"gridX": 0,
-						"gridY": 28,
+						"gridY": 30,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "22",
 						"widgetId": "confidentiality-awaiting-ratification",
 						"gridX": 3,
-						"gridY": 28,
+						"gridY": 30,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "23",
 						"widgetId": "confidentiality-ratification-overdue",
 						"gridX": 6,
-						"gridY": 28,
+						"gridY": 30,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					},
 					{
 						"id": "24",
 						"widgetId": "confidentiality-lifted-awaiting-publication",
 						"gridX": 9,
-						"gridY": 28,
+						"gridY": 30,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"showTitle": false,
-						"dateChip": false
+						"dateChip": false,
+						"hidden": true
 					}
 				],
+				"layoutPanel": true,
+				"headerMeta": "{today}",
 				"documentationUrl": "https://decidiq.conduction.nl"
 			},
 			"slots": {
 				"header-actions": "DashboardQuickActions",
-				"widget-active-decisions": "ActiveDecisionsKpiWidget",
-				"widget-upcoming-meetings-kpi": "UpcomingMeetingsKpiWidget",
-				"widget-overdue-actions-kpi": "OverdueActionsKpiWidget",
 				"widget-overdue-planned-agenda": "OverduePlannedAgendaKpiWidget",
 				"widget-upcoming-meetings-list": "UpcomingMeetingsListWidget",
 				"widget-recent-decisions": "RecentDecisionsWidget",
@@ -737,8 +752,7 @@
 				"widget-running-processes-actions": "StartProcessAction",
 				"widget-my-action-items": "MyActionItemsWidget",
 				"widget-dashboard-empty-state": "DashboardEmptyState",
-				"widget-incoming-documents": "IncomingDocumentsWidget",
-				"widget-overdue-reviews-kpi": "OverdueReviewsKpiWidget"
+				"widget-incoming-documents": "IncomingDocumentsWidget"
 			}
 		},
 		{
@@ -793,7 +807,8 @@
 				"widget-body-efficiency": "GovernanceBodyEfficiencyTab",
 				"widget-body-retention": "GovernanceBodyRetentionTab",
 				"widget-body-evaluations": "GovernanceBodyEvaluationsTab",
-				"widget-body-composition": "GovernanceBodyCompositionTab"
+				"widget-body-composition": "GovernanceBodyCompositionTab",
+				"widget-body-configuration": "GovernanceBodyConfigurationTab"
 			},
 			"title": "Governance body",
 			"config": {
@@ -810,6 +825,7 @@
 					{ "id": "body-efficiency", "type": "custom", "component": "GovernanceBodyEfficiencyTab", "title": "Efficiency", "icon": "ChartBar" },
 					{ "id": "body-retention", "type": "custom", "component": "GovernanceBodyRetentionTab", "title": "Recording retention", "icon": "ShieldCheckOutline" },
 					{ "id": "body-composition", "type": "custom", "component": "GovernanceBodyCompositionTab", "title": "Composition", "icon": "AccountGroup" },
+					{ "id": "body-configuration", "type": "custom", "component": "GovernanceBodyConfigurationTab", "title": "Governance configuration", "icon": "CogOutline" },
 					{"id": "body-remuneration", "type": "object-list", "title": "Remuneration this year", "icon": "CashMultiple", "content": {"register": "decidiq", "schema": "mandate-remuneration", "filter": {"governanceBody": "@objectId", "year": "@currentFiscalYear"}, "sort": {"field": "fixedFee", "dir": "desc"}, "columns": [{"key": "person", "label": "Person", "widget": "link"}, {"key": "fixedFee", "label": "Fixed fee"}, {"key": "meetingFee", "label": "Meeting fee"}, {"key": "expenseAllowance", "label": "Expense allowance"}, {"key": "currency", "label": "Currency"}, {"key": "disclosed", "label": "Disclosed", "widget": "badge"}], "limit": 20, "allowCreate": true, "emptyText": "No remuneration recorded for this year, or none you can read."}},
 					{"id": "body-remuneration-total", "type": "stats-block", "title": "Remuneration total", "icon": "CashMultiple", "content": {"entries": [{"title": "Fixed fees this year", "icon": "CashMultiple", "format": "currency", "register": "decidiq", "schema": "mandate-remuneration", "metric": "sum", "field": "fixedFee", "filter": {"governanceBody": "@objectId", "year": "@currentFiscalYear", "currency": "EUR"}}]}},
 					{ "id": "body-evaluations", "type": "custom", "component": "GovernanceBodyEvaluationsTab", "title": "Self-evaluation", "icon": "ClipboardCheckOutline" },
@@ -846,7 +862,8 @@
 					{ "id": "17", "widgetId": "body-workspace", "gridX": 0, "gridY": 50, "gridWidth": 12, "gridHeight": 4 },
 					{ "id": "18", "widgetId": "body-composition", "gridX": 0, "gridY": 54, "gridWidth": 12, "gridHeight": 7 },
 					{ "id": "19", "widgetId": "body-remuneration", "gridX": 0, "gridY": 61, "gridWidth": 8, "gridHeight": 5 },
-					{ "id": "20", "widgetId": "body-remuneration-total", "gridX": 8, "gridY": 61, "gridWidth": 4, "gridHeight": 5 }
+					{ "id": "20", "widgetId": "body-remuneration-total", "gridX": 8, "gridY": 61, "gridWidth": 4, "gridHeight": 5 },
+					{ "id": "23", "widgetId": "body-configuration", "gridX": 0, "gridY": 70, "gridWidth": 12, "gridHeight": 4 }
 				],
 				"sidebar": {
 					"enabled": true,
@@ -875,6 +892,8 @@
 				],
 				"register": "decidiq",
 				"schema": "meeting",
+				"createModal": "MeetingCreateDialog",
+				"_createModalNote": "The Add button opens the New meeting dialog, which has the Recurrence panel (REQ-RMS-001): it saves the meeting and, when a frequency is chosen, makes the series from it in the same step. excludeFields below still shapes the edit form.",
 				"excludeFields": ["lifecycle", "isPublic"],
 				"_excludeNote": "isPublic stays out of the New dialog: the form seeds an untouched checkbox as false, which counts as an entered value and so overrides the meeting type's isPublic and the governance body's publishingPolicy (MeetingDefaultsListener, p3-citizen-participation 'Governance body sets default publication policy'). A new meeting takes those defaults; staff change the public flag on the meeting's own page.",
 				"cardFields": ["scheduledDate", "governanceBody", "location", "lifecycle"],
@@ -1267,6 +1286,7 @@
 			"type": "detail",
 			"slots": {
 				"widget-agenda-phase": "AgendaItemPhaseTab",
+				"widget-agenda-links": "AgendaItemLinksTab",
 				"widget-agenda-case": "AgendaItemCaseTab",
 				"widget-agenda-document-details": "DocumentMetadataTab",
 				"widget-agenda-paper-renditions": "AgendaPaperRenditionsTab",
@@ -1289,6 +1309,7 @@
 				"widgets": [
 					{ "id": "agenda-phase", "type": "custom", "component": "AgendaItemPhaseTab", "title": "Phase", "icon": "Timeline", "_note": "agenda-item-phase-is-declared (REQ-LIV-011, age-08): the stage line of a discussion or decision item (forming a picture, forming an opinion, deciding) with its phase marked, as DcAgendaItem draws it. Read-only; the chair moves the phase on the live meeting screen. An informational item shows that it has no phase." },
 					{ "id": "agenda-data", "type": "data", "title": "Agenda item", "icon": "ClipboardList", "content": { "columns": 2 } },
+					{ "id": "agenda-links", "type": "custom", "component": "AgendaItemLinksTab", "title": "Links", "icon": "LinkVariant", "_note": "agenda-item-links (REQ-AIL-001, REQ-AIL-003, REQ-AIL-005): the places in this Nextcloud the item is discussed from, as reference previews or plain links, with No access for a link the viewer cannot open. Editing saves the item; the server refuses another site, a 21st link and an editor it does not allow." },
 					{ "id": "agenda-case", "type": "custom", "component": "AgendaItemCaseTab", "title": "Case", "icon": "BriefcaseOutline", "_note": "platform-case-system-document-exchange (plt-23): the case this item belongs to, linking by case number, and Fetch documents from the case. Without a connected case system it shows no actions." },
 					{ "id": "agenda-files", "type": "integration", "integrationId": "files", "title": "Documents", "icon": "FolderOutline", "props": { "viewUrl": "/apps/decidiq/api/papers/agenda-item/{objectId}/{fileId}/view" }, "_note": "embargo-geheimhouding REQ-EMB-007: a paper opens only through decidiq's paper view path (PaperDelivery: watermark and, under an active restriction, the view log), never straight from OpenRegister (decided 25 Nov 2026)." },
 					{ "id": "agenda-document-details", "type": "custom", "component": "DocumentMetadataTab", "title": "Document details", "icon": "FileDocumentOutline", "_note": "platform-document-metadata-fields (plt-20): each file with its document type and extra fields, and a Details dialog to fill them in." },
@@ -1318,7 +1339,8 @@
 					{ "id": "12", "widgetId": "agenda-themes", "gridX": 0, "gridY": 46, "gridWidth": 12, "gridHeight": 3 },
 					{ "id": "13", "widgetId": "agenda-annotations", "gridX": 0, "gridY": 49, "gridWidth": 12, "gridHeight": 3 },
 					{ "id": "14", "widgetId": "agenda-readers", "gridX": 0, "gridY": 52, "gridWidth": 12, "gridHeight": 5 },
-					{ "id": "15", "widgetId": "agenda-document-accessibility", "gridX": 0, "gridY": 57, "gridWidth": 12, "gridHeight": 5 }
+					{ "id": "15", "widgetId": "agenda-document-accessibility", "gridX": 0, "gridY": 57, "gridWidth": 12, "gridHeight": 5 },
+					{ "id": "16", "widgetId": "agenda-links", "gridX": 0, "gridY": 62, "gridWidth": 12, "gridHeight": 3 }
 				],
 				"sidebar": {
 					"enabled": true,
@@ -1469,13 +1491,21 @@
 		{
 			"id": "MotionIntegrations",
 			"route": "/motions/:id/integrations",
-			"type": "custom",
+			"type": "detail",
 			"title": "Motion integrations",
-			"component": "MotionIntegrations",
+			"slots": {
+				"form-dialog": "DecisionFormDialog"
+			},
 			"config": {
 				"register": "decidiq",
 				"schema": "decision",
-				"description": "External integrations linked to this motion. Open the sidebar for Discussion (Talk), files, notes, tags, tasks and the audit trail.",
+				"description": "External integrations linked to this motion. The Discussion (Talk) appears on the page itself; files, notes, tags, tasks and the audit trail stay in the sidebar.",
+				"widgets": [
+					{ "id": "mo-talk", "type": "integration", "integrationId": "talk", "title": "Discussion", "icon": "MessageTextOutline" }
+				],
+				"layout": [
+					{ "id": "1", "widgetId": "mo-talk", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 6 }
+				],
 				"sidebar": {
 					"enabled": true,
 					"register": "decidiq",
@@ -1483,7 +1513,7 @@
 					"useRegistry": true
 				}
 			},
-			"_note": "Discussion is consumed from the ADR-019 Talk integration leaf bound to the motion object (migrate-comments-to-talk-leaf), replacing the retired in-app CommentService. Registry hides the Talk tab gracefully when Talk is absent."
+			"_note": "Discussion is consumed from the ADR-019 Talk integration leaf bound to the motion object (migrate-comments-to-talk-leaf), replacing the retired in-app CommentService. A declarative detail page like the decision and agenda-item ones, so the former stub component is gone. Registry hides the Talk widget and tab gracefully when Talk is absent."
 		},
 		{
 			"id": "AmendmentDetail",

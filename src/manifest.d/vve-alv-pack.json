@@ -49,6 +49,10 @@
 					{
 						"key": "voteWeightDenominator",
 						"label": "Vote weight denominator"
+					},
+					{
+						"key": "writtenRoundOpeners",
+						"label": "Who opens a written round"
 					}
 				],
 				"actions": [
@@ -78,6 +82,7 @@
 				"register": "decidiq",
 				"schema": "body-governance-configuration",
 				"_note": "Schema ref by slug (body-governance-configuration), never PascalCase.",
+				"permissions": true,
 				"widgets": [
 					{
 						"id": "config-data",

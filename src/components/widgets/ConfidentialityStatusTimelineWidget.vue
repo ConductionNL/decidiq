@@ -725,7 +725,7 @@ export default {
 	padding: 1px 8px;
 	border-radius: var(--border-radius-pill, 16px);
 	background: var(--color-error);
-	color: var(--color-primary-text, #fff);
+	color: var(--color-primary-element-text);
 	font-size: 0.8em;
 }
 

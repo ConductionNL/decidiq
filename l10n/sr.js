@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Почињу у наредних (дана, 0–30)",
         "Must be between {min} and {max}": "Мора бити између {min} и {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "Глас од %1$s о \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Глас од %1$s о \"%2$s\": \"%3$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Подразумевана вредност ознаке јавности за НОВЕ седнице овог органа (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' чини јавном седницу направљену без вредности isPublic, а 'staff' или изостанак вредности оставља је видљивом само запосленима. Вредност коју запослени унесу на седници увек има предност; постојеће седнице се не мењају.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Колико је поступака ове тачке још планирано или одложено. OpenRegister га израчунава из x-openregister-aggregate-refs и x-openregister-calculations при чувању теме; PlannedAgendaTopicRefreshListener поново чува тему када се промени неки од њених поступака.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Колико поступака ову тачку наводи као своју тему. OpenRegister га израчунава из x-openregister-aggregate-refs и x-openregister-calculations при чувању теме; PlannedAgendaTopicRefreshListener поново чува тему када се промени неки од њених поступака.",
@@ -3033,6 +3035,8 @@ OC.L10N.register(
         "_{count} transition_::_{count} transitions_": ["{count} прелаз","{count} прелаза","{count} прелаза"],
         "{count} transition": "{count} прелаз",
         "{count} transitions": "{count} прелаза",
+        "{user} cast a vote on {object}": "Глас од {user} о {object}",
+        "{user} voted \"%1$s\" on {object}": "Глас од {user} о {object}: \"%1$s\"",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor}, у име {onBehalfOf}",
         "{who} (under a condition)": "{who} (под условом)",
@@ -5481,7 +5485,16 @@ OC.L10N.register(
         "Reason for forwarding": "Разлог прослеђивања",
         "Forward": "Проследи",
         "The motion could not be forwarded.": "Предлог није било могуће проследити.",
-        "Forwarding": "Прослеђивање"
+        "Forwarding": "Прослеђивање",
+        "Remove item?": "Уклонити тачку?",
+        "Agenda item {n}": "Тачка дневног реда {n}",
+        "The other items are renumbered.": "Остале тачке се пренумеришу.",
+        "Add": "Додај",
+        "Duration (minutes)": "Трајање (минути)",
+        "Explanation (optional)": "Објашњење (није обавезно)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Тачка се додаје на дно као број {n} и одмах може да се разматра.",
+        "by {name}": "од {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Тачку је поднео/ла {name}. Остале тачке се пренумеришу."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

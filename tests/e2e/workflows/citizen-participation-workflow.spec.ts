@@ -64,7 +64,7 @@ async function gotoParticipation(page: Page): Promise<void> {
 /** Open the moderation queue SPA page. */
 async function gotoModerationQueue(page: Page): Promise<void> {
 	await page.goto(`${BASE}/apps/decidiq/moderation-queue`)
-	await page.waitForSelector('[data-testid="moderation-queue-page"]', {
+	await page.waitForSelector('[data-testid="cn-object-row"]', {
 		timeout: 20_000,
 	})
 }
@@ -151,22 +151,13 @@ test.describe('Citizen participation — consultations', () => {
 
 		await gotoModerationQueue(page)
 
-		// The queue rows are rendered by ConsultationReactionsTab, which
-		// ModerationQueuePage mounts un-scoped for the hub-wide queue. Its real
-		// test ids are `consultation-reactions-item` / `-approve` / `-reject`
-		// (src/components/tabs/ConsultationReactionsTab.vue); the
-		// `moderation-queue-*` ids this spec used exist nowhere in the app — the
-		// same component serves the per-consultation "Reactions" tab, so its ids
-		// are named after the component, not after this one page. The modal ids
-		// below (`reaction-approve-modal` etc.) were already correct.
-		const items = page.locator('[data-testid="consultation-reactions-item"]')
+		// The queue is a manifest index page: rows are `cn-object-row`, and the
+		// Approve and Reject row actions are buttons named after their label.
+		const items = page.getByTestId('cn-object-row')
 		await expect(items.first()).toBeVisible({ timeout: 15_000 })
 
 		// Approve the first pending reaction.
-		await items
-			.first()
-			.locator('[data-testid="consultation-reactions-approve"]')
-			.click()
+		await items.first().getByRole('button', { name: 'Approve' }).click()
 		await expect(
 			page.locator('[data-testid="reaction-approve-modal"]'),
 		).toBeVisible()
@@ -175,12 +166,9 @@ test.describe('Citizen participation — consultations', () => {
 
 		// Reject the next pending reaction with a reason.
 		await gotoModerationQueue(page)
-		const remaining = page.locator('[data-testid="consultation-reactions-item"]')
+		const remaining = page.getByTestId('cn-object-row')
 		if ((await remaining.count()) > 0) {
-			await remaining
-				.first()
-				.locator('[data-testid="consultation-reactions-reject"]')
-				.click()
+			await remaining.first().getByRole('button', { name: 'Reject' }).click()
 			await expect(
 				page.locator('[data-testid="reaction-reject-modal"]'),
 			).toBeVisible()

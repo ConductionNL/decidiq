@@ -1,0 +1,23 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment, change series-standing-agenda (REQ-MSR-006). The series template meeting names the agenda template whose items every meeting of the series starts with.",
+  "components": {
+    "schemas": {
+      "Meeting": {
+        "slug": "meeting",
+        "version": "1.15.0",
+        "properties": {
+          "standingAgenda": {
+            "title": "Standing agenda",
+            "type": "string",
+            "format": "uuid",
+            "$ref": "agenda-template",
+            "description": "The agenda template whose items every meeting of this series starts with. Set on the series template meeting."
+          }
+        }
+      }
+    }
+  }
+}

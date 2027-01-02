@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Inizia nei prossimi (giorni, 0–30)",
         "Must be between {min} and {max}": "Deve essere tra {min} e {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "%1$s ha votato su \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s ha votato \"%3$s\" su \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Valore predefinito del flag pubblico delle NUOVE riunioni di questo organo (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' rende pubblica una riunione creata senza valore isPublic, 'staff' o l'assenza di valore la lascia visibile solo al personale. Un valore inserito dal personale sulla riunione prevale sempre; le riunioni esistenti non vengono modificate.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quanti percorsi di questo punto sono ancora pianificati o rinviati. Materializzato da OpenRegister da x-openregister-aggregate-refs e x-openregister-calculations al salvataggio dell'argomento; PlannedAgendaTopicRefreshListener salva di nuovo l'argomento quando uno dei suoi percorsi cambia.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quanti percorsi indicano questo punto come loro argomento. Materializzato da OpenRegister da x-openregister-aggregate-refs e x-openregister-calculations al salvataggio dell'argomento; PlannedAgendaTopicRefreshListener salva di nuovo l'argomento quando uno dei suoi percorsi cambia.",
@@ -1562,6 +1564,8 @@ OC.L10N.register(
         "Everyone": "Tutti",
         "Signed-in users": "Utenti che hanno effettuato l'accesso",
         "Nobody": "Nessuno",
+        "{user} cast a vote on {object}": "{user} ha votato su {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} ha votato \"%1$s\" su {object}",
         "{who} (under a condition)": "{who} (a una condizione)",
         "Subscriptions": "Iscrizioni",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Ricevi notizia di ordini del giorno, documenti, decisioni e verbali nuovi o modificati degli organi che segui, subito o come riepilogo giornaliero o settimanale.",
@@ -5487,7 +5491,18 @@ OC.L10N.register(
         "Reason for forwarding": "Motivo dell'inoltro",
         "Forward": "Inoltra",
         "The motion could not be forwarded.": "Non è stato possibile inoltrare la mozione.",
-        "Forwarding": "Inoltro"
+        "Forwarding": "Inoltro",
+        "Remove item?": "Rimuovere il punto?",
+        "Agenda item {n}": "Punto all'ordine del giorno {n}",
+        "The other items are renumbered.": "Gli altri punti vengono rinumerati.",
+        "Add": "Aggiungi",
+        "Duration (minutes)": "Durata (minuti)",
+        "Explanation (optional)": "Spiegazione (facoltativa)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Il punto viene aggiunto in fondo come numero {n} e può essere trattato subito.",
+        "by {name}": "di {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Il punto è stato proposto da {name}. Gli altri punti vengono rinumerati.",
+        "Could not load the template": "Impossibile caricare il modello",
+        "This template has no agenda items yet.": "Questo modello non ha ancora punti all'ordine del giorno."
     },
     "nplurals=2; plural=(n != 1);"
 )

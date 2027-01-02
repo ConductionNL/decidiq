@@ -10,6 +10,7 @@
 
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
+import * as agendaProposals from '../../src/utils/agendaProposals.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 globalThis.t = (_app, text) => text
@@ -19,9 +20,11 @@ const component = loadSfcScript(
 	path.resolve(__dirname, '../../src/components/AgendaBuilder.vue'),
 	{
 		'@conduction/nextcloud-vue': { CnStatusBadge: {} },
+		'@nextcloud/axios': { default: { post: async () => ({ data: {} }) } },
 		'@nextcloud/vue': { NcButton: {}, NcNoteCard: {}, NcUserBubble: {} },
 		'../dialogs/AddSubItemDialog.vue': { default: {} },
 		'../dialogs/ProposeAgendaItemDialog.vue': { default: {} },
+		'../dialogs/RejectProposalDialog.vue': { default: {} },
 		'../dialogs/RecurringItemsDialog.vue': { default: {} },
 		'../dialogs/SpokespersonDialog.vue': { default: {} },
 		'../services/agendaRules.js': {
@@ -33,6 +36,7 @@ const component = loadSfcScript(
 			fetchRecurringAgendaItems: async () => [],
 		},
 		'../store/store.js': { useObjectStore: () => ({}) },
+		'../utils/agendaProposals.js': agendaProposals,
 		'../utils/saveOrThrow.js': {
 			saveOrThrow: async (_store, schema, object) => {
 				saves.push({ schema, object })
@@ -58,7 +62,12 @@ function builderWith(items) {
 
 describe('agenda-builder: total duration', () => {
 	it('scenario: total meeting duration shown sums the estimated minutes', () => {
-		const vm = builderWith([5, 10, 45, 60, 10].map((min, i) => ({ id: `item-${i}`, estimatedDuration: min })))
+		const vm = builderWith(
+			[5, 10, 45, 60, 10].map((min, i) => ({
+				id: `item-${i}`,
+				estimatedDuration: min,
+			})),
+		)
 
 		expect(component.computed.totalDuration.call(vm)).toBe(130)
 	})

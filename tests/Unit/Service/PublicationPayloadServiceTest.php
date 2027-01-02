@@ -129,6 +129,32 @@ class PublicationPayloadServiceTest extends TestCase {
 	}//end testAgendaPayloadStripsConfidentialItems()
 
 	/**
+	 * REQ-AIL-006-S1: the published agenda keeps a linked item but leaves its
+	 * links out, address and label alike.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-006-links-never-reach-the-public
+	 */
+	public function testAgendaPayloadLeavesLinksOut(): void {
+		$source = [
+			'title' => 'Raadsvergadering',
+			'agendaItems' => [
+				['title' => 'Budget follow-up', 'orderNumber' => 1, 'links' => [['label' => 'Finance dashboard', 'path' => '/apps/launchpad/board/3', 'newTab' => false]]],
+			],
+		];
+
+		$payload = $this->makeService()->build('agenda', $source, null, 1);
+
+		$this->assertSame('Budget follow-up', $payload['agendaItems'][0]['title']);
+		$this->assertArrayNotHasKey('links', $payload['agendaItems'][0]);
+		$encoded = (string) json_encode($payload, JSON_UNESCAPED_SLASHES);
+		$this->assertStringNotContainsString('Finance dashboard', $encoded);
+		$this->assertStringNotContainsString('/apps/launchpad/board/3', $encoded);
+
+	}//end testAgendaPayloadLeavesLinksOut()
+
+	/**
 	 * Minutes payload with 'counts' attendance policy returns only a count.
 	 *
 	 * @return void

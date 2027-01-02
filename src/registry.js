@@ -35,6 +35,10 @@ const UrgencyBanner = lazyComponent(
 	() => import('./components/decision/UrgencyBanner.vue'),
 	'UrgencyBanner',
 )
+const WrittenRoundAnswerPrompt = lazyComponent(
+	() => import('./components/decision/WrittenRoundAnswerPrompt.vue'),
+	'WrittenRoundAnswerPrompt',
+)
 const MyDeclarationsPanel = lazyComponent(
 	() => import('./components/MyDeclarationsPanel.vue'),
 	'MyDeclarationsPanel',
@@ -50,6 +54,14 @@ const AgendaItemCaseTab = lazyComponent(
 const AgendaItemConflictsTab = lazyComponent(
 	() => import('./components/tabs/AgendaItemConflictsTab.vue'),
 	'AgendaItemConflictsTab',
+)
+const AgendaItemLinksTab = lazyComponent(
+	() => import('./components/tabs/AgendaItemLinksTab.vue'),
+	'AgendaItemLinksTab',
+)
+const AgendaTemplateLinksTab = lazyComponent(
+	() => import('./components/tabs/AgendaTemplateLinksTab.vue'),
+	'AgendaTemplateLinksTab',
 )
 const AgendaItemPhaseTab = lazyComponent(
 	() => import('./components/tabs/AgendaItemPhaseTab.vue'),
@@ -173,6 +185,10 @@ const GovernanceBodyCompositionTab = lazyComponent(
 const GovernanceBodyEfficiencyTab = lazyComponent(
 	() => import('./components/tabs/GovernanceBodyEfficiencyTab.vue'),
 	'GovernanceBodyEfficiencyTab',
+)
+const GovernanceBodyConfigurationTab = lazyComponent(
+	() => import('./components/tabs/GovernanceBodyConfigurationTab.vue'),
+	'GovernanceBodyConfigurationTab',
 )
 const GovernanceBodyEvaluationsTab = lazyComponent(
 	() => import('./components/tabs/GovernanceBodyEvaluationsTab.vue'),
@@ -450,6 +466,10 @@ const DecisionFormDialog = lazyComponent(
 	() => import('./dialogs/DecisionFormDialog.vue'),
 	'DecisionFormDialog',
 )
+const MeetingCreateDialog = lazyComponent(
+	() => import('./dialogs/MeetingCreateDialog.vue'),
+	'MeetingCreateDialog',
+)
 const SpeakingRequestApproveDialog = lazyComponent(
 	() => import('./dialogs/SpeakingRequestApproveDialog.vue'),
 	'SpeakingRequestApproveDialog',
@@ -465,10 +485,6 @@ const SpeakingRequestRejectDialog = lazyComponent(
 const AnnotationView = lazyComponent(
 	() => import('./views/AnnotationView.vue'),
 	'AnnotationView',
-)
-const ActiveDecisionsKpiWidget = lazyComponent(
-	() => import('./views/dashboard/widgets/ActiveDecisionsKpiWidget.vue'),
-	'ActiveDecisionsKpiWidget',
 )
 // Dashboard v2 widgets (decidesk-dashboard-v2-widgets). Bespoke CnDashboardPage
 // slot components registered under kind: "widget".
@@ -506,18 +522,9 @@ const MyActionItemsWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/MyActionItemsWidget.vue'),
 	'MyActionItemsWidget',
 )
-const OverdueActionsKpiWidget = lazyComponent(
-	() => import('./views/dashboard/widgets/OverdueActionsKpiWidget.vue'),
-	'OverdueActionsKpiWidget',
-)
 const OverduePlannedAgendaKpiWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/OverduePlannedAgendaKpiWidget.vue'),
 	'OverduePlannedAgendaKpiWidget',
-)
-// interests-and-integrity (REQ-INT-010): the overdue-review KPI card.
-const OverdueReviewsKpiWidget = lazyComponent(
-	() => import('./views/dashboard/widgets/OverdueReviewsKpiWidget.vue'),
-	'OverdueReviewsKpiWidget',
 )
 const PendingVotesKpiWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/PendingVotesKpiWidget.vue'),
@@ -539,10 +546,6 @@ const StartProcessAction = lazyComponent(
 	() => import('./views/dashboard/widgets/StartProcessAction.vue'),
 	'StartProcessAction',
 )
-const UpcomingMeetingsKpiWidget = lazyComponent(
-	() => import('./views/dashboard/widgets/UpcomingMeetingsKpiWidget.vue'),
-	'UpcomingMeetingsKpiWidget',
-)
 const UpcomingMeetingsListWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/UpcomingMeetingsListWidget.vue'),
 	'UpcomingMeetingsListWidget',
@@ -563,18 +566,10 @@ const MeetingViewToggle = lazyComponent(
 	() => import('./views/meetings/MeetingViewToggle.vue'),
 	'MeetingViewToggle',
 )
-const MotionIntegrations = lazyComponent(
-	() => import('./views/MotionIntegrations.vue'),
-	'MotionIntegrations',
-)
-const ModerationQueuePage = lazyComponent(
-	() => import('./views/participation/ModerationQueuePage.vue'),
-	'ModerationQueuePage',
-)
 // Citizen-participation pages (citizen-participation). The consultation/budget
 // list+detail pages are auto-rendered by CnPageRenderer from the manifest
-// schema config; these two are bespoke action surfaces (citizen + staff
-// participation, and the staff moderation queue).
+// schema config; this one is a bespoke action surface (citizen + staff
+// participation).
 const ParticipationPage = lazyComponent(
 	() => import('./views/participation/ParticipationPage.vue'),
 	'ParticipationPage',
@@ -690,7 +685,6 @@ export default {
 	// this motion page's component was once named by the manifest and never
 	// registered, so resolution fell through and the page rendered NOTHING.
 	// `type: "custom"` needs the registration; `type: "detail"` ignores it.
-	MotionIntegrations: page(MotionIntegrations),
 
 	// --- Detail-tab components (one per cross-schema relation). ---
 	// Each lives in /components/tabs/. Full-CRUD (or read-only where
@@ -726,6 +720,9 @@ export default {
 	MeetingMinutesTab: page(MeetingMinutesTab),
 	MeetingTranscriptionTab: page(MeetingTranscriptionTab),
 	GovernanceBodyRetentionTab: page(GovernanceBodyRetentionTab),
+	// The body's governance configuration (generic-body-configuration): agendaSubmission and writtenRoundOpeners.
+	// @custom-widget-ratchet exclude it reads the body's one configuration object and sets it up with the defaults when the body has none, which an object-list cannot do
+	GovernanceBodyConfigurationTab: page(GovernanceBodyConfigurationTab),
 	GovernanceBodyCompositionTab: page(GovernanceBodyCompositionTab),
 	// Participating organisations of a shared body (bodies-shared-body-participations, bod-13).
 	BodyParticipationsTab: page(BodyParticipationsTab),
@@ -781,6 +778,8 @@ export default {
 	// toezeggingen-ingekomen-stukken Task 7: publish, withdraw, settle a commitment.
 	CommitmentPublicationTab: page(CommitmentPublicationTab),
 	AgendaItemConflictsTab: page(AgendaItemConflictsTab),
+	AgendaItemLinksTab: page(AgendaItemLinksTab),
+	AgendaTemplateLinksTab: page(AgendaTemplateLinksTab),
 	AgendaItemPhaseTab: page(AgendaItemPhaseTab),
 	// Public speakers (inspreekrecht-plenair REQ-INS-007): approved slots and
 	// pending requests on the agenda item, and the meeting-level ones.
@@ -788,6 +787,8 @@ export default {
 	MeetingSpeakersTab: page(MeetingSpeakersTab),
 	// Moderation of a pending speaking request from the overview row
 	// (inspreekrecht-plenair REQ-INS-005), opened by `open-modal` row actions.
+	// New meeting with its Recurrence panel (REQ-RMS-001), opened by the Meetings page's `createModal`.
+	MeetingCreateDialog: modal(MeetingCreateDialog),
 	SpeakingRequestApproveDialog: modal(SpeakingRequestApproveDialog),
 	SpeakingRequestRejectDialog: modal(SpeakingRequestRejectDialog),
 	// embargo-geheimhouding REQ-EMB-001, 003, 004: impose, ratify and lift a confidentiality restriction.
@@ -849,33 +850,9 @@ export default {
 		maxSize: { w: 4, h: 3 },
 		allowedSlots: ['dashboard', 'kpi'],
 	}),
-	// The other three KPI cards of the spec'd four-card Row 1. Same geometry as
-	// PendingVotesKpiWidget above — they are the same kind of card.
-	ActiveDecisionsKpiWidget: widget(ActiveDecisionsKpiWidget, {
-		defaultSize: { w: 3, h: 2 },
-		minSize: { w: 2, h: 2 },
-		maxSize: { w: 4, h: 3 },
-		allowedSlots: ['dashboard', 'kpi'],
-	}),
-	UpcomingMeetingsKpiWidget: widget(UpcomingMeetingsKpiWidget, {
-		defaultSize: { w: 3, h: 2 },
-		minSize: { w: 2, h: 2 },
-		maxSize: { w: 4, h: 3 },
-		allowedSlots: ['dashboard', 'kpi'],
-	}),
-	OverdueActionsKpiWidget: widget(OverdueActionsKpiWidget, {
-		defaultSize: { w: 3, h: 2 },
-		minSize: { w: 2, h: 2 },
-		maxSize: { w: 4, h: 3 },
-		allowedSlots: ['dashboard', 'kpi'],
-	}),
+	// OverduePlannedAgendaKpiWidget: same geometry as PendingVotesKpiWidget above,
+	// the same kind of card. The other four cards read the meeting-kpis report template.
 	OverduePlannedAgendaKpiWidget: widget(OverduePlannedAgendaKpiWidget, {
-		defaultSize: { w: 3, h: 2 },
-		minSize: { w: 2, h: 2 },
-		maxSize: { w: 4, h: 3 },
-		allowedSlots: ['dashboard', 'kpi'],
-	}),
-	OverdueReviewsKpiWidget: widget(OverdueReviewsKpiWidget, {
 		defaultSize: { w: 3, h: 2 },
 		minSize: { w: 2, h: 2 },
 		maxSize: { w: 4, h: 3 },
@@ -969,6 +946,7 @@ export default {
 	DecisionApprovalTab: page(DecisionApprovalTab),
 	DecisionRouteTab: page(DecisionRouteTab),
 	UrgencyBanner: page(UrgencyBanner),
+	WrittenRoundAnswerPrompt: page(WrittenRoundAnswerPrompt),
 	DecisionVotingTab: page(DecisionVotingTab),
 	WrittenResolutionTab: page(WrittenResolutionTab),
 	RelatedDecisionsTab: page(RelatedDecisionsTab),
@@ -1017,5 +995,4 @@ export default {
 	ParticipationPage: page(ParticipationPage),
 	// termijnagenda: the per-body period board (REQ-LTA-005).
 	PlannedAgendaBoard: page(PlannedAgendaBoard),
-	ModerationQueuePage: page(ModerationQueuePage),
 }

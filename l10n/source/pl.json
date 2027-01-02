@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "Głos od %1$s w sprawie \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Głos od %1$s w sprawie \"%2$s\": \"%3$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Domyślna wartość flagi publicznej dla NOWYCH posiedzeń tego organu (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' upublicznia posiedzenie utworzone bez wartości isPublic, 'staff' lub brak wartości pozostawia je widocznym tylko dla pracowników. Wartość wprowadzona przez pracowników na posiedzeniu zawsze ma pierwszeństwo; istniejące posiedzenia nie są zmieniane.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Ile postępowań tego punktu jest nadal zaplanowanych lub odroczonych. Wyliczane przez OpenRegister z x-openregister-aggregate-refs i x-openregister-calculations przy zapisie tematu; PlannedAgendaTopicRefreshListener ponownie zapisuje temat, gdy zmieni się jedno z jego postępowań.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Ile postępowań wskazuje ten punkt jako swój temat. Wyliczane przez OpenRegister z x-openregister-aggregate-refs i x-openregister-calculations przy zapisie tematu; PlannedAgendaTopicRefreshListener ponownie zapisuje temat, gdy zmieni się jedno z jego postępowań.",
@@ -1593,6 +1595,8 @@
         "Everyone": "Wszyscy",
         "Signed-in users": "Zalogowani użytkownicy",
         "Nobody": "Nikt",
+        "{user} cast a vote on {object}": "Głos od {user} w sprawie {object}",
+        "{user} voted \"%1$s\" on {object}": "Głos od {user} w sprawie {object}: \"%1$s\"",
         "{who} (under a condition)": "{who} (pod warunkiem)",
         "Subscriptions": "Subskrypcje",
         "Hear of new and changed agendas, papers, decisions and minutes of the bodies you follow, straight away or as a daily or weekly digest.": "Dowiaduj się o nowych i zmienionych porządkach obrad, dokumentach, decyzjach i protokołach obserwowanych organów od razu albo w dziennym lub tygodniowym podsumowaniu.",
@@ -5578,7 +5582,16 @@
         "Reason for forwarding": "Powód przekazania",
         "Forward": "Przekaż",
         "The motion could not be forwarded.": "Nie udało się przekazać wniosku.",
-        "Forwarding": "Przekazanie"
+        "Forwarding": "Przekazanie",
+        "Remove item?": "Usunąć punkt?",
+        "Agenda item {n}": "Punkt porządku obrad {n}",
+        "The other items are renumbered.": "Pozostałe punkty zostaną przenumerowane.",
+        "Add": "Dodaj",
+        "Duration (minutes)": "Czas trwania (minuty)",
+        "Explanation (optional)": "Wyjaśnienie (opcjonalnie)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punkt trafia na koniec jako numer {n} i można go od razu omówić.",
+        "by {name}": "zgłosił(a) {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Punkt zgłosił(a) {name}. Pozostałe punkty zostaną przenumerowane."
     },
     "plurals": null
 }

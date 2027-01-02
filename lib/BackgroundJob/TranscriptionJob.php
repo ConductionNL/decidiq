@@ -42,6 +42,8 @@ use Throwable;
  * stored state, not an uncaught exception).
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class TranscriptionJob extends QueuedJob {
 	/**
@@ -84,7 +86,11 @@ class TranscriptionJob extends QueuedJob {
 		}
 
 		try {
-			$this->transcriptionService->process(transcriptId: $transcriptId);
+			$transcript = $this->transcriptionService->process(transcriptId: $transcriptId);
+			$this->logger->info(
+				'Decidiq TranscriptionJob: transcription run finished',
+				['transcriptId' => $transcriptId, 'status' => (string)($transcript['status'] ?? '')]
+			);
 		} catch (Throwable $e) {
 			// Process() already marks the Transcript failed for provider errors;
 			// this catch covers infrastructure faults (e.g. OR briefly down) so

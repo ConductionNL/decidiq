@@ -70,6 +70,28 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	}//end memberRules()
 
 	/**
+	 * The rule that admits the members of the row's body through an active membership (REQ-GBD-014),
+	 * with the extra conditions given.
+	 *
+	 * @param array<string, mixed> $extra Conditions added to the rule.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function membershipRule(array $extra): array {
+		$memberOf = [
+			'$memberOf' => [
+				'schema' => 'membership',
+				'register' => 'decidiq',
+				'property' => 'governanceBody',
+				'match' => 'nextcloudUserId',
+				'current' => ['from' => 'startDate', 'until' => 'endDate'],
+			],
+		];
+		return ['group' => 'authenticated', 'match' => ['governanceBody' => $memberOf] + $extra];
+
+	}//end membershipRule()
+
+	/**
 	 * An agenda item admits the secretariat, the administrators, public rows of the caller's organisation,
 	 * the members of its body and the accounts it names.
 	 *
@@ -80,7 +102,7 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	public function testAnItemAdmitsOnlyItsAuthorisedReaders(): void {
 		$authorization = MergedRegisterSchema::forSlug(slug: 'agenda-item')['authorization'];
 
-		self::assertSame(expected: self::memberRules(extra: []), actual: $authorization['read']);
+		self::assertSame(expected: [...self::memberRules(extra: []), self::membershipRule(extra: [])], actual: $authorization['read']);
 		self::assertSame(expected: $authorization['read'], actual: $authorization['list']);
 
 	}//end testAnItemAdmitsOnlyItsAuthorisedReaders()
@@ -105,6 +127,8 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 				[
 					['group' => 'authenticated', 'match' => ['public' => ['$ne' => false], '_organisation' => '$organisation'] + $audience],
 					['group' => 'authenticated', 'match' => ['governanceBody' => $memberOf] + $audience],
+					self::membershipRule(extra: ['embargoActive' => ['$ne' => true]]),
+					self::membershipRule(extra: $audience),
 				]
 			),
 			actual: $authorization['read']
@@ -114,7 +138,8 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	}//end testAPaperUnderEmbargoAdmitsOnlyItsAudience()
 
 	/**
-	 * Declaring a schema block replaces the register baseline for every action, so writing repeats it unchanged.
+	 * Declaring a schema block replaces the register baseline for every action, so writing repeats it unchanged,
+	 * except agenda item create, which is kept to the administrators and the secretariat, and agenda item update and delete, which add the secretariat.
 	 *
 	 * @param string $slug The schema slug.
 	 *
@@ -128,6 +153,18 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 		$authorization = MergedRegisterSchema::forSlug(slug: $slug)['authorization'];
 
 		foreach (['create', 'update', 'delete'] as $action) {
+			if ($slug === 'agenda-item' && $action === 'create') {
+				// Members add items through the guarded route only (members-add-agenda-items, REQ-BLD-008).
+				self::assertSame(expected: ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'], actual: array_slice($authorization[$action], 0, 3));
+				continue;
+			}
+
+			if ($slug === 'agenda-item') {
+				// The secretariat amends and removes items besides the administrators (live-agenda-chair-rights, task 4).
+				self::assertSame(expected: [...$baseline[$action], 'decidiq-secretariat'], actual: $authorization[$action], message: $action);
+				continue;
+			}
+
 			self::assertSame(expected: $baseline[$action], actual: $authorization[$action], message: $action);
 		}
 
@@ -164,8 +201,9 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFragmentVersionsWin(): void {
-		self::assertSame(expected: '1.7.0', actual: MergedRegisterSchema::forSlug(slug: 'agenda-item')['version']);
-		self::assertSame(expected: '0.6.0', actual: MergedRegisterSchema::forSlug(slug: 'digital-document')['version']);
+		// A later fragment may raise the version again; it must never fall below this one.
+		self::assertTrue(version_compare(MergedRegisterSchema::forSlug(slug: 'agenda-item')['version'], '1.9.0', '>='));
+		self::assertTrue(version_compare(MergedRegisterSchema::forSlug(slug: 'digital-document')['version'], '0.6.0', '>='));
 
 	}//end testTheFragmentVersionsWin()
 }//end class

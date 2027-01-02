@@ -11,10 +11,15 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const FRAGMENT = path.resolve(__dirname, '../../src/manifest.d/organisation-goals.json')
+const FRAGMENT = path.resolve(
+	__dirname,
+	'../../src/manifest.d/organisation-goals.json',
+)
 
 function page(id) {
-	return JSON.parse(fs.readFileSync(FRAGMENT, 'utf8')).pages.find((candidate) => candidate.id === id)
+	return JSON.parse(fs.readFileSync(FRAGMENT, 'utf8')).pages.find(
+		(candidate) => candidate.id === id,
+	)
 }
 
 describe('Goals pages', () => {

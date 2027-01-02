@@ -534,6 +534,19 @@ class VotingRoundResults {
 	}//end countActive()
 
 	/**
+	 * A voting round as stored, or null when it does not exist.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return array<string,mixed>|null The serialised voting round
+	 *
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+	 */
+	public function findRound(string $votingRoundId): ?array {
+		return $this->loadRound(votingRoundId: $votingRoundId);
+	}//end findRound()
+
+	/**
 	 * Load a voting round, or null when it does not exist.
 	 *
 	 * @param string $votingRoundId The voting round UUID

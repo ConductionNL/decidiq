@@ -33,14 +33,13 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Exception\MissingRelationException;
 use OCA\Decidiq\Kernel\Contracts\MinutesDocumentServiceInterface;
 use OCA\Decidiq\Support\FilinqPdf;
-use OCA\Decidiq\Support\RegisterOptions;
 use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCP\IConfig;
 use OCP\IL10N;
 use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Throwable;
 
 /**
  * Generates and persists minutes documents (markdown canonical, Docudesk PDF
@@ -52,7 +51,6 @@ use Throwable;
  */
 class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	use TranslatesParameterisedText;
-
 
 	/**
 	 * Formats the caller may request.
@@ -92,6 +90,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 * @param MeetingFolderService $folderService Meeting Files folder writer
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param IConfig|null $config Gives overwrite.cli.url, the address the links of an agenda item open on
 	 */
 	public function __construct(
 		private readonly FilinqPdf $filinqPdf,
@@ -100,6 +99,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 		private readonly MeetingFolderService $folderService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ?IL10N $l10n=null,
+		private readonly ?IConfig $config=null,
 	) {
 		$this->reader = new MinutesRecordReader(objectService: $objectService, logger: $logger);
 	}//end __construct()
@@ -381,7 +381,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 			return '';
 		}
 
-		$block = "\n### " . $this->resolveAgendaItemTitle(agendaItemId: (string)($entry['agendaItem'] ?? '')) . "\n";
+		$block = $this->itemHeading(agendaItemId: (string)($entry['agendaItem'] ?? ''));
 		if ($notes !== '') {
 			$block .= "\n" . $notes . "\n";
 		}
@@ -394,45 +394,24 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	}//end renderItemNote()
 
 	/**
-	 * Resolve an agenda item's display title (fail-soft to the UUID).
+	 * The heading of one agenda item in the notes section, with the item's links listed under it for members.
 	 *
 	 * @param string $agendaItemId UUID of the agenda item
 	 *
-	 * @return string Agenda item title or the UUID when unresolvable
-	 */
-	private function resolveAgendaItemTitle(string $agendaItemId): string {
-		if ($agendaItemId === '') {
-			return 'Agendapunt';
-		}
-
-		try {
-			return $this->lookupAgendaItemTitle(agendaItemId: $agendaItemId);
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				'Decidiq: agenda item title lookup failed for document generation',
-				['agendaItemId' => $agendaItemId, 'error' => $e->getMessage()]
-			);
-		}
-
-		return $agendaItemId;
-	}//end resolveAgendaItemTitle()
-
-	/**
-	 * The title, or else the name, of an agenda item; its UUID when it has neither or is missing.
+	 * @return string Markdown heading, followed by one line per link when the item has any
 	 *
-	 * @param string $agendaItemId UUID of the agenda item
-	 *
-	 * @return string
+	 * @spec openspec/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
-	private function lookupAgendaItemTitle(string $agendaItemId): string {
-		$entity = $this->objectService->find(id: $agendaItemId, options: (new RegisterOptions())->find(schema: 'agenda-item'));
-		if ($entity === null) {
-			return $agendaItemId;
+	private function itemHeading(string $agendaItemId): string {
+		$item  = $this->reader->agendaItem(agendaItemId: $agendaItemId);
+		$base  = (string)($this->config?->getSystemValue('overwrite.cli.url', '') ?? '');
+		$links = (new AgendaItemLinkLines(base: $base))->lines(item: $item['item'], prefix: '- Link: ');
+		if ($links === []) {
+			return "\n### " . $item['title'] . "\n";
 		}
 
-		$item = $entity->getObject();
-		return (string)($item['title'] ?? ($item['name'] ?? $agendaItemId));
-	}//end lookupAgendaItemTitle()
+		return "\n### " . $item['title'] . "\n\n" . implode("\n", $links) . "\n";
+	}//end itemHeading()
 
 	/**
 	 * Try to render a PDF via Docudesk; return null when Docudesk is absent
@@ -562,18 +541,6 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 * @return void
 	 */
 	private function recordGeneratedDocument(string $minutesId, array $minutes): void {
-		try {
-			$this->objectService->saveObject(
-				object: $minutes,
-				options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
-			);
-		} catch (Throwable $e) {
-			// The document itself was persisted; a failed bookkeeping write must
-			// not fail the request. Log and continue.
-			$this->logger->warning(
-				'Decidiq: failed to record generated document on minutes object',
-				['minutesId' => $minutesId, 'error' => $e->getMessage()]
-			);
-		}
+		$this->reader->saveWithDocument(minutesId: $minutesId, minutes: $minutes);
 	}//end recordGeneratedDocument()
 }//end class

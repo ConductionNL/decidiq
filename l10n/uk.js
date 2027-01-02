@@ -13,6 +13,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Почнуть у найближчі (днів, 0–30)",
         "Must be between {min} and {max}": "Має бути від {min} до {max}",
         "__nextcloud-vue-l10n__": "1",
+        "%1$s cast a vote on \"%2$s\"": "Голос від %1$s щодо \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Голос від %1$s щодо \"%2$s\": \"%3$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Типове значення прапорця публічності для НОВИХ засідань цього органу (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' робить публічним засідання, створене без значення isPublic, а 'staff' або відсутність значення залишає його видимим лише для працівників. Значення, яке працівники вводять на засіданні, завжди має пріоритет; наявні засідання не змінюються.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Скільки процедур цього пункту ще заплановано або відкладено. Обчислюється OpenRegister із x-openregister-aggregate-refs і x-openregister-calculations під час збереження теми; PlannedAgendaTopicRefreshListener повторно зберігає тему, коли змінюється одна з її процедур.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Скільки процедур називають цей пункт своєю темою. Обчислюється OpenRegister із x-openregister-aggregate-refs і x-openregister-calculations під час збереження теми; PlannedAgendaTopicRefreshListener повторно зберігає тему, коли змінюється одна з її процедур.",
@@ -3033,6 +3035,8 @@ OC.L10N.register(
         "_{count} transition_::_{count} transitions_": ["{count} перехід","{count} переходи","{count} переходів"],
         "{count} transition": "{count} перехід",
         "{count} transitions": "{count} переходів",
+        "{user} cast a vote on {object}": "Голос від {user} щодо {object}",
+        "{user} voted \"%1$s\" on {object}": "Голос від {user} щодо {object}: \"%1$s\"",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor}, від імені {onBehalfOf}",
         "{who} (under a condition)": "{who} (за умови)",
@@ -5481,7 +5485,16 @@ OC.L10N.register(
         "Reason for forwarding": "Причина передачі",
         "Forward": "Передати",
         "The motion could not be forwarded.": "Не вдалося передати пропозицію.",
-        "Forwarding": "Передача"
+        "Forwarding": "Передача",
+        "Remove item?": "Вилучити пункт?",
+        "Agenda item {n}": "Пункт порядку денного {n}",
+        "The other items are renumbered.": "Решту пунктів буде перенумеровано.",
+        "Add": "Додати",
+        "Duration (minutes)": "Тривалість (хвилини)",
+        "Explanation (optional)": "Пояснення (необовʼязково)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Пункт додається в кінець під номером {n}, і його можна одразу розглянути.",
+        "by {name}": "від {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Пункт подав(ла) {name}. Решту пунктів буде перенумеровано."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
