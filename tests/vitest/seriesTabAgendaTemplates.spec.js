@@ -32,8 +32,12 @@ describe('the series tab and its agenda templates', () => {
 
 	it('catches a failed template fetch, clears the picker and reports it', () => {
 		expect(tab).toMatch(
-			/async loadAgendaTemplatesOrReport\(\) \{\s+try \{\s+await this\.loadAgendaTemplates\(\)\s+\} catch \{\s+this.agendaTemplates = \[\]\s+this\.standingAgenda = null\s+this\.error = this\.t\('decidiq', 'The agenda templates could not be loaded\.'\)/,
+			/async loadAgendaTemplatesOrReport\(\) \{\s+try \{\s+await this\.loadAgendaTemplates\(\)\s+this\.agendaTemplatesLoaded = true\s+\} catch \{\s+this.agendaTemplates = \[\]\s+this\.standingAgenda = null\s+this\.error = this\.t\('decidiq', 'The agenda templates could not be loaded\.'\)/,
 		)
+	})
+
+	it('keeps the button off until the templates loaded, so a failed fetch cannot clear the agenda', () => {
+		expect(tab).toMatch(/this\.agendaTemplatesLoaded = false\s+try \{\s+await this\.loadAgendaTemplates\(\)\s+this\.agendaTemplatesLoaded = true/)
 	})
 
 	it('has words for the report in the four catalogues that carry the tab', () => {
@@ -50,7 +54,7 @@ describe('the series tab and its agenda templates', () => {
 describe('the series tab and removing the standing agenda', () => {
 	it('sends clearStandingAgenda when nothing is picked and the series has one saved', () => {
 		expect(tab).toContain("{ clearStandingAgenda: true }")
-		expect(tab).toMatch(/:disabled="savingStandingAgenda \|\| \(!standingAgenda && !meeting\.standingAgenda\)"/)
+		expect(tab).toMatch(/:disabled="savingStandingAgenda \|\| !agendaTemplatesLoaded \|\| \(!standingAgenda && !meeting\.standingAgenda\)"/)
 		expect(tab).toContain("t('decidiq', 'Remove standing agenda')")
 	})
 

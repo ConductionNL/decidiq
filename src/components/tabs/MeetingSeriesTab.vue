@@ -116,7 +116,7 @@
 			v-if="meeting && meeting.seriesPattern"
 			variant="secondary"
 			data-testid="series-save-standing-agenda"
-			:disabled="savingStandingAgenda || (!standingAgenda && !meeting.standingAgenda)"
+			:disabled="savingStandingAgenda || !agendaTemplatesLoaded || (!standingAgenda && !meeting.standingAgenda)"
 			@click="saveStandingAgenda">
 			{{ standingAgenda ? t('decidiq', 'Save standing agenda') : t('decidiq', 'Remove standing agenda') }}
 		</NcButton>
@@ -166,7 +166,7 @@ function idOf(ref) {
  * @return {object} The agenda templates, the chosen one and the saving flag.
  */
 function standingAgendaState() {
-	return { agendaTemplates: [], standingAgenda: null, savingStandingAgenda: false }
+	return { agendaTemplates: [], agendaTemplatesLoaded: false, standingAgenda: null, savingStandingAgenda: false }
 }
 
 export default {
@@ -275,8 +275,10 @@ export default {
 		 * @spec openspec/specs/meeting-series/spec.md
 		 */
 		async loadAgendaTemplatesOrReport() {
+			this.agendaTemplatesLoaded = false
 			try {
 				await this.loadAgendaTemplates()
+				this.agendaTemplatesLoaded = true
 			} catch {
 				this.agendaTemplates = []
 				this.standingAgenda = null
