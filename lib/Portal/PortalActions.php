@@ -43,6 +43,21 @@ final class PortalActions {
 	public const ANSWER_WRITTEN_ROUND_ENDPOINT = '/index.php/apps/decidiq/api/portal/written-rounds/answer';
 
 	/**
+	 * The fields the portal's answer page prints, with their labels.
+	 *
+	 * @var array<string, string>
+	 */
+	private const ANSWER_PAGE_LABELS = [
+		'decisionTitle' => 'Decision',
+		'decisionText'  => 'Proposed decision',
+		'body'          => 'Body',
+		'deadline'      => 'Deadline',
+		'answered'      => 'Answered',
+		'myAnswer'      => 'Your answer',
+		'result'        => 'Result',
+	];
+
+	/**
 	 * The instance-local receiver of the `readWrittenRound` endpoint action.
 	 *
 	 * @var string
@@ -308,17 +323,8 @@ final class PortalActions {
 	 * @return array<string, mixed>
 	 */
 	private function answerLinkDeclaration(): array {
-		$labels = [
-			'decisionTitle' => 'Decision',
-			'decisionText'  => 'Proposed decision',
-			'body'          => 'Body',
-			'deadline'      => 'Deadline',
-			'answered'      => 'Answered',
-			'myAnswer'      => 'Your answer',
-			'result'        => 'Result',
-		];
-		$show   = [];
-		foreach ($labels as $field => $label) {
+		$show = [];
+		foreach (self::ANSWER_PAGE_LABELS as $field => $label) {
 			$show[] = ['field' => $field, 'label' => $label];
 		}
 
