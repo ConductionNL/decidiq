@@ -42,6 +42,8 @@ let trackId: string
  * @param period   The planned period.
  * @param parent   The topic it belongs to, if any.
  * @return The created object's id.
+ *
+ * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
  */
 async function seed(subject: string, period: string, parent?: string): Promise<string> {
 	const item = await createObject(admin, ledger, 'planned-agenda-item', {
@@ -62,6 +64,8 @@ async function seed(subject: string, period: string, parent?: string): Promise<s
  *
  * @param filter The extra template parameters.
  * @return The subjects, in report order.
+ *
+ * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
  */
 async function reportSubjects(filter: Record<string, string>): Promise<string[]> {
 	const resp = await admin.ctx.post(GENERATE, {
@@ -82,6 +86,8 @@ async function reportSubjects(filter: Record<string, string>): Promise<string[]>
  *
  * @param filter The extra list filters.
  * @return The subjects, in no set order.
+ *
+ * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
  */
 async function listSubjects(filter: Record<string, string>): Promise<string[]> {
 	const query = new URLSearchParams({ governanceBody: body, _limit: '100', ...filter })
