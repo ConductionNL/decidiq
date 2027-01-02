@@ -86,21 +86,7 @@ class VotingRecountController extends Controller {
 			return $refused;
 		}
 
-		return $this->errors->badRequestOrNotFound(
-			function () use ($id): JSONResponse {
-				try {
-					return new JSONResponse($this->recounts->recount(votingRoundId: $id));
-				} catch (InvalidArgumentException $e) {
-					return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-				} catch (RuntimeException $e) {
-					if ($e->getCode() === Http::STATUS_CONFLICT) {
-						return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
-					}
-
-					throw $e;
-				}
-			}
-		);
+		return $this->errors->badRequestOrNotFound(fn (): JSONResponse => $this->recountOutcome(votingRoundId: $id));
 	}//end requestRecount()
 
 	/**
@@ -124,19 +110,49 @@ class VotingRecountController extends Controller {
 			return $refused;
 		}
 
-		$final = $this->request->getParams();
-		$actorName = ($this->userSession->getUser()?->getDisplayName() ?? '');
-
-		return $this->errors->badRequestOrNotFound(
-			function () use ($id, $final, $actorName): JSONResponse {
-				try {
-					return new JSONResponse($this->recounts->resolve(votingRoundId: $id, final: $final, actorName: $actorName));
-				} catch (InvalidArgumentException $e) {
-					return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-				}
-			}
-		);
+		return $this->errors->badRequestOrNotFound(fn (): JSONResponse => $this->resolveOutcome(votingRoundId: $id));
 	}//end resolveRecount()
+
+	/**
+	 * The answer of a recount: its outcome, or the refusal it ended in.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-001-chair-or-secretary-can-request-a-recount-after-votinground-closes
+	 */
+	private function recountOutcome(string $votingRoundId): JSONResponse {
+		try {
+			return new JSONResponse($this->recounts->recount(votingRoundId: $votingRoundId));
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (RuntimeException $e) {
+			if ($e->getCode() === Http::STATUS_CONFLICT) {
+				return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
+			}
+
+			throw $e;
+		}
+	}//end recountOutcome()
+
+	/**
+	 * The answer of a settlement: the settled round, or the refusal it ended in.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
+	 */
+	private function resolveOutcome(string $votingRoundId): JSONResponse {
+		$final = ($this->request->getParams() + ['actor' => ($this->userSession->getUser()?->getDisplayName() ?? '')]);
+		try {
+			return new JSONResponse($this->recounts->resolve(votingRoundId: $votingRoundId, final: $final));
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+	}//end resolveOutcome()
 
 	/**
 	 * The refusal for a caller who is not chair or secretary of the round's meeting.

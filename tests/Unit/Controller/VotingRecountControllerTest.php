@@ -118,7 +118,7 @@ class VotingRecountControllerTest extends TestCase {
 	public function testTheChairResolvesADisputedRound(): void {
 		$body = ['finalResult' => 'adopted', 'votesFor' => 17, 'votesAgainst' => 15];
 		$service = $this->createMock(VotingRecountServiceInterface::class);
-		$service->expects($this->once())->method('resolve')->with('round-1', $body, 'Chair')->willReturn(
+		$service->expects($this->once())->method('resolve')->with('round-1', $body + ['actor' => 'Chair'])->willReturn(
 			['result' => 'adopted', 'votesFor' => 17, 'votesAgainst' => 15, 'votesAbstain' => 0]
 		);
 		$response = $this->controller(refusal: null, service: $service, params: $body)->resolveRecount(id: 'round-1');

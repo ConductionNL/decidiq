@@ -185,16 +185,36 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 				$l10n->t('Resolution "%1$s" was adopted', [$title]),
 				$l10n->t('Resolution {object} was adopted'),
 			],
-			self::SUBJECT_MOTION_FORWARDED => self::forwardedLines(l10n: $l10n, event: $event),
-			self::SUBJECT_RECOUNT_RESOLVED => [
-				$l10n->t('Voting round "%1$s" recount result was set to "%2$s"', [$title, $status]),
-				$l10n->t('Voting round {object} recount result was set to "%1$s"', [$status]),
-			],
+			self::SUBJECT_MOTION_FORWARDED, self::SUBJECT_RECOUNT_RESOLVED => self::parameterisedLines(l10n: $l10n, event: $event),
 			default => throw new UnknownActivityException(
 				'Unknown Decidiq activity subject: ' . $event->getSubject()
 			),
 		};// End match.
 	}//end subjectLines()
+
+	/**
+	 * The plain and the rich line of a subject whose wording carries one more parameter.
+	 *
+	 * @param IL10N  $l10n  The translator for the reader's language
+	 * @param IEvent $event The event; its status parameter carries the extra value
+	 *
+	 * @return array{0: string, 1: string} The plain and the rich line.
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
+	 */
+	private static function parameterisedLines(IL10N $l10n, IEvent $event): array {
+		if ($event->getSubject() === self::SUBJECT_MOTION_FORWARDED) {
+			return self::forwardedLines(l10n: $l10n, event: $event);
+		}
+
+		$params = $event->getSubjectParameters();
+		$result = (string)($params['status'] ?? '');
+
+		return [
+			$l10n->t('Voting round "%1$s" recount result was set to "%2$s"', [(string)($params['title'] ?? ''), $result]),
+			$l10n->t('Voting round {object} recount result was set to "%1$s"', [$result]),
+		];
+	}//end parameterisedLines()
 
 	/**
 	 * The plain and the rich line of a forwarded motion: "Motie ... doorgestuurd naar <body>".

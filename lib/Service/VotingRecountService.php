@@ -75,6 +75,13 @@ class VotingRecountService implements VotingRecountServiceInterface {
 	}//end __construct()
 
 	/**
+	 * The count keys of a round, and their labels in the note.
+	 *
+	 * @var array<string, string>
+	 */
+	private const COUNT_KEYS = ['For' => 'votesFor', 'Against' => 'votesAgainst', 'Abstain' => 'votesAbstain'];
+
+	/**
 	 * Recount a closed round once and compare it with the stored counts.
 	 *
 	 * @param string $votingRoundId The voting round UUID
@@ -86,6 +93,55 @@ class VotingRecountService implements VotingRecountServiceInterface {
 	#[Override]
 	public function recount(string $votingRoundId): array {
 		$round = $this->loadRound(votingRoundId: $votingRoundId);
+		self::assertRecountable(round: $round);
+		$counted = $this->results->liveCounts(votingRoundId: $votingRoundId);
+		if ($counted === null) {
+			throw new RuntimeException('Voting round not found');
+		}
+
+		$note = self::comparison(round: $round, counted: $counted);
+		$disputed = ($note['disputed'] === true);
+		unset($note['disputed']);
+		$round = self::withRecount(round: $round, note: $note);
+		$this->save(round: $round);
+
+		return ['disputed' => $disputed, 'result' => (string)($round['result'] ?? ''), 'note' => $note];
+	}//end recount()
+
+	/**
+	 * Settle a disputed result with the chair's final result and counts.
+	 *
+	 * @param string              $votingRoundId The voting round UUID
+	 * @param array<string,mixed> $final         finalResult, the corrected counts and `actor`, the name of who settled it
+	 *
+	 * @return array{result: string, votesFor: int, votesAgainst: int, votesAbstain: int} The settled round
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
+	 */
+	#[Override]
+	public function resolve(string $votingRoundId, array $final): array {
+		$round = $this->loadRound(votingRoundId: $votingRoundId);
+		if (($round['result'] ?? '') !== 'disputed') {
+			throw new InvalidArgumentException('Only a disputed voting round can be resolved');
+		}
+
+		$round = self::settled(round: $round, final: $final);
+		$this->save(round: $round);
+		$this->publishResolved(round: $round, actorName: (string)($final['actor'] ?? ''));
+
+		return self::summary(round: $round);
+	}//end resolve()
+
+	/**
+	 * Refuse a round that cannot be recounted.
+	 *
+	 * @param array<string,mixed> $round The stored round
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-001-chair-or-secretary-can-request-a-recount-after-votinground-closes
+	 */
+	private static function assertRecountable(array $round): void {
 		if (empty($round['closedAt']) === true) {
 			throw new InvalidArgumentException('Recount can only be requested after the voting round is closed');
 		}
@@ -97,51 +153,63 @@ class VotingRecountService implements VotingRecountServiceInterface {
 		if (empty($round['recountRequestedAt']) === false) {
 			throw new RuntimeException('This voting round was already recounted', Http::STATUS_CONFLICT);
 		}
+	}//end assertRecountable()
 
-		$counted = $this->results->liveCounts(votingRoundId: $votingRoundId);
-		if ($counted === null) {
-			throw new RuntimeException('Voting round not found');
-		}
-
-		$note = self::comparison(round: $round, counted: $counted);
-		$disputed = ($note['disputed'] === true);
-		unset($note['disputed']);
-
+	/**
+	 * The round with the recount written on it: when, the note and, on a difference, the disputed result.
+	 *
+	 * @param array<string,mixed> $round The stored round
+	 * @param array<string,mixed> $note  The comparison note, without its `disputed` flag
+	 *
+	 * @return array<string,mixed> The round to save
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-002-discrepancy-sets-votinground-result-to-disputed-and-creates-a-comparison-note
+	 */
+	private static function withRecount(array $round, array $note): array {
 		$round['recountRequestedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 		$round['recountNote'] = json_encode($note, (JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-		if ($disputed === true) {
+		if (isset($note['message']) === false) {
 			$round['result'] = 'disputed';
 		}
 
-		$this->save(round: $round);
-
-		return ['disputed' => $disputed, 'result' => (string)($round['result'] ?? ''), 'note' => $note];
-	}//end recount()
+		return $round;
+	}//end withRecount()
 
 	/**
-	 * Settle a disputed result with the chair's final result and counts.
+	 * The round with the chair's final result and counts applied.
 	 *
-	 * @param string              $votingRoundId The voting round UUID
-	 * @param array<string,mixed> $final         finalResult and the corrected counts
-	 * @param string              $actorName     Who settled it, for the activity entry
+	 * @param array<string,mixed> $round The disputed round
+	 * @param array<string,mixed> $final finalResult and the corrected counts
 	 *
-	 * @return array{result: string, votesFor: int, votesAgainst: int, votesAbstain: int} The settled round
+	 * @return array<string,mixed> The round to save
 	 *
 	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
 	 */
-	#[Override]
-	public function resolve(string $votingRoundId, array $final, string $actorName): array {
-		$round = $this->loadRound(votingRoundId: $votingRoundId);
-		if (($round['result'] ?? '') !== 'disputed') {
-			throw new InvalidArgumentException('Only a disputed voting round can be resolved');
-		}
-
+	private static function settled(array $round, array $final): array {
 		$finalResult = (string)($final['finalResult'] ?? '');
 		if (in_array($finalResult, self::FINAL_RESULTS, true) === false) {
 			throw new InvalidArgumentException('finalResult must be one of: '.implode(', ', self::FINAL_RESULTS));
 		}
 
-		foreach (['votesFor', 'votesAgainst', 'votesAbstain'] as $key) {
+		$round = self::withCounts(round: $round, final: $final);
+		$round['result'] = $finalResult;
+		$round['recountResolvedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+
+		return $round;
+	}//end settled()
+
+	/**
+	 * The round with the corrected counts the chair gave.
+	 *
+	 * @param array<string,mixed> $round The disputed round
+	 * @param array<string,mixed> $final The chair's input
+	 *
+	 * @return array<string,mixed> The round with those counts replaced
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
+	 */
+	private static function withCounts(array $round, array $final): array {
+		foreach (self::COUNT_KEYS as $key) {
 			if (isset($final[$key]) === true) {
 				if (is_numeric($final[$key]) === false || (int)$final[$key] < 0) {
 					throw new InvalidArgumentException($key.' must be a number of zero or more');
@@ -151,18 +219,26 @@ class VotingRecountService implements VotingRecountServiceInterface {
 			}
 		}
 
-		$round['result'] = $finalResult;
-		$round['recountResolvedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
-		$this->save(round: $round);
-		$this->publishResolved(round: $round, votingRoundId: $votingRoundId, actorName: $actorName);
+		return $round;
+	}//end withCounts()
 
+	/**
+	 * The settled round as the route answers it.
+	 *
+	 * @param array<string,mixed> $round The settled round
+	 *
+	 * @return array{result: string, votesFor: int, votesAgainst: int, votesAbstain: int}
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
+	 */
+	private static function summary(array $round): array {
 		return [
-			'result' => $finalResult,
+			'result' => (string)($round['result'] ?? ''),
 			'votesFor' => (int)($round['votesFor'] ?? 0),
 			'votesAgainst' => (int)($round['votesAgainst'] ?? 0),
 			'votesAbstain' => (int)($round['votesAbstain'] ?? 0),
 		];
-	}//end resolve()
+	}//end summary()
 
 	/**
 	 * Lay the stored counts beside the recounted ones.
@@ -171,30 +247,20 @@ class VotingRecountService implements VotingRecountServiceInterface {
 	 * @param array<string,int>   $counted The recounted ballots
 	 *
 	 * @return array<string,mixed> The note body, with a `disputed` flag the caller strips
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-002-discrepancy-sets-votinground-result-to-disputed-and-creates-a-comparison-note
 	 */
 	private static function comparison(array $round, array $counted): array {
-		$original = [
-			'For' => (int)($round['votesFor'] ?? 0),
-			'Against' => (int)($round['votesAgainst'] ?? 0),
-			'Abstain' => (int)($round['votesAbstain'] ?? 0),
-		];
-		$recount = [
-			'For' => $counted['votesFor'],
-			'Against' => $counted['votesAgainst'],
-			'Abstain' => $counted['votesAbstain'],
-		];
+		$note = ['title' => self::NOTE_TITLE, 'disputed' => false];
+		foreach (self::COUNT_KEYS as $label => $key) {
+			$note['original'.$label] = (int)($round[$key] ?? 0);
+			$note['recount'.$label] = (int)($counted[$key] ?? 0);
+			$note['disputed'] = ($note['disputed'] === true || $note['original'.$label] !== $note['recount'.$label]);
+		}
 
-		if ($original === $recount) {
+		if ($note['disputed'] === false) {
 			return ['title' => self::NOTE_TITLE, 'message' => 'Hertelverzoek: geen afwijking gevonden', 'disputed' => false];
 		}
-
-		$note = ['title' => self::NOTE_TITLE];
-		foreach ($original as $label => $value) {
-			$note['original'.$label] = $value;
-			$note['recount'.$label] = $recount[$label];
-		}
-
-		$note['disputed'] = true;
 
 		return $note;
 	}//end comparison()
@@ -205,6 +271,8 @@ class VotingRecountService implements VotingRecountServiceInterface {
 	 * @param string $votingRoundId The voting round UUID
 	 *
 	 * @return array<string,mixed> The stored round
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md
 	 */
 	private function loadRound(string $votingRoundId): array {
 		$entity = $this->objectService->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
@@ -221,6 +289,8 @@ class VotingRecountService implements VotingRecountServiceInterface {
 	 * @param array<string,mixed> $round The round with its new values
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md
 	 */
 	private function save(array $round): void {
 		$this->objectService->saveObject(
@@ -234,27 +304,42 @@ class VotingRecountService implements VotingRecountServiceInterface {
 	 * Log the settled result to the activity stream. The feed records the
 	 * settlement and is no part of it, so a failure here is swallowed.
 	 *
-	 * @param array<string,mixed> $round         The settled round
-	 * @param string              $votingRoundId The voting round UUID
-	 * @param string              $actorName     Who settled it
+	 * @param array<string,mixed> $round     The settled round
+	 * @param string              $actorName Who settled it
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
 	 */
-	private function publishResolved(array $round, string $votingRoundId, string $actorName): void {
+	private function publishResolved(array $round, string $actorName): void {
 		try {
 			$this->container->get(ActivityPublisherService::class)->publishGovernanceEvent(
-				activity: [
-					'subject' => DecidiqProvider::SUBJECT_RECOUNT_RESOLVED,
-					'title' => (string)($round['title'] ?? $votingRoundId),
-					'status' => (string)($round['result'] ?? ''),
-					'objectType' => 'voting-round',
-					'objectUuid' => $votingRoundId,
-					'segment' => '',
-					'actor' => $actorName,
-				]
+				activity: self::resolvedEntry(round: $round, actorName: $actorName)
 			);
 		} catch (Throwable) {
 			return;
 		}
 	}//end publishResolved()
+
+	/**
+	 * The activity entry of a settled round.
+	 *
+	 * @param array<string,mixed> $round     The settled round
+	 * @param string              $actorName Who settled it
+	 *
+	 * @return array<string,string> The entry
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
+	 */
+	private static function resolvedEntry(array $round, string $actorName): array {
+		return [
+			'subject' => DecidiqProvider::SUBJECT_RECOUNT_RESOLVED,
+			'title' => (string)($round['title'] ?? $round['id'] ?? ''),
+			'status' => (string)($round['result'] ?? ''),
+			'objectType' => 'voting-round',
+			'objectUuid' => (string)($round['id'] ?? ''),
+			'segment' => '',
+			'actor' => $actorName,
+		];
+	}//end resolvedEntry()
 }//end class

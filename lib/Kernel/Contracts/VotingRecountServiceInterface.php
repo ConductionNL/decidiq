@@ -55,8 +55,7 @@ interface VotingRecountServiceInterface {
 	 * Settle a disputed result with the chair's final result and counts.
 	 *
 	 * @param string              $votingRoundId The voting round UUID
-	 * @param array<string,mixed> $final         finalResult and the corrected votesFor, votesAgainst and votesAbstain
-	 * @param string              $actorName     Who settled it, for the activity entry
+	 * @param array<string,mixed> $final         finalResult, the corrected votesFor, votesAgainst and votesAbstain, and `actor`, who settled it
 	 *
 	 * @return array{result: string, votesFor: int, votesAgainst: int, votesAbstain: int} The settled round
 	 *
@@ -65,5 +64,5 @@ interface VotingRecountServiceInterface {
 	 *
 	 * @spec openspec/specs/vote-review-and-recount/spec.md#requirement-req-vrr-003-chair-or-secretary-can-resolve-a-disputed-result
 	 */
-	public function resolve(string $votingRoundId, array $final, string $actorName): array;
+	public function resolve(string $votingRoundId, array $final): array;
 }//end interface

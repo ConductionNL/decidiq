@@ -190,7 +190,7 @@ class VotingRecountServiceTest extends TestCase {
 		)->willReturn(1);
 		$service = $this->service(round: self::closedRound(['result' => 'disputed']), activity: $activity);
 
-		$settled = $service->resolve(votingRoundId: 'round-1', final: ['finalResult' => 'adopted', 'votesFor' => 17, 'votesAgainst' => 15], actorName: 'Chair');
+		$settled = $service->resolve(votingRoundId: 'round-1', final: ['finalResult' => 'adopted', 'votesFor' => 17, 'votesAgainst' => 15, 'actor' => 'Chair']);
 
 		self::assertSame(['result' => 'adopted', 'votesFor' => 17, 'votesAgainst' => 15, 'votesAbstain' => 0], $settled);
 		self::assertSame('adopted', $this->saved['result']);
@@ -206,7 +206,7 @@ class VotingRecountServiceTest extends TestCase {
 		$service = $this->service(round: self::closedRound());
 
 		$this->expectException(InvalidArgumentException::class);
-		$service->resolve(votingRoundId: 'round-1', final: ['finalResult' => 'adopted'], actorName: 'Chair');
+		$service->resolve(votingRoundId: 'round-1', final: ['finalResult' => 'adopted']);
 	}//end testARoundThatIsNotDisputedIsRefused()
 
 	/**
@@ -218,13 +218,13 @@ class VotingRecountServiceTest extends TestCase {
 		$service = $this->service(round: self::closedRound(['result' => 'disputed']));
 
 		try {
-			$service->resolve(votingRoundId: 'round-1', final: ['finalResult' => 'maybe'], actorName: 'Chair');
+			$service->resolve(votingRoundId: 'round-1', final: ['finalResult' => 'maybe']);
 			self::fail('An unknown result must be refused');
 		} catch (InvalidArgumentException) {
 			self::assertNull($this->saved);
 		}
 
 		$this->expectException(InvalidArgumentException::class);
-		$service->resolve(votingRoundId: 'round-1', final: ['finalResult' => 'adopted', 'votesFor' => -1], actorName: 'Chair');
+		$service->resolve(votingRoundId: 'round-1', final: ['finalResult' => 'adopted', 'votesFor' => -1]);
 	}//end testAnInvalidFinalResultIsRefused()
 }//end class
