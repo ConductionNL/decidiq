@@ -187,7 +187,7 @@ class MeetingSeriesMaintenance {
 		$template = array_merge($series['template'], ['standingAgenda' => $change->standingAgenda]);
 		$target = new ObjectFindTarget(register: 'decidiq', schema: 'meeting');
 		$this->objectService->saveObject(object: $template, options: new ObjectSaveOptions(target: $target, uuid: $change->meetingId));
-		$open = $this->split(instances: $this->instancesOf(series: $series['name']), templateId: '')['open'];
+		$open = $this->split(instances: $this->instancesOf(series: $series['name'], body: $series['body']), templateId: '')['open'];
 		$run = ['meetingId' => $change->meetingId, 'objectService' => $this->objectService, 'template' => $template, 'series' => $series['name']];
 
 		$counts = ['updated' => count($open), 'added' => (new MeetingSeriesWriter())->completeStandingAgenda(run: $run, instances: $open)];
