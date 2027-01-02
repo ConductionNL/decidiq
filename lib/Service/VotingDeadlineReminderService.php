@@ -279,6 +279,8 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 	 * @param array<string, mixed> $round   The voting round row
 	 * @param string               $roundId UUID of the round
 	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 *
 	 * @return int Notifications successfully sent
 	 */
 	private function notifyPending(array $round, string $roundId): int {
