@@ -148,4 +148,46 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertStringContainsString('step 1 is still open', $response->getData()['message']);
 	}//end testARefusedSendAnswers400WithTheReason()
+	/**
+	 * The requester's message reaches the flow starter trimmed; no message sends ''.
+	 *
+	 * @spec openspec/changes/approval-request-message/specs/approval-routes/spec.md#requirement-an-approval-walk-carries-the-requesters-message-req-arm-001
+	 */
+	public function testTheRequestersMessageReachesTheRun(): void {
+		foreach ([['  Graag voor vrijdag.  ', 'Graag voor vrijdag.'], [null, ''], [['not', 'text'], '']] as [$given, $expected]) {
+			$params = ['route' => self::ROUTE, 'subject' => 'd-1', 'subjectSchema' => 'decision'];
+			if ($given !== null) {
+				$params['message'] = $given;
+			}
+
+			$controller = $this->controller(params: $params);
+			$this->engine->method('stagesFor')->willReturn([]);
+			$this->flows->expects($this->once())->method('send')
+				->with(
+					self::ROUTE,
+					$this->callback(static fn (array $sent): bool => ($sent['message'] === $expected && $sent['requester'] === 'alice'))
+				)
+				->willReturn(['run' => 'run-1', 'flow' => 'flow-1']);
+
+			$this->assertSame(expected: Http::STATUS_CREATED, actual: $controller->instantiate()->getStatus());
+		}
+	}//end testTheRequestersMessageReachesTheRun()
+
+	/**
+	 * A message above the limit is refused before anything is started, naming the limit.
+	 *
+	 * @spec openspec/changes/approval-request-message/specs/approval-routes/spec.md#requirement-an-approval-walk-carries-the-requesters-message-req-arm-001
+	 */
+	public function testATooLongMessageIsRefusedWithTheLimit(): void {
+		$controller = $this->controller(
+			params: ['route' => self::ROUTE, 'subject' => 'd-1', 'subjectSchema' => 'decision', 'message' => str_repeat('a', 4001)]
+		);
+		$this->engine->expects($this->never())->method('assertSubjectAccessible');
+		$this->flows->expects($this->never())->method('send');
+
+		$response = $controller->instantiate();
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertStringContainsString(needle: '4000 characters', haystack: $response->getData()['message']);
+	}//end testATooLongMessageIsRefusedWithTheLimit()
 }//end class

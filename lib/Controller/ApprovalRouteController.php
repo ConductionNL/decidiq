@@ -50,6 +50,12 @@ use Throwable;
  * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ApprovalRouteController extends Controller {
+
+	/**
+	 * The longest message a requester may send to the approvers (REQ-ARM-001).
+	 */
+	private const MESSAGE_MAX_LENGTH = 4000;
+
 	/**
 	 * Constructor.
 	 *
@@ -94,6 +100,14 @@ class ApprovalRouteController extends Controller {
 		if ($this->isRouteRequest(route: $route, subject: $subject, subjectSchema: $subjectSchema) === false) {
 			return new JSONResponse(
 				['message' => 'route, subject and subjectSchema are required'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		// The requester's note to the approvers is optional plain text (REQ-ARM-001).
+		if (mb_strlen($this->message()) > self::MESSAGE_MAX_LENGTH) {
+			return new JSONResponse(
+				['message' => 'the message to the approvers is longer than ' . self::MESSAGE_MAX_LENGTH . ' characters'],
 				Http::STATUS_BAD_REQUEST
 			);
 		}
@@ -184,6 +198,7 @@ class ApprovalRouteController extends Controller {
 			'subjectRegister' => (string)$this->request->getParam('subjectRegister', ''),
 			'nominations'     => $this->nominations(),
 			'requester'       => $this->requester(),
+			'message'         => $this->message(),
 			'deadline'        => (string)$this->request->getParam('deadline', ''),
 			'stages'          => $this->service->stagesFor(subject: $subject),
 		];
@@ -220,6 +235,22 @@ class ApprovalRouteController extends Controller {
 
 		return $nominations;
 	}//end nominations()
+
+	/**
+	 * The requester's message to the approvers, trimmed; '' when none was written.
+	 *
+	 * @return string The message.
+	 *
+	 * @spec openspec/changes/approval-request-message/specs/approval-routes/spec.md#requirement-an-approval-walk-carries-the-requesters-message-req-arm-001
+	 */
+	private function message(): string {
+		$message = $this->request->getParam('message', '');
+		if (is_string($message) === false) {
+			return '';
+		}
+
+		return trim($message);
+	}//end message()
 
 	/**
 	 * Who names the approvers: the signed-in user.
