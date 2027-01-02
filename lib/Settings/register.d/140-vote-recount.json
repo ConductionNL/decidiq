@@ -1,0 +1,44 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment - vote-review-and-recount. Patches VotingRound by key union: a closed round can be recounted once, and a recount that differs from the stored counts sets the result to disputed until the chair or secretary settles it. See openspec/specs/vote-review-and-recount/spec.md, REQ-VRR-001 to REQ-VRR-003.",
+  "components": {
+    "schemas": {
+      "VotingRound": {
+        "slug": "voting-round",
+        "version": "0.10.0",
+        "description": "Patched by vote-review-and-recount: the recount request, its comparison note and the disputed result.",
+        "properties": {
+          "result": {
+            "title": "Result",
+            "enum": [
+              "disputed"
+            ],
+            "description": "Widened with `disputed`: a recount found counts that differ from the stored ones. Fragments union list values, so this ADDS to the enum (REQ-VRR-002)."
+          },
+          "recountRequestedAt": {
+            "title": "Recount requested at",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T10:15:00+00:00",
+            "description": "When the chair or secretary recounted this round. A round is recounted once; a second request is refused (REQ-VRR-001)."
+          },
+          "recountNote": {
+            "title": "Recount note",
+            "type": "string",
+            "example": "{\"title\":\"Hertelverzoek\",\"originalFor\":16,\"recountFor\":17,\"originalAgainst\":16,\"recountAgainst\":15}",
+            "description": "The comparison the recount wrote, as JSON: the stored counts beside the recounted ones, or a note that no difference was found (REQ-VRR-002)."
+          },
+          "recountResolvedAt": {
+            "title": "Recount resolved at",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T11:00:00+00:00",
+            "description": "When the chair or secretary settled a disputed result (REQ-VRR-003)."
+          }
+        }
+      }
+    }
+  }
+}

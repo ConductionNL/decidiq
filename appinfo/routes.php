@@ -318,6 +318,8 @@ $extra = [
         ['name' => 'changeRecommendation#reject', 'url' => '/api/change-recommendations/{id}/reject', 'verb' => 'POST'],
         ['name' => 'voting#publish',     'url' => '/api/voting-rounds/{id}/publish','verb' => 'POST'],
         ['name' => 'voting#tally',       'url' => '/api/voting-rounds/{id}/tally',  'verb' => 'POST'],
+        ['name' => 'votingRecount#requestRecount', 'url' => '/api/voting-rounds/{id}/recount', 'verb' => 'POST'],
+        ['name' => 'votingRecount#resolveRecount', 'url' => '/api/voting-rounds/{id}/recount-resolve', 'verb' => 'POST'],
         // Running count of an open round for the voting panel (vot-14, #1375).
         ['name' => 'votingRoundLive#liveTally', 'url' => '/api/voting-rounds/{id}/live-tally', 'verb' => 'GET'],
         // The opener's per-member answer links of a written round (written-round-answer-links, REQ-WRS-008).

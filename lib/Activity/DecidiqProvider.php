@@ -85,6 +85,13 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	public const SUBJECT_MOTION_FORWARDED = 'motion_forwarded';
 
 	/**
+	 * Subject identifier: a disputed voting round got its final result.
+	 *
+	 * @var string
+	 */
+	public const SUBJECT_RECOUNT_RESOLVED = 'recount_resolved';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IFactory $languageFactory L10N factory used to translate in the event's language
@@ -179,6 +186,10 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 				$l10n->t('Resolution {object} was adopted'),
 			],
 			self::SUBJECT_MOTION_FORWARDED => self::forwardedLines(l10n: $l10n, event: $event),
+			self::SUBJECT_RECOUNT_RESOLVED => [
+				$l10n->t('Voting round "%1$s" recount result was set to "%2$s"', [$title, $status]),
+				$l10n->t('Voting round {object} recount result was set to "%1$s"', [$status]),
+			],
 			default => throw new UnknownActivityException(
 				'Unknown Decidiq activity subject: ' . $event->getSubject()
 			),
