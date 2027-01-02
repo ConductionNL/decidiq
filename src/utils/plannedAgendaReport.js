@@ -53,12 +53,22 @@ export function reportRequest(query = {}, format = 'pdf') {
  * The refusal's own sentence, or a general one. The engine names a parameter
  * it refuses; that sentence is shown as it came.
  *
+ * A blob response carries an error body as a Blob too, so that is read as JSON first.
+ *
  * @param {object} error The request's error.
- * @return {string} What to tell the user.
+ * @return {Promise<string>} What to tell the user.
  * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
  */
-export function refusalMessage(error) {
-	const message = error?.response?.data?.message
+export async function refusalMessage(error) {
+	let body = error?.response?.data
+	if (typeof Blob !== 'undefined' && body instanceof Blob) {
+		try {
+			body = JSON.parse(await body.text())
+		} catch {
+			body = null
+		}
+	}
+	const message = body?.message
 	if (typeof message === 'string' && message !== '') {
 		return message
 	}
@@ -89,6 +99,7 @@ export function createPlannedAgendaReportHandlers({
 		 * Render the report for the list as filtered and open it.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
 		 */
 		async downloadPlannedAgendaReport() {
 			let data
@@ -99,7 +110,7 @@ export function createPlannedAgendaReportHandlers({
 					{ responseType: 'blob' },
 				))
 			} catch (error) {
-				notify('error', refusalMessage(error))
+				notify('error', await refusalMessage(error))
 				return
 			}
 
