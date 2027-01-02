@@ -17,6 +17,7 @@
 import { generateUrl } from '@nextcloud/router'
 import {
 	fetchDistribution,
+	openRoundId,
 	participationOf,
 } from '../../utils/ballotDistribution.js'
 
@@ -72,8 +73,8 @@ export default {
 		async load() {
 			const row = this.row
 			this.distribution = null
-			const id = row?.id ?? row?.['@self']?.id
-			if (!row || row.closedAt || !id) {
+			const id = openRoundId(row)
+			if (!id) {
 				return
 			}
 			const counts = await fetchDistribution(generateUrl, id)

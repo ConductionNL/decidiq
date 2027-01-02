@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest'
 import {
 	cooldownSecondsLeft,
 	distributionPath,
+	openRoundId,
 	participationOf,
 	readDistribution,
 	REMIND_COOLDOWN_SECONDS,
@@ -105,5 +106,18 @@ describe('participationOf', () => {
 
 	it('is unknown without a round', () => {
 		expect(participationOf(null, null)).toBeNull()
+	})
+})
+
+describe('openRoundId', () => {
+	it('is the id of an open round', () => {
+		expect(openRoundId({ id: 'r1', closedAt: null })).toBe('r1')
+		expect(openRoundId({ '@self': { id: 'r2' } })).toBe('r2')
+	})
+
+	it('is null for a closed round, a round without an id or no round', () => {
+		expect(openRoundId({ id: 'r1', closedAt: '2026-12-01T10:00:00Z' })).toBeNull()
+		expect(openRoundId({})).toBeNull()
+		expect(openRoundId(null)).toBeNull()
 	})
 })

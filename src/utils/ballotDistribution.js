@@ -159,3 +159,19 @@ export async function fetchDistribution(generateUrl, roundId) {
 		return null
 	}
 }
+
+/**
+ * The UUID of a voting round whose live counts are worth reading: an open round with an id.
+ *
+ * @param {object|null} row The voting round object.
+ *
+ * @return {string|null} The UUID, or null for a closed round, a round without an id or no round.
+ *
+ * @spec openspec/specs/real-time-ballot-distribution/spec.md
+ */
+export function openRoundId(row) {
+	if (!row || row.closedAt) {
+		return null
+	}
+	return row.id ?? row['@self']?.id ?? null
+}
