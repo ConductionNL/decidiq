@@ -714,6 +714,12 @@ exports[`MeetingAgendaTab golden runs > openCopy 1`] = `
       ],
       [
         "fetchObject",
+        "governance-body",
+        "governance-body",
+        "gb-1",
+      ],
+      [
+        "fetchObject",
         "meeting-type",
         "meeting-type",
         "mty-1",
@@ -776,6 +782,18 @@ exports[`MeetingAgendaTab golden runs > openCopy 1`] = `
           "_limit": 100,
           "_order": "{"scheduledDate":"desc"}",
         },
+      ],
+      [
+        "fetchObject",
+        "governance-body",
+        "governance-body",
+        "gb-1",
+      ],
+      [
+        "fetchObject",
+        "governance-body",
+        "governance-body",
+        "gb-2",
       ],
     ],
     "state": {
@@ -841,6 +859,18 @@ exports[`MeetingAgendaTab golden runs > openCopy 1`] = `
           "_limit": 100,
           "_order": "{"scheduledDate":"desc"}",
         },
+      ],
+      [
+        "fetchObject",
+        "governance-body",
+        "governance-body",
+        "gb-1",
+      ],
+      [
+        "fetchObject",
+        "governance-body",
+        "governance-body",
+        "gb-2",
       ],
       [
         "fetchObject",
@@ -1000,6 +1030,18 @@ exports[`MeetingAgendaTab golden runs > openCopy 1`] = `
           "_limit": 100,
           "_order": "{"scheduledDate":"desc"}",
         },
+      ],
+      [
+        "fetchObject",
+        "governance-body",
+        "governance-body",
+        "gb-1",
+      ],
+      [
+        "fetchObject",
+        "governance-body",
+        "governance-body",
+        "gb-2",
       ],
       [
         "fetchObject",

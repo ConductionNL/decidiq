@@ -20,6 +20,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Decidiq\Kernel\Contracts\SeriesTimezoneRepairInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IConfig;
 use Override;
 use Throwable;
 
@@ -28,9 +29,11 @@ use Throwable;
  *
  * The template's wall-clock time in the series timezone is the series' local start time. A draft or
  * scheduled meeting that lies ahead is moved to that wall-clock time on its own local date; opened,
- * closed and adjourned meetings are never touched. A series whose timezone cannot be resolved from
- * its template or its governance body is left as it is. Idempotent: a repaired series has a
- * timezone and is skipped on the next run.
+ * closed and adjourned meetings are never touched. The timezone comes from the template, its
+ * governance body, the template owner's Nextcloud timezone, the instance default, or else
+ * Europe/Amsterdam. A series is its id together with its body (SeriesIdentity), so two bodies that
+ * share an old series id are repaired apart. Idempotent: a repaired series has a timezone and is
+ * skipped on the next run.
  *
  * @spec openspec/specs/meeting-series/spec.md#scenario-existing-series-are-repaired-for-meetings-that-have-not-started
  *
@@ -50,11 +53,13 @@ class SeriesTimezoneRepair implements SeriesTimezoneRepairInterface {
 	 *
 	 * @param RegisterObjectStore    $store    Reads and patches the meetings and governance bodies.
 	 * @param ITimeFactory           $time     The clock.
+	 * @param IConfig|null           $config   Reads the owner's timezone and the instance default; null reads neither.
 	 * @param SeriesTimezoneResolver $resolver Picks the usable timezone; a pure rule.
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
 		private readonly ITimeFactory $time,
+		private readonly ?IConfig $config = null,
 		private readonly SeriesTimezoneResolver $resolver = new SeriesTimezoneResolver(),
 	) {
 	}//end __construct()
@@ -68,17 +73,9 @@ class SeriesTimezoneRepair implements SeriesTimezoneRepairInterface {
 	 */
 	#[Override]
 	public function repair(): int {
-		$series = [];
-		foreach ($this->store->findAll(schema: 'meeting', filters: []) as $meeting) {
-			$name = (string)($meeting['series'] ?? '');
-			if ($name !== '') {
-				$series[$name][] = $meeting;
-			}
-		}
-
 		$moved = 0;
-		foreach ($series as $meetings) {
-			$moved += $this->repairSeries(meetings: $meetings);
+		foreach ((new SeriesIdentity())->group(meetings: $this->store->findAll(schema: 'meeting', filters: [])) as $series) {
+			$moved += $this->repairSeries(meetings: $series['meetings']);
 		}
 
 		return $moved;
@@ -117,7 +114,7 @@ class SeriesTimezoneRepair implements SeriesTimezoneRepairInterface {
 
 		$timezone = $this->timezoneFor(template: $template);
 		$start    = $this->parse(date: (string)($template['scheduledDate'] ?? ''), timezone: $timezone);
-		if ($timezone === '' || $start === null) {
+		if ($start === null) {
 			return null;
 		}
 
@@ -182,11 +179,11 @@ class SeriesTimezoneRepair implements SeriesTimezoneRepairInterface {
 	}//end templateOf()
 
 	/**
-	 * The usable timezone of a series from its template and governance body, or ''.
+	 * The timezone of a series from its template, its governance body, its owner or the instance.
 	 *
 	 * @param array<string, mixed> $template The template meeting.
 	 *
-	 * @return string The IANA name, or ''.
+	 * @return string The IANA name.
 	 */
 	private function timezoneFor(array $template): string {
 		$body   = [];
@@ -199,7 +196,9 @@ class SeriesTimezoneRepair implements SeriesTimezoneRepairInterface {
 			}
 		}
 
-		return $this->resolver->resolve(template: $template, body: $body, userTimezone: '');
+		$settings = $this->resolver->settingsOf(config: $this->config, user: (string)($template['@self']['owner'] ?? ''));
+
+		return $this->resolver->resolve(template: $template, body: $body, settings: $settings);
 	}//end timezoneFor()
 
 	/**
