@@ -141,6 +141,21 @@ class MembershipAccountListenerTest extends TestCase {
 	}//end testAFailedCopyIsLogged()
 
 	/**
+	 * When the person cannot be read, a membership is saved without an account, not with the one the request sent.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupClearsTheSentAccount(): void {
+		$this->accounts->method('correctionFor')->willThrowException(new RuntimeException('register down'));
+		$this->logger->expects(self::once())->method('warning');
+
+		$event = new ObjectCreatingEvent($this->entity(uuid: 'ms-1', payload: ['schema' => 'membership', 'person' => 'p-remco', 'nextcloudUserId' => 'mallory']));
+		$this->listener->handle($event);
+
+		self::assertSame(['nextcloudUserId' => null], $event->getModifiedData());
+	}//end testAFailedLookupClearsTheSentAccount()
+
+	/**
 	 * An object entity with the uuid and payload.
 	 *
 	 * @param string               $uuid    The uuid

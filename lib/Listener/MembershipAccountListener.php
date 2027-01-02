@@ -130,11 +130,29 @@ class MembershipAccountListener implements IEventListener {
 			return;
 		}
 
-		$correction = $this->accounts->correctionFor(membership: $row);
+		$correction = $this->correctionOrClear(row: $row);
 		if ($correction !== null) {
 			$event->setModifiedData(array_merge($event->getModifiedData(), [MembershipAccounts::FIELD => $correction['account']]));
 		}
 	}//end beforeMembershipSave()
+
+	/**
+	 * The account correction for a membership, or no account when the person cannot be read:
+	 * the read and create rules trust the membership's account, so one the request sent must
+	 * not survive a failed lookup.
+	 *
+	 * @param array<string, mixed> $row The membership about to be saved.
+	 *
+	 * @return array{account: string|null}|null The correction, or null when none is needed.
+	 */
+	private function correctionOrClear(array $row): ?array {
+		try {
+			return $this->accounts->correctionFor(membership: $row);
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq: membership account cleared, person not readable', ['exception' => $e->getMessage()]);
+			return ['account' => null];
+		}
+	}//end correctionOrClear()
 
 	/**
 	 * The object a before-save event is about to store.
