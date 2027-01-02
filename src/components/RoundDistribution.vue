@@ -55,17 +55,20 @@ export default {
 	},
 
 	watch: {
+		/** @spec openspec/specs/voting-system/spec.md */
 		roundId() {
 			this.distribution = null
 			this.load()
 		},
 	},
 
+	/** @spec openspec/specs/voting-system/spec.md */
 	mounted() {
 		this.load()
 		this.timer = setInterval(this.load, REFRESH_MS)
 	},
 
+	/** @spec exclude lifecycle teardown; only clears the refresh interval started in mounted() */
 	beforeUnmount() {
 		clearInterval(this.timer)
 	},
