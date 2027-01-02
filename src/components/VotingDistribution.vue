@@ -188,14 +188,23 @@ export default {
 				return
 			}
 			this.lockButton()
-			showSuccess(
-				n(
-					'decidiq',
-					'Reminder sent to {count} member',
-					'Reminder sent to {count} members',
-					reminded,
-					{ count: reminded },
-				),
+			showSuccess(this.sentText(reminded))
+		},
+
+		/**
+		 * The toast text after a reminder went out.
+		 *
+		 * @param {number} reminded How many members were reminded.
+		 * @return {string}
+		 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+		 */
+		sentText(reminded) {
+			return n(
+				'decidiq',
+				'Reminder sent to {count} member',
+				'Reminder sent to {count} members',
+				reminded,
+				{ count: reminded },
 			)
 		},
 
