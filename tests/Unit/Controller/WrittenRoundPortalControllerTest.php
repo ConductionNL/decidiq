@@ -138,4 +138,52 @@ class WrittenRoundPortalControllerTest extends TestCase {
 			$this->assertSame(expected: 400, actual: $response->getStatus());
 		}
 	}//end testAMissingParameterIsABadRequest()
+
+	/**
+	 * The read is answered for the asserted account, not one the body names.
+	 *
+	 * @return void
+	 */
+	public function testTheReadUsesTheAssertedAccount(): void {
+		$answers = $this->createMock(WrittenRoundPortalAnswer::class);
+		$answers->expects($this->once())->method('read')
+			->with($this->callback(static fn (WrittenRoundPortalLink $link): bool => $link->roundId === 'r1' && $link->token === 't1' && $link->nextcloudUserId === 'janneke'))
+			->willReturn(['roundId' => 'r1', 'open' => true]);
+
+		$params   = ['roundId' => 'r1', 'token' => 't1', 'nextcloudUser' => 'mark'];
+		$response = $this->controller(params: $params, claims: ['nextcloudUser' => 'janneke'], answers: $answers)->read();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['roundId' => 'r1', 'open' => true], actual: $response->getData());
+	}//end testTheReadUsesTheAssertedAccount()
+
+	/**
+	 * Reading someone else's link is refused with 403 and projects nothing.
+	 *
+	 * @return void
+	 */
+	public function testReadingSomeoneElsesLinkIsRefused(): void {
+		$answers = $this->createMock(WrittenRoundPortalAnswer::class);
+		$answers->method('read')->willThrowException(new AccessDeniedException(message: 'This answer link is not valid for you.'));
+
+		$response = $this->controller(params: ['roundId' => 'r1', 'token' => 't1'], claims: ['nextcloudUser' => 'mark'], answers: $answers)->read();
+
+		$this->assertSame(expected: 403, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'This answer link is not valid for you.'], actual: $response->getData());
+	}//end testReadingSomeoneElsesLinkIsRefused()
+
+	/**
+	 * A refused assertion answers 401, and a missing round or token answers 400, without reading.
+	 *
+	 * @return void
+	 */
+	public function testTheReadRefusesAnUnsignedOrIncompleteRequest(): void {
+		$answers = $this->createMock(WrittenRoundPortalAnswer::class);
+		$answers->expects($this->never())->method('read');
+
+		$this->assertSame(expected: 401, actual: $this->controller(params: ['roundId' => 'r1', 'token' => 't1'], claims: null, answers: $answers)->read()->getStatus());
+		foreach ([['token' => 't1'], ['roundId' => 'r1']] as $params) {
+			$this->assertSame(expected: 400, actual: $this->controller(params: $params, claims: ['nextcloudUser' => 'janneke'], answers: $answers)->read()->getStatus());
+		}
+	}//end testTheReadRefusesAnUnsignedOrIncompleteRequest()
 }//end class

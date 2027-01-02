@@ -120,6 +120,38 @@ class WrittenRoundPortalController extends Controller {
 	}//end answer()
 
 	/**
+	 * `readWrittenRound`: the decision the signed-in member's link is for, before they answer.
+	 *
+	 * @return JSONResponse 200 with the projection (no other member's answer); 401 without a valid assertion,
+	 *                      403 when the link is not this account's, 400 without a round or token.
+	 *
+	 * @spec openspec/changes/written-round-answer-links/specs/portal-contribution/spec.md#requirement-a-member-answers-a-written-round-through-the-portal-req-dkport-007
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	public function read(): JSONResponse {
+		$claims = $this->verifier->verify($this->request->getHeader(PortalAssertionVerifierInterface::HEADER));
+		if ($claims === null) {
+			$this->registerRefused();
+			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$link = $this->linkOf(claims: $claims);
+		if ($link === null) {
+			return new JSONResponse(['error' => 'invalid_request'], Http::STATUS_BAD_REQUEST);
+		}
+
+		try {
+			return new JSONResponse($this->answers->read(link: $link));
+		} catch (AccessDeniedException $e) {
+			$this->registerRefused();
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		}
+	}//end read()
+
+	/**
 	 * Store the answer, or refuse with 403 when the link is not valid for the signed-in account.
 	 *
 	 * @param WrittenRoundPortalLink $link  The followed link and the asserted account.

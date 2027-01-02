@@ -1039,8 +1039,9 @@ final class PortalContributionProviderTest extends TestCase {
 		$ids      = array_column($this->provider->getContribution($subject)['actions'], 'id');
 		$citizen  = array_column((new \OCA\Decidiq\Portal\PortalActions())->citizenActions(), 'id');
 
+		self::assertContains(needle: 'readWrittenRound', haystack: $ids);
 		self::assertContains(needle: 'answerWrittenRound', haystack: $ids);
-		self::assertSame(expected: array_merge($citizen, ['answerWrittenRound']), actual: $ids);
+		self::assertSame(expected: array_merge($citizen, ['readWrittenRound', 'answerWrittenRound']), actual: $ids);
 	}//end testANextcloudSessionGetsTheMemberAction()
 
 	/**

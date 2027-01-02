@@ -86,6 +86,8 @@ class WrittenRoundPortalAnswer {
 			$this->titlesOf(round: $round),
 			[
 				'deadline' => (string)($round['votingDeadline'] ?? ''),
+				'answered' => count($answers),
+				'electorate' => count((array)($round['electorate'] ?? [])),
 				'open' => $open,
 				'myAnswer' => ($answers[(string)$member['membership']]['value'] ?? null),
 				'result' => $this->resultOf(round: $round, open: $open),
@@ -98,7 +100,7 @@ class WrittenRoundPortalAnswer {
 	 *
 	 * @param array<string, mixed> $round The round.
 	 *
-	 * @return array{decisionTitle: string, body: string} The two names.
+	 * @return array{decisionTitle: string, decisionText: string, body: string} The titles and the text.
 	 */
 	private function titlesOf(array $round): array {
 		$decision = $this->store->find(id: ($this->store->idOf(value: ($round['decision'] ?? null)) ?? ''), schema: 'decision');
@@ -106,6 +108,7 @@ class WrittenRoundPortalAnswer {
 
 		return [
 			'decisionTitle' => (string)($decision['title'] ?? ''),
+			'decisionText' => (string)($decision['text'] ?? ''),
 			'body' => (string)($body['name'] ?? ''),
 		];
 	}//end titlesOf()
