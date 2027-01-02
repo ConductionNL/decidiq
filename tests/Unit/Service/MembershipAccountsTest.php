@@ -36,7 +36,6 @@ use RuntimeException;
  * A membership carries its person's account, so OpenRegister rules can match members on it (REQ-GBD-014).
  */
 #[CoversClass(MembershipAccounts::class)]
-#[CoversClass(CopyPersonAccountsToMemberships::class)]
 class MembershipAccountsTest extends TestCase {
 
 	/**
