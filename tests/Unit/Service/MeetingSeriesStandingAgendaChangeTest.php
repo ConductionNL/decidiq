@@ -192,6 +192,29 @@ class MeetingSeriesStandingAgendaChangeTest extends TestCase {
 	}//end testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted()
 
 	/**
+	 * Two bodies sharing an old series id: the standing agenda reaches only the template's own body.
+	 *
+	 * @return void
+	 */
+	public function testAStandingAgendaNeverReachesAnotherBodysMeetingsOnTheSameSeriesId(): void {
+		foreach (['m-1', 'm-2', 'm-3', 'm-4', 'm-5'] as $id) {
+			$this->store['meeting'][$id]['governanceBody'] = 'body-mt';
+		}
+
+		$this->store['meeting']['x-1'] = ['id' => 'x-1', 'series' => 's', 'governanceBody' => 'body-council', 'lifecycle' => 'draft', 'scheduledDate' => '2026-10-13T19:00:00+02:00'];
+		$this->store['meeting']['x-2'] = ['id' => 'x-2', 'series' => 's', 'governanceBody' => ['id' => 'body-council'], 'lifecycle' => 'scheduled', 'scheduledDate' => '2026-10-20T19:00:00+02:00'];
+
+		$result = $this->maintenance()->changeStandingAgenda(new MeetingSeriesChange(meetingId: 'm-1', pattern: [], actor: 'secretary', standingAgenda: self::TEMPLATE));
+
+		$this->assertTrue($result['success']);
+		$this->assertSame(3, $result['updated']);
+		$this->assertSame(['Opening', 'HR update'], $this->titles(meetingId: 'm-3'));
+		$this->assertSame([], $this->titles(meetingId: 'x-1'));
+		$this->assertSame([], $this->titles(meetingId: 'x-2'));
+
+	}//end testAStandingAgendaNeverReachesAnotherBodysMeetingsOnTheSameSeriesId()
+
+	/**
 	 * Saving the same standing agenda twice adds nothing the second time.
 	 *
 	 * @return void

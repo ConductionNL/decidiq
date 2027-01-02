@@ -146,6 +146,7 @@ import { CnDataTable, CnNoteCard } from '@conduction/nextcloud-vue'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { expandRecurrence } from '../../services/agendaRules.js'
 import { postJson, putJson } from './jsonRequests.js'
+import { seriesMembers } from '../../utils/seriesIdentity.js'
 import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
@@ -341,8 +342,7 @@ export default {
 				series: this.meeting.series,
 				_limit: 100,
 			})
-			this.instances = (rows || [])
-				.slice()
+			this.instances = seriesMembers(rows, this.meeting)
 				.sort((a, b) =>
 					String(a.scheduledDate || '').localeCompare(
 						String(b.scheduledDate || ''),

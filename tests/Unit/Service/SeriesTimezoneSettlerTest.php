@@ -73,17 +73,30 @@ final class SeriesTimezoneSettlerTest extends TestCase {
 	}//end testABodyWithoutATimezoneFallsBackToTheCreators()
 
 	/**
-	 * A body that cannot be read counts as absent, and no usable timezone adds no key.
+	 * A body that cannot be read counts as absent; with no other timezone the series gets Europe/Amsterdam.
 	 *
 	 * @return void
 	 */
-	public function testAnUnreadableBodyAndNoUserTimezoneLeavesTheTemplateAlone(): void {
+	public function testAnUnreadableBodyAndNoUserTimezoneFallsBackToEuropeAmsterdam(): void {
 		$run = ['template' => ['governanceBody' => 'b1'], 'objectService' => $this->objectService(body: null)];
 
 		$settled = $this->settler(userTimezone: '')->settle(run: $run, actor: 'anna');
 
-		$this->assertArrayNotHasKey('timezone', $settled['template']);
-	}//end testAnUnreadableBodyAndNoUserTimezoneLeavesTheTemplateAlone()
+		$this->assertSame('Europe/Amsterdam', $settled['template']['timezone']);
+	}//end testAnUnreadableBodyAndNoUserTimezoneFallsBackToEuropeAmsterdam()
+
+	/**
+	 * Without a body or creator timezone the instance's `default_timezone` is used.
+	 *
+	 * @return void
+	 */
+	public function testTheInstanceDefaultComesAfterTheCreator(): void {
+		$run = ['template' => [], 'objectService' => $this->objectService(body: null)];
+
+		$settled = $this->settler(userTimezone: '', instanceTimezone: 'Europe/Brussels')->settle(run: $run, actor: 'anna');
+
+		$this->assertSame('Europe/Brussels', $settled['template']['timezone']);
+	}//end testTheInstanceDefaultComesAfterTheCreator()
 
 	/**
 	 * A template without a body never reads one.
@@ -99,7 +112,7 @@ final class SeriesTimezoneSettlerTest extends TestCase {
 	}//end testATemplateWithoutABodyUsesTheCreators()
 
 	/**
-	 * A container that cannot provide the config counts as no creator timezone.
+	 * A container that cannot provide the config counts as no creator or instance timezone.
 	 *
 	 * @return void
 	 */
@@ -110,19 +123,21 @@ final class SeriesTimezoneSettlerTest extends TestCase {
 
 		$settled = $settler->settle(run: ['template' => [], 'objectService' => $this->objectService(body: null)], actor: 'anna');
 
-		$this->assertArrayNotHasKey('timezone', $settled['template']);
+		$this->assertSame('Europe/Amsterdam', $settled['template']['timezone']);
 	}//end testAContainerWithoutTheConfigGivesNoCreatorTimezone()
 
 	/**
 	 * The settler over a container that holds the creator's timezone.
 	 *
-	 * @param string $userTimezone The creator's Nextcloud timezone
+	 * @param string $userTimezone     The creator's Nextcloud timezone
+	 * @param string $instanceTimezone The instance's `default_timezone`
 	 *
 	 * @return SeriesTimezoneSettler
 	 */
-	private function settler(string $userTimezone): SeriesTimezoneSettler {
+	private function settler(string $userTimezone, string $instanceTimezone=''): SeriesTimezoneSettler {
 		$config = $this->createStub(IConfig::class);
 		$config->method('getUserValue')->willReturn($userTimezone);
+		$config->method('getSystemValueString')->willReturn($instanceTimezone);
 		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($config);
 
