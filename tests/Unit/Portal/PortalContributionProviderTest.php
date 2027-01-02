@@ -1029,6 +1029,35 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testTheDocblockNoLongerDefersDigid()
 
 	/**
+	 * A citizen contribution for a session signed in with a Nextcloud account
+	 * lists the member action next to the citizen actions (REQ-DKPORT-006).
+	 *
+	 * @return void
+	 */
+	public function testANextcloudSessionGetsTheMemberAction(): void {
+		$subject  = array_merge(self::CITIZEN_SUBJECT, ['subjectRef' => 'janneke', 'provider' => 'nextcloud']);
+		$ids      = array_column($this->provider->getContribution($subject)['actions'], 'id');
+		$citizen  = array_column((new \OCA\Decidiq\Portal\PortalActions())->citizenActions(), 'id');
+
+		self::assertContains(needle: 'answerWrittenRound', haystack: $ids);
+		self::assertSame(expected: array_merge($citizen, ['answerWrittenRound']), actual: $ids);
+	}//end testANextcloudSessionGetsTheMemberAction()
+
+	/**
+	 * Any other way in lists only the citizen actions, without the member action.
+	 *
+	 * @return void
+	 */
+	public function testAnyOtherSessionGetsOnlyTheCitizenActions(): void {
+		$citizen = array_column((new \OCA\Decidiq\Portal\PortalActions())->citizenActions(), 'id');
+		foreach ([self::CITIZEN_SUBJECT, array_merge(self::CITIZEN_SUBJECT, ['provider' => 'digid'])] as $subject) {
+			$ids = array_column($this->provider->getContribution($subject)['actions'], 'id');
+			self::assertSame(expected: $citizen, actual: $ids);
+			self::assertNotContains(needle: 'answerWrittenRound', haystack: $ids);
+		}
+	}//end testAnyOtherSessionGetsOnlyTheCitizenActions()
+
+	/**
 	 * REQ-AIL-006-S2: no portal collection of agenda items reads their links.
 	 *
 	 * @return void

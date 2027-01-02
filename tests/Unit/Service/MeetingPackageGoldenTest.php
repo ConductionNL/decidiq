@@ -51,6 +51,7 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
  * Golden test for the meeting package.
  */
 #[CoversClass(\OCA\Decidiq\Service\MeetingPackageService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaItemLinkLines::class)]
 #[UsesClass(\OCA\Decidiq\Service\PaperRenditionFilter::class)]
 #[UsesClass(\OCA\Decidiq\Service\MeetingPackageWriter::class)]
 class MeetingPackageGoldenTest extends TestCase {

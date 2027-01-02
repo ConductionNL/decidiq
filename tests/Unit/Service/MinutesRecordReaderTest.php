@@ -19,11 +19,13 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(\OCA\Decidiq\Service\MinutesRecordReader::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
 class MinutesRecordReaderTest extends TestCase {
 
 	/**
@@ -99,4 +101,48 @@ class MinutesRecordReaderTest extends TestCase {
 			$this->assertSame($cause, $e->getPrevious());
 		}
 	}//end testAnUnreachableOpenRegisterIsA503AndLogged()
+	/**
+	 * An agenda item gives its title and payload; an empty id, a missing item or a failing read give a fallback title.
+	 *
+	 * @return void
+	 */
+	public function testAnAgendaItemGivesItsTitleAndPayload(): void {
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('getObject')->willReturn(['name' => 'Financien', 'links' => [['path' => '/apps/deck/']]]);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturnCallback(
+			static function (string $id) use ($entity): ?ObjectEntity {
+				if ($id === 'broken') {
+					throw new RuntimeException('down');
+				}
+
+				return $id === 'ai-1' ? $entity : null;
+			}
+		);
+		$reader = new MinutesRecordReader($objects, $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(['title' => 'Financien', 'item' => ['name' => 'Financien', 'links' => [['path' => '/apps/deck/']]]], $reader->agendaItem(agendaItemId: 'ai-1'));
+		$this->assertSame(['title' => 'Agendapunt', 'item' => []], $reader->agendaItem(agendaItemId: ''));
+		$this->assertSame(['title' => 'ai-9', 'item' => []], $reader->agendaItem(agendaItemId: 'ai-9'));
+		$this->assertSame(['title' => 'broken', 'item' => []], $reader->agendaItem(agendaItemId: 'broken'));
+	}//end testAnAgendaItemGivesItsTitleAndPayload()
+
+	/**
+	 * Saving the minutes with their document record writes them; a failed write is logged, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testSavingTheDocumentRecordIsFailSoft(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->exactly(2))->method('saveObject')->willReturnOnConsecutiveCalls(
+			$this->createMock(ObjectEntity::class),
+			$this->throwException(new RuntimeException('down'))
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+		$reader = new MinutesRecordReader($objects, $logger);
+
+		$reader->saveWithDocument(minutesId: 'min-1', minutes: ['id' => 'min-1']);
+		$reader->saveWithDocument(minutesId: 'min-1', minutes: ['id' => 'min-1']);
+	}//end testSavingTheDocumentRecordIsFailSoft()
 }//end class
