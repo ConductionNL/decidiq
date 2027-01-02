@@ -75,8 +75,14 @@ class VotingRoundParticipationControllerTest extends TestCase {
 	 * @return VotingRoundParticipationController
 	 */
 	private function controller(bool $signedIn): VotingRoundParticipationController {
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
+		$user = null;
+		if ($signedIn === true) {
+			$user = $this->createMock(type: IUser::class);
+			$user->method('getUID')->willReturn(value: 'alice');
+		}
+
+		$session = $this->createMock(type: IUserSession::class);
+		$session->method('getUser')->willReturn(value: $user);
 
 		return new VotingRoundParticipationController(
 			request: $this->createMock(IRequest::class),
@@ -132,7 +138,7 @@ class VotingRoundParticipationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvitedMemberNeedsNoChairRole(): void {
-		$this->participation->method('isInvited')->willReturn(true);
+		$this->participation->expects(self::once())->method('isInvited')->with('r1', 'alice')->willReturn(true);
 		$this->participation->method('distribution')->willReturn(['invited' => 3, 'voted' => 1]);
 		$this->guard->expects(self::never())->method('requireChairOrSecretary');
 
