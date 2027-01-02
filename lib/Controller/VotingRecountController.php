@@ -162,6 +162,8 @@ class VotingRecountController extends Controller {
 	 * @param string $votingRoundId The voting round UUID
 	 *
 	 * @return JSONResponse|null The refusal, or null when the caller may go on
+	 *
+	 * @spec openspec/specs/vote-review-and-recount/spec.md
 	 */
 	private function refuseUnlessChairOrSecretary(string $votingRoundId): ?JSONResponse {
 		$meetingId = $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $votingRoundId);

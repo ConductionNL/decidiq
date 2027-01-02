@@ -103,6 +103,8 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	 *
 	 * @param IFactory $languageFactory L10N factory used to translate in the event's language
 	 * @param IURLGenerator $urlGenerator URL generator for icons and deep links
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
 	public function __construct(
 		private readonly IFactory $languageFactory,
