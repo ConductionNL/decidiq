@@ -63,7 +63,6 @@ class VoteCastingService {
 	 * @param ContainerInterface $container DI container — VoterTokenSecret, VoteBallotFactory and VoteCastGuard still resolve through it
 	 * @param RecusalGuard $recusal Keeps a member recused on the matter out of the vote (bod-10)
 	 * @param IL10N|null $l10n Translates the guards' refusals
-	 * @param VoteCastActivity|null $activity Logs a cast vote to the activity feed
 	 *
 	 * @return void
 	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
@@ -77,7 +76,6 @@ class VoteCastingService {
 		ContainerInterface $container,
 		private readonly RecusalGuard $recusal,
 		?IL10N $l10n=null,
-		private readonly ?VoteCastActivity $activity=null,
 	) {
 		$this->parts = new VoteCastParts(
 			logger: $logger,
@@ -211,7 +209,7 @@ class VoteCastingService {
 
 		// The saveObject() call returns an ObjectEntity; normalise to satisfy the `: array` return type.
 		$result = $this->normaliseSaved(saved: $saved, fallback: $vote);
-		$this->activity?->publish(round: $round, vote: $result);
+		$this->parts->activity->publish(round: $round, vote: $result);
 
 		return $result;
 	}//end persistVote()

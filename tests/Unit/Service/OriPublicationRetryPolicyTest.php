@@ -46,8 +46,8 @@ class OriPublicationRetryPolicyTest extends TestCase {
 	public function testANetworkErrorAndAServerErrorAreRetried(): void {
 		$request = new Request('POST', 'https://ori.example.org/api');
 
-		self::assertTrue(OriPublicationRetryPolicy::isRetriable(new ConnectException('no route', $request)));
-		self::assertTrue(OriPublicationRetryPolicy::isRetriable(new ServerException('bad gateway', $request, new Response(502))));
+		self::assertTrue((new OriPublicationRetryPolicy())->isRetriable(new ConnectException('no route', $request)));
+		self::assertTrue((new OriPublicationRetryPolicy())->isRetriable(new ServerException('bad gateway', $request, new Response(502))));
 	}//end testANetworkErrorAndAServerErrorAreRetried()
 
 	/**
@@ -67,8 +67,8 @@ class OriPublicationRetryPolicyTest extends TestCase {
 			}
 		};
 
-		self::assertFalse(OriPublicationRetryPolicy::isRetriable($refused));
-		self::assertFalse(OriPublicationRetryPolicy::isRetriable(new RuntimeException('JSON encoding of ORI payload failed')));
+		self::assertFalse((new OriPublicationRetryPolicy())->isRetriable($refused));
+		self::assertFalse((new OriPublicationRetryPolicy())->isRetriable(new RuntimeException('JSON encoding of ORI payload failed')));
 	}//end testAClientErrorAndAnUnrelatedErrorAreNotRetried()
 
 	/**
@@ -77,10 +77,10 @@ class OriPublicationRetryPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWaitDoublesUpToTheCap(): void {
-		self::assertSame(60, OriPublicationRetryPolicy::delaySeconds(1));
-		self::assertSame(120, OriPublicationRetryPolicy::delaySeconds(2));
-		self::assertSame(240, OriPublicationRetryPolicy::delaySeconds(3));
-		self::assertSame(OriPublicationRetryPolicy::MAX_DELAY_SECONDS, OriPublicationRetryPolicy::delaySeconds(20));
-		self::assertSame(60, OriPublicationRetryPolicy::delaySeconds(0));
+		self::assertSame(60, (new OriPublicationRetryPolicy())->delaySeconds(1));
+		self::assertSame(120, (new OriPublicationRetryPolicy())->delaySeconds(2));
+		self::assertSame(240, (new OriPublicationRetryPolicy())->delaySeconds(3));
+		self::assertSame(OriPublicationRetryPolicy::MAX_DELAY_SECONDS, (new OriPublicationRetryPolicy())->delaySeconds(20));
+		self::assertSame(60, (new OriPublicationRetryPolicy())->delaySeconds(0));
 	}//end testTheWaitDoublesUpToTheCap()
 }//end class

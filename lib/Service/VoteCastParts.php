@@ -61,6 +61,13 @@ class VoteCastParts {
 	public readonly SeatHolderGuard $seats;
 
 	/**
+	 * Logs a cast vote to the activity feed.
+	 *
+	 * @var VoteCastActivity
+	 */
+	public readonly VoteCastActivity $activity;
+
+	/**
 	 * Constructor for VoteCastParts.
 	 *
 	 * @param LoggerInterface        $logger              The logger
@@ -100,6 +107,7 @@ class VoteCastParts {
 			logger: $logger,
 			l10n: $l10n
 		);
+		$this->activity = new VoteCastActivity(container: $container);
 
 	}//end __construct()
 

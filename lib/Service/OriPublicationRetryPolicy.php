@@ -62,7 +62,7 @@ final class OriPublicationRetryPolicy {
 	 *
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
-	public static function isRetriable(Throwable $error): bool {
+	public function isRetriable(Throwable $error): bool {
 		if ($error instanceof NetworkExceptionInterface) {
 			return true;
 		}
@@ -88,7 +88,7 @@ final class OriPublicationRetryPolicy {
 	 *
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
-	public static function delaySeconds(int $retry): int {
+	public function delaySeconds(int $retry): int {
 		$exponent = max(0, min($retry, 30) - 1);
 
 		return min(self::MAX_DELAY_SECONDS, (self::BASE_DELAY_SECONDS * (1 << $exponent)));

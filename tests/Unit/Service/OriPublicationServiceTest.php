@@ -47,6 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Decidiq\Service\OriPublicationService::class)]
 #[UsesClass(RegisterOptions::class)]
 #[UsesClass(OriPublicationRetryPolicy::class)]
+#[UsesClass(\OCA\Decidiq\Service\OriPublicationRetryQueue::class)]
 class OriPublicationServiceTest extends TestCase {
 
 	/**
@@ -147,7 +148,7 @@ class OriPublicationServiceTest extends TestCase {
 			}
 		);
 
-		return new OriPublicationService($container, $appConfig, $clients, $logger, $store, $jobList);
+		return new OriPublicationService($container, $appConfig, $clients, $logger, $store, ($jobList === null) ? null : new \OCA\Decidiq\Service\OriPublicationRetryQueue($jobList, $logger));
 	}//end service()
 
 	/**

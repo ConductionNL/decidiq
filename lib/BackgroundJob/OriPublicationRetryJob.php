@@ -117,7 +117,8 @@ class OriPublicationRetryJob extends TimedJob {
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
 	private function afterFailure(string $votingRoundId, int $retry, Throwable $error): void {
-		if (OriPublicationRetryPolicy::isRetriable(error: $error) === false || $retry >= OriPublicationRetryPolicy::MAX_RETRIES) {
+		$policy = new OriPublicationRetryPolicy();
+		if ($policy->isRetriable(error: $error) === false || $retry >= $policy::MAX_RETRIES) {
 			$this->logger->error(
 				'Decidiq ORI: the publication is not retried any more',
 				['votingRoundId' => $votingRoundId, 'retry' => $retry, 'error' => $error->getMessage()]
@@ -131,7 +132,7 @@ class OriPublicationRetryJob extends TimedJob {
 			[
 				'votingRoundId' => $votingRoundId,
 				'retry' => $next,
-				'notBefore' => ($this->time->getTime() + OriPublicationRetryPolicy::delaySeconds(retry: $next)),
+				'notBefore' => ($this->time->getTime() + $policy->delaySeconds(retry: $next)),
 			]
 		);
 	}//end afterFailure()

@@ -151,18 +151,19 @@ class VoteCastGoldenTest extends TestCase {
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
 	public function testACastVoteIsLoggedToTheActivityFeedOnce(): void {
-		$activity = $this->createMock(\OCA\Decidiq\Service\VoteCastActivity::class);
+		$publisher = $this->createMock(\OCA\Decidiq\Service\ActivityPublisherService::class);
 		$seen = [];
-		$activity->expects(self::once())->method('publish')->willReturnCallback(
-			function (array $round, array $vote) use (&$seen): void {
-				$seen = ['round' => $round['id'] ?? null, 'value' => $vote['value'] ?? null];
+		$publisher->expects(self::once())->method('publishGovernanceEvent')->willReturnCallback(
+			function (array $activity) use (&$seen): int {
+				$seen = ['subject' => $activity['subject'], 'status' => $activity['status']];
+				return 1;
 			}
 		);
-		$caster = $this->caster(store: new ArrayObject($this->store()), activity: $activity);
+		$caster = $this->caster(store: new ArrayObject($this->store()), publisher: $publisher);
 
 		$this->castVoteOn($this->facade(caster: $caster), votingRoundId: 'round-open', participantId: 'p-1', value: 'for', isProxy: false, delegatorId: null, callerUid: 'alice');
 
-		self::assertSame(['round' => 'round-open', 'value' => 'for'], $seen);
+		self::assertSame(['subject' => 'vote_cast', 'status' => 'for'], $seen);
 	}//end testACastVoteIsLoggedToTheActivityFeedOnce()
 
 	/**
@@ -173,9 +174,9 @@ class VoteCastGoldenTest extends TestCase {
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
 	public function testARefusedBallotIsNotLogged(): void {
-		$activity = $this->createMock(\OCA\Decidiq\Service\VoteCastActivity::class);
-		$activity->expects(self::never())->method('publish');
-		$caster = $this->caster(store: new ArrayObject($this->store()), activity: $activity);
+		$publisher = $this->createMock(\OCA\Decidiq\Service\ActivityPublisherService::class);
+		$publisher->expects(self::never())->method('publishGovernanceEvent');
+		$caster = $this->caster(store: new ArrayObject($this->store()), publisher: $publisher);
 
 		$this->expectException(RuntimeException::class);
 		$this->castVoteOn($this->facade(caster: $caster), votingRoundId: 'round-closed', participantId: 'p-1', value: 'for', isProxy: false, delegatorId: null, callerUid: 'alice');
@@ -293,11 +294,11 @@ class VoteCastGoldenTest extends TestCase {
 	 * The casting service over the store, with every collaborator recording.
 	 *
 	 * @param ArrayObject                                   $store    The seeded objects
-	 * @param \OCA\Decidiq\Service\VoteCastActivity|null $activity The activity log of a cast vote, when the test watches it
+	 * @param \OCA\Decidiq\Service\ActivityPublisherService|null $publisher The activity publisher, when the test watches it
 	 *
 	 * @return VoteCastingService
 	 */
-	private function caster(ArrayObject $store, ?\OCA\Decidiq\Service\VoteCastActivity $activity=null): VoteCastingService {
+	private function caster(ArrayObject $store, ?\OCA\Decidiq\Service\ActivityPublisherService $publisher=null): VoteCastingService {
 		$objects = $this->objectService(store: $store);
 
 		$prefs = $this->createMock(NotificationPreferenceService::class);
@@ -313,11 +314,12 @@ class VoteCastGoldenTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($objects, $prefs, $appConfig): object {
+			static function (string $id) use ($objects, $prefs, $appConfig, $publisher): object {
 				return match ($id) {
 					'OCA\OpenRegister\Service\ObjectService' => $objects,
 					NotificationPreferenceServiceInterface::class => $prefs,
 					IAppConfig::class => $appConfig,
+					\OCA\Decidiq\Service\ActivityPublisherService::class => $publisher ?? throw new RuntimeException('no publisher'),
 					default => throw new RuntimeException('not wired: ' . $id),
 				};
 			}
@@ -358,7 +360,6 @@ class VoteCastGoldenTest extends TestCase {
 			objectService: $objects,
 			container: $container,
 			recusal: $recusal,
-			activity: $activity,
 		);
 	}//end caster()
 

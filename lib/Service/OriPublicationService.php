@@ -31,8 +31,6 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\OriPublicationServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Decidiq\BackgroundJob\OriPublicationRetryJob;
-use OCP\BackgroundJob\IJobList;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use Override;
@@ -58,7 +56,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 * @param IClientService $clientService Nextcloud HTTP client service
 	 * @param LoggerInterface $logger Logger interface
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param IJobList|null $jobList Job list the retry of a failed publication is queued on
+	 * @param OriPublicationRetryQueue|null $retryQueue Queues the retry of a failed publication
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3
 	 */
@@ -68,7 +66,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 		private readonly IClientService $clientService,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly ?IJobList $jobList=null,
+		private readonly ?OriPublicationRetryQueue $retryQueue=null,
 	) {
 	}//end __construct()
 
@@ -181,7 +179,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	}//end republish()
 
 	/**
-	 * Queue the first retry of a publication that failed on a network error or a 5xx answer.
+	 * Queue the first retry of a publication that failed, when another try can help.
 	 *
 	 * @param string    $votingRoundId The round.
 	 * @param Throwable $error         Why the publication failed.
@@ -191,22 +189,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 * @spec openspec/specs/voting-result-publication/spec.md
 	 */
 	private function queueRetry(string $votingRoundId, Throwable $error): void {
-		if ($this->jobList === null || OriPublicationRetryPolicy::isRetriable(error: $error) === false) {
-			return;
-		}
-
-		try {
-			$this->jobList->add(
-				OriPublicationRetryJob::class,
-				[
-					'votingRoundId' => $votingRoundId,
-					'retry' => 1,
-					'notBefore' => (time() + OriPublicationRetryPolicy::delaySeconds(retry: 1)),
-				]
-			);
-		} catch (Throwable $queueError) {
-			$this->logger->warning("Decidiq ORI: the retry for round $votingRoundId could not be queued: {$queueError->getMessage()}");
-		}
+		$this->retryQueue?->queue(votingRoundId: $votingRoundId, error: $error);
 	}//end queueRetry()
 
 	/**
