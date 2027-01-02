@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: EUPL-1.2
-// Copyright (C) 2026 Conduction B.V.
+// Copyright (C) 2027 Conduction B.V.
 
 /**
  * Download report on the long-term agenda: the list's filters go to the
- * endpoint, the saved file opens, and the filinq note or a refusal is shown.
+ * report engine as the template's parameters, the file it answers opens, and
+ * a refusal is shown.
  *
- * @spec openspec/changes/archive/2026-11-24-planning-long-term-agenda-tracks-and-report/specs/termijnagenda-register/spec.md#requirement-req-ltat-004-the-filtered-list-downloads-as-a-formatted-report
+ * @spec openspec/changes/planned-agenda-report-engine/specs/termijnagenda-register/spec.md
  */
 import { describe, expect, it, vi } from 'vitest'
 
@@ -14,29 +15,28 @@ import {
 	createPlannedAgendaReportHandlers,
 	refusalMessage,
 	REPORT_PATH,
+	REPORT_TEMPLATE,
 	reportRequest,
 } from '../../src/utils/plannedAgendaReport.js'
 
 function setup({ post, query = {} } = {}) {
+	const file = { size: 3 }
 	const deps = {
-		post:
-			post
-			|| vi.fn(async () => ({
-				data: { format: 'pdf', fileId: 42, note: null },
-			})),
+		post: post || vi.fn(async () => ({ data: file })),
 		generateUrl: (path) => `/index.php${path}`,
 		open: vi.fn(),
 		query: () => query,
 		notify: vi.fn(),
 	}
 	return {
+		file,
 		deps,
 		handler: createPlannedAgendaReportHandlers(deps).downloadPlannedAgendaReport,
 	}
 }
 
 describe('reportRequest', () => {
-	it('keeps the filters and search text and drops the page keys', () => {
+	it('sends the list filters as parameters and drops the page keys', () => {
 		expect(
 			reportRequest({
 				owner: 'p1',
@@ -47,56 +47,44 @@ describe('reportRequest', () => {
 				author: '',
 			}),
 		).toEqual({
-			filter: { owner: 'p1', lifecycle: 'planned' },
-			search: 'warmte',
+			templateId: REPORT_TEMPLATE,
+			format: 'pdf',
+			parameters: { owner: 'p1', lifecycle: 'planned' },
 		})
+	})
+
+	it('asks for the format it is given', () => {
+		expect(reportRequest({}, 'xlsx').format).toBe('xlsx')
 	})
 })
 
 describe('downloadPlannedAgendaReport', () => {
-	it('posts the active filters and opens the saved PDF', async () => {
-		const { deps, handler } = setup({
+	it('renders the template for the active filters and opens the file', async () => {
+		const { deps, handler, file } = setup({
 			query: { owner: 'p1', parentItem: 'IS NULL' },
 		})
 
 		await handler()
 
-		expect(deps.post).toHaveBeenCalledWith(`/index.php${REPORT_PATH}`, {
-			filter: { owner: 'p1', parentItem: 'IS NULL' },
-			search: '',
-		})
-		expect(deps.open).toHaveBeenCalledWith('/index.php/f/42')
-		expect(deps.notify).toHaveBeenCalledWith(
-			'success',
-			't:The report was saved in your Files.',
-		)
-	})
-
-	it('shows the filinq note when the HTML was saved instead', async () => {
-		const post = vi.fn(async () => ({
-			data: {
-				format: 'html',
-				fileId: 7,
-				note: 'filinq is not installed, so the report was saved as HTML',
+		expect(deps.post).toHaveBeenCalledWith(
+			`/index.php${REPORT_PATH}`,
+			{
+				templateId: 'planned-agenda',
+				format: 'pdf',
+				parameters: { owner: 'p1', parentItem: 'IS NULL' },
 			},
-		}))
-		const { deps, handler } = setup({ post })
-
-		await handler()
-
-		expect(deps.notify).toHaveBeenCalledWith(
-			'warning',
-			't:filinq is not installed, so the report was saved as HTML',
+			{ responseType: 'blob' },
 		)
-		expect(deps.open).toHaveBeenCalledWith('/index.php/f/7')
+		expect(deps.open).toHaveBeenCalledWith(file)
+		expect(deps.notify).not.toHaveBeenCalled()
 	})
 
-	it('shows the refusal and opens nothing when no item matches', async () => {
+	it('shows the engine refusal and opens nothing', async () => {
 		const post = vi.fn(async () => {
 			throw Object.assign(new Error('422'), {
 				response: {
 					status: 422,
-					data: { message: 'No items match these filters' },
+					data: { message: 'Parameter owner must be a string' },
 				},
 			})
 		})
@@ -106,21 +94,13 @@ describe('downloadPlannedAgendaReport', () => {
 
 		expect(deps.notify).toHaveBeenCalledWith(
 			'error',
-			't:No items match these filters',
+			'Parameter owner must be a string',
 		)
 		expect(deps.open).not.toHaveBeenCalled()
 	})
 })
 
 describe('refusalMessage', () => {
-	it('shows another refusal as the server wrote it', () => {
-		expect(
-			refusalMessage({
-				response: { data: { message: 'Sign in to download a report.' } },
-			}),
-		).toBe('Sign in to download a report.')
-	})
-
 	it('falls back to a general sentence without a message', () => {
 		expect(refusalMessage(new Error('network'))).toBe(
 			't:The report could not be made. Try again.',
