@@ -23,6 +23,7 @@ namespace OCA\Decidiq\Tests\Unit\Migration;
 
 use OCA\Decidiq\Kernel\Contracts\SeriesTimezoneRepairInterface;
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Decidiq\Service\SeriesIdentityRepair;
 use OCA\Decidiq\Migration\RepairSeriesTimezones;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -131,20 +132,39 @@ class RepairSeriesTimezonesTest extends TestCase {
 	}//end testAServiceThatCannotBeResolvedIsAWarning()
 
 	/**
-	 * The repair runs once, as the system, and the step reports how many meetings moved.
+	 * Both repairs run once, as the system, shared series ids first, and the step reports both counts.
 	 *
 	 * @return void
 	 */
 	public function testTheRepairRunsAsTheSystemAndReportsTheMovedMeetings(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$order = [];
+		$identity = $this->createMock(SeriesIdentityRepair::class);
+		$identity->expects($this->once())->method('repair')->willReturnCallback(static function () use (&$order): int {
+			$order[] = 'identity';
+			return 7;
+		});
 		$repair = $this->createMock(SeriesTimezoneRepairInterface::class);
-		$repair->expects($this->once())->method('repair')->willReturn(4);
-		$this->resolves(objectService: $this->systemRunner(), repair: $repair);
-		$this->output->expects($this->once())->method('info')->with(
-			'Moved 4 upcoming meeting(s) to their series local start time.'
-		);
+		$repair->expects($this->once())->method('repair')->willReturnCallback(static function () use (&$order): int {
+			$order[] = 'timezone';
+			return 4;
+		});
+		$this->resolves(objectService: $this->systemRunner(), repair: $repair, identity: $identity);
+		$messages = [];
+		$this->output->method('info')->willReturnCallback(static function (string $message) use (&$messages): void {
+			$messages[] = $message;
+		});
 
 		$this->step->run($this->output);
+
+		$this->assertSame(['identity', 'timezone'], $order);
+		$this->assertSame(
+			[
+				'Gave 7 meeting(s) of a series that bodies shared the series id of their own body.',
+				'Moved 4 upcoming meeting(s) to their series local start time.',
+			],
+			$messages
+		);
 	}//end testTheRepairRunsAsTheSystemAndReportsTheMovedMeetings()
 
 	/**
@@ -156,10 +176,10 @@ class RepairSeriesTimezonesTest extends TestCase {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
 		$repair = $this->createMock(SeriesTimezoneRepairInterface::class);
 		$repair->method('repair')->willThrowException(new RuntimeException('store down'));
-		$this->resolves(objectService: $this->systemRunner(), repair: $repair);
+		$this->resolves(objectService: $this->systemRunner(), repair: $repair, identity: $this->createStub(SeriesIdentityRepair::class));
 		$this->logger->expects($this->once())->method('warning');
 		$this->output->expects($this->once())->method('warning')->with('Series timezone repair skipped: store down');
-		$this->output->expects($this->never())->method('info');
+		$this->output->expects($this->once())->method('info');
 
 		$this->step->run($this->output);
 	}//end testARepairThatThrowsIsLoggedAndSkipped()
@@ -168,14 +188,16 @@ class RepairSeriesTimezonesTest extends TestCase {
 	 * Make the container hand out the object service and the repair service.
 	 *
 	 * @param object                         $objectService The stand-in for OpenRegister's ObjectService.
-	 * @param SeriesTimezoneRepairInterface $repair        The repair service.
+	 * @param SeriesTimezoneRepairInterface $repair        The timezone repair service.
+	 * @param SeriesIdentityRepair          $identity      The series id repair service.
 	 *
 	 * @return void
 	 */
-	private function resolves(object $objectService, SeriesTimezoneRepairInterface $repair): void {
+	private function resolves(object $objectService, SeriesTimezoneRepairInterface $repair, SeriesIdentityRepair $identity): void {
 		$this->container->method('get')->willReturnMap(
 			[
 				['OCA\OpenRegister\Service\ObjectService', $objectService],
+				[SeriesIdentityRepair::class, $identity],
 				[SeriesTimezoneRepairInterface::class, $repair],
 			]
 		);

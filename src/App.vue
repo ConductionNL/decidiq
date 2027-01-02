@@ -249,9 +249,9 @@ export default {
 
 				// The long-term agenda's Download report (REQ-LTAT-004).
 				...createPlannedAgendaReportHandlers({
-					post: (url, body) => axios.post(url, body),
+					post: (url, body, options) => axios.post(url, body, options),
 					generateUrl,
-					open: (url) => window.open(url, '_blank', 'noopener'),
+					open: (file) => window.open(URL.createObjectURL(file), '_blank', 'noopener'),
 					query: () => (this.$route ? this.$route.query : {}),
 					notify: (kind, message) =>
 						({

@@ -36,7 +36,7 @@ The `VotingRoundPanel` component SHALL display a "Uitgenodigd: X / Gestemd: Y" c
 
 #### Scenario: Distribution endpoint does not expose vote values
 
-@e2e exclude covered by tests/Unit/Service/VotingRoundParticipationTest.php::testDistributionExposesOnlyTheTwoCounts and tests/Unit/Controller/VotingRoundParticipationControllerTest.php::testDistributionReturnsTheCounts (phpunit: the answer holds the two counts and nothing else)
+@e2e exclude covered by tests/Unit/Service/VotingRoundParticipationTest.php::testDistributionExposesOnlyTheTwoCounts and tests/Unit/Controller/VotingRoundParticipationControllerTest.php::testDistributionReturnsTheCounts (phpunit: the answer holds the two counts and nothing else) and tests/integration/decidiq-ballot-distribution.postman_collection.json (newman: a member's read returns exactly `invited` and `voted`, an outsider gets 403)
 - **GIVEN** an open `VotingRound` with `isSecret: true`
 - **WHEN** a member of the round, its chair or its secretary calls `GET /api/voting-rounds/{id}/distribution`
 - **THEN** the response contains only `{ "invited": N, "voted": M }` — no vote values, no participant names
@@ -55,7 +55,7 @@ The `VotingRoundPanel` SHALL provide a "Herinnering sturen" button visible to `c
 
 #### Scenario: Member cannot trigger a reminder
 
-@e2e exclude covered by tests/Unit/Controller/VotingRoundParticipationControllerTest.php::testAMemberCannotTriggerAReminder (phpunit: a member who is not chair or secretary gets 403 and nobody is reminded)
+@e2e exclude covered by tests/Unit/Controller/VotingRoundParticipationControllerTest.php::testAMemberCannotTriggerAReminder (phpunit: a member who is not chair or secretary gets 403 and nobody is reminded) and tests/integration/decidiq-ballot-distribution.postman_collection.json (newman: the same 403 over HTTP)
 - **GIVEN** an open `VotingRound`
 - **WHEN** a user with role `member` calls `POST /api/voting-rounds/{id}/remind`
 - **THEN** the backend returns `403 Forbidden`

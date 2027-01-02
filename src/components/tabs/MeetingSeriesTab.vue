@@ -143,9 +143,10 @@
 
 <script>
 import { CnDataTable, CnNoteCard } from '@conduction/nextcloud-vue'
-import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { expandRecurrence } from '../../services/agendaRules.js'
+import { seriesMembers } from '../../utils/seriesIdentity.js'
+import { postJson, putJson } from './jsonRequests.js'
 import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
@@ -299,16 +300,15 @@ export default {
 		/**
 		 * Send a request to the meeting's series route.
 		 *
-		 * @param {string} method The HTTP method.
+		 * @param {string} method The HTTP method, PUT or POST.
 		 * @param {object} body The JSON body.
 		 * @return {Promise<object>} The answer's payload.
 		 * @throws {Error} When the route refuses the request; its message is the route's, or empty.
 		 * @spec openspec/specs/meeting-series/spec.md
 		 */
 		async sendSeries(method, body) {
-			const url = generateUrl(`/apps/decidiq/api/meetings/${this.objectId}/series`)
-			const headers = { 'Content-Type': 'application/json', Accept: 'application/json', requesttoken: OC.requestToken }
-			const response = await fetch(url, { method, headers, body: JSON.stringify(body) })
+			const path = `/apps/decidiq/api/meetings/${this.objectId}/series`
+			const response = await (method === 'PUT' ? putJson(path, body) : postJson(path, body))
 			const payload = await response.json()
 			if (!response.ok || payload?.success === false) throw new Error(payload?.message || '')
 			return payload
@@ -342,8 +342,7 @@ export default {
 				series: this.meeting.series,
 				_limit: 100,
 			})
-			this.instances = (rows || [])
-				.slice()
+			this.instances = seriesMembers(rows, this.meeting)
 				.sort((a, b) =>
 					String(a.scheduledDate || '').localeCompare(
 						String(b.scheduledDate || ''),

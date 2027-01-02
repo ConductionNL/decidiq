@@ -4,15 +4,15 @@
  *
  * Gate-19 e2e coverage — relation-tab-ui spec
  *
- * @e2e openspec/specs/relation-tab-ui/spec.md#add-a-motion-from-the-agenda-item-motions-tab
- * @e2e openspec/specs/relation-tab-ui/spec.md#adopted-motion-renders-a-success-badge
- * @e2e openspec/specs/relation-tab-ui/spec.md#against-vote-renders-an-error-badge
- * @e2e openspec/specs/relation-tab-ui/spec.md#add-dialog-excludes-already-linked-participants
- * @e2e openspec/specs/relation-tab-ui/spec.md#linking-a-participant-attaches-the-relation
- * @e2e openspec/specs/relation-tab-ui/spec.md#vote-caster-resolves-to-a-display-name
- * @e2e openspec/specs/relation-tab-ui/spec.md#open-the-parent-motion
- * @e2e openspec/specs/relation-tab-ui/spec.md#sign-now-offered-only-to-a-pending-signer-who-is-the-current-user
- * @e2e openspec/specs/relation-tab-ui/spec.md#signed-entry-shows-a-signed-badge
+ * @e2e openspec/specs/relation-tab-ui/spec.md#scenario-add-a-motion-from-the-agenda-item-motions-tab
+ * @e2e openspec/specs/relation-tab-ui/spec.md#scenario-adopted-motion-renders-a-success-badge
+ * @e2e openspec/specs/relation-tab-ui/spec.md#scenario-against-vote-renders-an-error-badge
+ * @e2e openspec/specs/relation-tab-ui/spec.md#scenario-add-dialog-excludes-already-linked-participants
+ * @e2e openspec/specs/relation-tab-ui/spec.md#scenario-linking-a-participant-attaches-the-relation
+ * @e2e openspec/specs/relation-tab-ui/spec.md#scenario-vote-caster-resolves-to-a-display-name
+ * @e2e openspec/specs/relation-tab-ui/spec.md#scenario-open-the-parent-motion
+ * @e2e openspec/specs/relation-tab-ui/spec.md#scenario-sign-now-offered-only-to-a-pending-signer-who-is-the-current-user
+ * @e2e openspec/specs/relation-tab-ui/spec.md#scenario-signed-entry-shows-a-signed-badge
  */
 
 import type { Page } from '@playwright/test'
@@ -84,7 +84,7 @@ function noObject(v: Record<string, unknown> | string): v is string {
 	return typeof v === 'string'
 }
 
-// @e2e openspec/specs/relation-tab-ui/spec.md#add-a-motion-from-the-agenda-item-motions-tab
+// @e2e openspec/specs/relation-tab-ui/spec.md#scenario-add-a-motion-from-the-agenda-item-motions-tab
 test('agenda item detail page renders with motions sidebar tab', async ({
 	page,
 }) => {
@@ -99,8 +99,8 @@ test('agenda item detail page renders with motions sidebar tab', async ({
 	await expect(page.locator('[data-testid="app-root"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/relation-tab-ui/spec.md#adopted-motion-renders-a-success-badge
-// @e2e openspec/specs/relation-tab-ui/spec.md#against-vote-renders-an-error-badge
+// @e2e openspec/specs/relation-tab-ui/spec.md#scenario-adopted-motion-renders-a-success-badge
+// @e2e openspec/specs/relation-tab-ui/spec.md#scenario-against-vote-renders-an-error-badge
 test('motions list renders lifecycle and vote status badges', async ({ page }) => {
 	await page.goto(`${BASE}/apps/decidiq/motions`)
 	await page.waitForSelector('[data-testid="app-root"]', { timeout: 15_000 })
@@ -108,8 +108,8 @@ test('motions list renders lifecycle and vote status badges', async ({ page }) =
 	await expect(page.locator('[data-testid="app-root"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/relation-tab-ui/spec.md#add-dialog-excludes-already-linked-participants
-// @e2e openspec/specs/relation-tab-ui/spec.md#linking-a-participant-attaches-the-relation
+// @e2e openspec/specs/relation-tab-ui/spec.md#scenario-add-dialog-excludes-already-linked-participants
+// @e2e openspec/specs/relation-tab-ui/spec.md#scenario-linking-a-participant-attaches-the-relation
 test('meeting detail has participants tab in sidebar', async ({ page }) => {
 	const first = await getFirstObject(page, 'meeting')
 	test.skip(noObject(first), noObject(first) ? first : '')
@@ -123,7 +123,7 @@ test('meeting detail has participants tab in sidebar', async ({ page }) => {
 	await expect(page.locator('[data-testid="app-root"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/relation-tab-ui/spec.md#vote-caster-resolves-to-a-display-name
+// @e2e openspec/specs/relation-tab-ui/spec.md#scenario-vote-caster-resolves-to-a-display-name
 test('motion detail renders votes tab area', async ({ page }) => {
 	const first = await getFirstObject(page, 'decision', {
 		decisionType: 'motion',
@@ -138,7 +138,7 @@ test('motion detail renders votes tab area', async ({ page }) => {
 	await expect(page.locator('[data-testid="app-root"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/relation-tab-ui/spec.md#open-the-parent-motion
+// @e2e openspec/specs/relation-tab-ui/spec.md#scenario-open-the-parent-motion
 test('amendment detail renders with parent motion tab', async ({ page }) => {
 	const first = await getFirstObject(page, 'decision', {
 		decisionType: 'amendment',
@@ -153,8 +153,8 @@ test('amendment detail renders with parent motion tab', async ({ page }) => {
 	await expect(page.locator('[data-testid="app-root"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/relation-tab-ui/spec.md#sign-now-offered-only-to-a-pending-signer-who-is-the-current-user
-// @e2e openspec/specs/relation-tab-ui/spec.md#signed-entry-shows-a-signed-badge
+// @e2e openspec/specs/relation-tab-ui/spec.md#scenario-sign-now-offered-only-to-a-pending-signer-who-is-the-current-user
+// @e2e openspec/specs/relation-tab-ui/spec.md#scenario-signed-entry-shows-a-signed-badge
 test('minutes detail renders with signers tab area', async ({ page }) => {
 	const first = await getFirstObject(page, 'minutes')
 	test.skip(noObject(first), noObject(first) ? first : '')

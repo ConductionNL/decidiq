@@ -305,6 +305,7 @@
 			:templates="agendaTemplates"
 			:defaultTemplateId="defaultTemplateId"
 			:meetings="earlierMeetings"
+			:bodyNames="earlierMeetingBodies"
 			:meetingItems="copySourceItems"
 			:busy="copying"
 			:error="copyError"
@@ -441,6 +442,30 @@ function fetchCopySources() {
 }
 
 /**
+ * The names of the bodies of the given meetings, by body id. A body that
+ * cannot be read has no name, so its meetings show title and date only.
+ *
+ * @param {Array<object>} meetings The meetings.
+ * @return {Promise<{[key: string]: string}>} The names by body id.
+ */
+async function bodyNamesOf(meetings) {
+	const ids = [...new Set(meetings.map((m) => refId(m.governanceBody)))].filter(Boolean)
+	const store = ensureRelationType('governance-body')
+	const names = {}
+	await Promise.all(
+		ids.map(async (id) => {
+			try {
+				const body = await store.fetchObject('governance-body', id)
+				if (body?.name) names[id] = body.name
+			} catch {
+				// An unreadable body leaves the label without its name.
+			}
+		}),
+	)
+	return names
+}
+
+/**
  * The agenda items of an earlier meeting, in order.
  *
  * @param {string} meetingId The earlier meeting.
@@ -491,6 +516,7 @@ function copyState() {
 		agendaTemplates: [],
 		defaultTemplateId: '',
 		earlierMeetings: [],
+		earlierMeetingBodies: {},
 		copySourceId: '',
 		copySourceItems: [],
 		savingTemplate: false,
@@ -960,14 +986,17 @@ export default {
 
 		/**
 		 * Read what the copy dialog offers: the templates, the earlier meetings
-		 * of this body and the template the meeting's type names.
+		 * of this body with their body names, and the template the meeting's
+		 * type names.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/agenda-builder/spec.md#requirement-req-atc-002-copy-items-or-a-whole-agenda-from-an-earlier-meeting
 		 */
 		async loadCopyChoices() {
 			const [templates, meetings] = await fetchCopySources()
 			this.agendaTemplates = templates || []
 			this.earlierMeetings = this.sameBodyMeetings(meetings)
+			this.earlierMeetingBodies = await bodyNamesOf(this.earlierMeetings)
 			await this.loadDefaultTemplate()
 		},
 
