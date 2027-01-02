@@ -96,3 +96,82 @@ export function cooldownSecondsLeft(disabledUntil, now) {
 export function showsSecretRoundNotice(canRemind, secretRound) {
 	return canRemind === true && secretRound === true
 }
+
+/**
+ * The participation of a closed round, read from its stored ballot counts (for, against, abstain).
+ *
+ * @param {object} row The closed voting round object.
+ *
+ * @return {{voted: number, invited: number, closed: boolean}|null} The counts, or null without a number of eligible voters.
+ *
+ * @spec openspec/specs/real-time-ballot-distribution/spec.md
+ */
+function closedParticipation(row) {
+	const invited = row.eligibleVoters === null ? NaN : Number(row.eligibleVoters)
+	if (!Number.isInteger(invited) || invited < 0) {
+		return null
+	}
+	const voted = ['votesFor', 'votesAgainst', 'votesAbstain']
+		.map((key) => Number(row[key]) || 0)
+		.reduce((sum, count) => sum + count, 0)
+	return { voted, invited, closed: true }
+}
+
+/**
+ * The participation of a voting round as shown in the voting round list.
+ *
+ * A closed round reads its stored ballot counts against its eligible voters; an open round reads the live counts the distribution endpoint answered.
+ *
+ * @param {object|null} row The voting round object.
+ * @param {{invited: number, voted: number}|null} distribution The live counts of an open round, or null when not read yet.
+ *
+ * @return {{voted: number, invited: number, closed: boolean}|null} The counts, or null when they are not known.
+ *
+ * @spec openspec/specs/real-time-ballot-distribution/spec.md
+ */
+export function participationOf(row, distribution) {
+	if (row?.closedAt) {
+		return closedParticipation(row)
+	}
+	if (!row || !distribution) {
+		return null
+	}
+	return { voted: distribution.voted, invited: distribution.invited, closed: false }
+}
+
+/**
+ * Read the live counts of a round from the distribution endpoint.
+ *
+ * @param {(path: string) => string} generateUrl The Nextcloud URL builder.
+ * @param {string} roundId UUID of the voting round.
+ *
+ * @return {Promise<{invited: number, voted: number}|null>} The counts, or null when the read failed.
+ *
+ * @spec openspec/specs/real-time-ballot-distribution/spec.md
+ */
+export async function fetchDistribution(generateUrl, roundId) {
+	try {
+		const resp = await fetch(generateUrl(distributionPath(roundId)), {
+			headers: { Accept: 'application/json', requesttoken: OC.requestToken },
+		})
+		return resp.ok ? readDistribution(await resp.json()) : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * The UUID of a voting round whose live counts are worth reading: an open round with an id.
+ *
+ * @param {object|null} row The voting round object.
+ *
+ * @return {string|null} The UUID, or null for a closed round, a round without an id or no round.
+ *
+ * @spec openspec/specs/real-time-ballot-distribution/spec.md
+ */
+export function openRoundId(row) {
+	if (!row || row.closedAt) {
+		return null
+	}
+	return row.id ?? row['@self']?.id ?? null
+}
