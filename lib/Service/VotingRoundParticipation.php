@@ -29,7 +29,10 @@ namespace OCA\Decidiq\Service;
 
 use Closure;
 use DateTimeImmutable;
+use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCP\IConfig;
+use OCP\L10N\IFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -86,6 +89,25 @@ class VotingRoundParticipation {
 	}//end distribution()
 
 	/**
+	 * Whether a user is one of the members invited to a round.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 * @param string $uid           The Nextcloud user id
+	 *
+	 * @return bool|null True when invited, false when not, null when the round does not exist
+	 *
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
+	 */
+	public function isInvited(string $votingRoundId, string $uid): ?bool {
+		$round = $this->results->findRound(votingRoundId: $votingRoundId);
+		if ($round === null) {
+			return null;
+		}
+
+		return in_array($uid, $this->audience->memberUserIds(round: $round), true);
+	}//end isInvited()
+
+	/**
 	 * Remind the members who have not voted yet.
 	 *
 	 * @param string $votingRoundId The voting round UUID
@@ -123,11 +145,10 @@ class VotingRoundParticipation {
 	 */
 	private function reminderSender(string $votingRoundId): Closure {
 		$notifications = $this->container->get('OpenRegisterNotificationService');
-		$notice        = $this->notice(votingRoundId: $votingRoundId);
 
-		return function (string $uid) use ($notifications, $notice, $votingRoundId): int {
+		return function (string $uid) use ($notifications, $votingRoundId): int {
 			try {
-				$notifications->sendNotification(...$notice, userId: $uid);
+				$notifications->sendNotification(...$this->notice(votingRoundId: $votingRoundId, uid: $uid), userId: $uid);
 				return 1;
 			} catch (Throwable $e) {
 				$this->logFailure(context: ['roundId' => $votingRoundId, 'uid' => $uid], error: $e);
@@ -137,21 +158,40 @@ class VotingRoundParticipation {
 	}//end reminderSender()
 
 	/**
-	 * The notification every reminded member gets.
+	 * The notification a reminded member gets, in that member's language.
 	 *
 	 * @param string $votingRoundId The voting round UUID
+	 * @param string $uid           The member
 	 *
 	 * @return array<string, string> Title, message and deep link
 	 *
 	 * @spec openspec/specs/real-time-ballot-distribution/spec.md
 	 */
-	private function notice(string $votingRoundId): array {
+	private function notice(string $votingRoundId, string $uid): array {
+		$language = $this->container->get(IConfig::class)->getUserValue($uid, 'core', 'lang', '');
+		$l10n     = $this->container->get(IFactory::class)->get(AppIdentity::APP_ID, $this->languageOrNull(language: $language));
+
 		return [
-			'title'    => 'Your vote is still open',
-			'message'  => 'A voting round is open and your vote has not been cast yet.',
+			'title'    => $l10n->t('Your vote is still open'),
+			'message'  => $l10n->t('A voting round is open and your vote has not been cast yet.'),
 			'deepLink' => '/voting-rounds/' . $votingRoundId,
 		];
 	}//end notice()
+
+	/**
+	 * A member's language setting, or null when they have none so the request language applies.
+	 *
+	 * @param string $language The stored language code, '' when unset
+	 *
+	 * @return string|null
+	 */
+	private function languageOrNull(string $language): ?string {
+		if ($language === '') {
+			return null;
+		}
+
+		return $language;
+	}//end languageOrNull()
 
 	/**
 	 * Log a reminder that could not be sent.

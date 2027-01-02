@@ -25,6 +25,9 @@ use OCA\Decidiq\Service\VotingReminderAudience;
 use OCA\Decidiq\Service\VotingRoundParticipation;
 use OCA\Decidiq\Service\VotingRoundResults;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCP\IConfig;
+use OCP\IL10N;
+use OCP\L10N\IFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -52,6 +55,20 @@ class VotingRoundParticipationTest extends TestCase {
 	 * @var VotingReminderAudience&MockObject
 	 */
 	private VotingReminderAudience&MockObject $audience;
+
+	/**
+	 * Translation factory double.
+	 *
+	 * @var IFactory&MockObject
+	 */
+	private IFactory&MockObject $l10nFactory;
+
+	/**
+	 * The languages the factory was asked for, in order.
+	 *
+	 * @var array<int, string|null>
+	 */
+	private array $languages = [];
 
 	/**
 	 * The notification service double; records who was sent a reminder.
@@ -95,6 +112,13 @@ class VotingRoundParticipationTest extends TestCase {
 			public array $failFor = [];
 
 			/**
+			 * Titles that were sent, by user.
+			 *
+			 * @var array<string, string>
+			 */
+			public array $titles = [];
+
+			/**
 			 * Record one notification, or fail for the configured users.
 			 *
 			 * @param string $userId   Recipient
@@ -109,13 +133,36 @@ class VotingRoundParticipationTest extends TestCase {
 					throw new \RuntimeException('down');
 				}
 
-				$this->sentTo[] = $userId;
+				$this->sentTo[]         = $userId;
+				$this->titles[$userId] = $title;
 			}
 		};
 
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturnCallback(
+			fn (string $uid): string => ($uid === 'dutch-member' ? 'nl' : '')
+		);
+
+		$this->languages   = [];
+		$this->l10nFactory = $this->createMock(IFactory::class);
+		$this->l10nFactory->method('get')->willReturnCallback(
+			function (string $app, ?string $lang = null): IL10N {
+				$this->languages[] = $lang;
+				$l10n = $this->createMock(IL10N::class);
+				$l10n->method('t')->willReturnCallback(fn (string $text): string => (($lang === 'nl' ? 'NL: ' : '') . $text));
+
+				return $l10n;
+			}
+		);
+
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			fn (string $id): object => ($id === 'OpenRegisterNotificationService') ? $this->notifications : new \stdClass()
+			fn (string $id): object => match ($id) {
+				'OpenRegisterNotificationService' => $this->notifications,
+				IConfig::class => $config,
+				IFactory::class => $this->l10nFactory,
+				default => new \stdClass(),
+			}
 		);
 
 		$this->service = new VotingRoundParticipation(
@@ -169,6 +216,20 @@ class VotingRoundParticipationTest extends TestCase {
 	}//end testAnUnknownRoundHasNoDistributionAndNoReminder()
 
 	/**
+	 * A user is invited when the round's member list holds their id, and an unknown round has no answer.
+	 *
+	 * @return void
+	 */
+	public function testIsInvitedReadsTheMemberList(): void {
+		$this->results->method('findRound')->willReturnOnConsecutiveCalls(['id' => self::ROUND], ['id' => self::ROUND], null);
+		$this->audience->method('memberUserIds')->willReturn(['carol', 'dave']);
+
+		self::assertTrue($this->service->isInvited(votingRoundId: self::ROUND, uid: 'carol'));
+		self::assertFalse($this->service->isInvited(votingRoundId: self::ROUND, uid: 'mallory'));
+		self::assertNull($this->service->isInvited(votingRoundId: self::ROUND, uid: 'carol'));
+	}//end testIsInvitedReadsTheMemberList()
+
+	/**
 	 * Only the members who have not voted are reminded, and the count is what went out.
 	 *
 	 * @return void
@@ -180,6 +241,21 @@ class VotingRoundParticipationTest extends TestCase {
 		self::assertSame(2, $this->service->remind(votingRoundId: self::ROUND));
 		self::assertSame(['carol', 'dave'], $this->notifications->sentTo);
 	}//end testRemindSendsToTheMembersWhoHaveNotVoted()
+
+	/**
+	 * Each member is reminded in the language they have set, and a member with none gets the request language.
+	 *
+	 * @return void
+	 */
+	public function testTheReminderIsWrittenInTheMembersOwnLanguage(): void {
+		$this->results->method('findRound')->willReturn(['id' => self::ROUND]);
+		$this->audience->method('pendingUserIds')->willReturn(['dutch-member', 'carol']);
+
+		self::assertSame(2, $this->service->remind(votingRoundId: self::ROUND));
+		self::assertSame(['nl', null], $this->languages);
+		self::assertSame('NL: Your vote is still open', $this->notifications->titles['dutch-member']);
+		self::assertSame('Your vote is still open', $this->notifications->titles['carol']);
+	}//end testTheReminderIsWrittenInTheMembersOwnLanguage()
 
 	/**
 	 * A notification that fails is not counted and does not stop the others.

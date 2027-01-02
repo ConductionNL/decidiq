@@ -80,3 +80,19 @@ export function readDistribution(payload) {
 export function cooldownSecondsLeft(disabledUntil, now) {
 	return Math.max(0, Math.ceil((disabledUntil - now) / 1000))
 }
+
+/**
+ * Whether the reminder carries the notice that, on a secret round, it also reaches members who have already voted.
+ *
+ * The server cannot tell who voted on a secret round without breaking its secrecy, so the chair is told before sending.
+ *
+ * @param {boolean} canRemind Whether the reader may send the reminder.
+ * @param {boolean} secretRound Whether the round is a secret ballot.
+ *
+ * @return {boolean} True when the notice is shown.
+ *
+ * @spec openspec/specs/real-time-ballot-distribution/spec.md
+ */
+export function showsSecretRoundNotice(canRemind, secretRound) {
+	return canRemind === true && secretRound === true
+}

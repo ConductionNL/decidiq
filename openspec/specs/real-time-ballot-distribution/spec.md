@@ -38,7 +38,7 @@ The `VotingRoundPanel` component SHALL display a "Uitgenodigd: X / Gestemd: Y" c
 
 @e2e exclude covered by tests/Unit/Service/VotingRoundParticipationTest.php::testDistributionExposesOnlyTheTwoCounts and tests/Unit/Controller/VotingRoundParticipationControllerTest.php::testDistributionReturnsTheCounts (phpunit: the answer holds the two counts and nothing else)
 - **GIVEN** an open `VotingRound` with `isSecret: true`
-- **WHEN** any user calls `GET /api/voting-rounds/{id}/distribution`
+- **WHEN** a member of the round, its chair or its secretary calls `GET /api/voting-rounds/{id}/distribution`
 - **THEN** the response contains only `{ "invited": N, "voted": M }` — no vote values, no participant names
 
 ---

@@ -440,7 +440,10 @@
 					}}
 				</p>
 				<!-- @spec openspec/specs/real-time-ballot-distribution/spec.md -->
-				<VotingDistribution :roundId="roundId" :canRemind="isChairOrSecretary" />
+				<VotingDistribution
+					:roundId="roundId"
+					:canRemind="isChairOrSecretary"
+					:secretRound="currentRound?.isSecret === true" />
 				<template v-if="isChairOrSecretary && !isRankedRound">
 					<p>
 						{{
