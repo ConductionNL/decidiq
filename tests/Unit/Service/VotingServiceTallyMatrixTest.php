@@ -55,6 +55,7 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/specs/voting-system/spec.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\VoteCastActivity::class)]
 class VotingServiceTallyMatrixTest extends TestCase {
 
 	/**

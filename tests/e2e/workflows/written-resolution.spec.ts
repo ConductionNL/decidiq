@@ -298,7 +298,7 @@ test("the secretary sees every member's Nextcloud and portal link with a copy bu
 	for (const href of await block
 		.locator('a')
 		.evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''))) {
-		if (href.includes('/apps/portaliq/written-answer/')) {
+		if (href.includes('/apps/portaliq/site/written-answer/')) {
 			portal.add(href)
 		} else {
 			expect(href).toContain(

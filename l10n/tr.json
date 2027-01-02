@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s \"%2$s\" için oy kullandı",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s \"%2$s\" için \"%3$s\" oyu kullandı",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Decidiq'te bir yönetişim olayı (karar, toplantı, oy veya karar) gerçekleşti",
         "Aangenomen": "Kabul Edildi",
         "Abstain": "Çekimser",
@@ -131,6 +133,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "filinq kurulu değil, bu yüzden karar listesi PDF yerine HTML olarak kaydedildi.",
         "Proof package": "Kanıt paketi",
         "Documents": "Belgeler",
+        "{user} cast a vote on {object}": "{user} {object} için oy kullandı",
+        "{user} voted \"%1$s\" on {object}": "{user} {object} için \"%1$s\" oyu kullandı",
         "papers": "belgeler",
         "minutes": "tutanaklar",
         "daily": "günlük",

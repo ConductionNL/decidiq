@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s heeft gestemd over \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s heeft \"%3$s\" gestemd over \"%2$s\"",
         "%1$d for, %2$d against, %3$d abstained": "%1$d voor, %2$d tegen, %3$d onthouden",
         "%1$d updates from %2$s": "%1$d updates van %2$s",
         "%d updates from the bodies you follow": "%d updates van de organen die u volgt",
@@ -243,6 +245,8 @@
         "votes": "stemmen",
         "weekly": "wekelijks",
         "yes": "ja",
+        "{user} cast a vote on {object}": "{user} heeft gestemd over {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} heeft \"%1$s\" gestemd over {object}",
         "positions": "functies",
         "Depublication date": "Depublicatiedatum",
         "No streaming service is connected": "Er is geen streamingdienst gekoppeld",

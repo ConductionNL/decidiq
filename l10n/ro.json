@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s a votat la \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s a votat \"%3$s\" la \"%2$s\"",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Un eveniment de guvernanță (decizie, ședință, vot sau rezoluție) a avut loc în Decidiq",
         "Aangenomen": "Adoptat",
         "Abstain": "Abținere",
@@ -129,6 +131,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "filinq nu este instalat, așa că lista deciziilor a fost salvată ca HTML în loc de PDF.",
         "Proof package": "Pachet de dovezi",
         "Documents": "Documente",
+        "{user} cast a vote on {object}": "{user} a votat la {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} a votat \"%1$s\" la {object}",
         "papers": "documente",
         "minutes": "procese-verbale",
         "daily": "zilnic",

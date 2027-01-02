@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s ivvota dwar \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s ivvota \"%3$s\" dwar \"%2$s\"",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Avveniment ta' governanza (deċiżjoni, laqgħa, vot jew riżoluzzjoni) seħħ f'Decidiq",
         "Aangenomen": "Adottat",
         "Abstain": "Astjeni",
@@ -128,6 +130,8 @@
         "filinq is not installed, so the decision list was saved as HTML instead of PDF.": "filinq mhuwiex installat, għalhekk il-lista tad-deċiżjonijiet inħażnet bħala HTML minflok PDF.",
         "Proof package": "Pakkett tal-provi",
         "Documents": "Dokumenti",
+        "{user} cast a vote on {object}": "{user} ivvota dwar {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} ivvota \"%1$s\" dwar {object}",
         "papers": "dokumenti",
         "minutes": "minuti",
         "daily": "kuljum",

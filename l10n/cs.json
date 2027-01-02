@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "Hlas od %1$s k \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Hlas od %1$s k \"%2$s\": \"%3$s\"",
         "%1$d for, %2$d against, %3$d abstained": "%1$d pro, %2$d proti, %3$d se zdrželo",
         "%1$d updates from %2$s": "%1$d aktualizací od %2$s",
         "%d updates from the bodies you follow": "%d aktualizací od orgánů, které sledujete",
@@ -225,6 +227,8 @@
         "votes": "hlasy",
         "weekly": "týdně",
         "yes": "ano",
+        "{user} cast a vote on {object}": "Hlas od {user} k {object}",
+        "{user} voted \"%1$s\" on {object}": "Hlas od {user} k {object}: \"%1$s\"",
         "Depublication date": "Datum ukončení zveřejnění",
         "No streaming service is connected": "Není připojena žádná streamovací služba",
         "Broadcast": "Přenos",

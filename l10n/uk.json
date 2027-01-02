@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "Голос від %1$s щодо \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "Голос від %1$s щодо \"%2$s\": \"%3$s\"",
         "#": "№",
         "%1$d for, %2$d against, %3$d abstained": "%1$d за, %2$d проти, %3$d утрималися",
         "%1$d updates from %2$s": "Оновлень від %2$s: %1$d",
@@ -228,6 +230,8 @@
         "votes": "голоси",
         "weekly": "щотижня",
         "yes": "так",
+        "{user} cast a vote on {object}": "Голос від {user} щодо {object}",
+        "{user} voted \"%1$s\" on {object}": "Голос від {user} щодо {object}: \"%1$s\"",
         "Depublication date": "Дата зняття з публікації",
         "No streaming service is connected": "Службу трансляцій не під’єднано",
         "Broadcast": "Трансляція",

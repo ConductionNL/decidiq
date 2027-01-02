@@ -1,5 +1,7 @@
 {
     "translations": {
+        "%1$s cast a vote on \"%2$s\"": "%1$s cast a vote on \"%2$s\"",
+        "%1$s voted \"%3$s\" on \"%2$s\"": "%1$s voted \"%3$s\" on \"%2$s\"",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.",
@@ -3373,6 +3375,8 @@
         ],
         "{count} transition": "{count} transition",
         "{count} transitions": "{count} transitions",
+        "{user} cast a vote on {object}": "{user} cast a vote on {object}",
+        "{user} voted \"%1$s\" on {object}": "{user} voted \"%1$s\" on {object}",
         "{verb} by {actor}": "{verb} by {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} by {actor}, on behalf of {onBehalfOf}",
         "{who} (under a condition)": "{who} (under a condition)",
