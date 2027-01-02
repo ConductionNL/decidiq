@@ -119,6 +119,27 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	}//end requireChairOrSecretary()
 
 	/**
+	 * Require the current user to take part in a meeting: chair, secretary or member.
+	 *
+	 * Without a meeting id the global chair_group / admin check applies, as for the other checks.
+	 *
+	 * @param string|null $meetingId UUID of the meeting to scope the check (optional)
+	 *
+	 * @return JSONResponse|null A 401/403 response on failure, null when authorised
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 */
+	public function requireParticipant(?string $meetingId = null): ?JSONResponse {
+		return $this->requireRoles(
+			meetingId: $meetingId,
+			roles: ['chair', 'secretary', 'member'],
+			meetingDenial: 'Meeting participant role required for this meeting',
+			globalDenial: 'Meeting participant role required'
+		);
+
+	}//end requireParticipant()
+
+	/**
 	 * Require the current user to hold the CHAIR role (not secretary) for a meeting.
 	 *
 	 * Used for the chair's casting vote on a tied round (voting-system spec):

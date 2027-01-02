@@ -439,21 +439,7 @@
 						})
 					}}
 				</p>
-				<p v-if="distribution" data-testid="ballot-distribution">
-					{{
-						t('decidiq', 'Invited: {invited} / Voted: {voted}', {
-							invited: distribution.invited,
-							voted: distribution.voted,
-						})
-					}}
-				</p>
-				<NcButton
-					v-if="isChairOrSecretary"
-					data-testid="send-reminder"
-					:disabled="reminderCoolingDown"
-					@click="sendReminder">
-					{{ t('decidiq', 'Send reminder') }}
-				</NcButton>
+				<RoundDistribution :roundId="roundId" :canRemind="isChairOrSecretary" />
 				<template v-if="isChairOrSecretary && !isRankedRound">
 					<p>
 						{{
@@ -719,6 +705,7 @@ import RecordVotesDialog from '../dialogs/RecordVotesDialog.vue'
 import RecordedVotesModal from '../modals/RecordedVotesModal.vue'
 import RankedBallot from './RankedBallot.vue'
 import RankedResultsCard from './RankedResultsCard.vue'
+import RoundDistribution from './RoundDistribution.vue'
 import { useObjectStore } from '../store/store.js'
 import { eligibleCount } from '../utils/conflicts.js'
 import { isRollCall } from '../utils/namedVotes.js'
@@ -804,6 +791,7 @@ export default {
 		NcTextField,
 		RankedBallot,
 		RankedResultsCard,
+		RoundDistribution,
 		RecordVotesDialog,
 		RecordedVotesModal,
 	},
@@ -886,9 +874,6 @@ export default {
 			// The server's running count of the open round (vot-14): the
 			// round's own counts are written only on close.
 			liveTally: null,
-			// Invited and voted counts of the open round, and the end of the 60 second reminder pause.
-			distribution: null,
-			reminderCoolingDown: false,
 			participantCount: 0,
 			participants: [],
 			showRecordVotes: false,
@@ -1394,56 +1379,6 @@ export default {
 		},
 
 		/**
-		 * Read how many members are invited to the open round and how many have
-		 * voted (counts only). A failure keeps the previous counts.
-		 *
-		 * @spec openspec/specs/voting-system/spec.md
-		 */
-		async loadDistribution() {
-			if (!this.isRoundOpen) {
-				this.distribution = null
-				return
-			}
-			try {
-				const resp = await fetch(
-					generateUrl(`/apps/decidiq/api/voting-rounds/${this.roundId}/distribution`),
-					readRequest(),
-				)
-				if (resp.ok) {
-					this.distribution = await resp.json()
-				}
-			} catch {
-				// Keep the last counts; the next poll tries again.
-			}
-		},
-
-		/**
-		 * Remind the members who have not voted, and pause the button for 60 seconds.
-		 *
-		 * @spec openspec/specs/voting-system/spec.md
-		 */
-		async sendReminder() {
-			this.reminderCoolingDown = true
-			setTimeout(() => {
-				this.reminderCoolingDown = false
-			}, 60000)
-			try {
-				const resp = await fetch(
-					generateUrl(`/apps/decidiq/api/voting-rounds/${this.roundId}/remind`),
-					jsonRequest('POST'),
-				)
-				if (!resp.ok) {
-					showError(this.t('decidiq', 'The reminder could not be sent.'))
-					return
-				}
-				const { sent } = await resp.json()
-				showSuccess(this.n('decidiq', 'Reminder sent to {count} member', 'Reminder sent to {count} members', sent, { count: sent }))
-			} catch {
-				showError(this.t('decidiq', 'The reminder could not be sent.'))
-			}
-		},
-
-		/**
 		 * Load the declarations on the motion and its agenda item; a failure
 		 * leaves the count at all participants.
 		 *
@@ -1576,7 +1511,7 @@ export default {
 					party: member.party || '',
 					leftAt: member.leftAt || '',
 				}))
-				await Promise.all([this.loadDeclarations(), this.loadLiveTally(), this.loadDistribution()])
+				await Promise.all([this.loadDeclarations(), this.loadLiveTally()])
 			} catch {
 				this.currentRound = null
 			} finally {

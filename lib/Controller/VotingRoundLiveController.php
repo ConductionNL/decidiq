@@ -133,8 +133,10 @@ class VotingRoundLiveController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function distribution(string $id): JSONResponse {
-		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
+		$meetingId = $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id);
+		$refusal   = $this->guard->requireParticipant(meetingId: $meetingId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$counts = $this->results->distribution(votingRoundId: $id);
@@ -164,23 +166,14 @@ class VotingRoundLiveController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function remind(string $id): JSONResponse {
-		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$round = $this->results->roundRow(votingRoundId: $id);
-		if ($round === null) {
-			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
-		}
-
-		$meetingId = $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id);
-		$refusal   = $this->guard->requireChairOrSecretary(meetingId: $meetingId);
+		$refusal = $this->guard->requireChairOrSecretary(meetingId: $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id));
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		if ($this->reminders === null) {
-			return new JSONResponse(['message' => $this->translate(text: 'Reminders are not available.')], Http::STATUS_SERVICE_UNAVAILABLE);
+		$round = $this->results->roundRow(votingRoundId: $id);
+		if ($round === null || $this->reminders === null) {
+			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['sent' => $this->reminders->remindPending(round: $round + ['id' => $id])]);

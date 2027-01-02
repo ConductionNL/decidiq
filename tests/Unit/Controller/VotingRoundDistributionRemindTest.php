@@ -195,6 +195,23 @@ class VotingRoundDistributionRemindTest extends TestCase {
 	}//end testDistributionRefusesAnonymousAndUnknownRounds()
 
 	/**
+	 * Someone who takes no part in the round's meeting does not get its counts.
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 *
+	 * @return void
+	 */
+	public function testDistributionIsRefusedToAnOutsider(): void {
+		$this->results->expects(self::never())->method('distribution');
+
+		self::assertSame(
+			expected: Http::STATUS_FORBIDDEN,
+			actual: $this->liveControllerFor(uid: 'griffier2')->distribution(id: 'round-M')->getStatus()
+		);
+
+	}//end testDistributionIsRefusedToAnOutsider()
+
+	/**
 	 * The chair and the secretary send the reminder and are told how many went out.
 	 *
 	 * @spec openspec/specs/voting-system/spec.md

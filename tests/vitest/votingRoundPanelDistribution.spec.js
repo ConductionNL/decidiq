@@ -12,23 +12,28 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const source = readFileSync(
-	resolve(here, '../../src/components/VotingRoundPanel.vue'),
-	'utf8',
-)
+const read = (name) => readFileSync(resolve(here, '../../src/components', name), 'utf8')
 
-describe('VotingRoundPanel ballot distribution', () => {
-	it('reads the invited and voted counts from the distribution endpoint on every poll', () => {
+describe('RoundDistribution', () => {
+	const source = read('RoundDistribution.vue')
+
+	it('reads the invited and voted counts from the distribution endpoint every 5 seconds', () => {
 		expect(source).toContain('/voting-rounds/${this.roundId}/distribution')
-		expect(source).toMatch(/Promise\.all\(\[[^\]]*this\.loadDistribution\(\)/)
+		expect(source).toContain('const REFRESH_MS = 5000')
 		expect(source).toContain("'Invited: {invited} / Voted: {voted}'")
 	})
 
-	it('offers the reminder to the chair or secretary only, and pauses it for 60 seconds', () => {
-		expect(source).toMatch(
-			/v-if="isChairOrSecretary"\s+data-testid="send-reminder"\s+:disabled="reminderCoolingDown"/,
-		)
+	it('offers the reminder only when allowed, and pauses it for 60 seconds', () => {
+		expect(source).toMatch(/v-if="canRemind"\s+data-testid="send-reminder"\s+:disabled="coolingDown"/)
 		expect(source).toContain('/voting-rounds/${this.roundId}/remind')
-		expect(source).toMatch(/reminderCoolingDown = false\s*\}, 60000\)/)
+		expect(source).toContain('const PAUSE_MS = 60000')
+	})
+})
+
+describe('VotingRoundPanel', () => {
+	it('mounts the distribution for an open round and passes the chair or secretary right', () => {
+		expect(read('VotingRoundPanel.vue')).toContain(
+			'<RoundDistribution :roundId="roundId" :canRemind="isChairOrSecretary" />',
+		)
 	})
 })
